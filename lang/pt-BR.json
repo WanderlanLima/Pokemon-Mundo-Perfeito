@@ -1,0 +1,873 @@
+{
+  "TYPES": {
+    "Actor": {
+      "trainer": "Treinador",
+      "npc": "NPC",
+      "pokemon": "Pokémon"
+    },
+    "Item": {
+      "trainerClass": "Classe de Treinador",
+      "specialization": "Especialização",
+      "region": "Região de Origem",
+      "origin": "Origem de Jornada",
+      "feature": "Habilidade",
+      "feat": "Talento",
+      "gear": "Item",
+      "move": "Move",
+      "pokemonAbility": "Habilidade Passiva",
+      "species": "Espécie"
+    }
+  },
+  "PMP": {
+    "Sheet": {
+      "trainer": "Ficha de Treinador (Mundo Perfeito)",
+      "item": "Ficha de Item (Mundo Perfeito)",
+      "pokemon": "Ficha de Pokémon"
+    },
+    "Tab": {
+      "main": "Principal",
+      "features": "Habilidades",
+      "inventory": "Inventário",
+      "team": "Equipe",
+      "biography": "Biografia",
+      "details": "Detalhes",
+      "description": "Descrição"
+    },
+    "Ability": {
+      "str": {
+        "long": "Força",
+        "abbr": "FOR"
+      },
+      "dex": {
+        "long": "Destreza",
+        "abbr": "DES"
+      },
+      "con": {
+        "long": "Constituição",
+        "abbr": "CON"
+      },
+      "int": {
+        "long": "Inteligência",
+        "abbr": "INT"
+      },
+      "wis": {
+        "long": "Sabedoria",
+        "abbr": "SAB"
+      },
+      "cha": {
+        "long": "Carisma",
+        "abbr": "CAR"
+      }
+    },
+    "Skill": {
+      "acr": "Acrobacia",
+      "ani": "Adestrar Animais",
+      "arc": "Arcanismo",
+      "ath": "Atletismo",
+      "prf": "Atuação",
+      "dec": "Enganação",
+      "ste": "Furtividade",
+      "his": "História",
+      "itm": "Intimidação",
+      "ins": "Intuição",
+      "inv": "Investigação",
+      "med": "Medicina",
+      "nat": "Natureza",
+      "prc": "Percepção",
+      "per": "Persuasão",
+      "slt": "Prestidigitação",
+      "rel": "Religião",
+      "sur": "Sobrevivência"
+    },
+    "Proficiency": {
+      "none": "Não treinado",
+      "proficient": "Proficiente",
+      "expert": "Especialista"
+    },
+    "Type": {
+      "normal": "Normal",
+      "fire": "Fogo",
+      "water": "Água",
+      "electric": "Elétrico",
+      "grass": "Grama",
+      "ice": "Gelo",
+      "fighting": "Lutador",
+      "poison": "Venenoso",
+      "ground": "Terrestre",
+      "flying": "Voador",
+      "psychic": "Psíquico",
+      "bug": "Inseto",
+      "rock": "Pedra",
+      "ghost": "Fantasma",
+      "dragon": "Dragão",
+      "dark": "Sombrio",
+      "steel": "Aço",
+      "fairy": "Fada"
+    },
+    "Lifestyle": {
+      "wretched": "Miserável (₽10/dia)",
+      "poor": "Pobre (₽20/dia)",
+      "modest": "Modesto (₽100/dia)",
+      "comfortable": "Confortável (₽200/dia)",
+      "wealthy": "Rico (₽400/dia)",
+      "aristocratic": "Aristocrático (₽1.000+/dia)"
+    },
+    "Recovery": {
+      "none": "Sem recarga",
+      "sr": "Descanso curto",
+      "lr": "Descanso longo",
+      "day": "Diária",
+      "combat": "Por combate"
+    },
+    "Activation": {
+      "none": "—",
+      "action": "Ação",
+      "bonus": "Ação bônus",
+      "reaction": "Reação",
+      "move": "Ação de movimento",
+      "free": "Ação livre",
+      "minute": "Minuto(s)",
+      "hour": "Hora(s)",
+      "special": "Especial"
+    },
+    "FeatureSource": {
+      "general": "Habilidade geral de Treinador",
+      "trainerClass": "Classe de Treinador",
+      "specialization": "Especialização",
+      "region": "Região de Origem",
+      "origin": "Origem de Jornada",
+      "feat": "Talento",
+      "other": "Outra"
+    },
+    "Gear": {
+      "category": "Categoria",
+      "quantity": "Quantidade",
+      "price": "Preço",
+      "weight": "Peso (kg)",
+      "consumable": "Consumíveis",
+      "equipment": "Itens para Treinador",
+      "pack": "Pacotes",
+      "clothing": "Vestimentas",
+      "medicine": "Restauradores e Medicamentos",
+      "pokeball": "Pokébolas",
+      "xItem": "Itens-X",
+      "treasure": "Tesouros",
+      "fossil": "Fósseis",
+      "evolution": "Itens Evolutivos",
+      "berry": "Berries",
+      "held": "Itens Seguráveis",
+      "key": "Itens-Chave",
+      "vitamin": "Vitaminas",
+      "mint": "Hortelãs de Natureza",
+      "tm": "TMs",
+      "fishing": "Ferramentas de Pesca",
+      "misc": "Diversos",
+      "egg": "Ovos"
+    },
+    "Trainer": {
+      "name": "Nome do Treinador",
+      "level": "Nível",
+      "xp": "EXP",
+      "proficiency": "Bônus de Proficiência",
+      "proficiencyHint": "Definido pelo nível (Progressão de Níveis do Treinador).",
+      "pokeslots": "Pokéslots",
+      "pokeslotsHint": "Quantos Pokémon o Treinador pode carregar. Os demais vão para o PC.",
+      "maxSR": "Controle de SR",
+      "maxSRHint": "SR máximo que o Treinador consegue controlar. Pokémon acima disso ficam Desleais.",
+      "inspiration": "Inspiração",
+      "specializations": "Especializações",
+      "abilities": "Atributos",
+      "savingThrows": "Testes de Resistência",
+      "skills": "Perícias",
+      "passivePerception": "Percepção Passiva",
+      "itemBonus": "Bônus de Região/itens",
+      "grantedByItem": "concedida por Região, Origem, Classe ou Especialização",
+      "ac": "CA",
+      "acBonus": "Bônus de CA",
+      "initiative": "Iniciativa",
+      "speed": "Deslocamento",
+      "hp": "Pontos de Vida",
+      "hpCurrent": "Atuais",
+      "hpMax": "Máximos",
+      "hpTemp": "Temporários",
+      "hpBonus": "Bônus",
+      "hpBonusHint": "Somado ao PV máximo calculado (10 + CON no 1º nível; 2 + CON nos seguintes).",
+      "hitDice": "Dados de Vida",
+      "lifestyle": "Estilo de vida",
+      "featuresTitle": "Habilidades",
+      "feats": "Talentos",
+      "featsHint": "Nos níveis 4, 8, 12, 16 e 19 você pode trocar o Incremento no Valor de Atributo por um talento.",
+      "features": "Características",
+      "progressionTable": "Progressão de Níveis do Treinador",
+      "pokedollars": "Pokédólares",
+      "badges": "Insígnias, Fitas e Conquistas",
+      "badgeName": "Nome",
+      "badgePlace": "Região / local",
+      "badgeDate": "Data",
+      "Feature": {
+        "starter": "Pokémon inicial",
+        "specialization": "Especialização",
+        "trainerClass": "Classe de Treinador",
+        "controlUpgrade": "Atualização de Controle (SR)",
+        "asi": "Incremento no Valor de Atributo",
+        "classFeature": "Habilidade da Classe de Treinador",
+        "pokeslot": "Pokéslot",
+        "pokemonTracker": "Rastreador Pokémon",
+        "trainerAura": "Aura de Treinador",
+        "trainerDetermination": "Determinação do Treinador",
+        "trainerFocus": "Foco de Treinador",
+        "keenAttention": "Atenção Aguçada",
+        "masterTrainer": "Treinador Mestre"
+      }
+    },
+    "Bio": {
+      "gender": "Gênero",
+      "age": "Idade",
+      "height": "Altura",
+      "weight": "Peso",
+      "hometown": "Cidade natal",
+      "goal": "Objetivo",
+      "appearance": "Aparência",
+      "biography": "História",
+      "notes": "Anotações"
+    },
+    "Roll": {
+      "situationalBonus": "Bônus situacional",
+      "bonusPlaceholder": "ex.: 1d4 ou +2",
+      "advantage": "Vantagem",
+      "normal": "Normal",
+      "disadvantage": "Desvantagem",
+      "abilityCheck": "Teste de {ability}",
+      "savingThrow": "Teste de Resistência de {ability}",
+      "skillCheck": "Teste de {skill} ({ability})",
+      "abilityHint": "Clique para rolar. Shift: sem diálogo · Alt: vantagem · Ctrl: desvantagem"
+    },
+    "Death": {
+      "title": "Salvaguarda contra a Morte",
+      "stable": "Estável",
+      "notNeeded": "{name} não precisa fazer testes contra a morte.",
+      "revived": "{name} tirou 20 natural e recupera 1 ponto de vida!",
+      "stabilized": "{name} se estabilizou.",
+      "died": "{name} morreu."
+    },
+    "Rest": {
+      "short": "Descanso Curto",
+      "long": "Descanso Longo",
+      "rest": "Descansar",
+      "hitDie": "Dado de Vida",
+      "noHitDice": "{name} não tem Dados de Vida disponíveis.",
+      "shortHint": "Pelo menos 30 minutos sem atividades exaustivas. Gaste Dados de Vida para recuperar PV.",
+      "spendHitDice": "Dados de Vida a gastar",
+      "shortDone": "{name} fez um descanso curto: gastou {dice} Dado(s) de Vida, recuperou {hp} PV e recarregou {features} habilidade(s).",
+      "longConfirm": "Pelo menos 8 horas de descanso. Recupera todos os PV, metade dos Dados de Vida (ajustado pelo estilo de vida) e habilidades.",
+      "longDone": "{name} fez um descanso longo: recuperou {hp} PV, {dice} Dado(s) de Vida e recarregou {features} habilidade(s).",
+      "needsOneHP": "{name} precisa ter pelo menos 1 PV para se beneficiar de um descanso longo."
+    },
+    "Item": {
+      "newName": "Novo(a) {type}",
+      "create": "Criar",
+      "createGear": "Adicionar item",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "use": "Usar / mostrar no chat",
+      "dropHere": "Arraste do compêndio ou clique em + para criar.",
+      "inventoryEmpty": "Inventário vazio.",
+      "noUses": "{name} não tem usos restantes.",
+      "noQuantity": "Você não tem mais {name}.",
+      "usage": "Uso",
+      "activation": "Tempo de execução",
+      "uses": "Usos",
+      "usesMaxPlaceholder": "máximo, ex.: 2 ou 1 + @abilities.wis.mod",
+      "usesHint": "O máximo aceita fórmulas: @abilities.wis.mod, @prof, @level…",
+      "recovery": "Recarga",
+      "grantedSkills": "Perícias concedidas (proficiência automática)",
+      "reference": "Referência",
+      "source": "Fonte",
+      "sourcePlaceholder": "ex.: Livro de Regras p. 22",
+      "identifier": "Identificador",
+      "newPrefix": "Novo"
+    },
+    "Specialization": {
+      "pokemonType": "Tipo Pokémon",
+      "rank": "Vezes escolhida",
+      "rankHint": "Pode ser escolhida até 3 vezes. Cada escolha dá +1 cumulativo nos testes de perícia dos Pokémon do tipo e aprimora o 1d4 da habilidade."
+    },
+    "Region": {
+      "abilityBonuses": "Ajustes de atributo"
+    },
+    "Origin": {
+      "equipment": "Equipamento concedido"
+    },
+    "Feature": {
+      "source": "Origem",
+      "originPlaceholder": "ex.: Mentor Pokémon",
+      "levelRequirement": "Nível necessário"
+    },
+    "Feat": {
+      "target": {
+        "label": "Para",
+        "trainer": "Treinador",
+        "pokemon": "Pokémon"
+      },
+      "prerequisites": "Pré-requisitos",
+      "levelTaken": "Nível em que foi escolhido"
+    },
+    "Settings": {
+      "trainerLevelMethod": {
+        "name": "Progressão do Treinador",
+        "hint": "Como o nível do Treinador é definido (Livro de Regras, Experiência do Treinador)."
+      },
+      "LevelMethod": {
+        "gm": "Opção 3: XP/nível definido pelo Mestre",
+        "teamLevels": "Opção 1: soma dos níveis dos Pokémon da equipe",
+        "pokedex": "Opção 2: Pokémon registrados na Pokédex"
+      },
+      "autoTrainerHP": {
+        "name": "Automação: PV máximos do Treinador",
+        "hint": "Calcula os PV máximos (10 + CON no 1º nível; 2 + CON por nível seguinte, retroativo). Desligue para editar o máximo à mão."
+      },
+      "autoTrainerAC": {
+        "name": "Automação: CA do Treinador",
+        "hint": "CA = 10 + modificador de Destreza (+ bônus)."
+      },
+      "autoAbilityBonuses": {
+        "name": "Automação: ajustes de atributo de itens",
+        "hint": "Aplica os ajustes de atributo da Região de Origem (e de outros itens com ajustes)."
+      },
+      "autoGrantedSkills": {
+        "name": "Automação: perícias concedidas",
+        "hint": "Torna o Treinador proficiente nas perícias concedidas por Região, Origem, Classe e Especialização."
+      },
+      "autoDeathRules": {
+        "name": "Automação: regras de morte",
+        "hint": "Dano a 0 PV conta como falha no teste contra a morte (2 se crítico); dano igual ou maior que o PV máximo a 0 PV mata."
+      },
+      "lifestyleHitDice": {
+        "name": "Automação: estilo de vida no descanso longo",
+        "hint": "Ajusta os Dados de Vida recuperados no descanso longo conforme o estilo de vida (Miserável 0, Pobre −1, … Aristocrático todos)."
+      },
+      "showRollDialog": {
+        "name": "Mostrar diálogo de rolagem",
+        "hint": "Pergunta vantagem/desvantagem e bônus antes de rolar. Segure Shift para pular; Alt = vantagem; Ctrl = desvantagem."
+      },
+      "pokemonProfSource": {
+        "name": "Pokémon: fonte do bônus de proficiência",
+        "hint": "Pelo nível do Pokémon (tabela de progressão) ou igual ao do Treinador dono.",
+        "level": "Nível do Pokémon",
+        "trainer": "Treinador dono"
+      },
+      "autoPokemonHP": {
+        "name": "Automação: PV máximos do Pokémon",
+        "hint": "PV da espécie no nível mínimo + (metade do dado + 1 + CON) por nível acima, com bônus de Lealdade. Desligue para editar à mão."
+      },
+      "autoApplySpecies": {
+        "name": "Automação: aplicar espécie",
+        "hint": "Ao soltar uma espécie num Pokémon, copia tipos, atributos, CA, PV, deslocamento, perícias, sentidos e arte."
+      },
+      "autoEvolutionHP": {
+        "name": "Automação: PV na evolução",
+        "hint": "Na evolução, soma 2× o nível aos PV e passa a usar o novo dado de vida."
+      },
+      "autoLevelUp": {
+        "name": "Automação: subir de nível pelo XP",
+        "hint": "Avisa e oferece subir de nível quando o XP alcança o próximo nível."
+      },
+      "saveDCMode": {
+        "name": "CD dos Moves",
+        "hint": "Regra geral (8 + Prof + MOVE) ou o valor escrito no Move (ex.: 17 + MOVE), quando houver.",
+        "general": "Regra geral: 8 + Prof + MOVE",
+        "stated": "Valor escrito no Move"
+      },
+      "stabMode": {
+        "name": "STAB",
+        "hint": "Como o STAB se acumula com outros efeitos.",
+        "point": "Conta como 1 Ponto de Amplificação (regra de acúmulo)",
+        "separate": "Sempre rolar 2× à parte"
+      },
+      "autoEffectiveness": {
+        "name": "Automação: efetividade de tipo",
+        "hint": "Aplica ×2/×4/×½/×¼/imune ao dano conforme os tipos do alvo."
+      },
+      "autoStab": {
+        "name": "Automação: STAB",
+        "hint": "Detecta Moves do mesmo tipo do Pokémon (ou do Tera Tipo ativo)."
+      },
+      "autoStages": {
+        "name": "Automação: estágios",
+        "hint": "Aplica Mudanças de Status (−6 a +6) ao acerto, dano, CA, iniciativa e deslocamento, e permite aplicar as do Move pelo card."
+      },
+      "autoMoveConditions": {
+        "name": "Automação: condições dos Moves",
+        "hint": "Oferece aplicar as condições do Move no card quando o gatilho acontece (falha no teste, número natural etc.)."
+      },
+      "autoApplyDamage": {
+        "name": "Automação: aplicar dano sozinho",
+        "hint": "Aplica o dano aos alvos assim que é rolado. Desligado: use os botões do card."
+      },
+      "autoPP": {
+        "name": "Automação: gastar PP",
+        "hint": "Desconta 1 PP ao usar um Move."
+      },
+      "autoLoyaltyCheck": {
+        "name": "Automação: teste de obediência",
+        "hint": "Rola o d20 de obediência para Pokémon Desleais (−3) e Indiferentes (−2) antes do Move."
+      },
+      "autoStatusTurnEffects": {
+        "name": "Automação: efeitos de status no turno",
+        "hint": "Queimado/Envenenado no fim do turno; testes para sair de Congelado/Sonolento/Dormindo; Paralisia/Confusão/Encanto antes do Move."
+      },
+      "autoGracePeriod": {
+        "name": "Automação: período de carência",
+        "hint": "Ao terminar uma condição, o Pokémon fica imune a ela até o fim do próximo turno."
+      },
+      "autoFaint": {
+        "name": "Automação: desmaio",
+        "hint": "Marca o Pokémon como desmaiado a 0 PV e remove as condições."
+      },
+      "autoAreaTemplate": {
+        "name": "Automação: área do Move",
+        "hint": "Oferece posicionar o template de área (raio, cone, linha) ao usar o Move."
+      },
+      "autoCaptureDC": {
+        "name": "Automação: CD de captura",
+        "hint": "Calcula a CD (10 + SR + nível + PV/10) e o resultado da Pokébola."
+      },
+      "showCaptureDC": {
+        "name": "Mostrar a CD de captura aos jogadores",
+        "hint": "Se desligado, a CD aparece só para o Mestre."
+      },
+      "dynamaxHPMode": {
+        "name": "PV do Dynamax",
+        "hint": "Opção do livro Geração 8 para os PV ao Dynamaxar.",
+        "double": "Opção 1: PV ×2",
+        "halfDamage": "Opção 1 (alternativa): PV iguais, dano recebido pela metade",
+        "trainerLevel": "Opção 2: ×1,5 (Treinador ≤16) ou ×2 (≥17)",
+        "dynamaxLevel": "Opção 3: pelo Nível de Dynamax (×1,5 a ×2)"
+      },
+      "weatherEffects": {
+        "name": "Clima: bônus nos Moves",
+        "hint": "Regra opcional: os tipos favorecidos pelo clima atual rolam o dano 2× e ficam com o maior (1 Ponto de Amplificação); Granizo e Tempestade de Areia naturais dão desvantagem em ataques à distância."
+      }
+    },
+    "Effect": {
+      "immune": "Imune",
+      "x4": "Super efetivo (×4)",
+      "x2": "Super efetivo (×2)",
+      "quarter": "Pouco efetivo (×¼)",
+      "half": "Pouco efetivo (×½)",
+      "normal": "Efetivo"
+    },
+    "Move": {
+      "category": {
+        "standard": "Move",
+        "z": "Z-Move",
+        "max": "Max Move",
+        "gmax": "G-Max Move"
+      },
+      "attack": {
+        "none": "Sem ataque",
+        "melee": "Corpo a corpo",
+        "ranged": "À distância"
+      },
+      "target": {
+        "self": "Usuário",
+        "target": "Alvo"
+      },
+      "type": "Tipo",
+      "power": "Atributo (MOVE)",
+      "pp": "PP",
+      "activation": "Tempo de execução",
+      "duration": "Duração",
+      "concentration": "Concentração",
+      "range": "Alcance",
+      "area": "Área",
+      "save": "Teste de resistência",
+      "dc": "CD",
+      "damage": "Dano",
+      "healing": "Cura",
+      "higherLevels": "Em níveis maiores",
+      "effects": "Efeitos",
+      "stages": "Mudanças de status",
+      "conditions": "Condições",
+      "known": "Aprendido",
+      "use": "Usar",
+      "attackRoll": "Ataque",
+      "damageRoll": "Dano",
+      "stab": "STAB",
+      "crit": "Crítico",
+      "ampPoints": "Pontos de Amplificação",
+      "redPoints": "Pontos de Redução",
+      "applyDamage": "Aplicar dano",
+      "applyHalf": "Aplicar metade",
+      "applyHealing": "Curar",
+      "applyStages": "Aplicar estágios",
+      "applyCondition": "Aplicar {condition}",
+      "placeArea": "Posicionar área",
+      "noPP": "{name} está sem PP.",
+      "disobeyed": "{name} desobedeceu! (d20 = {roll}, precisava de mais que {target})",
+      "failedStatus": "{name} não conseguiu agir: {reason}",
+      "ignoresSubstitute": "Ignora Substitute",
+      "ignoresProtect": "Ignora Protect",
+      "crit19": "Crítico em 19–20",
+      "notes": "Notas",
+      "altName": "Nome em português",
+      "halfOnSave": "metade se passar",
+      "fumble": "Falha crítica",
+      "hit": "Acertou",
+      "miss": "Errou",
+      "noTargets": "Sem alvos: selecione alvos (T) e role de novo, ou aplique pelo token.",
+      "areaPlaced": "Área posicionada: arraste para ajustar.",
+      "confusedHit": "{name} está confuso (d6 = {roll}) e se feriu: {damage} de dano. O Move falhou.",
+      "trigger": {
+        "saveFail": "Se o alvo falhar no teste",
+        "attackNatural": "Com {min}+ natural no ataque",
+        "saveNatural": "Se o alvo tirar {max} ou menos no teste",
+        "auto": "Automático",
+        "hit": "Ao acertar"
+      },
+      "statedBase": "CD do livro",
+      "statedBaseHint": "Base escrita no Move (ex.: 17 em \"17 + MOVE\"). Usada se a configuração \"CD dos Moves\" estiver em \"Valor escrito no Move\".",
+      "dcMod": "Modificador de CD",
+      "effectsHint": "Condições e estágios extraídos do texto do Move; aparecem como botões no card do chat.",
+      "noBaseMove": "Nenhum Move aprendido do tipo {type} para servir de base.",
+      "chooseBase": "{name}: escolha o Move base",
+      "baseMove": "Move base",
+      "zLimit": "Limite de Z-Moves atingido (2 por descanso longo).",
+      "zCombatLimit": "Só 1 Z-Move por combate.",
+      "needsDynamax": "Max Moves só podem ser usados com o Pokémon Dynamaxado.",
+      "rollSaves": "Testes dos alvos",
+      "saved": "Passou",
+      "failed": "Falhou",
+      "critFailed": "Falha crítica",
+      "noOwnedTargets": "Nenhum alvo que você controle."
+    },
+    "Area": {
+      "none": "Nenhuma",
+      "radius": "Raio",
+      "cone": "Cone",
+      "line": "Linha",
+      "cube": "Cubo"
+    },
+    "Size": {
+      "tiny": "Minúsculo",
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande",
+      "huge": "Enorme",
+      "gargantuan": "Imenso"
+    },
+    "Gender": {
+      "none": "—",
+      "male": "Macho",
+      "female": "Fêmea",
+      "genderless": "Sem gênero"
+    },
+    "Location": {
+      "team": "Equipe",
+      "box": "PC/Box",
+      "daycare": "Creche",
+      "wild": "Selvagem"
+    },
+    "Stage": {
+      "atk": "Ataque",
+      "spa": "Ataque Especial",
+      "def": "Defesa",
+      "spd": "Defesa Especial",
+      "spe": "Velocidade",
+      "acc": "Precisão",
+      "eva": "Evasão",
+      "crit": "Margem de Crítico",
+      "label": "Estágios",
+      "reset": "Zerar estágios",
+      "changed": "{name}: {stat} agora em {value}."
+    },
+    "Condition": {
+      "burned": "Queimado",
+      "frozen": "Congelado",
+      "paralyzed": "Paralisado",
+      "poisoned": "Envenenado",
+      "badlyPoisoned": "Gravemente Envenenado",
+      "drowsy": "Sonolento",
+      "asleep": "Dormindo",
+      "confused": "Confuso",
+      "charmed": "Encantado",
+      "infatuated": "Apaixonado",
+      "stunned": "Atordoado",
+      "frightened": "Amedrontado",
+      "restrained": "Impedido",
+      "grappled": "Agarrado",
+      "prone": "Caído",
+      "blinded": "Cego",
+      "nauseated": "Enjoado",
+      "exhausted": "Exausto",
+      "fascinated": "Fascinado",
+      "incapacitated": "Incapacitado",
+      "invisible": "Invisível",
+      "slowed": "Lento",
+      "petrified": "Petrificado",
+      "bleeding": "Sangrando",
+      "suffocating": "Sufocado",
+      "deafened": "Surdo",
+      "gracePeriod": "Período de carência",
+      "fainted": "Desmaiado",
+      "blocked": {
+        "typeImmune": "{name} é imune a {condition} pelo tipo.",
+        "grace": "{name} está em período de carência contra {condition}.",
+        "nonVolatile": "{name} já tem um status não-volátil; {condition} não se aplica.",
+        "already": "{name} já está com {condition}.",
+        "genderless": "{name} não pode ficar {condition} (sem gênero)."
+      }
+    },
+    "Pokemon": {
+      "species": "Espécie",
+      "level": "Nível",
+      "xp": "XP",
+      "nextXP": "Próximo nível",
+      "gender": "Gênero",
+      "shiny": "Brilhante (Shiny)",
+      "nature": "Natureza",
+      "loyalty": "Lealdade",
+      "heldItem": "Item segurado",
+      "pokeball": "Pokébola",
+      "trainer": "Treinador",
+      "location": "Local",
+      "wild": "Selvagem",
+      "alpha": "Alpha",
+      "types": "Tipos",
+      "primaryType": "Tipo primário",
+      "secondaryType": "Tipo secundário",
+      "teraType": "Tera Tipo",
+      "sr": "SR",
+      "size": "Tamanho",
+      "minLevel": "Nível mínimo",
+      "hitDie": "Dado de vida",
+      "baseHP": "PV base (nível mínimo)",
+      "ev": "EV",
+      "evAvailable": "EV disponíveis",
+      "senses": "Sentidos",
+      "eggGroups": "Grupos de ovo",
+      "evolution": "Evolução",
+      "moves": "Moves",
+      "abilities": "Habilidades passivas",
+      "hidden": "Oculta",
+      "weaknesses": "Fraquezas",
+      "resistances": "Resistências",
+      "immunities": "Imunidades",
+      "canLevelUp": "XP suficiente para o nível {level}!",
+      "dropSpecies": "Solte uma espécie aqui",
+      "mega": "Mega Evoluído",
+      "dynamax": "Dynamax",
+      "gigantamax": "Gigantamax",
+      "terastal": "Terastalizado",
+      "dynamaxLevel": "Nível de Dynamax",
+      "zUsed": "Z-Moves usados",
+      "speciesApplied": "{name}: dados da espécie aplicados.",
+      "loyaltyLevels": {
+        "0": "Neutro",
+        "1": "Contente",
+        "2": "Satisfeito",
+        "3": "Leal",
+        "-3": "Desleal",
+        "-2": "Indiferente",
+        "-1": "Chateado"
+      },
+      "fainted": "{name} desmaiou!",
+      "faintedNoHeal": "{name} está desmaiado: só pode ser curado após um descanso longo, num Centro Pokémon ou com Revive.",
+      "healed": "{name} foi totalmente curado (PV, PP, condições e estágios).",
+      "center": "Centro Pokémon",
+      "revive": "Reviver",
+      "baseValue": "Valor base (espécie)",
+      "conditions": "Condições",
+      "defense": "Efetividade recebida",
+      "knownMoves": "Moves aprendidos",
+      "otherMoves": "Outros Moves (não aprendidos)",
+      "specialMoves": "Z-Moves e Max Moves",
+      "dropMoves": "Arraste Moves do compêndio para cá.",
+      "heldItems": "Itens",
+      "personal": "Pessoal",
+      "battleForms": "Formas de batalha",
+      "learnable": "Moves da espécie até o nível atual",
+      "maxMoves": "Um Pokémon só pode ter 4 Moves aprendidos ao mesmo tempo.",
+      "centerConfirm": "Curar totalmente este Pokémon (PV, PP, condições e estágios)?"
+    },
+    "Species": {
+      "number": "Nº",
+      "dex": "Pokédex",
+      "evolutions": "Evoluções",
+      "levelMoves": "Moves por nível",
+      "tms": "TMs",
+      "eggMoves": "Moves de ovo",
+      "passives": "Habilidades",
+      "hiddenPassives": "Habilidade oculta",
+      "formChange": "Mudança de forma",
+      "stage": "Estágio evolutivo",
+      "createPokemon": "Criar Pokémon desta espécie"
+    },
+    "Capture": {
+      "title": "Captura",
+      "dc": "CD de captura",
+      "bonus": "Bônus",
+      "ball": "Pokébola",
+      "advantage": "Vantagem (alvo com status)",
+      "success": "{name} foi capturado!",
+      "failure": "{name} escapou da Pokébola!",
+      "throw": "Arremessar Pokébola",
+      "noTrainer": "Selecione o Treinador que vai arremessar.",
+      "noTarget": "Marque (alvo) o Pokémon a ser capturado.",
+      "noBalls": "O Treinador não tem Pokébolas no inventário.",
+      "extraBonus": "Bônus extra",
+      "hint": "1d20 + 2 × Prof + bônus da Pokébola contra a CD de captura.",
+      "gmDC": "CD de captura de {name}: {dc} (resultado {total})."
+    },
+    "Chat": {
+      "notOwner": "Você não controla {name}."
+    },
+    "Status": {
+      "burnTick": "{name} sofre {damage} de dano da queimadura.",
+      "poisonTick": "{name} sofre {damage} de dano do veneno.",
+      "woke": "{name} acordou! (d6 = {roll})",
+      "stillAsleep": "{name} continua dormindo (d6 = {roll}).",
+      "confusionEnds": "{name} não está mais confuso.",
+      "thawed": "{name} descongelou! (d6 = {roll})",
+      "stillFrozen": "{name} continua congelado (d6 = {roll}; precisava de {need}+)."
+    },
+    "Movement": {
+      "walk": "Caminhada",
+      "swim": "Natação",
+      "fly": "Voo",
+      "climb": "Escalada",
+      "burrow": "Escavação"
+    },
+    "Wizard": {
+      "noSpecies": "Escolha uma espécie.",
+      "random": "Aleatória (d20)",
+      "name": "Nome",
+      "hiddenAbility": "Usar habilidade oculta",
+      "shinyRoll": "Rolar shiny (1d100)",
+      "generateTitle": "Gerar {name}",
+      "generate": "Gerar",
+      "maxLevel": "Já está no nível máximo.",
+      "evPoint": "+1 Ponto de EV para distribuir",
+      "talent": "Novo Talento",
+      "damageUp": "Os dados de dano dos Moves aumentam",
+      "profUp": "Bônus de proficiência aumenta",
+      "newMoves": "Moves disponíveis neste nível",
+      "canEvolve": "Pode evoluir para {name}!",
+      "levelUpTo": "Subiu para o nível {level}!",
+      "evolveTitle": "Evolução",
+      "evolveConfirm": "{name} pode evoluir para {to}. Evoluir agora?",
+      "evolutionNotFound": "Espécie {name} não encontrada na Pokédex.",
+      "evolved": "{from} evoluiu para {to}!",
+      "evolve": "Evoluir",
+      "starter": "Pokémon inicial",
+      "rollMoney": "Rolar ₽ inicial (1000 + 100 × 4d4)",
+      "trainerHint": "Os atributos (compra de pontos) e as perícias iniciais são escolhidos na ficha. A Região aplica os bônus de atributo automaticamente.",
+      "trainerTitle": "Criar Treinador",
+      "create": "Criar",
+      "moneyRolled": "₽ inicial: {money}"
+    },
+    "XP": {
+      "title": "Distribuir XP",
+      "total": "XP total",
+      "mode": "Divisão",
+      "split": "Dividir entre os escolhidos",
+      "each": "Cada um recebe o total",
+      "give": "Dar XP",
+      "selectTokens": "Selecione os tokens dos Pokémon que participaram."
+    },
+    "Team": {
+      "box": "PC / Box",
+      "toBox": "Mandar para o PC",
+      "toTeam": "Trazer para a equipe",
+      "release": "Soltar na natureza",
+      "releaseConfirm": "Soltar {name}? Ele deixa de pertencer a este Treinador.",
+      "dropHint": "Arraste um ator Pokémon para esta ficha para adicioná-lo (vai para o PC se a equipe estiver cheia).",
+      "overSR": "Acima do SR máximo que o Treinador controla"
+    },
+    "Forms": {
+      "mega": "Mega Evoluir",
+      "megaTitle": "Mega Evolução",
+      "chooseMega": "Forma",
+      "noMega": "{name} não tem Mega Evolução no compêndio.",
+      "noStone": "{name} não está segurando {stone} (verifique antes de continuar).",
+      "megaDone": "{name} Mega Evoluiu para {mega}!",
+      "megaEnd": "{name} voltou à forma normal.",
+      "dynamaxDone": "{name} Dynamaxou! (PV ×{mult}, 3 turnos)",
+      "gigantamaxDone": "{name} Gigantamaxou! (PV ×{mult}, 3 turnos)",
+      "dynamaxEnd": "O Dynamax de {name} terminou.",
+      "tera": "Terastalizar",
+      "noTera": "Defina o Tera Tipo de {name} na aba Detalhes.",
+      "teraUsed": "{name} já Terastalizou desde o último descanso longo.",
+      "teraDone": "{name} Terastalizou: Tera Tipo {type}!",
+      "teraEnd": "{name} deixou de estar Terastalizado."
+    },
+    "Encounter": {
+      "title": "Gerar encontro",
+      "typesHint": "Nenhum marcado = todos os tipos.",
+      "count": "Quantidade (número ou fórmula)",
+      "basicOnly": "Só formas básicas",
+      "place": "Colocar tokens (ocultos) na cena",
+      "generate": "Gerar",
+      "none": "Nenhuma espécie com esses filtros."
+    },
+    "Fishing": {
+      "title": "Pescar",
+      "where": "Local",
+      "rodLabel": "Vara",
+      "cast": "Jogar a linha",
+      "hint": "Até 3 tentativas por local por dia. O teste é de Sobrevivência; depois, 3 testes resistidos de Força para puxar.",
+      "location": {
+        "river": "Rio",
+        "lake": "Lago",
+        "beach": "Praia",
+        "ocean": "Oceano"
+      },
+      "rod": {
+        "old": "Old Rod (SR até 5)",
+        "good": "Good Rod (SR até 10, +1 FOR)",
+        "super": "Super Rod (qualquer SR, +2 FOR)"
+      },
+      "timeSpent": "Tempo de pesca: {minutes} minutos.",
+      "vsDC": "contra CD {dc}",
+      "critical": "Crítico! Um troféu mordeu a isca: basta 1 sucesso para puxar.",
+      "hooked": "Um Pokémon mordeu a isca!",
+      "nothing": "Nada mordeu.",
+      "reeled": "{name} foi puxado da água ({wins} vitórias)! O combate começa e o Treinador age primeiro. CD de captura −{reduction}.",
+      "escaped": "{name} escapou com a isca ({wins} vitória(s))."
+    },
+    "Breeding": {
+      "title": "Reprodução",
+      "mother": "Mãe (ou Ditto)",
+      "father": "Pai",
+      "hint": "Mesmo Treinador, Lealdade ≥ +1, gêneros opostos e um Grupo de Ovo em comum. d20 contra a CD pela Lealdade total (2: 16, 3: 14, 4+: 10).",
+      "try": "Tentar",
+      "needTwo": "O Treinador precisa de pelo menos dois Pokémon.",
+      "blocked": {
+        "trainer": "Os dois precisam ser do mesmo Treinador.",
+        "loyalty": "Pokémon com Lealdade menor que +1 se recusam a reproduzir.",
+        "gender": "Precisam ser de gêneros opostos (ou um deles Ditto).",
+        "eggGroup": "Não têm Grupo de Ovo em comum."
+      },
+      "failed": "Nenhum ovo desta vez (d20 = {roll}, CD {dc}).",
+      "success": "Um ovo apareceu! (d20 = {roll}, CD {dc}). Contador de eclosão: {counter}.",
+      "eggName": "Ovo Pokémon",
+      "eggDesc": "Um ovo misterioso. Ocupa um Pokéslot. Role 1d100 por dia para incubar.",
+      "noEggs": "Nenhum ovo no inventário.",
+      "progress": "Ovo: −{roll} (faltam {counter}).",
+      "hatched": "O ovo chocou: {name}!",
+      "incubate": "Incubar ovos"
+    },
+    "Weather": {
+      "title": "Clima",
+      "none": "Sem clima",
+      "choose": "Clima",
+      "hint": "Role o d100 da estação no início de cada dia, ou escolha.",
+      "rollSpring": "Rolar (Primavera/Verão)",
+      "rollAutumn": "Rolar (Outono/Inverno)",
+      "set": "Definir",
+      "boosted": "Moves favorecidos: {types}.",
+      "ranged": "Ataques à distância com desvantagem (Gelo/Terra/Pedra/Aço ignoram conforme o caso).",
+      "boost": "Favorecido pelo clima"
+    }
+  }
+}

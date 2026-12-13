@@ -1,0 +1,43 @@
+<header class="pmp-header">
+  <div class="pmp-portrait">
+    <img src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img">
+  </div>
+  <div class="pmp-header-main">
+    <div class="pmp-header-row">
+      <input class="pmp-name" type="text" name="name" value="{{actor.name}}" placeholder="{{localize 'PMP.Trainer.name'}}" {{disabled (not editable)}}>
+      <button type="button" class="pmp-inspiration {{#if system.attributes.inspiration}}active{{/if}}" data-action="toggleInspiration" data-tooltip="PMP.Trainer.inspiration">
+        <i class="fa-solid fa-star"></i>
+      </button>
+    </div>
+    <div class="pmp-header-stats">
+      <label class="pmp-stat">
+        <span>{{localize "PMP.Trainer.level"}}</span>
+        <input type="number" name="system.details.level" value="{{source.details.level}}" min="1" max="20" {{disabled (not editable)}}>
+      </label>
+      <label class="pmp-stat">
+        <span>{{localize "PMP.Trainer.xp"}}</span>
+        <input type="number" name="system.details.xp" value="{{source.details.xp}}" min="0" {{disabled (not editable)}}>
+      </label>
+      <div class="pmp-stat derived" data-tooltip="PMP.Trainer.proficiencyHint">
+        <span>{{localize "PMP.Trainer.proficiency"}}</span>
+        <strong>{{pmpSigned system.attributes.prof}}</strong>
+      </div>
+      <div class="pmp-stat derived" data-tooltip="PMP.Trainer.pokeslotsHint">
+        <span>{{localize "PMP.Trainer.pokeslots"}}</span>
+        <strong>{{system.progression.pokeslots}}</strong>
+      </div>
+      <div class="pmp-stat derived" data-tooltip="PMP.Trainer.maxSRHint">
+        <span>{{localize "PMP.Trainer.maxSR"}}</span>
+        <strong>{{system.progression.maxSR}}</strong>
+      </div>
+    </div>
+    <div class="pmp-header-origins">
+      <div><span>{{localize "TYPES.Item.region"}}:</span> {{#each items.region}}<a data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</a>{{else}}<em>—</em>{{/each}}</div>
+      <div><span>{{localize "TYPES.Item.origin"}}:</span> {{#each items.origin}}<a data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</a>{{else}}<em>—</em>{{/each}}</div>
+      <div><span>{{localize "TYPES.Item.trainerClass"}}:</span> {{#each items.trainerClass}}<a data-action="editItem" data-item-id="{{this.id}}">{{this.name}}</a>{{else}}<em>—</em>{{/each}}</div>
+      <div class="wide"><span>{{localize "PMP.Trainer.specializations"}}:</span>
+        {{#each items.specialization}}<a class="pmp-type-chip" style="--type-color: {{pmpTypeColor this.system.pokemonType}}" data-action="editItem" data-item-id="{{this.id}}">{{this.name}}{{#if (gt this.system.rank 1)}} ×{{this.system.rank}}{{/if}}</a>{{else}}<em>—</em>{{/each}}
+      </div>
+    </div>
+  </div>
+</header>

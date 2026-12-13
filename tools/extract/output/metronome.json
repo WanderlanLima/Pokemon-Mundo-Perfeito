@@ -1,0 +1,2414 @@
+[
+ {
+  "roll": 1,
+  "move": "Absorb"
+ },
+ {
+  "roll": 2,
+  "move": "Accelerock"
+ },
+ {
+  "roll": 3,
+  "move": "Acid"
+ },
+ {
+  "roll": 4,
+  "move": "Acid Armor"
+ },
+ {
+  "roll": 5,
+  "move": "Acid Spray"
+ },
+ {
+  "roll": 6,
+  "move": "Acrobatics"
+ },
+ {
+  "roll": 7,
+  "move": "Acupressure"
+ },
+ {
+  "roll": 8,
+  "move": "Aerial Ace"
+ },
+ {
+  "roll": 9,
+  "move": "Aeroblast"
+ },
+ {
+  "roll": 10,
+  "move": "Agility"
+ },
+ {
+  "roll": 11,
+  "move": "Air Cutter"
+ },
+ {
+  "roll": 12,
+  "move": "Air Slash"
+ },
+ {
+  "roll": 13,
+  "move": "Ally Switch"
+ },
+ {
+  "roll": 14,
+  "move": "Amnesia"
+ },
+ {
+  "roll": 15,
+  "move": "Anchor Shot"
+ },
+ {
+  "roll": 16,
+  "move": "Ancient Power"
+ },
+ {
+  "roll": 17,
+  "move": "Aqua Jet"
+ },
+ {
+  "roll": 18,
+  "move": "Aqua Ring"
+ },
+ {
+  "roll": 19,
+  "move": "Aqua Tail"
+ },
+ {
+  "roll": 20,
+  "move": "Arm Thrust"
+ },
+ {
+  "roll": 21,
+  "move": "Aromatherapy"
+ },
+ {
+  "roll": 22,
+  "move": "Aromatic Mist"
+ },
+ {
+  "roll": 23,
+  "move": "Assurance"
+ },
+ {
+  "roll": 24,
+  "move": "Astonish"
+ },
+ {
+  "roll": 25,
+  "move": "Attack Order"
+ },
+ {
+  "roll": 26,
+  "move": "Attract"
+ },
+ {
+  "roll": 27,
+  "move": "Aura Sphere"
+ },
+ {
+  "roll": 28,
+  "move": "Aurora Beam"
+ },
+ {
+  "roll": 29,
+  "move": "Aurora Veil"
+ },
+ {
+  "roll": 30,
+  "move": "Autotomize"
+ },
+ {
+  "roll": 31,
+  "move": "Avalanche"
+ },
+ {
+  "roll": 32,
+  "move": "Baby-Doll Eyes"
+ },
+ {
+  "roll": 33,
+  "move": "Barrage"
+ },
+ {
+  "roll": 34,
+  "move": "Barrier"
+ },
+ {
+  "roll": 35,
+  "move": "Baton Pass"
+ },
+ {
+  "roll": 36,
+  "move": "Beat Up"
+ },
+ {
+  "roll": 37,
+  "move": "Belly Drum"
+ },
+ {
+  "roll": 38,
+  "move": "Bide"
+ },
+ {
+  "roll": 39,
+  "move": "Bind"
+ },
+ {
+  "roll": 40,
+  "move": "Bite"
+ },
+ {
+  "roll": 41,
+  "move": "Blast Burn"
+ },
+ {
+  "roll": 42,
+  "move": "Blaze Kick"
+ },
+ {
+  "roll": 43,
+  "move": "Blizzard"
+ },
+ {
+  "roll": 44,
+  "move": "Block"
+ },
+ {
+  "roll": 45,
+  "move": "Blue Flare"
+ },
+ {
+  "roll": 46,
+  "move": "Body Slam"
+ },
+ {
+  "roll": 47,
+  "move": "Bolt Strike"
+ },
+ {
+  "roll": 48,
+  "move": "Bone Club"
+ },
+ {
+  "roll": 49,
+  "move": "Bone Rush"
+ },
+ {
+  "roll": 50,
+  "move": "Bonemerang"
+ },
+ {
+  "roll": 51,
+  "move": "Boomburst"
+ },
+ {
+  "roll": 52,
+  "move": "Bounce"
+ },
+ {
+  "roll": 53,
+  "move": "Brave Bird"
+ },
+ {
+  "roll": 54,
+  "move": "Brick Break"
+ },
+ {
+  "roll": 55,
+  "move": "Brine"
+ },
+ {
+  "roll": 56,
+  "move": "Brutal Swing"
+ },
+ {
+  "roll": 57,
+  "move": "Bubble"
+ },
+ {
+  "roll": 58,
+  "move": "Bubble Beam"
+ },
+ {
+  "roll": 59,
+  "move": "Bug Bite"
+ },
+ {
+  "roll": 60,
+  "move": "Bug Buzz"
+ },
+ {
+  "roll": 61,
+  "move": "Bulk Up"
+ },
+ {
+  "roll": 62,
+  "move": "Bulldoze"
+ },
+ {
+  "roll": 63,
+  "move": "Bullet Punch"
+ },
+ {
+  "roll": 64,
+  "move": "Bullet Seed"
+ },
+ {
+  "roll": 65,
+  "move": "Burn Up"
+ },
+ {
+  "roll": 66,
+  "move": "Calm Mind"
+ },
+ {
+  "roll": 67,
+  "move": "Camouflage"
+ },
+ {
+  "roll": 68,
+  "move": "Captivate"
+ },
+ {
+  "roll": 69,
+  "move": "Charge"
+ },
+ {
+  "roll": 70,
+  "move": "Charge Beam"
+ },
+ {
+  "roll": 71,
+  "move": "Charm"
+ },
+ {
+  "roll": 72,
+  "move": "Chip Away"
+ },
+ {
+  "roll": 73,
+  "move": "Circle Throw"
+ },
+ {
+  "roll": 74,
+  "move": "Clamp"
+ },
+ {
+  "roll": 75,
+  "move": "Clanging Scales"
+ },
+ {
+  "roll": 76,
+  "move": "Clear Smog"
+ },
+ {
+  "roll": 77,
+  "move": "Close Combat"
+ },
+ {
+  "roll": 78,
+  "move": "Coil"
+ },
+ {
+  "roll": 79,
+  "move": "Comet Punch"
+ },
+ {
+  "roll": 80,
+  "move": "Confide"
+ },
+ {
+  "roll": 81,
+  "move": "Confuse Ray"
+ },
+ {
+  "roll": 82,
+  "move": "Confusion"
+ },
+ {
+  "roll": 83,
+  "move": "Constrict"
+ },
+ {
+  "roll": 84,
+  "move": "Conversion"
+ },
+ {
+  "roll": 85,
+  "move": "Conversion 2"
+ },
+ {
+  "roll": 86,
+  "move": "Core Enforcer"
+ },
+ {
+  "roll": 87,
+  "move": "Cosmic Power"
+ },
+ {
+  "roll": 88,
+  "move": "Cotton Guard"
+ },
+ {
+  "roll": 89,
+  "move": "Cotton Spore"
+ },
+ {
+  "roll": 90,
+  "move": "Crabhammer"
+ },
+ {
+  "roll": 91,
+  "move": "Cross Chop"
+ },
+ {
+  "roll": 92,
+  "move": "Cross Poison"
+ },
+ {
+  "roll": 93,
+  "move": "Crunch"
+ },
+ {
+  "roll": 94,
+  "move": "Crush Claw"
+ },
+ {
+  "roll": 95,
+  "move": "Crush Grip"
+ },
+ {
+  "roll": 96,
+  "move": "Curse"
+ },
+ {
+  "roll": 97,
+  "move": "Cut"
+ },
+ {
+  "roll": 98,
+  "move": "Dark Pulse"
+ },
+ {
+  "roll": 99,
+  "move": "Dark Void"
+ },
+ {
+  "roll": 100,
+  "move": "Darkest Lariat"
+ },
+ {
+  "roll": 101,
+  "move": "Dazzling Gleam"
+ },
+ {
+  "roll": 102,
+  "move": "Defend Order"
+ },
+ {
+  "roll": 103,
+  "move": "Defense Curl"
+ },
+ {
+  "roll": 104,
+  "move": "Defog"
+ },
+ {
+  "roll": 105,
+  "move": "Dig"
+ },
+ {
+  "roll": 106,
+  "move": "Disable"
+ },
+ {
+  "roll": 107,
+  "move": "Disarming Voice"
+ },
+ {
+  "roll": 108,
+  "move": "Discharge"
+ },
+ {
+  "roll": 109,
+  "move": "Dive"
+ },
+ {
+  "roll": 110,
+  "move": "Dizzy Punch"
+ },
+ {
+  "roll": 111,
+  "move": "Doom Desire"
+ },
+ {
+  "roll": 112,
+  "move": "Double Hit"
+ },
+ {
+  "roll": 113,
+  "move": "Double Iron Bash"
+ },
+ {
+  "roll": 114,
+  "move": "Double Kick"
+ },
+ {
+  "roll": 115,
+  "move": "Double Slap"
+ },
+ {
+  "roll": 116,
+  "move": "Double Team"
+ },
+ {
+  "roll": 117,
+  "move": "Double-Edge"
+ },
+ {
+  "roll": 118,
+  "move": "Draco Meteor"
+ },
+ {
+  "roll": 119,
+  "move": "Dragon Breath"
+ },
+ {
+  "roll": 120,
+  "move": "Dragon Claw"
+ },
+ {
+  "roll": 121,
+  "move": "Dragon Dance"
+ },
+ {
+  "roll": 122,
+  "move": "Dragon Hammer"
+ },
+ {
+  "roll": 123,
+  "move": "Dragon Pulse"
+ },
+ {
+  "roll": 124,
+  "move": "Dragon Rage"
+ },
+ {
+  "roll": 125,
+  "move": "Dragon Rush"
+ },
+ {
+  "roll": 126,
+  "move": "Dragon Tail"
+ },
+ {
+  "roll": 127,
+  "move": "Drain Punch"
+ },
+ {
+  "roll": 128,
+  "move": "Draining Kiss"
+ },
+ {
+  "roll": 129,
+  "move": "Dream Eater"
+ },
+ {
+  "roll": 130,
+  "move": "Drill Peck"
+ },
+ {
+  "roll": 131,
+  "move": "Drill Run"
+ },
+ {
+  "roll": 132,
+  "move": "Dual Chop"
+ },
+ {
+  "roll": 133,
+  "move": "Dynamic Punch"
+ },
+ {
+  "roll": 134,
+  "move": "Earth Power"
+ },
+ {
+  "roll": 135,
+  "move": "Earthquake"
+ },
+ {
+  "roll": 136,
+  "move": "Echoed Voice"
+ },
+ {
+  "roll": 137,
+  "move": "Eerie Impulse"
+ },
+ {
+  "roll": 138,
+  "move": "Egg Bomb"
+ },
+ {
+  "roll": 139,
+  "move": "Electric Terrain"
+ },
+ {
+  "roll": 140,
+  "move": "Electrify"
+ },
+ {
+  "roll": 141,
+  "move": "Electro Ball"
+ },
+ {
+  "roll": 142,
+  "move": "Electroweb"
+ },
+ {
+  "roll": 143,
+  "move": "Embargo"
+ },
+ {
+  "roll": 144,
+  "move": "Ember"
+ },
+ {
+  "roll": 145,
+  "move": "Encore"
+ },
+ {
+  "roll": 146,
+  "move": "Endeavor"
+ },
+ {
+  "roll": 147,
+  "move": "Energy Ball"
+ },
+ {
+  "roll": 148,
+  "move": "Entrainment"
+ },
+ {
+  "roll": 149,
+  "move": "Eruption"
+ },
+ {
+  "roll": 150,
+  "move": "Explosion"
+ },
+ {
+  "roll": 151,
+  "move": "Extrasensory"
+ },
+ {
+  "roll": 152,
+  "move": "Extreme Speed"
+ },
+ {
+  "roll": 153,
+  "move": "Facade"
+ },
+ {
+  "roll": 154,
+  "move": "Fairy Lock"
+ },
+ {
+  "roll": 155,
+  "move": "Fairy Wind"
+ },
+ {
+  "roll": 156,
+  "move": "Fake Out"
+ },
+ {
+  "roll": 157,
+  "move": "Fake Tears"
+ },
+ {
+  "roll": 158,
+  "move": "False Swipe"
+ },
+ {
+  "roll": 159,
+  "move": "Feather Dance"
+ },
+ {
+  "roll": 160,
+  "move": "Feint Attack"
+ },
+ {
+  "roll": 161,
+  "move": "Fell Stinger"
+ },
+ {
+  "roll": 162,
+  "move": "Fiery Dance"
+ },
+ {
+  "roll": 163,
+  "move": "Final Gambit"
+ },
+ {
+  "roll": 164,
+  "move": "Fire Blast"
+ },
+ {
+  "roll": 165,
+  "move": "Fire Fang"
+ },
+ {
+  "roll": 166,
+  "move": "Fire Lash"
+ },
+ {
+  "roll": 167,
+  "move": "Fire Pledge"
+ },
+ {
+  "roll": 168,
+  "move": "Fire Punch"
+ },
+ {
+  "roll": 169,
+  "move": "Fire Spin"
+ },
+ {
+  "roll": 170,
+  "move": "First Impression"
+ },
+ {
+  "roll": 171,
+  "move": "Fissure"
+ },
+ {
+  "roll": 172,
+  "move": "Flail"
+ },
+ {
+  "roll": 173,
+  "move": "Flame Burst"
+ },
+ {
+  "roll": 174,
+  "move": "Flame Charge"
+ },
+ {
+  "roll": 175,
+  "move": "Flame Wheel"
+ },
+ {
+  "roll": 176,
+  "move": "Flamethrower"
+ },
+ {
+  "roll": 177,
+  "move": "Flare Blitz"
+ },
+ {
+  "roll": 178,
+  "move": "Flash"
+ },
+ {
+  "roll": 179,
+  "move": "Flash Cannon"
+ },
+ {
+  "roll": 180,
+  "move": "Flatter"
+ },
+ {
+  "roll": 181,
+  "move": "Fling"
+ },
+ {
+  "roll": 182,
+  "move": "Floral Healing"
+ },
+ {
+  "roll": 183,
+  "move": "Flower Shield"
+ },
+ {
+  "roll": 184,
+  "move": "Fly"
+ },
+ {
+  "roll": 185,
+  "move": "Flying Press"
+ },
+ {
+  "roll": 186,
+  "move": "Focus Blast"
+ },
+ {
+  "roll": 187,
+  "move": "Focus Energy"
+ },
+ {
+  "roll": 188,
+  "move": "Force Palm"
+ },
+ {
+  "roll": 189,
+  "move": "Foresight"
+ },
+ {
+  "roll": 190,
+  "move": "Forest's Curse"
+ },
+ {
+  "roll": 191,
+  "move": "Foul Play"
+ },
+ {
+  "roll": 192,
+  "move": "Freeze-Dry"
+ },
+ {
+  "roll": 193,
+  "move": "Frenzy Plant"
+ },
+ {
+  "roll": 194,
+  "move": "Frost Breath"
+ },
+ {
+  "roll": 195,
+  "move": "Frustration"
+ },
+ {
+  "roll": 196,
+  "move": "Fury Attack"
+ },
+ {
+  "roll": 197,
+  "move": "Fury Cutter"
+ },
+ {
+  "roll": 198,
+  "move": "Fury Swipes"
+ },
+ {
+  "roll": 199,
+  "move": "Fusion Bolt"
+ },
+ {
+  "roll": 200,
+  "move": "Fusion Flare"
+ },
+ {
+  "roll": 201,
+  "move": "Future Sight"
+ },
+ {
+  "roll": 202,
+  "move": "Gastro Acid"
+ },
+ {
+  "roll": 203,
+  "move": "Gear Grind"
+ },
+ {
+  "roll": 204,
+  "move": "Gear Up"
+ },
+ {
+  "roll": 205,
+  "move": "Geomancy"
+ },
+ {
+  "roll": 206,
+  "move": "Giga Drain"
+ },
+ {
+  "roll": 207,
+  "move": "Giga Impact"
+ },
+ {
+  "roll": 208,
+  "move": "Glaciate"
+ },
+ {
+  "roll": 209,
+  "move": "Glare"
+ },
+ {
+  "roll": 210,
+  "move": "Grass Knot"
+ },
+ {
+  "roll": 211,
+  "move": "Grass Pledge"
+ },
+ {
+  "roll": 212,
+  "move": "Grass Whistle"
+ },
+ {
+  "roll": 213,
+  "move": "Grassy Terrain"
+ },
+ {
+  "roll": 214,
+  "move": "Gravity"
+ },
+ {
+  "roll": 215,
+  "move": "Growl"
+ },
+ {
+  "roll": 216,
+  "move": "Growth"
+ },
+ {
+  "roll": 217,
+  "move": "Grudge"
+ },
+ {
+  "roll": 218,
+  "move": "Guard Split"
+ },
+ {
+  "roll": 219,
+  "move": "Guard Swap"
+ },
+ {
+  "roll": 220,
+  "move": "Guillotine"
+ },
+ {
+  "roll": 221,
+  "move": "Gunk Shot"
+ },
+ {
+  "roll": 222,
+  "move": "Gust"
+ },
+ {
+  "roll": 223,
+  "move": "Gyro Ball"
+ },
+ {
+  "roll": 224,
+  "move": "Hail"
+ },
+ {
+  "roll": 225,
+  "move": "Hammer Arm"
+ },
+ {
+  "roll": 226,
+  "move": "Happy Hour"
+ },
+ {
+  "roll": 227,
+  "move": "Harden"
+ },
+ {
+  "roll": 228,
+  "move": "Haze"
+ },
+ {
+  "roll": 229,
+  "move": "Head Charge"
+ },
+ {
+  "roll": 230,
+  "move": "Head Smash"
+ },
+ {
+  "roll": 231,
+  "move": "Headbutt"
+ },
+ {
+  "roll": 232,
+  "move": "Heal Bell"
+ },
+ {
+  "roll": 233,
+  "move": "Heal Block"
+ },
+ {
+  "roll": 234,
+  "move": "Heal Order"
+ },
+ {
+  "roll": 235,
+  "move": "Heal Pulse"
+ },
+ {
+  "roll": 236,
+  "move": "Healing Wish"
+ },
+ {
+  "roll": 237,
+  "move": "Heart Stamp"
+ },
+ {
+  "roll": 238,
+  "move": "Heart Swap"
+ },
+ {
+  "roll": 239,
+  "move": "Heat Crash"
+ },
+ {
+  "roll": 240,
+  "move": "Heat Wave"
+ },
+ {
+  "roll": 241,
+  "move": "Heavy Slam"
+ },
+ {
+  "roll": 242,
+  "move": "Hex"
+ },
+ {
+  "roll": 243,
+  "move": "Hidden Power"
+ },
+ {
+  "roll": 244,
+  "move": "High Horsepower"
+ },
+ {
+  "roll": 245,
+  "move": "High Jump Kick"
+ },
+ {
+  "roll": 246,
+  "move": "Hold Back"
+ },
+ {
+  "roll": 247,
+  "move": "Hone Claws"
+ },
+ {
+  "roll": 248,
+  "move": "Howl"
+ },
+ {
+  "roll": 249,
+  "move": "Horn Attack"
+ },
+ {
+  "roll": 250,
+  "move": "Horn Drill"
+ },
+ {
+  "roll": 251,
+  "move": "Horn Leech"
+ },
+ {
+  "roll": 252,
+  "move": "Hurricane"
+ },
+ {
+  "roll": 253,
+  "move": "Hydro Cannon"
+ },
+ {
+  "roll": 254,
+  "move": "Hydro Pump"
+ },
+ {
+  "roll": 255,
+  "move": "Hyper Beam"
+ },
+ {
+  "roll": 256,
+  "move": "Hyper Fang"
+ },
+ {
+  "roll": 257,
+  "move": "Hyper Voice"
+ },
+ {
+  "roll": 258,
+  "move": "Hypnosis"
+ },
+ {
+  "roll": 259,
+  "move": "Ice Ball"
+ },
+ {
+  "roll": 260,
+  "move": "Ice Beam"
+ },
+ {
+  "roll": 261,
+  "move": "Ice Fang"
+ },
+ {
+  "roll": 262,
+  "move": "Ice Hammer"
+ },
+ {
+  "roll": 263,
+  "move": "Ice Punch"
+ },
+ {
+  "roll": 264,
+  "move": "Ice Shard"
+ },
+ {
+  "roll": 265,
+  "move": "Icicle Crash"
+ },
+ {
+  "roll": 266,
+  "move": "Icicle Spear"
+ },
+ {
+  "roll": 267,
+  "move": "Icy Wind"
+ },
+ {
+  "roll": 268,
+  "move": "Imprison"
+ },
+ {
+  "roll": 269,
+  "move": "Incinerate"
+ },
+ {
+  "roll": 270,
+  "move": "Inferno"
+ },
+ {
+  "roll": 271,
+  "move": "Infestation"
+ },
+ {
+  "roll": 272,
+  "move": "Ingrain"
+ },
+ {
+  "roll": 273,
+  "move": "Ion Deluge"
+ },
+ {
+  "roll": 274,
+  "move": "Iron Defense"
+ },
+ {
+  "roll": 275,
+  "move": "Iron Head"
+ },
+ {
+  "roll": 276,
+  "move": "Iron Tail"
+ },
+ {
+  "roll": 277,
+  "move": "Judgement"
+ },
+ {
+  "roll": 278,
+  "move": "Jump Kick"
+ },
+ {
+  "roll": 279,
+  "move": "Karate Chop"
+ },
+ {
+  "roll": 280,
+  "move": "Kinesis"
+ },
+ {
+  "roll": 281,
+  "move": "Knock Off"
+ },
+ {
+  "roll": 282,
+  "move": "Land's Wrath"
+ },
+ {
+  "roll": 283,
+  "move": "Laser Focus"
+ },
+ {
+  "roll": 284,
+  "move": "Last Resort"
+ },
+ {
+  "roll": 285,
+  "move": "Lava Plume"
+ },
+ {
+  "roll": 286,
+  "move": "Leaf Blade"
+ },
+ {
+  "roll": 287,
+  "move": "Leaf Storm"
+ },
+ {
+  "roll": 288,
+  "move": "Leaf Tornado"
+ },
+ {
+  "roll": 289,
+  "move": "Leafage"
+ },
+ {
+  "roll": 290,
+  "move": "Leech Life"
+ },
+ {
+  "roll": 291,
+  "move": "Leech Seed"
+ },
+ {
+  "roll": 292,
+  "move": "Leer"
+ },
+ {
+  "roll": 293,
+  "move": "Lick"
+ },
+ {
+  "roll": 294,
+  "move": "Light Screen"
+ },
+ {
+  "roll": 295,
+  "move": "Liquidation"
+ },
+ {
+  "roll": 296,
+  "move": "Lock-On"
+ },
+ {
+  "roll": 297,
+  "move": "Lovely Kiss"
+ },
+ {
+  "roll": 298,
+  "move": "Low Kick"
+ },
+ {
+  "roll": 299,
+  "move": "Low Sweep"
+ },
+ {
+  "roll": 300,
+  "move": "Lucky Chant"
+ },
+ {
+  "roll": 301,
+  "move": "Lunar Dance"
+ },
+ {
+  "roll": 302,
+  "move": "Lunge"
+ },
+ {
+  "roll": 303,
+  "move": "Luster Purge"
+ },
+ {
+  "roll": 304,
+  "move": "Mach Punch"
+ },
+ {
+  "roll": 305,
+  "move": "Magic Coat"
+ },
+ {
+  "roll": 306,
+  "move": "Magic Room"
+ },
+ {
+  "roll": 307,
+  "move": "Magical Leaf"
+ },
+ {
+  "roll": 308,
+  "move": "Magma Storm"
+ },
+ {
+  "roll": 309,
+  "move": "Magnet Bomb"
+ },
+ {
+  "roll": 310,
+  "move": "Magnet Rise"
+ },
+ {
+  "roll": 311,
+  "move": "Magnetic Flux"
+ },
+ {
+  "roll": 312,
+  "move": "Magnitude"
+ },
+ {
+  "roll": 313,
+  "move": "Mean Look"
+ },
+ {
+  "roll": 314,
+  "move": "Meditate"
+ },
+ {
+  "roll": 315,
+  "move": "Mega Drain"
+ },
+ {
+  "roll": 316,
+  "move": "Mega Kick"
+ },
+ {
+  "roll": 317,
+  "move": "Mega Punch"
+ },
+ {
+  "roll": 318,
+  "move": "Megahorn"
+ },
+ {
+  "roll": 319,
+  "move": "Memento"
+ },
+ {
+  "roll": 320,
+  "move": "Metal Burst"
+ },
+ {
+  "roll": 321,
+  "move": "Metal Claw"
+ },
+ {
+  "roll": 322,
+  "move": "Metal Sound"
+ },
+ {
+  "roll": 323,
+  "move": "Meteor Mash"
+ },
+ {
+  "roll": 324,
+  "move": "Milk Drink"
+ },
+ {
+  "roll": 325,
+  "move": "Minimize"
+ },
+ {
+  "roll": 326,
+  "move": "Miracle Eye"
+ },
+ {
+  "roll": 327,
+  "move": "Mist"
+ },
+ {
+  "roll": 328,
+  "move": "Mist Ball"
+ },
+ {
+  "roll": 329,
+  "move": "Misty Terrain"
+ },
+ {
+  "roll": 330,
+  "move": "Moonblast"
+ },
+ {
+  "roll": 331,
+  "move": "Moongeist Beam"
+ },
+ {
+  "roll": 332,
+  "move": "Moonlight"
+ },
+ {
+  "roll": 333,
+  "move": "Morning Sun"
+ },
+ {
+  "roll": 334,
+  "move": "Mud Bomb"
+ },
+ {
+  "roll": 335,
+  "move": "Mud Shot"
+ },
+ {
+  "roll": 336,
+  "move": "Mud Sport"
+ },
+ {
+  "roll": 337,
+  "move": "Mud-Slap"
+ },
+ {
+  "roll": 338,
+  "move": "Muddy Water"
+ },
+ {
+  "roll": 339,
+  "move": "Multi-Attack"
+ },
+ {
+  "roll": 340,
+  "move": "Mystical Fire"
+ },
+ {
+  "roll": 341,
+  "move": "Nasty Plot"
+ },
+ {
+  "roll": 342,
+  "move": "Natural Gift"
+ },
+ {
+  "roll": 343,
+  "move": "Needle Arm"
+ },
+ {
+  "roll": 344,
+  "move": "Night Daze"
+ },
+ {
+  "roll": 345,
+  "move": "Night Shade"
+ },
+ {
+  "roll": 346,
+  "move": "Night Slash"
+ },
+ {
+  "roll": 347,
+  "move": "Nightmare"
+ },
+ {
+  "roll": 348,
+  "move": "Noble Roar"
+ },
+ {
+  "roll": 349,
+  "move": "Nuzzle"
+ },
+ {
+  "roll": 350,
+  "move": "Oblivion Wing"
+ },
+ {
+  "roll": 351,
+  "move": "Octazooka"
+ },
+ {
+  "roll": 352,
+  "move": "Odor Sleuth"
+ },
+ {
+  "roll": 353,
+  "move": "Ominous Wind"
+ },
+ {
+  "roll": 354,
+  "move": "Outrage"
+ },
+ {
+  "roll": 355,
+  "move": "Overheat"
+ },
+ {
+  "roll": 356,
+  "move": "Pain Split"
+ },
+ {
+  "roll": 357,
+  "move": "Parabolic Charge"
+ },
+ {
+  "roll": 358,
+  "move": "Parting Shot"
+ },
+ {
+  "roll": 359,
+  "move": "Pay Day"
+ },
+ {
+  "roll": 360,
+  "move": "Payback"
+ },
+ {
+  "roll": 361,
+  "move": "Peck"
+ },
+ {
+  "roll": 362,
+  "move": "Perish Song"
+ },
+ {
+  "roll": 363,
+  "move": "Petal Blizzard"
+ },
+ {
+  "roll": 364,
+  "move": "Petal Dance"
+ },
+ {
+  "roll": 365,
+  "move": "Phantom Force"
+ },
+ {
+  "roll": 366,
+  "move": "Pin Missile"
+ },
+ {
+  "roll": 367,
+  "move": "Play Nice"
+ },
+ {
+  "roll": 368,
+  "move": "Play Rough"
+ },
+ {
+  "roll": 369,
+  "move": "Pluck"
+ },
+ {
+  "roll": 370,
+  "move": "Poison Fang"
+ },
+ {
+  "roll": 371,
+  "move": "Poison Gas"
+ },
+ {
+  "roll": 372,
+  "move": "Poison Jab"
+ },
+ {
+  "roll": 373,
+  "move": "Poison Powder"
+ },
+ {
+  "roll": 374,
+  "move": "Poison Sting"
+ },
+ {
+  "roll": 375,
+  "move": "Poison Tail"
+ },
+ {
+  "roll": 376,
+  "move": "Pollen Puff"
+ },
+ {
+  "roll": 377,
+  "move": "Pound"
+ },
+ {
+  "roll": 378,
+  "move": "Powder"
+ },
+ {
+  "roll": 379,
+  "move": "Powder Snow"
+ },
+ {
+  "roll": 380,
+  "move": "Power Gem"
+ },
+ {
+  "roll": 381,
+  "move": "Power Split"
+ },
+ {
+  "roll": 382,
+  "move": "Power Swap"
+ },
+ {
+  "roll": 383,
+  "move": "Power Trick"
+ },
+ {
+  "roll": 384,
+  "move": "Power Trip"
+ },
+ {
+  "roll": 385,
+  "move": "Power Whip"
+ },
+ {
+  "roll": 386,
+  "move": "Power-Up Punch"
+ },
+ {
+  "roll": 387,
+  "move": "Present"
+ },
+ {
+  "roll": 388,
+  "move": "Prismatic Laser"
+ },
+ {
+  "roll": 389,
+  "move": "Psybeam"
+ },
+ {
+  "roll": 390,
+  "move": "Psych Up"
+ },
+ {
+  "roll": 391,
+  "move": "Psychic"
+ },
+ {
+  "roll": 392,
+  "move": "Psychic Fangs"
+ },
+ {
+  "roll": 393,
+  "move": "Psychic Terrain"
+ },
+ {
+  "roll": 394,
+  "move": "Psycho Boost"
+ },
+ {
+  "roll": 395,
+  "move": "Psycho Cut"
+ },
+ {
+  "roll": 396,
+  "move": "Psycho Shift"
+ },
+ {
+  "roll": 397,
+  "move": "Psyshock"
+ },
+ {
+  "roll": 398,
+  "move": "Psystrike"
+ },
+ {
+  "roll": 399,
+  "move": "Psywave"
+ },
+ {
+  "roll": 400,
+  "move": "Punishment"
+ },
+ {
+  "roll": 401,
+  "move": "Purify"
+ },
+ {
+  "roll": 402,
+  "move": "Pursuit"
+ },
+ {
+  "roll": 403,
+  "move": "Quick Attack"
+ },
+ {
+  "roll": 404,
+  "move": "Quiver Dance"
+ },
+ {
+  "roll": 405,
+  "move": "Razor Leaf"
+ },
+ {
+  "roll": 406,
+  "move": "Razor Shell"
+ },
+ {
+  "roll": 407,
+  "move": "Razor Wind"
+ },
+ {
+  "roll": 408,
+  "move": "Recover"
+ },
+ {
+  "roll": 409,
+  "move": "Recycle"
+ },
+ {
+  "roll": 410,
+  "move": "Reflect"
+ },
+ {
+  "roll": 411,
+  "move": "Reflect Type"
+ },
+ {
+  "roll": 412,
+  "move": "Refresh"
+ },
+ {
+  "roll": 413,
+  "move": "Rest"
+ },
+ {
+  "roll": 414,
+  "move": "Retaliate"
+ },
+ {
+  "roll": 415,
+  "move": "Return"
+ },
+ {
+  "roll": 416,
+  "move": "Revelation Dance"
+ },
+ {
+  "roll": 417,
+  "move": "Revenge"
+ },
+ {
+  "roll": 418,
+  "move": "Reversal"
+ },
+ {
+  "roll": 419,
+  "move": "Roar"
+ },
+ {
+  "roll": 420,
+  "move": "Roar of Time"
+ },
+ {
+  "roll": 421,
+  "move": "Rock Blast"
+ },
+ {
+  "roll": 422,
+  "move": "Rock Climb"
+ },
+ {
+  "roll": 423,
+  "move": "Rock Polish"
+ },
+ {
+  "roll": 424,
+  "move": "Rock Slide"
+ },
+ {
+  "roll": 425,
+  "move": "Rock Smash"
+ },
+ {
+  "roll": 426,
+  "move": "Rock Throw"
+ },
+ {
+  "roll": 427,
+  "move": "Rock Tomb"
+ },
+ {
+  "roll": 428,
+  "move": "Rock Wrecker"
+ },
+ {
+  "roll": 429,
+  "move": "Role Play"
+ },
+ {
+  "roll": 430,
+  "move": "Rolling Kick"
+ },
+ {
+  "roll": 431,
+  "move": "Rollout"
+ },
+ {
+  "roll": 432,
+  "move": "Roost"
+ },
+ {
+  "roll": 433,
+  "move": "Rototiller"
+ },
+ {
+  "roll": 434,
+  "move": "Round"
+ },
+ {
+  "roll": 435,
+  "move": "Sacred Fire"
+ },
+ {
+  "roll": 436,
+  "move": "Sacred Sword"
+ },
+ {
+  "roll": 437,
+  "move": "Safeguard"
+ },
+ {
+  "roll": 438,
+  "move": "Sand Attack"
+ },
+ {
+  "roll": 439,
+  "move": "Sand Tomb"
+ },
+ {
+  "roll": 440,
+  "move": "Sandstorm"
+ },
+ {
+  "roll": 441,
+  "move": "Scald"
+ },
+ {
+  "roll": 442,
+  "move": "Scary Face"
+ },
+ {
+  "roll": 443,
+  "move": "Scratch"
+ },
+ {
+  "roll": 444,
+  "move": "Screech"
+ },
+ {
+  "roll": 445,
+  "move": "Searing Shot"
+ },
+ {
+  "roll": 446,
+  "move": "Secret Power"
+ },
+ {
+  "roll": 447,
+  "move": "Seed Bomb"
+ },
+ {
+  "roll": 448,
+  "move": "Seed Flare"
+ },
+ {
+  "roll": 449,
+  "move": "Seismic Toss"
+ },
+ {
+  "roll": 450,
+  "move": "Self-Destruct"
+ },
+ {
+  "roll": 451,
+  "move": "Shadow Ball"
+ },
+ {
+  "roll": 452,
+  "move": "Shadow Bone"
+ },
+ {
+  "roll": 453,
+  "move": "Shadow Claw"
+ },
+ {
+  "roll": 454,
+  "move": "Shadow Force"
+ },
+ {
+  "roll": 455,
+  "move": "Shadow Punch"
+ },
+ {
+  "roll": 456,
+  "move": "Shadow Sneak"
+ },
+ {
+  "roll": 457,
+  "move": "Sharpen"
+ },
+ {
+  "roll": 458,
+  "move": "Sheer Cold"
+ },
+ {
+  "roll": 459,
+  "move": "Shell Smash"
+ },
+ {
+  "roll": 460,
+  "move": "Shift Gear"
+ },
+ {
+  "roll": 461,
+  "move": "Shock Wave"
+ },
+ {
+  "roll": 462,
+  "move": "Shore Up"
+ },
+ {
+  "roll": 463,
+  "move": "Signal Beam"
+ },
+ {
+  "roll": 464,
+  "move": "Silver Wind"
+ },
+ {
+  "roll": 465,
+  "move": "Simple Beam"
+ },
+ {
+  "roll": 466,
+  "move": "Sing"
+ },
+ {
+  "roll": 467,
+  "move": "Skill Swap"
+ },
+ {
+  "roll": 468,
+  "move": "Skull Bash"
+ },
+ {
+  "roll": 469,
+  "move": "Sky Attack"
+ },
+ {
+  "roll": 470,
+  "move": "Sky Drop"
+ },
+ {
+  "roll": 471,
+  "move": "Sky Uppercut"
+ },
+ {
+  "roll": 472,
+  "move": "Slack Off"
+ },
+ {
+  "roll": 473,
+  "move": "Slam"
+ },
+ {
+  "roll": 474,
+  "move": "Slash"
+ },
+ {
+  "roll": 475,
+  "move": "Sleep Powder"
+ },
+ {
+  "roll": 476,
+  "move": "Sludge"
+ },
+ {
+  "roll": 477,
+  "move": "Sludge Bomb"
+ },
+ {
+  "roll": 478,
+  "move": "Sludge Wave"
+ },
+ {
+  "roll": 479,
+  "move": "Smack Down"
+ },
+ {
+  "roll": 480,
+  "move": "Smart Strike"
+ },
+ {
+  "roll": 481,
+  "move": "Smelling Salts"
+ },
+ {
+  "roll": 482,
+  "move": "Smog"
+ },
+ {
+  "roll": 483,
+  "move": "Smokescreen"
+ },
+ {
+  "roll": 484,
+  "move": "Soak"
+ },
+ {
+  "roll": 485,
+  "move": "Soft-Boiled"
+ },
+ {
+  "roll": 486,
+  "move": "Solar Beam"
+ },
+ {
+  "roll": 487,
+  "move": "Solar Blade"
+ },
+ {
+  "roll": 488,
+  "move": "Sonic Boom"
+ },
+ {
+  "roll": 489,
+  "move": "Spacial Rend"
+ },
+ {
+  "roll": 490,
+  "move": "Spark"
+ },
+ {
+  "roll": 491,
+  "move": "Sparkling Aria"
+ },
+ {
+  "roll": 492,
+  "move": "Speed Swap"
+ },
+ {
+  "roll": 493,
+  "move": "Spider Web"
+ },
+ {
+  "roll": 494,
+  "move": "Spike Cannon"
+ },
+ {
+  "roll": 495,
+  "move": "Spikes"
+ },
+ {
+  "roll": 496,
+  "move": "Spirit Shackle"
+ },
+ {
+  "roll": 497,
+  "move": "Spit Up"
+ },
+ {
+  "roll": 498,
+  "move": "Spite"
+ },
+ {
+  "roll": 499,
+  "move": "Splash"
+ },
+ {
+  "roll": 500,
+  "move": "Spore"
+ },
+ {
+  "roll": 501,
+  "move": "Stealth Rock"
+ },
+ {
+  "roll": 502,
+  "move": "Steamroller"
+ },
+ {
+  "roll": 503,
+  "move": "Steel Wing"
+ },
+ {
+  "roll": 504,
+  "move": "Sticky Web"
+ },
+ {
+  "roll": 505,
+  "move": "Stockpile"
+ },
+ {
+  "roll": 506,
+  "move": "Stomp"
+ },
+ {
+  "roll": 507,
+  "move": "Stomping Tantrum"
+ },
+ {
+  "roll": 508,
+  "move": "Stone Edge"
+ },
+ {
+  "roll": 509,
+  "move": "Stored Power"
+ },
+ {
+  "roll": 510,
+  "move": "Storm Throw"
+ },
+ {
+  "roll": 511,
+  "move": "Strength"
+ },
+ {
+  "roll": 512,
+  "move": "Strength Sap"
+ },
+ {
+  "roll": 513,
+  "move": "String Shot"
+ },
+ {
+  "roll": 514,
+  "move": "Stun Spore"
+ },
+ {
+  "roll": 515,
+  "move": "Submission"
+ },
+ {
+  "roll": 516,
+  "move": "Substitute"
+ },
+ {
+  "roll": 517,
+  "move": "Sucker Punch"
+ },
+ {
+  "roll": 518,
+  "move": "Sunny Day"
+ },
+ {
+  "roll": 519,
+  "move": "Sunsteel Strike"
+ },
+ {
+  "roll": 520,
+  "move": "Super Fang"
+ },
+ {
+  "roll": 521,
+  "move": "Superpower"
+ },
+ {
+  "roll": 522,
+  "move": "Supersonic"
+ },
+ {
+  "roll": 523,
+  "move": "Surf"
+ },
+ {
+  "roll": 524,
+  "move": "Swagger"
+ },
+ {
+  "roll": 525,
+  "move": "Swallow"
+ },
+ {
+  "roll": 526,
+  "move": "Sweet Kiss"
+ },
+ {
+  "roll": 527,
+  "move": "Sweet Scent"
+ },
+ {
+  "roll": 528,
+  "move": "Swift"
+ },
+ {
+  "roll": 529,
+  "move": "Swords Dance"
+ },
+ {
+  "roll": 530,
+  "move": "Synchronoise"
+ },
+ {
+  "roll": 531,
+  "move": "Synthesis"
+ },
+ {
+  "roll": 532,
+  "move": "Tackle"
+ },
+ {
+  "roll": 533,
+  "move": "Tail Glow"
+ },
+ {
+  "roll": 534,
+  "move": "Tail Slap"
+ },
+ {
+  "roll": 535,
+  "move": "Tail Whip"
+ },
+ {
+  "roll": 536,
+  "move": "Tailwind"
+ },
+ {
+  "roll": 537,
+  "move": "Take Down"
+ },
+ {
+  "roll": 538,
+  "move": "Taunt"
+ },
+ {
+  "roll": 539,
+  "move": "Tearful Look"
+ },
+ {
+  "roll": 540,
+  "move": "Teeter Dance"
+ },
+ {
+  "roll": 541,
+  "move": "Telekinesis"
+ },
+ {
+  "roll": 542,
+  "move": "Teleport"
+ },
+ {
+  "roll": 543,
+  "move": "Thousand Arrows"
+ },
+ {
+  "roll": 544,
+  "move": "Thousand Waves"
+ },
+ {
+  "roll": 545,
+  "move": "Thrash"
+ },
+ {
+  "roll": 546,
+  "move": "Throat Chop"
+ },
+ {
+  "roll": 547,
+  "move": "Thunder"
+ },
+ {
+  "roll": 548,
+  "move": "Thunder Fang"
+ },
+ {
+  "roll": 549,
+  "move": "Thunder Punch"
+ },
+ {
+  "roll": 550,
+  "move": "Thunder Shock"
+ },
+ {
+  "roll": 551,
+  "move": "Thunder Wave"
+ },
+ {
+  "roll": 552,
+  "move": "Thunderbolt"
+ },
+ {
+  "roll": 553,
+  "move": "Tickle"
+ },
+ {
+  "roll": 554,
+  "move": "Topsy-Turvy"
+ },
+ {
+  "roll": 555,
+  "move": "Torment"
+ },
+ {
+  "roll": 556,
+  "move": "Toxic"
+ },
+ {
+  "roll": 557,
+  "move": "Toxic Spikes"
+ },
+ {
+  "roll": 558,
+  "move": "Toxic Thread"
+ },
+ {
+  "roll": 559,
+  "move": "Tri Attack"
+ },
+ {
+  "roll": 560,
+  "move": "Trick Room"
+ },
+ {
+  "roll": 561,
+  "move": "Trick-or-Treat"
+ },
+ {
+  "roll": 562,
+  "move": "Triple Kick"
+ },
+ {
+  "roll": 563,
+  "move": "Trop Kick"
+ },
+ {
+  "roll": 564,
+  "move": "Trump Card"
+ },
+ {
+  "roll": 565,
+  "move": "Twineedle"
+ },
+ {
+  "roll": 566,
+  "move": "Twister"
+ },
+ {
+  "roll": 567,
+  "move": "U-turn"
+ },
+ {
+  "roll": 568,
+  "move": "Uproar"
+ },
+ {
+  "roll": 569,
+  "move": "Vacuum Wave"
+ },
+ {
+  "roll": 570,
+  "move": "Venom Drench"
+ },
+ {
+  "roll": 571,
+  "move": "Venoshock"
+ },
+ {
+  "roll": 572,
+  "move": "Vise Grip"
+ },
+ {
+  "roll": 573,
+  "move": "Vine Whip"
+ },
+ {
+  "roll": 574,
+  "move": "Vital Throw"
+ },
+ {
+  "roll": 575,
+  "move": "Volt Switch"
+ },
+ {
+  "roll": 576,
+  "move": "Volt Tackle"
+ },
+ {
+  "roll": 577,
+  "move": "Wake-Up Slap"
+ },
+ {
+  "roll": 578,
+  "move": "Water Gun"
+ },
+ {
+  "roll": 579,
+  "move": "Water Pledge"
+ },
+ {
+  "roll": 580,
+  "move": "Water Pulse"
+ },
+ {
+  "roll": 581,
+  "move": "Water Shuriken"
+ },
+ {
+  "roll": 582,
+  "move": "Water Sport"
+ },
+ {
+  "roll": 583,
+  "move": "Water Spout"
+ },
+ {
+  "roll": 584,
+  "move": "Waterfall"
+ },
+ {
+  "roll": 585,
+  "move": "Weather Ball"
+ },
+ {
+  "roll": 586,
+  "move": "Whirlpool"
+ },
+ {
+  "roll": 587,
+  "move": "Whirlwind"
+ },
+ {
+  "roll": 588,
+  "move": "Wild Charge"
+ },
+ {
+  "roll": 589,
+  "move": "Will-O-Wisp"
+ },
+ {
+  "roll": 590,
+  "move": "Wing Attack"
+ },
+ {
+  "roll": 591,
+  "move": "Wish"
+ },
+ {
+  "roll": 592,
+  "move": "Withdraw"
+ },
+ {
+  "roll": 593,
+  "move": "Wonder Room"
+ },
+ {
+  "roll": 594,
+  "move": "Wood Hammer"
+ },
+ {
+  "roll": 595,
+  "move": "Work Up"
+ },
+ {
+  "roll": 596,
+  "move": "Worry Seed"
+ },
+ {
+  "roll": 597,
+  "move": "Wrap"
+ },
+ {
+  "roll": 598,
+  "move": "Wring Out"
+ },
+ {
+  "roll": 599,
+  "move": "X-Scissor"
+ },
+ {
+  "roll": 600,
+  "move": "Yawn"
+ },
+ {
+  "roll": 601,
+  "move": "Zap Cannon"
+ },
+ {
+  "roll": 602,
+  "move": "Zen Headbutt"
+ },
+ {
+  "roll": 603,
+  "move": "Zing Zap"
+ }
+]

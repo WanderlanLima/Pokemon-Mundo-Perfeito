@@ -1,0 +1,35 @@
+<header class="pmp-header pmp-pokemon-header">
+  <div class="pmp-portrait {{#if system.details.shiny}}shiny{{/if}}">
+    <img src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img">
+    {{#if system.details.shiny}}<i class="fa-solid fa-star pmp-shiny-star" data-tooltip="PMP.Pokemon.shiny"></i>{{/if}}
+  </div>
+  <div class="pmp-header-main">
+    <div class="pmp-header-row">
+      <input class="pmp-name" type="text" name="name" value="{{actor.name}}" {{disabled (not editable)}}>
+      <div class="pmp-types">
+        {{#each types}}<span class="pmp-type-chip" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}
+        {{#if system.battle.terastal}}{{#if tera}}<span class="pmp-type-chip tera" style="--type-color: {{tera.color}}" data-tooltip="PMP.Pokemon.teraType"><i class="fa-solid fa-gem"></i> {{tera.label}}</span>{{/if}}{{/if}}
+      </div>
+    </div>
+    <div class="pmp-header-stats">
+      <label class="pmp-stat">
+        <span>{{localize "PMP.Pokemon.level"}}</span>
+        <input type="number" name="system.details.level" value="{{source.details.level}}" min="1" max="20" {{disabled (not editable)}}>
+      </label>
+      <label class="pmp-stat pmp-xp">
+        <span>{{localize "PMP.Pokemon.xp"}}{{#if system.details.nextXP}} / {{system.details.nextXP}}{{/if}}</span>
+        <input type="number" name="system.details.xp" value="{{source.details.xp}}" min="0" {{disabled (not editable)}}>
+        <div class="pmp-bar thin"><div class="pmp-bar-fill xp" style="width: {{xpPct}}%"></div></div>
+      </label>
+      <div class="pmp-stat derived"><span>{{localize "PMP.Trainer.proficiency"}}</span><strong>{{pmpSigned system.attributes.prof}}</strong></div>
+      <div class="pmp-stat derived"><span>{{localize "PMP.Pokemon.sr"}}</span><strong>{{system.attributes.sr}}</strong></div>
+      <div class="pmp-stat derived"><span>{{localize "PMP.Pokemon.loyalty"}}</span><strong class="loyalty-{{loyaltyKey}}">{{pmpSigned system.details.loyalty}}</strong></div>
+    </div>
+    <div class="pmp-header-origins">
+      <div><span>{{localize "PMP.Pokemon.species"}}:</span> {{#if system.species.name}}<a data-action="openSpecies">#{{system.species.number}} {{system.species.name}}</a>{{else}}<em>{{localize "PMP.Pokemon.dropSpecies"}}</em>{{/if}}</div>
+      <div><span>{{localize "PMP.Pokemon.nature"}}:</span> {{#if system.details.nature}}{{lookup natureOptions system.details.nature}}{{else}}—{{/if}}</div>
+      <div><span>{{localize "PMP.Pokemon.trainer"}}:</span> {{#if trainerName}}{{trainerName}}{{else}}—{{/if}}</div>
+      {{#if canLevelUp}}<div class="wide pmp-levelup"><button type="button" data-action="levelUp"><i class="fa-solid fa-arrow-up"></i> {{localize "PMP.Pokemon.canLevelUp" level=nextLevel}}</button></div>{{/if}}
+    </div>
+  </div>
+</header>

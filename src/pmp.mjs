@@ -1,0 +1,139 @@
+/**
+ * Pokémon Mundo Perfeito — sistema para Foundry VTT v13+ (preparado para v14).
+ */
+import { PMP, SYSTEM_ID } from "./config.mjs";
+import { registerSettings } from "./settings.mjs";
+import { registerSheet, unregisterSheet, loadTemplates } from "./helpers/compat.mjs";
+import { signed } from "./rules/core.mjs";
+import TrainerData from "./data/actor/trainer.mjs";
+import PokemonData from "./data/actor/pokemon.mjs";
+import { pokemonItemModels } from "./data/item/pokemon-items.mjs";
+import { itemDataModels } from "./data/item/types.mjs";
+import PMPActor from "./documents/actor.mjs";
+import PMPItem from "./documents/item.mjs";
+import TrainerSheet from "./applications/sheets/trainer-sheet.mjs";
+import PokemonSheet from "./applications/sheets/pokemon-sheet.mjs";
+import { onRenderChatMessage } from "./documents/move-workflow.mjs";
+import * as moveWorkflow from "./documents/move-workflow.mjs";
+import { registerCombatHooks } from "./helpers/combat.mjs";
+import * as wizards from "./applications/wizards.mjs";
+import * as gmTools from "./applications/gm-tools.mjs";
+import * as battleForms from "./helpers/battle-forms.mjs";
+import PMPItemSheet from "./applications/sheets/item-sheet.mjs";
+import * as rules from "./rules/index.mjs";
+
+Hooks.once("init", () => {
+  console.log(`${SYSTEM_ID} | Inicializando Pokémon Mundo Perfeito`);
+
+  CONFIG.PMP = PMP;
+  globalThis.pmp = game.pmp = { config: PMP, rules, documents: { PMPActor, PMPItem }, moves: moveWorkflow, wizards, tools: gmTools, forms: battleForms, levelUp: wizards.levelUp };
+
+  // Documentos
+  CONFIG.Actor.documentClass = PMPActor;
+  CONFIG.Item.documentClass = PMPItem;
+
+  // Modelos de dados
+  Object.assign(CONFIG.Actor.dataModels, { trainer: TrainerData, npc: TrainerData, pokemon: PokemonData });
+  Object.assign(CONFIG.Item.dataModels, itemDataModels, pokemonItemModels);
+
+  // Iniciativa: d20 + DES (+ bônus); desempate pelo valor de DES.
+  CONFIG.Combat.initiative = { formula: "1d20 + @attributes.init.value", decimals: 2 };
+
+  // Ícones de tipo de documento na barra lateral
+  CONFIG.Actor.typeIcons = { trainer: "fa-solid fa-user", npc: "fa-solid fa-user-tie", pokemon: "fa-solid fa-paw" };
+  CONFIG.Item.typeIcons = { move: "fa-solid fa-burst", pokemonAbility: "fa-solid fa-star", species: "fa-solid fa-book-atlas" };
+
+  registerSettings();
+
+  // Condições do sistema no HUD do token (mantém "morto" do core para Treinadores).
+  const dead = CONFIG.statusEffects.find(e => e.id === "dead");
+  CONFIG.statusEffects = [
+    ...Object.entries(PMP.conditions).map(([id, c]) => ({ id, name: c.label, img: c.img })),
+    ...(dead ? [dead] : [])
+  ];
+  CONFIG.specialStatusEffects.DEFEATED = "fainted";
+
+  // Fichas
+  // Remove as fichas genéricas do core (o caminho muda entre versões; falhar aqui não é crítico).
+  try {
+    unregisterSheet(Actor, "core", foundry.appv1.sheets.ActorSheet);
+    unregisterSheet(Item, "core", foundry.appv1.sheets.ItemSheet);
+  } catch (err) {
+    console.debug(`${SYSTEM_ID} | Fichas core não removidas`, err);
+  }
+  registerSheet(Actor, SYSTEM_ID, TrainerSheet, {
+    types: ["trainer", "npc"], makeDefault: true, label: "PMP.Sheet.trainer"
+  });
+  registerSheet(Actor, SYSTEM_ID, PokemonSheet, {
+    types: ["pokemon"], makeDefault: true, label: "PMP.Sheet.pokemon"
+  });
+  registerSheet(Item, SYSTEM_ID, PMPItemSheet, { makeDefault: true, label: "PMP.Sheet.item" });
+
+  registerHandlebarsHelpers();
+  loadTemplates([
+    `systems/${SYSTEM_ID}/templates/item/parts/uses.hbs`,
+    `systems/${SYSTEM_ID}/templates/actor/parts/item-row.hbs`,
+    `systems/${SYSTEM_ID}/templates/actor/parts/move-row.hbs`
+  ]);
+
+  registerCombatHooks();
+  // Botões do Mestre no diretório de Atores.
+  Hooks.on("renderActorDirectory", (app, html) => {
+    if (!game.user.isGM) return;
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    const header = root?.querySelector(".directory-header .header-actions") ?? root?.querySelector(".directory-header");
+    if (!header || header.querySelector(".pmp-gm-tools")) return;
+    const bar = document.createElement("div");
+    bar.className = "pmp-gm-tools action-buttons flexrow";
+    const buttons = [
+      ["fa-user-plus", "PMP.Wizard.trainerTitle", () => wizards.createTrainer()],
+      ["fa-dice", "PMP.Encounter.title", () => gmTools.encounter()],
+      ["fa-star", "PMP.XP.title", () => wizards.distributeXP()],
+      ["fa-fish", "PMP.Fishing.title", () => gmTools.fishing()],
+      ["fa-cloud-sun", "PMP.Weather.title", () => gmTools.weather()]
+    ];
+    for (const [icon, label, fn] of buttons) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `<i class="fa-solid ${icon}"></i> ${game.i18n.localize(label)}`;
+      b.addEventListener("click", fn);
+      bar.append(b);
+    }
+    header.after(bar);
+  });
+
+  // Fichas de Treinador abertas acompanham mudanças nos seus Pokémon.
+  Hooks.on("updateActor", actor => {
+    if (actor.type !== "pokemon") return;
+    const trainer = game.actors.get(actor.system.details.trainer);
+    if (trainer?.sheet?.rendered) trainer.sheet.render();
+  });
+  // Soltar uma espécie do compêndio na cena gera um Pokémon selvagem e cria o token.
+  Hooks.on("dropCanvasData", (canvas, data) => {
+    if (data.type !== "Item" || !game.user.isGM) return;
+    let indexed = null;
+    try { indexed = fromUuidSync(data.uuid, { strict: false }); } catch { indexed = null; }
+    if (indexed?.type !== "species") return;
+    fromUuid(data.uuid).then(async item => {
+      const actor = await wizards.generatePokemon({ species: item, wild: true });
+      if (!actor) return;
+      const td = await actor.getTokenDocument({ x: data.x, y: data.y });
+      td.updateSource({ x: data.x - (td.width * canvas.grid.size) / 2, y: data.y - (td.height * canvas.grid.size) / 2 });
+      await canvas.scene.createEmbeddedDocuments("Token", [td.toObject()]);
+    });
+    return false;
+  });
+  Hooks.on("renderChatMessageHTML", onRenderChatMessage);
+});
+
+Hooks.once("ready", () => {
+  console.log(`${SYSTEM_ID} | Pronto`);
+});
+
+function registerHandlebarsHelpers() {
+  Handlebars.registerHelper("pmpSigned", n => signed(n));
+  Handlebars.registerHelper("pmpTypeColor", type => CONFIG.PMP.types[type]?.color ?? "#888");
+  Handlebars.registerHelper("pmpArray", (...args) => args.slice(0, -1));
+  Handlebars.registerHelper("pmpRange", n => Array.from({ length: Math.max(0, Number(n) || 0) }, (_, i) => i));
+  Handlebars.registerHelper("pmpTypeLabel", type => game.i18n.localize(CONFIG.PMP.types[type]?.label ?? ""));
+}

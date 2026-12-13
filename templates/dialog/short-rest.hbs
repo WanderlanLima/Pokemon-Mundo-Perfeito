@@ -1,0 +1,9 @@
+<div class="pmp-short-rest">
+  <p>{{localize "PMP.Rest.shortHint"}}</p>
+  <div class="form-group">
+    <label>{{localize "PMP.Rest.spendHitDice"}} ({{available}}/{{max}}{{die}} + {{con}})</label>
+    <div class="form-fields">
+      <input type="number" name="count" value="{{#if available}}1{{else}}0{{/if}}" min="0" max="{{available}}">
+    </div>
+  </div>
+</div>

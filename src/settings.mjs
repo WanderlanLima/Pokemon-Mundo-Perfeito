@@ -1,0 +1,71 @@
+import { SYSTEM_ID } from "./config.mjs";
+
+/**
+ * Configurações do sistema. Toda automação pode ser desligada pelo Mestre.
+ * Convenção: chaves "auto*" = automações (escopo world).
+ */
+export function registerSettings() {
+  const world = (key, type, def, extra = {}) => game.settings.register(SYSTEM_ID, key, {
+    name: `PMP.Settings.${key}.name`,
+    hint: `PMP.Settings.${key}.hint`,
+    scope: "world",
+    config: true,
+    type,
+    default: def,
+    requiresReload: false,
+    ...extra
+  });
+
+  // --- Progressão
+  world("trainerLevelMethod", String, "gm", { choices: CONFIG.PMP.trainerLevelMethods });
+
+  // --- Automações do Treinador
+  world("autoTrainerHP", Boolean, true);
+  world("autoTrainerAC", Boolean, true);
+  world("autoAbilityBonuses", Boolean, true);
+  world("autoGrantedSkills", Boolean, true);
+  world("autoDeathRules", Boolean, true);
+  world("lifestyleHitDice", Boolean, true);
+
+  // --- Pokémon
+  world("pokemonProfSource", String, "level", { choices: { level: "PMP.Settings.pokemonProfSource.level", trainer: "PMP.Settings.pokemonProfSource.trainer" } });
+  world("autoPokemonHP", Boolean, true);
+  world("autoApplySpecies", Boolean, true);
+  world("autoEvolutionHP", Boolean, true);
+  world("autoLevelUp", Boolean, true);
+
+  // --- Combate e Moves
+  world("saveDCMode", String, "general", { choices: CONFIG.PMP.saveDCModes });
+  world("stabMode", String, "point", { choices: { point: "PMP.Settings.stabMode.point", separate: "PMP.Settings.stabMode.separate" } });
+  world("autoEffectiveness", Boolean, true);
+  world("autoStab", Boolean, true);
+  world("autoStages", Boolean, true);
+  world("autoMoveConditions", Boolean, true);
+  world("autoApplyDamage", Boolean, false);
+  world("autoPP", Boolean, true);
+  world("autoLoyaltyCheck", Boolean, true);
+  world("autoStatusTurnEffects", Boolean, true);
+  world("autoGracePeriod", Boolean, true);
+  world("autoFaint", Boolean, true);
+  world("autoAreaTemplate", Boolean, true);
+  world("autoCaptureDC", Boolean, true);
+  world("showCaptureDC", Boolean, false);
+  world("dynamaxHPMode", String, "double", { choices: CONFIG.PMP.dynamaxHPModes });
+  world("weatherEffects", Boolean, true);
+  game.settings.register(SYSTEM_ID, "currentWeather", { scope: "world", config: false, type: String, default: "" });
+
+  // --- Preferências do usuário
+  game.settings.register(SYSTEM_ID, "showRollDialog", {
+    name: "PMP.Settings.showRollDialog.name",
+    hint: "PMP.Settings.showRollDialog.hint",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+
+  // --- Interno: versão do esquema para migrações
+  game.settings.register(SYSTEM_ID, "schemaVersion", {
+    scope: "world", config: false, type: String, default: ""
+  });
+}

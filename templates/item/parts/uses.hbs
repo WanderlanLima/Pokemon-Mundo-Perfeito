@@ -1,0 +1,30 @@
+<fieldset class="pmp-fieldset">
+  <legend>{{localize "PMP.Item.usage"}}</legend>
+  <div class="form-group">
+    <label>{{localize "PMP.Item.activation"}}</label>
+    <div class="form-fields">
+      <input type="number" name="system.activation.cost" value="{{source.activation.cost}}" min="0" class="short" {{disabled (not editable)}}>
+      <select name="system.activation.type" {{disabled (not editable)}}>
+        {{selectOptions config.activationTypes selected=source.activation.type localize=true}}
+      </select>
+    </div>
+  </div>
+  <div class="form-group">
+    <label>{{localize "PMP.Item.uses"}}</label>
+    <div class="form-fields">
+      <input type="number" name="system.uses.value" value="{{source.uses.value}}" min="0" class="short" {{disabled (not editable)}}>
+      <span class="sep">/</span>
+      <input type="text" name="system.uses.max" value="{{source.uses.max}}" placeholder="{{localize 'PMP.Item.usesMaxPlaceholder'}}" {{disabled (not editable)}}>
+      {{#if system.uses.hasUses}}<span class="pmp-derived">= {{system.uses.maxValue}}</span>{{/if}}
+    </div>
+    <p class="hint">{{localize "PMP.Item.usesHint"}}</p>
+  </div>
+  <div class="form-group">
+    <label>{{localize "PMP.Item.recovery"}}</label>
+    <div class="form-fields">
+      <select name="system.uses.recovery" {{disabled (not editable)}}>
+        {{selectOptions config.recoveryPeriods selected=source.uses.recovery localize=true}}
+      </select>
+    </div>
+  </div>
+</fieldset>

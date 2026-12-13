@@ -1,0 +1,149 @@
+/**
+ * Efeitos de status ligados ao turno (hook updateCombat):
+ *  - início do turno: Congelado (d6 para descongelar), contadores;
+ *  - fim do turno: Queimado / Envenenado / Gravemente Envenenado (dano), Dormindo (d6 para acordar),
+ *    Confuso (duração), fim do período de carência.
+ * Só o GM ativo executa, para não duplicar.
+ */
+import { SYSTEM_ID } from "../config.mjs";
+import { burnDamage, poisonDamage, badPoisonDamage, thawCheck, wakeCheck } from "../rules/conditions.mjs";
+import { tickDynamax, revertMega, endDynamax } from "./battle-forms.mjs";
+
+const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
+
+async function d(formula) {
+  const r = new foundry.dice.Roll(formula);
+  await r.evaluate();
+  return r;
+}
+
+async function say(actor, key, data, rolls = []) {
+  return ChatMessage.implementation.create({
+    speaker: ChatMessage.implementation.getSpeaker({ actor }),
+    content: `<p class="pmp-status-tick">${T(key, { name: actor.name, ...data })}</p>`,
+    rolls
+  });
+}
+
+function bump(actor, status) {
+  const turns = { ...(actor.system.attributes.statusTurns ?? {}) };
+  turns[status] = (turns[status] ?? 0) + 1;
+  return turns;
+}
+
+/** Fim do turno do combatente. */
+export async function endOfTurn(actor) {
+  if (actor?.type !== "pokemon" || actor.system.attributes.hp.value <= 0) return;
+  await tickDynamax(actor);
+  const st = actor.statuses;
+  const prof = actor.system.attributes.prof;
+  let turns = { ...(actor.system.attributes.statusTurns ?? {}) };
+
+  if (st.has("burned")) {
+    const dmg = burnDamage(prof);
+    await actor.applyDamage(dmg, { typeless: true });
+    await say(actor, "PMP.Status.burnTick", { damage: dmg });
+  }
+  if (st.has("badlyPoisoned")) {
+    turns.badlyPoisoned = (turns.badlyPoisoned ?? 0) + 1;
+    const dmg = badPoisonDamage(prof, turns.badlyPoisoned);
+    await actor.applyDamage(dmg, { typeless: true });
+    await say(actor, "PMP.Status.poisonTick", { damage: dmg });
+  } else if (st.has("poisoned")) {
+    const dmg = poisonDamage(actor.system.details.level);
+    await actor.applyDamage(dmg, { typeless: true });
+    await say(actor, "PMP.Status.poisonTick", { damage: dmg });
+  }
+  if (actor.system.attributes.hp.value <= 0) return;
+
+  if (st.has("asleep")) {
+    turns.asleep = (turns.asleep ?? 0) + 1;
+    const r = await d("1d6");
+    if (wakeCheck(turns.asleep, r.total)) {
+      await actor.setStatusTurns(turns);
+      await actor.removeCondition("asleep");
+      await say(actor, "PMP.Status.woke", { roll: r.total }, [r]);
+      turns = { ...(actor.system.attributes.statusTurns ?? {}) };
+    } else {
+      await say(actor, "PMP.Status.stillAsleep", { roll: r.total }, [r]);
+    }
+  }
+  if (st.has("drowsy")) turns.drowsy = (turns.drowsy ?? 0) + 1;
+  if (st.has("confused")) {
+    turns.confused = (turns.confused ?? 0) + 1;
+    if (turns.confused >= (turns.confusedDuration ?? 99)) {
+      await actor.setStatusTurns(turns);
+      await actor.removeCondition("confused");
+      await say(actor, "PMP.Status.confusionEnds");
+      turns = { ...(actor.system.attributes.statusTurns ?? {}) };
+    }
+  }
+  if (st.has("stunned")) {
+    await actor.removeCondition("stunned");
+    turns = { ...(actor.system.attributes.statusTurns ?? {}) };
+  }
+  await actor.setStatusTurns(turns);
+
+  // Fim do período de carência ("até o final de seu próximo turno").
+  const grace = actor.effects.find(e => e.statuses?.has("gracePeriod"));
+  if (grace) {
+    const until = grace.getFlag(SYSTEM_ID, "graceUntilRound") ?? 0;
+    if ((game.combat?.round ?? 0) >= until) await grace.delete();
+  }
+}
+
+/** Início do turno do combatente. */
+export async function startOfTurn(actor) {
+  if (actor?.type !== "pokemon" || actor.system.attributes.hp.value <= 0) return;
+  if (actor.statuses.has("frozen")) {
+    const turns = bump(actor, "frozen");
+    await actor.setStatusTurns(turns);
+    const r = await d("1d6");
+    if (thawCheck(turns.frozen, r.total)) {
+      await actor.removeCondition("frozen");
+      await say(actor, "PMP.Status.thawed", { roll: r.total }, [r]);
+    } else {
+      await say(actor, "PMP.Status.stillFrozen", { roll: r.total, need: 7 - turns.frozen }, [r]);
+    }
+  }
+}
+
+/** Hook updateCombat: detecta troca de turno e chama fim/início. */
+export function registerCombatHooks() {
+  Hooks.on("updateCombat", async (combat, changed, options) => {
+    if (!game.users.activeGM?.isSelf) return;
+    if (!game.settings.get(SYSTEM_ID, "autoStatusTurnEffects")) return;
+    if (!("turn" in changed) && !("round" in changed)) return;
+    // Combatente que terminou o turno: pelas opções (mesmo cliente) ou por combat.previous.
+    const prevId = options?.pmpPrevious?.combatantId ?? combat.previous?.combatantId;
+    if (prevId && (prevId !== combat.combatant?.id || "round" in changed)) {
+      const c = combat.combatants.get(prevId);
+      if (c?.actor) await endOfTurn(c.actor);
+    }
+    const current = combat.combatant;
+    if (current?.actor) await startOfTurn(current.actor);
+  });
+  // Guarda o combatente anterior antes da mudança.
+  Hooks.on("preUpdateCombat", (combat, changed, options) => {
+    if (("turn" in changed) || ("round" in changed)) {
+      options.pmpPrevious = { combatantId: combat.combatant?.id ?? null };
+    }
+  });
+  // Fim de combate: status voláteis terminam; Gravemente Envenenado vira Envenenado; estágios zeram.
+  Hooks.on("deleteCombat", async combat => {
+    if (!game.users.activeGM?.isSelf) return;
+    for (const c of combat.combatants) {
+      const a = c.actor;
+      if (a?.type !== "pokemon") continue;
+      for (const s of ["confused", "stunned", "charmed", "gracePeriod"]) if (a.statuses.has(s)) await a.toggleStatusEffect(s, { active: false });
+      if (a.statuses.has("badlyPoisoned")) {
+        await a.toggleStatusEffect("badlyPoisoned", { active: false });
+        await a.toggleStatusEffect("poisoned", { active: true });
+      }
+      await a.resetStages();
+      if (a.system.battle.mega) await revertMega(a);
+      if (a.system.battle.dynamax.active) await endDynamax(a);
+      if (a.system.battle.terastal) await a.update({ "system.battle.terastal": false });
+    }
+  });
+}

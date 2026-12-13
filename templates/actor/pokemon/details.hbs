@@ -1,0 +1,57 @@
+<section class="tab pmp-details {{tab.cssClass}}" data-group="primary" data-tab="details">
+  <div class="pmp-details-grid">
+    <fieldset>
+      <legend>{{localize "PMP.Pokemon.species"}}</legend>
+      <label>{{localize "PMP.Pokemon.primaryType"}} <select name="system.types.primary" {{disabled (not editable)}}>{{selectOptions typeOptions selected=source.types.primary}}</select></label>
+      <label>{{localize "PMP.Pokemon.secondaryType"}} <select name="system.types.secondary" {{disabled (not editable)}}>{{selectOptions typeOptions selected=source.types.secondary}}</select></label>
+      <label>{{localize "PMP.Pokemon.teraType"}} <select name="system.types.tera" {{disabled (not editable)}}>{{selectOptions typeOptions selected=source.types.tera}}</select></label>
+      <label>{{localize "PMP.Pokemon.minLevel"}} <input type="number" name="system.details.minLevel" value="{{source.details.minLevel}}" min="1" max="20" {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Pokemon.baseHP"}} <input type="number" name="system.attributes.hp.base" value="{{source.attributes.hp.base}}" min="1" {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Pokemon.hitDie"}} <input type="number" name="system.attributes.hp.hitDie" value="{{source.attributes.hp.hitDie}}" min="2" {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Trainer.ac"}} (base) <input type="number" name="system.attributes.ac.base" value="{{source.attributes.ac.base}}" {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Pokemon.sr"}} <input type="number" name="system.attributes.sr" value="{{source.attributes.sr}}" step="0.125" min="0" {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Pokemon.size"}} <select name="system.attributes.size" {{disabled (not editable)}}>{{selectOptions sizeOptions selected=source.attributes.size}}</select></label>
+      <label>{{localize "PMP.Pokemon.senses"}} <input type="text" name="system.attributes.senses" value="{{source.attributes.senses}}" {{disabled (not editable)}}></label>
+      <div class="pmp-movement-inputs">
+        {{#each source.attributes.movement as |v k|}}
+        <label>{{localize (concat "PMP.Movement." k)}} <input type="number" name="system.attributes.movement.{{k}}" value="{{v}}" min="0" step="1.5" {{disabled (not ../editable)}}></label>
+        {{/each}}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>{{localize "PMP.Pokemon.personal"}}</legend>
+      <label>{{localize "PMP.Pokemon.gender"}} <select name="system.details.gender" {{disabled (not editable)}}>{{selectOptions genderOptions selected=source.details.gender}}</select></label>
+      <label>{{localize "PMP.Pokemon.nature"}} <select name="system.details.nature" {{disabled (not editable)}}>{{selectOptions natureOptions selected=source.details.nature}}</select></label>
+      <label>{{localize "PMP.Pokemon.loyalty"}} <select name="system.details.loyalty" {{disabled (not editable)}}>{{selectOptions loyaltyOptions selected=source.details.loyalty}}</select></label>
+      <label>{{localize "PMP.Pokemon.shiny"}} <input type="checkbox" name="system.details.shiny" {{checked source.details.shiny}} {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Pokemon.alpha"}} <input type="checkbox" name="system.details.alpha" {{checked source.details.alpha}} {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Pokemon.wild"}} <input type="checkbox" name="system.details.wild" {{checked source.details.wild}} {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Pokemon.trainer"}} <select name="system.details.trainer" {{disabled (not editable)}}>{{selectOptions trainerOptions selected=source.details.trainer}}</select></label>
+      <label>{{localize "PMP.Pokemon.location"}} <select name="system.details.location" {{disabled (not editable)}}>{{selectOptions locationOptions selected=source.details.location}}</select></label>
+      <label>{{localize "PMP.Pokemon.pokeball"}} <input type="text" name="system.details.pokeball" value="{{source.details.pokeball}}" {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Pokemon.heldItem"}} <input type="text" name="system.details.heldItem" value="{{source.details.heldItem}}" {{disabled (not editable)}}></label>
+    </fieldset>
+    <fieldset>
+      <legend>{{localize "PMP.Pokemon.battleForms"}}</legend>
+      <div class="pmp-form-buttons">
+        <button type="button" class="{{#if system.battle.mega}}active{{/if}}" data-action="megaEvolve"><i class="fa-solid fa-dna"></i> {{localize "PMP.Forms.mega"}}</button>
+        <button type="button" class="{{#if system.battle.dynamax.active}}active{{/if}}" data-action="dynamax"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> {{localize "PMP.Pokemon.dynamax"}}{{#if system.battle.dynamax.active}} ({{system.battle.dynamax.turns}}){{/if}}</button>
+        <button type="button" data-action="gigantamax"><i class="fa-solid fa-cloud-bolt"></i> {{localize "PMP.Pokemon.gigantamax"}}</button>
+        <button type="button" class="{{#if system.battle.terastal}}active{{/if}}" data-action="terastal"><i class="fa-solid fa-gem"></i> {{localize "PMP.Forms.tera"}}</button>
+      </div>
+      <label>{{localize "PMP.Pokemon.dynamaxLevel"}} <input type="number" name="system.battle.dynamax.level" value="{{source.battle.dynamax.level}}" min="0" max="5" {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Pokemon.zUsed"}} <input type="number" name="system.battle.zUsed" value="{{source.battle.zUsed}}" min="0" max="2" {{disabled (not editable)}}></label>
+      {{#if editable}}<button type="button" data-action="evolve"><i class="fa-solid fa-arrow-up-right-dots"></i> {{localize "PMP.Wizard.evolve"}}</button>{{/if}}
+    </fieldset>
+    {{#if learnable.length}}
+    <fieldset class="wide">
+      <legend>{{localize "PMP.Pokemon.learnable"}}</legend>
+      <p class="pmp-learnable">{{#each learnable}}<span class="{{#if this.has}}has{{/if}}">{{this.name}}</span>{{/each}}</p>
+    </fieldset>
+    {{/if}}
+  </div>
+  <h3 class="pmp-section-title">{{localize "PMP.Bio.biography"}}</h3>
+  {{formInput systemFields.details.fields.biography enriched=enriched.biography value=source.details.biography name="system.details.biography" toggled=true}}
+  <h3 class="pmp-section-title">{{localize "PMP.Bio.notes"}}</h3>
+  {{formInput systemFields.details.fields.notes enriched=enriched.notes value=source.details.notes name="system.details.notes" toggled=true}}
+</section>

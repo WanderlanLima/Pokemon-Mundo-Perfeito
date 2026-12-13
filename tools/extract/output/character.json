@@ -1,0 +1,1042 @@
+{
+ "specializationRules": "<p>No nível 1, os jogadores podem escolher uma Especialização da lista a seguir, recebendo bônus de acordo com o tipo de Pokémon que treinam. Novas Especializações podem ser escolhidas nos níveis 7 e 18, e uma mesma Especialização pode ser escolhida até três vezes. Cada vez que uma Especialização é escolhida, os testes de perícia dos Pokémon do mesmo tipo recebem um bônus cumulativo de +1.</p><p>Além disso, escolher novamente a mesma Especialização aprimora os bônus de 1d4 concedidos por sua habilidade a testes de perícia ou de resistência. Na segunda escolha, uma vez por descanso longo, quando esse bônus for aplicado, a criatura também pode realizar o teste com vantagem. Na terceira escolha, além do benefício anterior, sempre que esse bônus for aplicado, qualquer resultado natural entre 2 e 9 no d20 é considerado 10. Um resultado natural 1 continua sendo uma falha automática.</p><p>Ao escolher Piromaníaco, Metalúrgico ou Esquiador pela segunda vez, o dado de redução de dano aumenta para 1d6. Ao escolher a mesma Especialização pela terceira vez, o dado aumenta para 1d10. Os nomes das especializações são apenas demonstrativos, não sendo necessário praticá-las.</p>",
+ "specializations": [
+  {
+   "id": "guardiao-dos-passaros",
+   "name": "Guardião dos Pássaros",
+   "pokemonType": "flying",
+   "skills": [
+    "prc"
+   ],
+   "description": "<p>Você ganha proficiência em Percepção. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Voador.</p><h4>Habilidade: Por sua experiência em observar aves à distância, sua</h4><p>visão tornou-se extremamente aguçada. Ao realizar testes de Percepção relacionados à visão, adicione 1d4 ao resultado do teste. Além disso, você é capaz de enxergar com grande riqueza de detalhes a até 30 metros de distância.</p>"
+  },
+  {
+   "id": "maniaco-por-insetos",
+   "name": "Maníaco por Insetos",
+   "pokemonType": "bug",
+   "skills": [],
+   "description": "<p>Você ganha Proficiência em Natureza. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Inseto.</p><h4>Habilidade: Adicione 1d4 aos testes de Natureza ou Investigação</h4><p>feitos para examinar ninhos, teias, casulos, exoesqueletos, venenos ou outros sinais deixados por Pokémon do tipo Inseto. Após examinar um desses vestígios por 1 minuto, você consegue determinar aproximadamente quando ele foi deixado e a direção seguida pela criatura.</p>"
+  },
+  {
+   "id": "campista",
+   "name": "Campista",
+   "pokemonType": "ground",
+   "skills": [
+    "sur"
+   ],
+   "description": "<p>Você ganha proficiência em Sobrevivência. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Terra.</p><h4>Habilidade: Quando houver materiais disponíveis, você pode</h4><p>preparar um acampamento adequado em 10 minutos. Criaturas que descansarem nele adicionam 1d4 aos testes de resistência contra efeitos naturais do clima.</p>"
+  },
+  {
+   "id": "domador-de-dragoes",
+   "name": "Domador de Dragões",
+   "pokemonType": "dragon",
+   "skills": [],
+   "description": "<p>Aumente sua SAB em +1. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Dragão.</p><h4>Habilidade: Você sente a presença de Pokémon Dragão nas</h4><p>proximidades. Você pode sentir a presença de um Pokémon Dragão em até 60 metros, mas não é capaz de saber a direção dele. Além disso, adicione 1d4 aos testes de Carisma feitos para acalmar, impressionar ou intimidar Pokémon do tipo Dragão e aos testes de resistência contra medo causado por Dragões.</p>"
+  },
+  {
+   "id": "engenheiro",
+   "name": "Engenheiro",
+   "pokemonType": "electric",
+   "skills": [],
+   "description": "<p>Aumente sua INT em +1. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Elétrico.</p><h4>Habilidade: Você consegue analisar dispositivos ou mecanismos</h4><p>rapidamente. Adicione 1d4 aos testes feitos para entender ou consertar máquinas ou mecanismos.</p>"
+  },
+  {
+   "id": "piromaniaco",
+   "name": "Piromaníaco",
+   "pokemonType": "fire",
+   "skills": [],
+   "description": "<p>Aumente sua CON em +1. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Fogo.</p><h4>Habilidade: Você sempre possui meios para produzir uma pequena</h4><p>chama e adiciona 1d4 aos testes feitos para iniciar, controlar, extinguir ou identificar a origem de um incêndio. Além disso, quando você sofrer dano de Fogo, pode usar sua reação para reduzir esse dano em 1d4 + seu bônus de proficiência.</p>"
+  },
+  {
+   "id": "jardineiro",
+   "name": "Jardineiro",
+   "pokemonType": "grass",
+   "skills": [
+    "nat"
+   ],
+   "description": "<p>Você ganha proficiência em Natureza. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Grama.</p><h4>Habilidade: Você consegue identificar plantas úteis ou venenosas</h4><p>com facilidade. Adicione 1d4 aos testes de Inteligência (Natureza) feitos para identificar plantas e seus efeitos.</p>"
+  },
+  {
+   "id": "artista-marcial",
+   "name": "Artista Marcial",
+   "pokemonType": "fighting",
+   "skills": [],
+   "description": "<p>Aumente sua FOR, DES ou CON em +1. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Lutador.</p><h4>Habilidade: Você consegue se mover com agilidade em combate ou</h4><p>através de obstáculos físicos. Adicione 1d4 aos testes de Destreza (Acrobacia) feitos para escapar de uma criatura que esteja Agarrando você. Além disso, uma vez por descanso longo, quando falhar em um teste de perícia ou teste de resistência que faria você ficar Caído, Agarrado ou ser movido contra a sua vontade, você pode refazer a rolagem, devendo utilizar o novo resultado.</p>"
+  },
+  {
+   "id": "alpinista",
+   "name": "Alpinista",
+   "pokemonType": "rock",
+   "skills": [],
+   "description": "<p>Aumente sua FOR, DES ou CON em +1. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Pedra.</p><h4>Habilidade: Você é resistente em terrenos difíceis. Adicione 1d4 aos</h4><p>testes de Atletismo ou Acrobacia feitos enquanto estiver escalando ou se movendo em terrenos acidentados.</p>"
+  },
+  {
+   "id": "mistico",
+   "name": "Místico",
+   "pokemonType": "ghost",
+   "skills": [
+    "arc"
+   ],
+   "description": "<p>Você ganha proficiência em Arcanismo. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Fantasma.</p><h4>Habilidade: Você consegue sentir presenças sobrenaturais. Ao se</h4><p>concentrar durante 1 minuto, você consegue determinar se existem Pokémon do tipo Fantasma ou atividades sobrenaturais em um raio de 15 metros, mas não é capaz de saber a direção. Além disso, adicione 1d4 aos testes de Inteligência (Arcanismo) feitos para identificar ou compreender Pokémon Fantasma e fenômenos sobrenaturais, e aos testes de resistência contra medo causado por Pokémon Fantasma.</p>"
+  },
+  {
+   "id": "metalurgico",
+   "name": "Metalúrgico",
+   "pokemonType": "steel",
+   "skills": [],
+   "description": "<p>Aumente sua FOR ou CON em +1. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Aço.</p><h4>Habilidade: Seu conhecimento sobre metais permite identificar</h4><p>suas propriedades e trabalhar com eles com precisão. Adicione 1d4 aos testes para avaliar, fabricar ou reparar objetos metálicos. Além disso, ao concluir um descanso curto ou longo, escolha você ou um de seus Pokémon para receber uma proteção improvisada. Até o descanso seguinte, a criatura protegida pode reduzir em 1d4 + metade do seu bônus de proficiência (arredondada para baixo) o dano sofrido por um ataque. Após essa redução, a proteção é desfeita.</p>"
+  },
+  {
+   "id": "psiquico",
+   "name": "Psíquico",
+   "pokemonType": "psychic",
+   "skills": [],
+   "description": "<p>Aumente sua INT em +1. Adicione um Bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Psíquico.</p><h4>Habilidade: Adicione 1d4 aos testes de resistência contra efeitos</h4><p>psíquicos causados por Pokémon. Além disso, você cria uma ligação telepática com um de seus Pokémon, sem limite de distância, permitindo compartilhar instantaneamente palavras, imagens, sons, sensações, além de ser capaz de comandá-lo em combate mesmo quando ele estiver além do alcance de sua voz. Só é possível ter um Pokémon conectado por vez, podendo trocar o alvo a cada descanso longo.</p>"
+  },
+  {
+   "id": "nadador",
+   "name": "Nadador",
+   "pokemonType": "water",
+   "skills": [],
+   "description": "<p>Aumente sua CON em +1. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Água.</p><h4>Habilidade: Ganhe uma velocidade de natação igual à sua</h4><p>velocidade de movimento. Além disso, adicione 1d4 aos testes de Força (Atletismo) feitos para nadar contra correntezas, ondas fortes ou outros obstáculos aquáticos.</p>"
+  },
+  {
+   "id": "encantador",
+   "name": "Encantador",
+   "pokemonType": "fairy",
+   "skills": [],
+   "description": "<p>Aumente seu CAR em +1. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Fada.</p><h4>Habilidade: Sua presença é encantadora. Adicione 1d4 aos testes</h4><p>de Carisma (Persuasão) feitos para interagir com pessoas ou Pokémon de temperamento amigável. Além disso, após interagir com uma criatura por pelo menos 1 minuto, você pode adicionar 1d4 ao próximo teste de Carisma que realizar contra ela nos próximos 10 minutos.</p>"
+  },
+  {
+   "id": "sombrio",
+   "name": "Sombrio",
+   "pokemonType": "dark",
+   "skills": [
+    "dec",
+    "ste"
+   ],
+   "description": "<p>Você ganha proficiência em Enganação ou Furtividade. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Sombrio.</p><h4>Habilidade: Você consegue se mover silenciosamente e ocultar seus</h4><p>verdadeiros propósitos. Adicione 1d4 aos testes de Furtividade realizados em locais pouco iluminados e aos testes de Enganação feitos para sustentar um disfarce, passar-se por outra pessoa ou ocultar informações, intenções ou envolvimento em alguma situação.</p>"
+  },
+  {
+   "id": "alquimista",
+   "name": "Alquimista",
+   "pokemonType": "poison",
+   "skills": [
+    "inv",
+    "med"
+   ],
+   "description": "<p>Você ganha proficiência em Medicina ou Investigação. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Venenoso.</p><h4>Habilidade: Você possui um bônus de 1d4 em testes de resistência</h4><p>contra venenos ou efeitos venenosos causados por Pokémon. Além disso, você consegue preparar poções simples rapidamente. Uma vez por descanso longo, você pode criar uma Poção. Esta poção pode ser usada em até 24h. Após isso, ela perde seu efeito.</p>"
+  },
+  {
+   "id": "jogador-de-equipe",
+   "name": "Jogador de Equipe",
+   "pokemonType": "normal",
+   "skills": [],
+   "description": "<p>Aumente qualquer um dos seus valores de atributo em 1. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Normal.</p><h4>Habilidade: Você consegue inspirar aliados. Uma vez por descanso</h4><p>curto, você pode conceder 1d4 ao próximo teste de perícia ou rolagem de ataque que ele realizar até o início do seu próximo turno. Alternativamente, você pode usar sua reação para conceder esse bônus quando um aliado estiver prestes a realizar uma dessas rolagens. O bônus deve ser declarado antes da rolagem.</p>"
+  },
+  {
+   "id": "esquiador",
+   "name": "Esquiador",
+   "pokemonType": "ice",
+   "skills": [
+    "acr",
+    "ath"
+   ],
+   "description": "<p>Ganhe proficiência em Acrobacia ou Atletismo. Adicione um bônus de +1 a todos os testes de perícia feitos por qualquer um dos seus Pokémon do tipo Gelo.</p><h4>Habilidade: Você se move elegantemente sobre superfícies</h4><p>escorregadias. Adicione 1d4 aos testes de Acrobacia ou Atletismo feitos para se mover em gelo, neve ou terrenos escorregadios. Além disso, quando você sofrer dano de Gelo, pode usar sua reação para reduzir esse dano em 1d4 + seu bônus de proficiência.</p>"
+  }
+ ],
+ "regions": [
+  {
+   "id": "alola",
+   "name": "Alola",
+   "abilityBonuses": {
+    "int": 2,
+    "cha": 1
+   },
+   "skills": [
+    "nat"
+   ],
+   "description": "<p>Você cresceu no paraíso tropical de Alola. As pessoas lá compartilham uma conexão mais profunda tanto com os Pokémon quanto com a natureza. Suas tradições e cultura são completamente diferentes de qualquer outra região, e você se orgulha desse fato.</p><h4>Estilo De Vida</h4><p>Você cresceu em uma cultura profundamente conectada às suas raízes espirituais e não tem problemas em explicar às pessoas por que isso não é uma coisa ruim. Você ganha +2 em sua Inteligência e +1 em seu Carisma.</p><p>Um com a natureza Sua ilha natal teve apenas um fragmento de sua beleza natural tocado pelo homem. Você ganha proficiência na perícia Natureza.</p><h4>Uma Conexão Diferente</h4><p>Os habitantes de Alola compartilham uma conexão natural mais profunda com os Pokémon. Você possui vantagem em testes de perícia realizados para compreender o que um Pokémon está expressando ou querendo dizer, seja por gestos, sons ou emoções. Além disso, ao capturar um Pokémon, você pode libertá-lo imediatamente da Pokébola e realizar um teste de Carisma contra a mesma CD utilizada na captura. Em caso de sucesso, o Pokémon inicia sua jornada com 1 ponto adicional de Lealdade.</p>"
+  },
+  {
+   "id": "hoenn",
+   "name": "Hoenn",
+   "abilityBonuses": {
+    "wis": 2,
+    "int": 1
+   },
+   "skills": [
+    "sur"
+   ],
+   "description": "<p>Você cresceu na região arquipelágica de Hoenn. De florestas extensas, crateras meteóricas e mares abertos, você parece estar equipado para lidar com qualquer coisa.</p><h4>Viu De Tudo</h4><p>Os ambientes variados de sua terra natal deixaram você com um bom entendimento dos caminhos do mundo. Você ganha +2 em sua Sabedoria e +1 em sua Inteligência.</p><h4>Bem Equipado</h4><p>Depois de anos lidando com clima imprevisível e terrenos acidentados, você descobriu alguns truques para viajar. Você ganha proficiência na perícia Sobrevivência.</p><h4>Nada Como O Nosso Lar</h4><p>Escolha um ambiente com o qual você está mais familiarizado, você ganha um benefício com base nesse ambiente.</p><ul><li>Costa: Você ganha uma velocidade de natação igual à sua velocidade de caminhada. Caso já possua isso devido a outras fontes, agora você é capaz de permanecer submerso pelo dobro do tempo sem precisar respirar.</li><li>Deserto: O calor não te incomoda, você não precisa fazer uma rolagem de CON para resistir aos efeitos naturais de um clima quente.</li><li>Floresta: Você pode tentar se esconder mesmo quando está levemente obscurecido por folhagem ou outros fenômenos naturais.</li><li>Montanha: Você ganha uma velocidade de escalada de 20 pés (6 metros), e possui vantagem para não cair de uma escalada. Você também ignora as penalidades de movimento de terreno difícil natural correspondente ao bioma escolhido e recebe vantagem em testes e perícias de Sabedoria e Constituição enquanto estiver nesse ambiente.</li></ul>"
+  },
+  {
+   "id": "johto",
+   "name": "Johto",
+   "abilityBonuses": {
+    "int": 2,
+    "str": 1
+   },
+   "skills": [
+    "his"
+   ],
+   "description": "<p>Você cresceu na região de Johto, rica em história e significado cultural. Os cidadãos de Johto geralmente compartilham uma profunda conexão com a história e as tradições de sua terra natal.</p><h4>Imerso Na Tradição</h4><p>Você viu e ouviu inúmeros relatos da história e cultura de sua região ao longo de sua vida. Você ganha +2 em sua Inteligência e +1 em sua Força.</p><h4>Bem Aprendido</h4><p>Você é bem versado na história do mundo. Você ganha proficiência na perícia História.</p><p>Caminho da Serenidade A serenidade e a disciplina espiritual de Johto moldaram seu modo de viver. Sempre que você falhar em um teste de perícia ou de resistência de Sabedoria ou Carisma, pode rolar novamente o teste. Você deve usar o novo resultado. Depois de usar este recurso, você não pode usá-lo novamente até terminar um descanso curto ou longo. Além disso, durante um descanso longo, você pode estudar uma nova perícia. Ao concluir o descanso, você se torna proficiente nela até o início de seu próximo descanso longo.</p>"
+  },
+  {
+   "id": "kalos",
+   "name": "Kalos",
+   "abilityBonuses": {
+    "cha": 2,
+    "int": 1
+   },
+   "skills": [
+    "per"
+   ],
+   "description": "<p>Você cresceu na região de Kalos. Rica em beleza natural e história, Kalos é uma região descontraída cujos cidadãos estão sempre prontos para trocar histórias e mostrar seus talentos.</p><h4>C'Est La Vie</h4><p>Você esteve rodeado por histórias encantadoras e pessoas decentes durante toda a sua vida. Situações sociais vêm facilmente para você. Você ganha +2 em seu Carisma e +1 em sua Inteligência.</p><h4>Língua Prateada</h4><p>Geralmente, você pode encantar os outros e sair de qualquer situação através da conversa. Você ganha proficiência na perícia Persuasão.</p><h4>Bonne Chance</h4><p>Um atributo de sua atitude descontraída é sua boa sorte. As coisas simplesmente parecem funcionar para você. Quando você rola um resultado de 1 ou 2 no d20 para um teste de perícia ou teste de resistência, você pode rolar o dado novamente e deve usar a nova rolagem. Além disso, uma vez por descanso longo, você pode considerar um 19 natural em um desses testes como um sucesso crítico.</p>"
+  },
+  {
+   "id": "kanto",
+   "name": "Kanto",
+   "abilityBonuses": {
+    "con": 2,
+    "str": 1
+   },
+   "skills": [
+    "ath",
+    "inv"
+   ],
+   "description": "<p>Você cresceu na região de Kanto. Com uma afinidade pelo aprendizado e um mundo de possibilidades à sua frente, os cidadãos de Kanto estão trilhando seu próprio caminho na vida desde que residem lá.</p><h4>Forje Seu Caminho</h4><p>Você conhece suas forças e fraquezas melhor do que ninguém.</p><p>Você ganha +1 em dois atributos de sua escolha ou +2 em um único atributo.</p><h4>Intuitivo</h4><p>Você se orgulha de ser capaz de aprender rapidamente com facilidade. Você ganha proficiência na perícia Investigação.</p><h4>Minha Hora De Brilhar</h4><p>Você dedicou tempo ao aprendizado de uma habilidade única.</p><p>Escolha um Talento que não conceda benefícios aos seus Pokémon. Você começa o jogo com esse Talento.</p><p>SinnoH Você cresceu na região norte de Sinnoh. Acostumados às temperaturas e ambientes severos do norte, os cidadãos de Sinnoh têm vontades de ferro, com força tanto de corpo quanto de mente.</p><h4>Resistente</h4><p>Anos vivendo em uma região difícil endureceram sua vontade. Você ganha +2 em sua Constituição e +1 em sua Força.</p><h4>Eu Consigo</h4><p>Os cidadãos de Sinnoh são geralmente conhecidos como alguns dos mais fortes do mundo. Uma dieta forte e uma cultura robusta lhe deram mais força do que a média das pessoas. Você ganha proficiência na perícia Atletismo.</p><h4>Corpo E Mente</h4><p>Você está acostumado com os ambientes mais difíceis e já passou por situações piores antes. Você tem proficiência em testes de resistência de Constituição, além de receber um bônus de +2 na sua Classe de Armadura. Além disso, quando você sofre dano, pode usar sua reação para rolar um d12 + modificador de Constituição e reduzir o dano por esse total. Depois de usar este recurso, você não pode usá-lo novamente até terminar um descanso curto ou longo.</p>"
+  },
+  {
+   "id": "unova",
+   "name": "Unova",
+   "abilityBonuses": {
+    "dex": 2,
+    "wis": 1
+   },
+   "skills": [
+    "ins"
+   ],
+   "description": "<p>Você cresceu na vasta região de Unova. Cheia de espíritos pioneiros e do ritmo frenético das grandes cidades, os cidadãos de Unova geralmente se destacam por serem ágeis e perspicazes.</p><h4>Outro Dia Na Vida</h4><p>Quer você venha de uma metrópole movimentada ou de um rancho no interior, todos os cidadãos de Unova se movem com propósitos e objetivos em mente. Você ganha +2 em sua Destreza e +1 em sua Sabedoria.</p><h4>Você Não Pode Estar Falando Sério</h4><p>Você tende a ter um senso aguçado para quando alguém está tentando te enganar ou puxar um truque rápido em você. Você ganha proficiência na perícia Intuição.</p><h4>Pessoa De Muitos Talentos</h4><p>Você ganha proficiência em 2 perícias de sua escolha. Além disso, uma vez por descanso longo, ao realizar um teste de Persuasão, Enganação ou Atuação em um ambiente urbano, você pode fazê-lo com vantagem.</p>"
+  },
+  {
+   "id": "galar",
+   "name": "Galar",
+   "abilityBonuses": {
+    "dex": 3,
+    "str": 3
+   },
+   "skills": [
+    "itm"
+   ],
+   "description": "<p>Você cresceu na região isolada de Galar. Acostumados a fazer as coisas do seu jeito, os cidadãos de Galar podem parecer frios ou intimidantes. No entanto, isso muitas vezes está longe de ser verdade.</p><h4>Uma Boa Briga À Moda Antiga</h4><p>Os cidadãos de Galar nunca recusam uma luta. Desde a época em que podem andar, eles costumam brincar de luta ou enfrentar seus rivais. Você pode escolher ganhar +2 em sua Destreza e +1 em sua Força OU +2 em sua Força e +1 em sua Destreza.</p><h4>Você Está Brincando Comigo?</h4><p>Devido à sua natureza barulhenta, áspera e geralmente fria, os cidadãos de Galar tendem a ser naturalmente mantidos à distância pelo resto do mundo. Você ganha proficiência na perícia Intimidação.</p><p>Sob os Holofotes A cultura de batalhas em estádios lotados ensinou você a manter a postura mesmo sob enorme pressão. Você possui vantagem em testes de resistência de Sabedoria para resistir a medo, intimidação ou pressão psicológica. Além disso, você tem vantagem em testes de Carisma (Atuação) para se apresentar, chamar a atenção ou causar uma boa impressão diante de grandes públicos.</p>"
+  }
+ ],
+ "origins": [
+  {
+   "id": "atleta-o-forte",
+   "name": "Atleta (O Forte)",
+   "skills": [
+    "ath",
+    "sur"
+   ],
+   "equipment": "Itens-X com valor total de até ₽1.200",
+   "feature": "Espírito Competitivo",
+   "description": "<p>Esportes são o seu ponto forte. Talvez você tenha crescido jogando junto dos Pokémon locais. Você conhece o lago ou o penhasco das redondezas como a palma da sua mão. Sempre assumindo o controle da situação, as crianças da vizinhança olham para você como um exemplo. Mas agora você sabe que está pronto para deixar as ligas amadoras para trás e começar sua própria jornada Pokémon.</p><p>Converse com seu Mestre sobre as aventuras locais das quais você participou. Qual era o seu papel?</p><ul><li>Perícias: Atletismo, Sobrevivência</li><li>Conhecimento de Itens: Itens-X, Vitaminas</li><li>Equipamento Bônus: Itens-X com valor total de até ₽1.200</li></ul><h4>Habilidade: Espírito Competitivo</h4><p>Você tem uma força de vontade inabalável e um físico treinado pela competição.</p><ul><li>Ao realizar um teste de Atletismo para correr, escalar ou nadar, você pode rolar duas vezes e escolher o melhor resultado (uma vez por descanso curto ou longo).</li><li>Além disso, você ignora penalidades de terreno difícil causadas por superfícies naturais (lama, areia, neve) ao se deslocar.</li><li>Caso seja de Galar, você se torna especialista em Atletismo.</li></ul>"
+  },
+  {
+   "id": "conhecedor-o-tranquilo",
+   "name": "Conhecedor (O Tranquilo)",
+   "skills": [
+    "med",
+    "prf"
+   ],
+   "equipment": "Itens restauradores com valor total de até ₽1.200",
+   "feature": "Cuidado Natural",
+   "description": "<p>Você passa mais tempo admirando a beleza dos Moves do que sua eficácia. Tornar-se um Mestre Pokémon não é sua maior prioridade. A felicidade e o bem-estar dos Pokémon são mais importantes. O que realmente importa são os amigos que você faz ao longo do caminho. Converse com seu Mestre sobre o motivo que o levou a embarcar em sua jornada. O que o motiva?</p><ul><li>Perícias: Medicina, Atuação</li><li>Conhecimento de Itens: Itens restauradores</li><li>Equipamento Bônus: Itens restauradores com valor total de até ₽1.200</li></ul><h4>Habilidade: Cuidado Natural</h4><p>Você sabe como acalmar e cuidar de pessoas e Pokémon feridos ou estressados.</p><ul><li>Ao realizar um teste de Sabedoria (Medicina) para conhecimentos da medicina humana e Pokémon, você pode rolar duas vezes e escolher o melhor resultado (uma vez por descanso curto ou longo).</li><li>Uma vez por descanso longo, você pode gastar 10 minutos cuidando de um Treinador ou Pokémon consciente, restaurando PV iguais ao seu modificador de Sabedoria + o nível do alvo (mínimo de 1).</li><li>Treinadores e Pokémon tratados dessa forma também têm vantagem em testes de resistência contra a condição envenenado nas próximas 24 horas.</li></ul>"
+  },
+  {
+   "id": "nobre-o-esnobe",
+   "name": "Nobre (O Esnobe)",
+   "skills": [
+    "his",
+    "per"
+   ],
+   "equipment": "Um Item Segurado não consumível no valor de até ₽4.400. Além disso, você começa com o valor máximo de Pokedólares da aba de itens iniciais (ou seja: ₽ 2.600)",
+   "feature": "Presença Aristocrática",
+   "description": "<p>Nascido com uma colher de prata, você está acostumado ao que há de melhor na vida. A melhor educação, os móveis mais luxuosos, as roupas mais modernas, os Pokémon mais fortes. Tudo isso já se tornou entediante. Você está pronto para partir e ver aonde a estrada o levará, devidamente preparado, é claro.</p><p>Converse com seu Mestre sobre o tipo de vida que você deixou para trás. Por que decidiu partir?</p><ul><li>Perícias: História, Persuasão</li><li>Conhecimento de Itens: Itens Segurados</li><li>Equipamento Bônus: Um Item Segurado não consumível no valor de até ₽4.400. Além disso, você começa com o valor máximo de Pokedólares da aba de itens iniciais (ou seja: ₽ 2.600)</li></ul><h4>Habilidade: Presença Aristocrática</h4><p>Você carrega uma aura de confiança e autoridade que poucos ousam questionar.</p><ul><li>Ao realizar um teste de Carisma (Persuasão) com pessoas acostumadas à etiqueta ou autoridade (como oficiais, comerciantes ou pessoas famosas), você pode rolar duas vezes e escolher o melhor resultado (uma vez por descanso curto ou longo).</li><li>Uma vez por descanso longo, você pode usar 1 minuto para discursar, organizar ou encorajar uma equipe. Até 6 ouvintes (Pokémon ou humanos) recebem vantagem em um teste de perícia à sua escolha feito na próxima hora.</li><li>Além disso, sempre que chega a um novo local, você sabe onde encontrar recursos de luxo, hospedagens ou contatos de alto nível.</li></ul>"
+  },
+  {
+   "id": "encrenqueiro-o-afiado",
+   "name": "Encrenqueiro (O Afiado)",
+   "skills": [
+    "slt",
+    "ste"
+   ],
+   "equipment": "Um Itens Evolutivo, exceto Pedra-Chave",
+   "feature": "Fuga Rápida",
+   "description": "<p>Você sempre parece se meter em confusão. Todo lado é o lado errado dos trilhos. Não é sua culpa, você só quer que os Pokémon alcancem seu verdadeiro potencial. Às vezes, parece que ninguém o entende, especialmente desde que todos os seus amigos se juntaram à Equipe Seja-lá-o-nome.</p><p>Converse com seu Mestre sobre os problemas em que já se envolveu. Foi culpa sua?</p><ul><li>Perícias: Prestidigitação, Furtividade</li><li>Conhecimento de Itens: Itens de Evolução</li><li>Equipamento Bônus: Um Itens Evolutivo, exceto Pedra-Chave</li></ul><h4>Habilidade: Fuga Rápida</h4><p>Você aprendeu a se virar em situações perigosas.</p><ul><li>Ao realizar um teste de Enganação ou Prestidigitação feito para despistar alguém, improvisar truques, distrair oponentes ou sair de situações embaraçosas, você pode rolar duas vezes e escolher o melhor resultado (uma vez por descanso curto ou longo).</li><li>Uma vez por descanso longo, você pode fazer um teste de Prestidigitação com vantagem para resolver um obstáculo simples, como abrir uma porta trancada improvisando ferramentas com o ambiente ou consertar algo quebrado usando materiais limitados.</li><li>Além disso, você conhece as áreas menos movimentadas das cidades, becos tranquilos e rotas alternativas. Você sempre sabe onde encontrar abrigo, atalhos e rotas seguras dentro de uma cidade ou vila.</li></ul>"
+  },
+  {
+   "id": "amigo-dos-pokemon-o-selvagem",
+   "name": "Amigo dos Pokémon (O Selvagem)",
+   "skills": [
+    "sur",
+    "nat"
+   ],
+   "equipment": "Berries com valor total de até ₽1.200",
+   "feature": "Sabedoria Selvagem",
+   "description": "<p>Você sempre se sentiu mais próximo dos Pokémon que habitam sua região do que das próprias pessoas. Talvez seus pais fossem criadores, talvez você tenha crescido ajudando Pokémon selvagens ou simplesmente tenha passado grande parte da infância explorando a natureza ao lado deles.</p><p>Converse com seu Mestre sobre como surgiu a amizade com seu Pokémon inicial e quais experiências vocês já compartilharam. Por que ele decidiu acompanhar você nessa jornada?</p><ul><li>Perícias: Sobrevivência, Natureza</li><li>Conhecimento de Itens: Berries</li><li>Equipamento Bônus: Berries com valor total de até ₽1.200</li></ul><h4>Habilidade: Sabedoria Selvagem</h4><p>Você conhece a natureza e os hábitos dos Pokémon selvagens.</p><ul><li>Você tem uma memória excelente para mapas e geografia, e você sempre pode recobrar o plano geral de terrenos, assentamentos ou outras características ao seu redor.</li><li>Você pode encontrar comida e água fresca para você e até cinco outras pessoas a cada dia, considerando que a terra ofereça berries, pequenas frutas, água e similares.</li><li>Pokémon selvagens de atitude neutra têm atitude inicial amistosa com você, a menos que sejam provocados.</li><li>Você possui vantagem em testes de perícia realizados para compreender o que um Pokémon está tentando expressar ou dizer por meio de gestos, sons, comportamentos ou emoções. Caso sua Região de Origem seja Alola, você entende essas intenções automaticamente, sem necessidade de testes.</li></ul>"
+  },
+  {
+   "id": "rival-o-desafiador",
+   "name": "Rival (O desafiador)",
+   "skills": [
+    "prc",
+    "itm"
+   ],
+   "equipment": "Pokébolas com valor total de até ₽1.200",
+   "feature": "Espírito de Superação",
+   "description": "<p>Você coloca tudo de si em derrotar seu rival. Talvez vocês sejam rivais desde sempre, ou tenham aparecido para escolher seus iniciais no mesmo dia. Ele pode até ser um amigo próximo. Não importa, você vai conquistar o próximo emblema primeiro.</p><p>Converse com seu Mestre sobre a história com seu rival escolhido. Ele é um amigo ou um inimigo?</p><ul><li>Perícias: Percepção, Intimidação</li><li>Conhecimento de Itens: Pokébolas Raras</li><li>Equipamento Bônus: Pokébolas com valor total de até ₽1.200</li></ul><h4>Habilidade: Espírito de Superação</h4><p>Você prospera com a rivalidade, usando-a como combustível para evoluir.</p><ul><li>Sempre que perde uma competição, desafio ou falha em uma meta pessoal, você pode marcar essa derrota como uma lição. Na próxima situação semelhante, você recebe vantagem no teste de perícia relacionado (uma vez por lição).</li><li>Caso tenha perdido uma batalha Pokémon, você possui vantagem em 1 ataque no próximo combate.</li><li>Cada vitória te enche de determinação. A cada vitória consecutiva em batalhas contra outros Treinadores, todos os seus Pokémon em combate recebem +1 na iniciativa nas próximas batalhas, até um máximo de +3 (após três vitórias seguidas). Caso perca uma batalha contra outro Treinador, o acúmulo é zerado.</li></ul>"
+  },
+  {
+   "id": "estudioso-o-cerebro",
+   "name": "Estudioso (O Cérebro)",
+   "skills": [
+    "inv",
+    "his"
+   ],
+   "equipment": "Um TM da lista a seguir: Nº Move (TM) Work Up (TM01) Calm Mind (TM04) Roar (TM05) Hail (TM07) Sunny Day (TM11) Taunt (TM12) Light Screen (TM16) Rain Dance (TM18) Safeguard (TM20) Double Team (TM32) Reflect (TM33) Sandstorm (TM37) Torment (TM41) Attract (TM45) Embargo (TM63) Rock Polish (TM69) Aurora Veil (TM70) Psych Up (TM77) Substitute (TM90) Trick Room (TM92)",
+   "feature": "Análise Estratégica",
+   "description": "<p>Você passou mais tempo lendo sobre Pokémon do que interagindo com eles. Talvez tenha frequentado uma academia de prestígio ou apenas estudado em uma biblioteca. Sua fascinação não tem limites. Converse com seu Mestre sobre onde adquiriu seu conhecimento. Você tem alguma experiência prática que o acompanhe?</p><ul><li>Perícias: Investigação, História</li><li>Conhecimento de Itens: TMs</li><li>Equipamento Bônus: Um TM da lista a seguir: Nº Move (TM) Work Up (TM01) Calm Mind (TM04) Roar (TM05) Hail (TM07) Sunny Day (TM11) Taunt (TM12) Light Screen (TM16) Rain Dance (TM18) Safeguard (TM20) Double Team (TM32) Reflect (TM33) Sandstorm (TM37) Torment (TM41) Attract (TM45) Embargo (TM63) Rock Polish (TM69) Aurora Veil (TM70) Psych Up (TM77) Substitute (TM90) Trick Room (TM92)</li></ul><h4>Habilidade: Análise Estratégica</h4><p>Você é capaz de observar padrões e compreender as forças e fraquezas de um adversário.</p><ul><li>Como uma ação bônus, você pode analisar um Pokémon que possa ver. Faça um teste de Investigação (CD = 10 + nível do alvo). Se for bem-sucedido, você descobre o(s) tipo(s) do Pokémon e se ele tem alguma resistência ou vulnerabilidade ao Move que você planeja usar. Você pode usar este recurso um número de vezes igual a 1 + seu modificador de Inteligência (mínimo de 1).</li><li>Uma vez por descanso longo, você pode usar essa análise para orientar um Pokémon aliado ou seu Treinador, concedendo vantagem em uma rolagem de ataque ou resistência contra o alvo que você examinou. Você pode fazer isso mesmo que não esteja participando do combate.</li></ul>"
+  }
+ ],
+ "classes": [
+  {
+   "id": "treinador-as",
+   "name": "Treinador Ás",
+   "features": [
+    {
+     "name": "Treinador Ás",
+     "level": 2,
+     "description": "<p>Seu objetivo é se tornar um dos Treinadores mais fortes do mundo, e você se destaca em batalha. Começando no 2º nível, todos os seus Pokémon recebem um bônus de +1 em suas rolagens de ataque e dano.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Mestre de Batalha",
+     "level": 5,
+     "description": "<p>Ao atingir o nível 5, você ganha um número de dados de batalha (d6) igual a 1 + seu modificador de Sabedoria (mínimo de 1). Você pode atribuir um desses dados a qualquer um de seus Pokémon para ser adicionado a uma única rolagem de ataque ou dano, após o resultado da rolagem inicial. Você repõe seu conjunto de dados de batalha a cada descanso longo.</p>",
+     "uses": "max(1, 1 + @abilities.wis.mod)",
+     "recovery": "lr"
+    },
+    {
+     "name": "Ritmo de Combate",
+     "level": 9,
+     "description": "<p>Alguns Treinadores aperfeiçoam seus Pokémon para agir com velocidade e prontidão. Quando você alcança o 9º nível, todos os seus Pokémon ganham mais 10 pés (3 metros) em seu deslocamento. Além disso, ao realizar uma rolagem de iniciativa, você pode rolar 1d6 adicional. Essa habilidade pode ser usada uma quantidade de vezes igual a 1 + seu modificador de Sabedoria (mínimo de 1) por descanso longo.</p>",
+     "uses": "max(1, 1 + @abilities.wis.mod)",
+     "recovery": "lr"
+    },
+    {
+     "name": "Troca Rápida",
+     "level": 15,
+     "description": "<p>Ao atingir o 15º nível, você pode recolher e liberar Pokémon como uma ação bônus em vez de uma ação padrão. Você pode usar esse recurso um número de vezes igual a 1 + seu modificador de Sabedoria (mínimo de 1). Este conjunto é redefinido a cada descanso longo. Um Pokémon não pode ser trocado até o final de seu primeiro turno completo em combate (a menos que seja por meio de um item ou Move como Volt Switch, U-Turn, etc).</p>",
+     "uses": "max(1, 1 + @abilities.wis.mod)",
+     "recovery": "lr"
+    }
+   ]
+  },
+  {
+   "id": "versatil",
+   "name": "Versátil",
+   "features": [
+    {
+     "name": "Versátil",
+     "level": 2,
+     "description": "<p>Você escolhe experimentar uma variedade de habilidades para cuidar de seus Pokémon. No 2º nível, selecione uma especialização adicional e duas novas proficiências em perícias para o seu Treinador.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Apoiador",
+     "level": 5,
+     "description": "<p>No 5º nível, você ganha um número de dados de habilidade (d6) igual a 1 + seu modificador de SAB (mínimo de 1). Você pode atribuir um desses dados a qualquer um de seus Pokémon para ser adicionado a um único teste de perícia ou resistência, após o resultado do teste inicial. Você repõe seu conjunto de dados de habilidade a cada descanso longo.</p>",
+     "uses": "max(1, 1 + @abilities.wis.mod)",
+     "recovery": "lr"
+    },
+    {
+     "name": "Muitas Faces",
+     "level": 9,
+     "description": "<p>No 9º nível, você pode escolher dois recursos de 2º nível ou um recurso de 5º ou 9º nível de qualquer outro caminho de Treinador.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Troca de Habilidade",
+     "level": 15,
+     "description": "<p>No 15º nível, você é um mestre em ensinar novas estratégias a seus Pokémon para ajudar em batalha. A cada descanso longo, escolha um talento na seção Talentos para que todos os seus Pokémon o conheçam naquele dia. O talento pode ser alterado a cada descanso longo.</p>",
+     "uses": "",
+     "recovery": "lr"
+    }
+   ]
+  },
+  {
+   "id": "mentor-pokemon",
+   "name": "Mentor Pokémon",
+   "features": [
+    {
+     "name": "Mentor Pokémon",
+     "level": 2,
+     "description": "<p>Você sabe como motivar seus aliados durante um combate. Uma vez por descanso curto, você pode usar uma ação bônus para impulsionar todos os Pokémon aliados com palavras inspiradoras. Até o seu próximo turno, você pode adicionar seu modificador de CAR (mínimo de 1) a todas as rolagens de ataque OU rolagens de dano OU CA de todos os Pokémon aliados.</p>",
+     "uses": "1",
+     "recovery": "sr"
+    },
+    {
+     "name": "Pokéchef",
+     "level": 5,
+     "description": "<p>Você se destaca em criar refeições para seus Pokémon, aparentemente do nada. No 5º nível, você está frequentemente preparado com uma “Guloseima Comestível” para Pokémon, garantindo 2d4+2 pontos de vida temporários quando dada como uma ação. Você pode usar este recurso um número de vezes igual a 1 + seu modificador de Sabedoria. Esse recurso é redefinido a cada descanso longo. Uma Guloseima Comestível pode ser usada como item segurável, podendo ser ativada em combate com uma ação livre.</p>",
+     "uses": "max(1, 1 + @abilities.wis.mod)",
+     "recovery": "lr"
+    },
+    {
+     "name": "Tutor capacitado",
+     "level": 9,
+     "description": "<p>Você tem um toque de cuidado e habilidade para orientar o Pokémon a dar o melhor de si. A partir do 9º nível, suas TMs podem ser usadas duas vezes antes de serem quebradas. Além disso, sua Guloseima Comestível do Pokéchef agora garante 2d8+4 pontos de vida temporários.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Tutor Mestre",
+     "level": 15,
+     "description": "<p>Você se tornou um tutor Pokémon incrivelmente qualificado, e o aprendizado sob sua liderança é acelerado. Quando você atinge o 15º nível, a sua Guloseima Comestível do Pokéchef agora oferece 4d6+6 pontos de vida temporários. Além disso, ao consumi-la, o Pokémon também recebe Inspiração e 1d6 para ser usado em uma perícia ou teste de resistência. Além disso, você pode usar esta habilidade duas vezes por descanso longo para treinar Pokémon seus ou de outros Treinadores. Em cada uso, escolha apenas um dos benefícios abaixo. O treinamento dura 30 minutos para seus Pokémon e 1 hora para os de outro Treinador. Os dois usos podem ocorrer simultaneamente se envolverem o mesmo Move, mesmo que cada Pokémon receba um benefício diferente.</p><p>Ensinar um Move. Escolha um Move presente na lista de TMs desse Pokémon. Até o próximo descanso longo, ele pode utilizar esse Move como se o conhecesse, desde que cumpra quaisquer requisitos necessários para aprendê-lo. O Move deve ocupar um de seus espaços de Moves, respeitando seu limite normal, e deixa de estar disponível ao término do efeito. Aprimorar um Move. Escolha um Move conhecido pelo Pokémon que cause dano. Até o próximo descanso longo, sempre que ele rolar o dano desse Move, role os dados de dano duas vezes e utilize o maior resultado. Além disso, ele recebe +2 na rolagem de acerto ou na CD do teste.</p>",
+     "uses": "2",
+     "recovery": "lr"
+    }
+   ]
+  },
+  {
+   "id": "enfermeiro",
+   "name": "Enfermeiro",
+   "features": [
+    {
+     "name": "Enfermeiro",
+     "level": 2,
+     "description": "<p>Você tem um coração puro e um espírito de cura. Você quer o melhor para seus Pokémon, e isso envolve mantê-los sempre em ótima forma. Ao escolher este caminho no nível 2, ganhe proficiência na habilidade Medicina. Caso já seja proficiente, vira especialista. A cada descanso longo ou visita ao Centro Pokémon, escolha até 6 Pokémon para receberem pontos de vida temporários iguais ao seu nível de Treinador.</p>",
+     "uses": "",
+     "recovery": "lr"
+    },
+    {
+     "name": "Coração Puro",
+     "level": 5,
+     "description": "<p>Sua bondade irradia para todos ao seu redor. A partir do nível 5, você tem um poder de cura que é reabastecido quando você faz um descanso longo. Com uma ação, você pode tocar uma criatura voluntária e que não esteja incapacitada, e restaurar qualquer número de pontos de vida desta reserva. A reserva total é igual ao seu nível de Treinador x 5.</p>",
+     "uses": "",
+     "recovery": "lr"
+    },
+    {
+     "name": "Espírito de Cura",
+     "level": 9,
+     "description": "<p>Seu espírito de cura é transferido para o seu Pokémon. Ao atingir o nível 9, sempre que você usar um consumível que cure um Pokémon, ou seu Pokémon usar um Move de cura, jogue os dados duas vezes e obtenha o resultado mais alto. Além disso, fora de combate, e até duas vezes por descanso longo, você pode curar 1 ponto de vida de um Pokémon incapacitado.</p>",
+     "uses": "2",
+     "recovery": "lr"
+    },
+    {
+     "name": "Alegria",
+     "level": 15,
+     "description": "<p>Você ascendeu a um curador Pokémon definitivo. Ao atingir o nível 15, uma vez por descanso longo, você pode gastar 1 hora para ganhar uma vantagem semelhante à de visitar um Centro Pokémon. Até seis Pokémon à sua escolha são totalmente curados de seus ferimentos e de todas as Condições de Status.</p>",
+     "uses": "1",
+     "recovery": "lr"
+    }
+   ]
+  },
+  {
+   "id": "pesquisador",
+   "name": "Pesquisador",
+   "features": [
+    {
+     "name": "Pesquisador",
+     "level": 2,
+     "description": "<p>Você deseja aprender mais sobre Pokémon e os segredos que eles guardam. Começando no 2º nível, escolha uma perícia entre Arcanismo, História, Investigação, Natureza ou Religião para se tornar proficiente. Caso já seja proficiente, vira especialista. Além disso, você se torna capaz de saber exatamente onde encontrar uma espécie Pokémon, caso ela esteja classificada como \"vista\" pela sua Pokédex. Por fim, seu Pokémon inicial é capaz de aprender pelo menos um Move do próximo nível em que receberia novos Moves.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Analista",
+     "level": 5,
+     "description": "<p>Uma mente perspicaz permite que você note detalhes que passam despercebidos pelos outros. A partir do 5º nível, você pode usar uma ação bônus para fazer um teste de Investigação CD 12 a fim de analisar um Pokémon, determinando seu nível, sua habilidade passiva e sua Natureza, conforme o Mestre definir. Além disso, todos os Pokémon aliados possuirão +2 na CA e nos testes de resistência contra o Pokémon analisado até o fim do combate. Você pode usar este recurso uma vez por descanso curto.</p>",
+     "uses": "1",
+     "recovery": "sr"
+    },
+    {
+     "name": "Especialista em Aprendizado",
+     "level": 9,
+     "description": "<p>No 9º nível, sua compreensão dos segredos por trás da evolução dos Pokémon permite que você aprimore o processo. Todos os seus Pokémon recebem um Talento extra ao chegarem no nível 10. Além disso, você aprende com os erros. Sempre que um Pokémon aliado sofrer dano de um Move, você pode orientá-lo: se falhou em um teste de resistência, ele terá vantagem no próximo teste contra o mesmo Move; se o dano veio de um Move com jogada de acerto, o próximo ataque desse mesmo Move será feito com desvantagem. Após esse próximo uso, o efeito termina. Você pode usar este recurso um número de vezes igual a 1 + seu modificador de Inteligência (mínimo de 1) por descanso longo.</p>",
+     "uses": "max(1, 1 + @abilities.int.mod)",
+     "recovery": "lr"
+    },
+    {
+     "name": "Preparação Estratégica",
+     "level": 15,
+     "description": "<p>No 15º nível, você se torna um verdadeiro especialista em estudar adversários. Ao passar pelo menos 1 hora pesquisando um Treinador, organização, ou outro inimigo importante, faça um teste de Investigação. O resultado determina o que você descobre.</p><ul><li>CD 10: você descobre alguns Pokémon que esse adversário já possuiu ou utilizou, mas não tem certeza se todos ainda fazem parte do time atual.</li><li>CD 15: você tem certeza de até 2 Pokémon do grupo atual desse adversário.</li><li>CD 20: você sabe todo o time atual desse adversário e o Move mais perigoso de cada Pokémon, conforme definido pelo Mestre.</li><li>CD 25: você sabe todo o time atual desse adversário e todos os Moves conhecidos de cada Pokémon. Caso obtenha CD 15 ou maior, você também prepara seus aliados para o confronto. Todos os Pokémon aliados recebem +2 nas rolagens de ataque, dano e na margem de crítico contra esse alvo até o fim do combate. Você pode usar esse recurso novamente após um descanso curto.</li></ul>",
+     "uses": "",
+     "recovery": "sr"
+    }
+   ]
+  },
+  {
+   "id": "colecionador-pokemon",
+   "name": "Colecionador Pokémon",
+   "features": [
+    {
+     "name": "Colecionador Pokémon",
+     "level": 2,
+     "description": "<p>Seu fascínio por todos os diferentes tipos de Pokémon do mundo impulsiona sua necessidade de colecionar todos eles. A partir do nível 2, você agora multiplica seu Bônus de Proficiência por 3 em seus testes de captura.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Tenho que Pegar Todos",
+     "level": 5,
+     "description": "<p>No nível 5, uma vez por descanso longo, você pode fazer um teste de captura com vantagem, mesmo que o oponente não esteja sofrendo uma condição de status negativa. Além disso, sempre que falhar numa captura, role um d4. Em um resultado de 4, você recupera a Pokébola perdida.</p>",
+     "uses": "1",
+     "recovery": "lr"
+    },
+    {
+     "name": "Especialista em Captura",
+     "level": 9,
+     "description": "<p>No nível 9, qualquer Pokémon que você capturar será instantaneamente curado de seus problemas de status e terá saúde plena. Você também pode adicionar seu modificador de Carisma a qualquer tentativa de captura. Somado a isso, você agora se tornou reconhecido por sua contribuição na coleta de dados através de sua Pokédex. Para cada 40 Pokémon completamente catalogados na sua Pokédex (ou seja, espécies diferentes que você tenha capturado), você recebe recompensas especiais. Role 2d6, e receba as recompensas com base no resultado. Caso os dois caiam no mesmo número, você ganha o mesmo brinde duas vezes.</p><p>1. Pokébolas (5 aleatórias dentre as 18 primeiras) 2. Itens-X (2 aleatórios dentre os 8) 3. Berries (10 aleatórias dentre as 52) 4. Itens Seguráveis (2 aleatórios dentre os 58) 5. Itens Evolutivos (2 aleatórios dentre os 28) 6. Vitaminas (1 aleatória dentre as 6)</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Ataques Disciplinados",
+     "level": 15,
+     "description": "<p>No nível 15, você treinou seu Pokémon para conter ou liberar poder quando necessário. Ao causar dano suficiente a um Pokémon para fazê-lo desmaiar, você pode escolher deixá-lo com 1 ponto de vida. Além disso, ao capturar um Pokémon, você pode rolar novamente a sua Natureza e escolher o resultado desejado.</p>",
+     "uses": "",
+     "recovery": ""
+    }
+   ]
+  },
+  {
+   "id": "comandante",
+   "name": "Comandante",
+   "features": [
+    {
+     "name": "Comandante",
+     "level": 2,
+     "description": "<p>Você comanda seus Pokémon com punho de ferro, exigindo respeito e formando um vínculo inquebrável com sua equipe. Quando você escolhe esse caminho no nível 2, a Lealdade do seu Pokémon inicial aumenta para “Leal”. Além disso, qualquer novo Pokémon que você capturar receberá um bônus de +1 em Lealdade.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Líder Inspirador",
+     "level": 5,
+     "description": "<p>No nível 5, sua determinação inspira seus aliados a se prepararem para os desafios que virão. Ao gastar 10 minutos nessa inspiração, você fortalece a coragem e a prontidão deles para o combate. Ao fazer isso, escolha até seis criaturas amistosas (incluindo você) a até 9 metros de distância que possam ver ou ouvir você. Cada criatura escolhida recebe pontos de vida temporários iguais ao seu nível + seu modificador de Carisma. Uma criatura não pode ganhar pontos de vida temporários por esta habilidade novamente até terminar um descanso curto ou longo.</p>",
+     "uses": "",
+     "recovery": "sr"
+    },
+    {
+     "name": "Mostre-Me o Que Você Tem",
+     "level": 9,
+     "description": "<p>Sua confiança e liderança inspira seus Pokémon a liberar um poder além do comum. No nível 9, você pode escolher entre dois efeitos distintos:</p><ul><li>Dano Dobrado: Uma vez por descanso longo, um de seus Pokémon pode dobrar todos os dados de dano de um de seus Moves. A escolha de usar esse efeito deve ser feita antes de rolar o dano.</li><li>Move de Nível Superior: Uma vez por descanso curto, um de seus Pokémon pode ativar um único Move de um nível acima dos Moves que ele pode aprender atualmente. Por exemplo, um Bulbasaur de nível 4 poderia usar Sleep Powder, disponível apenas a partir do nível 6. Pokémon que já alcançaram seu nível máximo de Moves podem escolher qualquer Move desconhecido de seu bloco de estatísticas. No caso de Pokémon que já estão no nível de Move mais alto, eles podem ativar qualquer Move desconhecido em seu bloco de estatísticas. Você não pode utilizar os dois efeitos em um mesmo Move. Esta habilidade não pode ser combinada com outras mecânicas de combate, exceto Mega Evolução.</li></ul>",
+     "uses": "1",
+     "recovery": "sr"
+    },
+    {
+     "name": "Somos Uma Equipe",
+     "level": 15,
+     "description": "<p>Sua presença dominante é sentida por todos os Pokémon aliados no campo de batalha. Ao atingir o nível 15, você pode usar uma ação bônus para falar uma frase de comando. Até o início do seu próximo turno, todos os Pokémon aliados a até 18 metros de você têm vantagem em seus ataques, e quaisquer criaturas que forem alvo de Moves danosos desses Pokémon realizam testes de resistência com desvantagem. Você pode usar esta característica um número de vezes igual a 1 + seu modificador de Carisma (mínimo de 1). Esta reserva é reiniciada a cada descanso longo.</p>",
+     "uses": "max(1, 1 + @abilities.cha.mod)",
+     "recovery": "lr"
+    }
+   ]
+  },
+  {
+   "id": "patrulheiro",
+   "name": "Patrulheiro",
+   "features": [
+    {
+     "name": "Patrulheiro",
+     "level": 2,
+     "description": "<p>Você se sente confortável na natureza e tem um incrível respeito pelos Pokémon em seu habitat natural. Ao escolher este caminho no nível 2, ganhe proficiência em Natureza e Sobrevivência. Se você já era proficiente, você vira especialista (dobra o bônus de proficiência nas rolagens desta perícia). Além disso, sua velocidade de caminhada aumenta em 10 pés (3 metros).</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Conexão Profunda",
+     "level": 5,
+     "description": "<p>Você tem a habilidade inata de se comunicar com os Pokémon em um nível diferente dos outros. No nível 5, você pode rolar testes de perícia com vantagem sempre que envolverem tentativas de entender o que um Pokémon está expressando ou querendo dizer, seja por gestos, sons ou emoções. Caso sua Região de Origem seja Alola, ou sua Origem de Jornada seja Amigo dos Pokémon, você entende essas intenções automaticamente, sem necessidade de testes. O conhecimento e a consciência de muitos Pokémon são limitados pela inteligência deles, mas, no mínimo, os Pokémon poderão dar informações a você sobre os locais e outros Pokémon próximos, incluindo tudo que eles possam perceber ou tenham percebido no dia anterior.</p><p>Além disso, você agora obtém, ou se torna capaz de utilizar, um equipamento chamado Capture Styler, capaz de criar uma conexão temporária com um Pokémon, fazendo com que ele coopere voluntariamente com você em tarefas e outras atividades. Para estabelecer essa conexão, faça um teste de Adestrar Animais contra uma CD baseada na atitude do Pokémon: CD 10 se ele for amistoso, CD 15 se estiver neutro e CD 20 se estiver incomodado. Pokémon enfurecidos precisam ser acalmados antes de aceitarem cooperar.</p><p>Em caso de sucesso, o Pokémon permanecerá disposto a ajudá-lo por até 1 hora, aumentando essa duração em mais 1 hora para cada 5 pontos obtidos acima da CD. Enquanto estiver sob esse efeito, o Pokémon não pode ser capturado. A conexão se encerra imediatamente caso você ou o Pokémon fiquem incapacitados.</p><p>Você pode utilizar este recurso um número de vezes igual ao seu modificador de Sabedoria (mínimo de 1), recuperando todos os usos após um descanso longo.</p>",
+     "uses": "",
+     "recovery": "lr"
+    },
+    {
+     "name": "Ligação Forte",
+     "level": 9,
+     "description": "<p>Sua equipe Pokémon reconhece que estão juntos nesta jornada. Ao atingir o nível 9, você pode criar vínculos com até dois Pokémon durante cada descanso longo. Além disso, você passa a dobrar seus bônus de proficiência ao utilizar a perícia Adestrar Animais para acalmar um Pokémon raivoso ou conquistar a amizade de um Pokémon neutro. Você também aprende um assobio característico, capaz de chamar todos os seus Pokémon fora da Pokébola em um raio de 200 metros, fazendo com que eles venham até você ou ao menos saibam onde você está.</p>",
+     "uses": "",
+     "recovery": "lr"
+    },
+    {
+     "name": "Melhores Amigos",
+     "level": 15,
+     "description": "<p>Ao atingir o nível 15, você passa a agir em perfeita sintonia com seus Pokémon. Agora, você e eles possuem ações padrão individuais, podendo agir simultaneamente enquanto ordena que seu Pokémon ataque. Você também pode usar sua ação padrão para acrescentar um bônus de +2 nas rolagens de acerto e dano de seu Pokémon nesta rodada.</p>",
+     "uses": "",
+     "recovery": ""
+    }
+   ]
+  },
+  {
+   "id": "capanga",
+   "name": "Capanga",
+   "features": [
+    {
+     "name": "Capanga",
+     "level": 2,
+     "description": "<p>Seja membro atual ou aspirante de uma equipe maligna, seu objetivo é derrubar todos os Treinadores certinhos e subir nos escalões! Ao atingir o nível 2, ganhe uma reserva de “Pontos Sombrios” igual ao seu nível. Sua reserva de pontos aumenta a cada nível e é redefinida a cada descanso longo. No nível 2, você ganha acesso à habilidade “Sabotagem”. Como reação, você pode gastar qualquer número de Pontos Sombrios para diminuir o resultado total de uma rolagem de ataque (incluindo modificadores) que atinge seu Pokémon, caso isso faça com que o ataque falhe. A rolagem de ataque natural não é afetada por esta habilidade para fins de efeitos secundários do Move, e os ataques com uma rolagem natural de 20 não podem ser diminuídos.</p>",
+     "uses": "",
+     "recovery": "lr"
+    },
+    {
+     "name": "Encrenca em Dobro",
+     "level": 5,
+     "description": "<p>Você conhece os meandros do que significa fazer parte de uma equipe maligna! No nível 5, ganhe acesso à habilidade “Vantagem Sombria”, que permite gastar 3 Pontos Sombrios para obter vantagem em qualquer teste de perícia, rolagem de ataque ou teste de resistência feito por você ou seu Pokémon. Além disso, sempre que um inimigo obtiver 1 natural em uma jogada de ataque contra um de seus Pokémon, você recupera 1 Ponto Sombrio gasto, e até o início do próximo turno desse inimigo todos os ataques contra ele serão feitos com vantagem.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Renda-se Agora",
+     "level": 9,
+     "description": "<p>Você chegou aos escalões mais altos, comandando autoridade através de sua influência nas Artes das Sombras. Ao atingir o nível 9, você ganha a habilidade “Evasão Sinistra”. Como reação, você pode gastar 4 Pontos Sombrios para adicionar um nível de resistência a um Move que cause dano a um de seus Pokémon. (Vulnerável → Neutro, Neutro → Resistente, Resistente → Imune).</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Prepare-se para Lutar",
+     "level": 15,
+     "description": "<p>Com a evolução das suas habilidades sombrias através do seu treino intenso, você e seus Pokémon aceitam a escuridão interior e a utilizam. No nível 15, ganhe acesso à habilidade “Copiar Meowth”, que permite gastar 5 Pontos Sombrios para qualquer um dos seus Pokémon invocar o Move “Me First”.</p>",
+     "uses": "",
+     "recovery": ""
+    }
+   ]
+  },
+  {
+   "id": "tatico",
+   "name": "Tático",
+   "features": [
+    {
+     "name": "Tático",
+     "level": 2,
+     "description": "<p>Você tem um olho para detalhes e um conjunto único de habilidades a serem usadas em batalha. A partir do nível 2, você ganha um conjunto de “Pontos Táticos” igual ao seu nível de Treinador. Sua reserva de pontos é reiniciada após cada descanso longo. No nível 2, quando um Pokémon recupera pontos de vida através de um item ou Move, você pode aumentar a quantidade em 1d6 para cada “Ponto Tático” gasto.</p>",
+     "uses": "",
+     "recovery": "lr"
+    },
+    {
+     "name": "Golpe Direcionado",
+     "level": 5,
+     "description": "<p>Você sabe exatamente onde acertar um Pokémon para causar o dano máximo. No nível 5 e superior, você pode gastar 2 \"Pontos Táticos\" para rolar o dano de um ataque duas vezes, obtendo o resultado mais alto.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Aumente Suas Defesas",
+     "level": 9,
+     "description": "<p>Você é rapidamente capaz de sentir um golpe iminente em seu Pokémon. No nível 9 e superior, quando seu Pokémon for alvo de um Move danoso, você pode usar uma reação para gastar seus “Pontos Táticos” e adicioná-los à CA ou a um teste de resistência do Pokémon, se isso fizer com que um ataque falhe, ou que você passe na CD do teste.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Não Dessa Vez",
+     "level": 15,
+     "description": "<p>No nível 15, seus Pokémon são treinados para serem implacáveis na batalha, nunca recuando. Depois que um oponente fizer um teste de resistência para um dos Moves do seu Pokémon, você poderá aumentar a CD em até 5 pontos se isso causar uma falha, gastando um \"Ponto Tático\" para cada aumento.</p>",
+     "uses": "",
+     "recovery": ""
+    }
+   ]
+  },
+  {
+   "id": "guru",
+   "name": "Guru",
+   "features": [
+    {
+     "name": "Guru",
+     "level": 2,
+     "description": "<p>Você e seus Pokémon estão conectados por mais do que apenas Treinador e fera. Seu passado treinou você para ter controle total de sua mente, corpo e espírito, e você transfere essa aura para seu Pokémon. Ao escolher este caminho no nível 2, você ganha proficiência na habilidade Persuasão. Se você já era proficiente, você vira especialista (dobra o bônus de proficiência nas rolagens desta perícia). Além disso, os Pokémon que ainda não podem ser controlados por você serão definidos no nível de lealdade \"Indiferente\" em vez de \"Desleal\" até que a Atualização de Controle seja alcançada.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Mente",
+     "level": 5,
+     "description": "<p>Sua presença na batalha mantém seus Pokémon à vontade, para que eles possam se concentrar totalmente na tarefa em questão, sem distrações. A partir do 5º nível, quando um de seus Pokémon realizar um teste de resistência de Sabedoria, ele pode adicionar o seu modificador de Sabedoria à jogada. Além disso, ao rolar um d6 para resistir ao efeito Confusão, seus Pokémon rolam duas vezes e ficam com o melhor resultado.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Corpo",
+     "level": 9,
+     "description": "<p>Você treinou seu Pokémon para se concentrar profundamente em si mesmo e liberar todo o seu potencial. A partir do nível 9, todos os seus Pokémon passam a ter acesso a pelo menos duas Habilidades Passivas não ocultas, desde que possuam mais de uma. Se você obtiver a Habilidade Oculta de um Pokémon, ela substitui uma de suas Habilidades Passivas não ocultas. Porém, caso esse Pokémon possua apenas uma Habilidade Passiva não oculta, a Habilidade Oculta é adicionada em vez de substituí-la. Além disso, o talento Incansável pode ser aprendido por todos os seus Pokémon ao alcançarem o nível 10.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Espírito",
+     "level": 15,
+     "description": "<p>A conexão com seu Pokémon é magistral. Treinador e fera movem-se juntos em perfeita harmonia. No nível 15, você poderá controlar um Pokémon como se ele fosse uma extensão do seu corpo. No início do seu turno, você pode ativar esse recurso para adicionar seu modificador de SAB a todas as rolagens de ataque OU dano que seu Pokémon fizer até o início do seu próximo turno. A opção de ataque OU dano deve ser selecionada cada vez que for ativada e não pode mudar durante a rodada. Você pode usar esta característica um número de vezes igual a 1 + seu modificador de Sabedoria (mínimo de 1), reiniciando esta reserva a cada descanso longo. Além disso, seus Pokémon sabem como é a sua maneira de batalhar. Agora eles podem agir de forma autônoma, lutando como você faria, sem precisar de ordens diretas ou da sua presença no campo de batalha. Seu templo sempre estará protegido!</p>",
+     "uses": "max(1, 1 + @abilities.wis.mod)",
+     "recovery": "lr"
+    }
+   ]
+  },
+  {
+   "id": "criador-de-pokemon",
+   "name": "Criador de Pokémon",
+   "features": [
+    {
+     "name": "Criador de Pokémon",
+     "level": 2,
+     "description": "<p>Seu cuidado e delicadeza com os ovos Pokémon fazem com que os pequenos nasçam mais rapidamente em comparação aos de outros Treinadores. Sempre que você fizer uma rolagem para chocar um ovo Pokémon, você pode rolar 1d100 por hora para a incubação de um ovo. Quando um ovo choca, você pode rolar os IVs do seu Pokémon. IVs significam Valores Individuais, que são atributos ocultos, semelhantes a genes, que determinam o potencial de um Pokémon em um determinado atributo, variando de um mínimo de -2 e um máximo de +2. Para cada um dos seis atributos (Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma), role 1d20 recebendo um valor base no atributo de acordo com o valor da rolagem: 1) –2; 2 a 3) –1; 4 a 17) +0; 18 a 19) +1; 20) +2.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Cuidado e Carinho",
+     "level": 5,
+     "description": "<p>Como Criador, você estudou a fundo os ovos de Pokémon e compreende exatamente o que cada espécie precisa para se desenvolver em um ambiente ideal. Ao alcançar o nível 5, sempre que rolar 1d100 para incubação, role o dado duas vezes e mantenha o maior resultado.</p><p>Quando um ovo chocar, você pode jogar 1d6 para definir um atributo entre: 1) Força; 2) Destreza; 3) Constituição; 4) Inteligência; 5) Sabedoria; 6) Carisma. Você pode escolher se o IV sorteado será herdado ou não pelo filhote, optando entre o valor da mãe ou do pai.</p><p>Seu bônus em testes para convencer Pokémon a se reproduzirem aumenta em +2. Além disso, ao chocar um ovo, você pode rolar a Natureza do filhote duas vezes e escolher o resultado desejado.</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Boa Genética",
+     "level": 9,
+     "description": "<p>Sua habilidade como Criador de Pokémon brilha, e as pessoas ao redor começam a notar o quanto seus Pokémon parecem ser mais fortes do que seus equivalentes típicos. Quando você atinge o nível 9, ao chocar um ovo, você pode escolher 1 atributo para possuir IV máximo, ou dar um talento a ele. Além disso, ao tentar criar um Pokémon Brilhante, a rolagem de sucesso no d100 passa a ser 91+ na reprodução com um dos pais Brilhantes ou 86+ com ambos (leia a parte de “Pokémon Brilhantes”).</p>",
+     "uses": "",
+     "recovery": ""
+    },
+    {
+     "name": "Mestre dos Traços",
+     "level": 15,
+     "description": "<p>Você é um mestre em seu ofício, capaz de criar um novo Pokémon com suas especificações perfeitas. Ao atingir o nível 15, para qualquer Pokémon que chocar no futuro, você pode ignorar a rolagem e escolher a dedo o Gênero (dentre as opções), a Natureza e a Habilidade Passiva não oculta do Pokémon resultante (entre as opções disponíveis). Além disso, se algum de seus futuros Pokémon chocados herdar pelo menos um Egg Move, você poderá substituir o(s) Move(s) herdado(s) por qualquer outro(s) Move(s) de sua lista de Egg Moves. Você também pode escolher livremente quais IVs serão herdados pelo filhote, optando entre os valores do pai e da mãe.</p>",
+     "uses": "",
+     "recovery": ""
+    }
+   ]
+  }
+ ],
+ "classesLeftover": [],
+ "featRules": "<p>Um talento representa um dom ou especialidade que concede capacidades especiais a um Treinador ou a um Pokémon. Ele reflete treinamento, experiência e habilidades únicas que vão além do que a sua classe ou tipo de Pokémon normalmente permite.</p><p>Nos níveis 4, 8, 12, 16 e 19, o Treinador recebe a característica Incremento no Valor de Atributo, que concede 2 pontos (ou mais, conforme o caso) para distribuir entre seus atributos. No entanto, é possível substituir 2 desses pontos por um talento no momento em que o incremento é adquirido.</p><p>Já os Pokémon recebem Talentos gratuitamente nos níveis 4, 8, 12, 16 e 20, respeitando a restrição explicada em Pokémon Capturados em Níveis Mais Altos.</p><p>Você só pode escolher o mesmo talento uma única vez. É necessário atender aos pré-requisitos especificados no talento para poder adquiri-lo.</p><p>Se, por algum motivo, você perder o pré-requisito de um talento, não poderá usar esse talento até recuperar o pré-requisito.</p><p>Por exemplo, o talento Esquivo requer Destreza 13 ou maior. Se o seu valor de Destreza for reduzido abaixo de 13, talvez por um Move ou habilidade adversária, você não poderá usufruir dos benefícios do talento Esquivo até que sua Destreza seja restaurada.</p><p>Alguns talentos só podem ser escolhidos por Treinadores ou por Pokémon. Para diferenciar isso, cada talento poderá ter um ou ambos dos seguintes ícones:</p><p>Treinadores Pokémon</p>",
+ "feats": [
+  {
+   "id": "acrobata",
+   "name": "Acrobata",
+   "prerequisites": "",
+   "abilityIncrease": [
+    "Destreza"
+   ],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você se torna mais ágil, ganhando os seguintes benefícios:</p><ul><li>Aumente seu valor de Destreza em 1.</li><li>Você ganha proficiência na perícia Acrobacia. Se já for proficiente, passa a ser especialista, podendo aplicar o dobro do seu bônus de proficiência nos testes realizados com ela.</li><li>Como uma ação bônus, você pode fazer um teste de Destreza (Acrobacia) CD 15. Se você for bem-sucedido, o terreno difícil não lhe custará movimento extra até o final do turno atual.</li></ul>"
+  },
+  {
+   "id": "adepto-de-terreno",
+   "name": "Adepto de Terreno",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você desenvolveu técnicas de combate e sobrevivência adaptadas a um ambiente específico. Ao selecionar este talento, escolha um terreno entre: Praia, Oceano, Rio e Lago, Pântano, Floresta, Selva, Campo, Savana, Colina, Montanha, Cânion, Caverna, Deserto, Neve, Vulcão, Ruínas ou Cidades. Este talento não concede benefícios durante batalhas de Ginásio.</p><p>Enquanto estiver no terreno escolhido, você recebe os seguintes benefícios:</p><ul><li>Recebe +2 nas jogadas de ataque;</li><li>Ignora o custo adicional de terrenos difíceis naturais;</li><li>Recebe +2 em testes de Natureza, Percepção e Sobrevivência diretamente relacionados ao ambiente;</li><li>Uma vez por turno, ao atingir uma criatura com um Move danoso, você causa dano adicional igual ao seu bônus de proficiência.</li></ul>"
+  },
+  {
+   "id": "alerta",
+   "name": "Alerta",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Sempre à espera de perigo, você ganha os seguintes benefícios:</p><ul><li>Você recebe +5 de bônus em iniciativa.</li><li>Você não pode ser surpreso enquanto estiver consciente.</li><li>Outras criaturas não ganham vantagem nas jogadas de ataque contra você por estarem escondidas de você.</li></ul>"
+  },
+  {
+   "id": "atleta",
+   "name": "Atleta",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você passou por extenso treinamento físico para ganhar os seguintes benefícios:</p><ul><li>Aumente seu valor de Força ou Destreza em 1.</li><li>Quando você estiver caído, se levantar requer apenas 1,5 metro do seu deslocamento.</li><li>Escalar não custa movimento adicional a você.</li><li>Você pode realizar um salto em distância correndo ou um salto em altura correndo se movendo apenas um passo de ajuste de 1,5 metro, ao invés de 3 metros.</li></ul>"
+  },
+  {
+   "id": "ator",
+   "name": "Ator",
+   "prerequisites": "",
+   "abilityIncrease": [
+    "Carisma"
+   ],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Perito em mímica e dramaturgia, você recebe os seguintes benefícios:</p><ul><li>Aumente seu valor de Carisma em 1.</li><li>Você tem vantagem em testes de Carisma (Atuação) e Carisma (Enganação) quando você estiver tentando se passar por uma pessoa diferente.</li><li>Você pode imitar a articulação de outra pessoa ou os sons feitos por outras criaturas. Você deve ter ouvido a pessoa falando ou ouvido a criatura fazendo o som por, pelo menos, 1 minuto. Um sucesso num teste de Sabedoria (Intuição) resistido pelo seu teste de Carisma (Enganação) permite que um ouvinte determine que o efeito é falso.</li></ul>"
+  },
+  {
+   "id": "controlador-de-area",
+   "name": "Controlador de área",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Os Moves em área (como linhas, cones e círculos) usados por este Pokémon têm o alcance dobrado. Além disso, você pode ajustar livremente o tamanho da área de efeito, reduzindo-a até o valor desejado.</p>"
+  },
+  {
+   "id": "corpo-apto",
+   "name": "Corpo Apto",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "sr",
+   "description": "<p>O corpo deste Pokémon é treinado para aprender e lutar contra doenças por longos períodos de tempo. O status \"Período de Carência\" para este Pokémon é estendido por três rodadas após ser curado da condição.</p><p>Período de Carência: Quando um Pokémon se recupera de uma condição de status, ele não pode sucumbir à mesma condição até o final de seu próximo turno.</p><h4>Curandeiro</h4><p>Você é um cirurgião capacitado, permitindo que você trate de ferimentos rapidamente, trazendo seus aliados de volta à luta. Você adquire os seguintes benefícios:</p><ul><li>Quando você usar um kit de primeiros socorros para estabilizar uma criatura morrendo, a criatura recupera 1 ponto de vida, ao invés disso.</li><li>Com uma ação, você pode gastar um uso do kit de primeiros socorros para tratar de uma criatura e restaurar 1d6 + 4 pontos de vida mais uma quantidade de pontos de vida adicionais igual ao número total de Dados de Vida da criatura. A criatura não pode recuperar pontos de vida através desse talento novamente até ter terminado um descanso curto ou longo.</li></ul>"
+  },
+  {
+   "id": "dedos-rapidos",
+   "name": "Dedos Rápidos",
+   "prerequisites": "",
+   "abilityIncrease": [
+    "Destreza"
+   ],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Seus dedos ágeis e agilidade permitem que você execute prestidigitação. Você ganha os seguintes benefícios:</p><ul><li>Aumente seu valor de Destreza em 1.</li><li>Você ganha proficiência na perícia Prestidigitação. Se já for proficiente, passa a ser especialista, podendo aplicar o dobro do seu bônus de proficiência nos testes realizados com ela.</li><li>Como uma ação bônus, você pode fazer um teste de Destreza (Prestidigitação) para plantar algo em outra pessoa, esconder um objeto em uma criatura, levantar uma bolsa ou tirar algo do bolso.</li></ul>"
+  },
+  {
+   "id": "disputador",
+   "name": "Disputador",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você desenvolveu técnicas especializadas para agarrar, conter e imobilizar seus oponentes. Você recebe os seguintes benefícios, que se aplicam apenas a agarrões que não tenham sido causados por Moves:</p><ul><li>Suas jogadas de ataque contra uma criatura agarrada por você possuem vantagem. Esse benefício não se aplica enquanto você estiver Impedido. Outras fontes de vantagem e desvantagem continuam seguindo a regra normal de cancelamento.</li><li>Você pode usar sua ação padrão para tentar imobilizar uma criatura já agarrada por você. Para fazer isso, faça outro teste de agarrar. Se você for bem-sucedido, você e a criatura permanecerão Impedidos até que esse agarrão termine.</li><li>Quando uma criatura que você possa ver tenta usar voluntariamente seu movimento para deixar seu alcance sem Desengajar, você pode usar sua reação para tentar agarrá-la antes que ela se mova para fora dele. A tentativa segue os requisitos normais de Agarrão. Você não pode usar essa reação contra uma criatura que tenha encerrado um agarrão seu nesse mesmo turno. Essa reação não é provocada por movimento forçado, teletransporte ou recolhimento para uma Pokébola.</li><li>Você possui vantagem nos testes de perícia realizados para escapar de um agarrão que não tenha sido causado por um Move.</li></ul>"
+  },
+  {
+   "id": "escultor-de-poder",
+   "name": "Escultor de Poder",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Este Pokémon é capaz de esculpir o poder de seus Moves em torno de seus aliados. Para Moves de área de efeito que este Pokémon ativa, escolha 1 + MOVE aliados no alcance para não receberem os danos ou efeitos deste Move.</p>"
+  },
+  {
+   "id": "esquivo",
+   "name": "Esquivo",
+   "prerequisites": "Destreza 13 ou maior",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Pré-requisito: Destreza 13 ou maior.</p><p>Você é especialista em espreitar através das sombras, ganhando os seguintes benefícios:</p><ul><li>Você pode tentar se esconder quando estiver levemente obscurecido para a criatura de quem você está tentando se esconder.</li><li>Quando você estiver escondido de uma criatura e errar um ataque à distância contra ela, realizar esse ataque não revelará sua posição.</li><li>Penumbra não impõem desvantagem nos seus testes de Sabedoria (Percepção) relacionados a visão.</li></ul>"
+  },
+  {
+   "id": "aumento-de-ca",
+   "name": "Aumento de CA",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você aprimora suas defesas de acordo com o tipo de personagem:</p><ul><li>Pokémon: sua CA aumenta em 1. Esse bônus é mantido após evoluir e já é considerado no cálculo de suas evoluções.</li><li>Treinador: seu cálculo de CA passa a incluir um modificador de atributo adicional além da Destreza, determinado pela sua Classe de Treinador. Use Sabedoria para Treinador Ás, Versátil, Enfermeiro, Patrulheiro e Guru; Inteligência para Pesquisador, Tático e Criador de Pokémon; e Carisma para Mentor Pokémon, Colecionador Pokémon, Comandante e Capanga. Enquanto ainda não possuir uma Classe de Treinador, use seu modificador de Constituição.</li></ul>"
+  },
+  {
+   "id": "explorador-dos-ceus",
+   "name": "Explorador dos Céus",
+   "prerequisites": "Pokémon de nível 8, com velocidade de voo, e que seja capaz de aprender o Move Fly, mesmo que por TM",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Pré-requisito: Pokémon de nível 8, com velocidade de voo, e que seja capaz de aprender o Move Fly, mesmo que por TM.</p><p>O Pokémon aprende o Move Fly e o mantém sempre memorizado além de seus outros Moves. Além disso:</p><ul><li>Ignora os efeitos de neblina espessa, ventos fortes ou tempestades que não sejam causados por Moves.</li><li>Se for de tamanho médio ou maior, pode carregar seu Treinador nas costas com segurança enquanto voa, garantindo que ele não seja atingido por ataques, mesmo com área de efeito. Se for Grande ou maior, pode carregar até quatro criaturas de tamanho Médio adicionais.</li><li>Enquanto estiver ao ar livre, não pode perder o senso de direção.</li><li>Ao voar, pode viajar em velocidade rápida por até 8 horas sem sofrer níveis de exaustão.</li></ul>"
+  },
+  {
+   "id": "explorador-dos-mares",
+   "name": "Explorador dos Mares",
+   "prerequisites": "Pokémon de nível 8, com velocidade de natação, e que seja capaz de aprender o Move Waterfall ou Dive, mesmo que por TM",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Pré-requisito: Pokémon de nível 8, com velocidade de natação, e que seja capaz de aprender o Move Waterfall ou Dive, mesmo que por TM.</p><p>O Pokémon aprende um Move à sua escolha entre Waterfall e Dive e o mantém sempre memorizado além de seus outros Moves. Além disso:</p><ul><li>Ignora os efeitos de redemoinhos, tempestades e correntes marítimas que não sejam causados por Moves.</li><li>Pode mover-se em velocidade normal enquanto se esconde debaixo d’água.</li><li>Se for de tamanho médio ou maior, pode carregar seu Treinador nas costas, protegendo-o dos efeitos de sufocamento e pressão. Se for Grande ou maior, pode carregar até quatro criaturas de tamanho Médio adicionais.</li><li>Enquanto estiver na água, não pode perder o senso de direção.</li><li>Ao nadar, pode viajar em velocidade de caminhada rápida por até 8 horas sem sofrer níveis de exaustão.</li><li>Seu Treinador ainda precisa de equipamentos de mergulho para respirar e enxergar debaixo d’água.</li></ul>"
+  },
+  {
+   "id": "explorador-das-profundezas",
+   "name": "Explorador das Profundezas",
+   "prerequisites": "Pokémon de nível 8, com velocidade de escavação, e que seja capaz de aprender o Move Dig ou Strength, mesmo que por TM",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Pré-requisito: Pokémon de nível 8, com velocidade de escavação, e que seja capaz de aprender o Move Dig ou Strength, mesmo que por TM.</p><p>O Pokémon aprende um Move à sua escolha entre Dig e Strength e o mantém sempre memorizado além de seus outros Moves. Além disso:</p><ul><li>Pode escavar através de qualquer terreno, inclusive terreno sólido.</li><li>Pode mover-se em velocidade normal enquanto se esconde no subsolo.</li><li>Se for de tamanho médio ou maior, pode carregar seu Treinador nas costas, protegendo-o dos perigos subterrâneos. Se for Grande ou maior, pode carregar até quatro criaturas de tamanho Médio adicionais.</li><li>Enquanto estiver subterrâneo, não pode perder o senso de direção.</li><li>Ao cavar, pode viajar em alta velocidade por até 8 horas sem sofrer níveis de exaustão.</li><li>Pode destruir e mover grandes rochedos. Rochas maciças requerem um teste de Força CD 15. Em uma falha, o Pokémon sofre dano sem tipo igual ao seu nível.</li></ul>"
+  },
+  {
+   "id": "explorador-de-cavernas",
+   "name": "Explorador de Cavernas",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Acostumado a explorar túneis, cavernas e ruínas antigas, você aprendeu a reconhecer os perigos naturais e os segredos ocultos desses ambientes. Sua experiência em locais subterrâneos lhe concede os seguintes benefícios:</p><ul><li>Você tem vantagem em testes de Sabedoria (Percepção) e Inteligência (Investigação) feitos para detectar passagens ocultas, estruturas instáveis, formações frágeis ou entradas escondidas em cavernas, ruínas ou montanhas.</li><li>Você tem vantagem em testes de resistência feitos para evitar desmoronamentos, gases tóxicos naturais, terrenos escorregadios ou outras condições ambientais perigosas.</li><li>Você possui resistência a danos causados por quedas de rochas, desabamentos e outros perigos naturais encontrados em ambientes subterrâneos.</li><li>Você pode mapear e explorar ambientes rochosos ou subterrâneos sem reduzir seu ritmo de viagem, mantendo-se atento a possíveis ameaças e rotas alternativas.</li></ul>"
+  },
+  {
+   "id": "incansavel",
+   "name": "Incansável",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Seu Pokémon passa por horas de treinamento rigoroso que o mantém em batalha por mais tempo do que um Pokémon médio.</p><p>Ganhe +1 PP para cada Move.</p>"
+  },
+  {
+   "id": "investida-poderosa",
+   "name": "Investida Poderosa",
+   "prerequisites": "",
+   "abilityIncrease": [
+    "Inteligência"
+   ],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Quando você usa a ação de Disparada, você pode usar sua ação bônus para realizar um Move danoso corpo a corpo ou para empurrar uma criatura.</p><p>Se você se mover, pelo menos, 3 metros em linha reta, imediatamente antes de realizar essa ação bônus, você pode tanto ganhar +5 de bônus na jogada de dano do Move (se você escolher realizar um Move corpo a corpo e atingir) ou empurrar o alvo até 3 metros de você (se você escolher empurrar e for bem-sucedido).</p><h4>Mente Afiada</h4><p>Você tem uma mente que pode cronometrar o tempo e memorizar direção e detalhes com precisão absurda. Você ganha os seguintes benefícios:</p><ul><li>Aumente seu valor de Inteligência em 1.</li><li>Você sempre sabe qual a direção do norte.</li><li>Você sempre sabe o número de horas restantes para o próximo nascer ou pôr do sol.</li><li>Você pode relembrar, com precisão, qualquer coisa que você tenha visto ou ouvido no último mês.</li></ul>"
+  },
+  {
+   "id": "mestre-de-combate-a-distancia",
+   "name": "Mestre de Combate à Distância",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Seu Pokémon é um atirador de elite.</p><ul><li>Seus ataques à distância ignoram metade e três quartos da cobertura.</li><li>Antes de fazer um Move danoso à distância, você pode escolher receber uma penalidade de -5 na jogada de ataque ou na CD de Move. Fazendo isso, você adiciona +10 ao dano do ataque (uma vez por Move). No caso de Moves que exigem um teste de CD, o bônus de dano só é aplicado se o alvo falhar no teste.</li><li>Com uma ação de movimento, você pode mirar em um alvo que possa ver dentro do alcance de seu ataque. Isso anula a desvantagem em seus ataques à distância contra um alvo naquele turno, caso algum inimigo esteja engajado em combate corpo a corpo contra você.</li></ul>"
+  },
+  {
+   "id": "mestre-de-combate-corpo-a-corpo",
+   "name": "Mestre de Combate Corpo a Corpo",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Seu Pokémon é um mestre do combate corpo a corpo.</p><ul><li>Ganhe vantagem em todos os ataques de oportunidade.</li><li>Antes de fazer um Move danoso corpo a corpo, você pode escolher sofrer uma penalidade de -5 na jogada de ataque. Se o ataque acertar, você adiciona +10 ao dano do ataque (uma vez por Move).</li></ul>"
+  },
+  {
+   "id": "mestre-do-tipo",
+   "name": "Mestre do Tipo",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você se torna um verdadeiro especialista em um tipo específico de Pokémon. Escolha um tipo entre suas Especializações. Todos os Pokémon desse tipo recebem os seguintes benefícios:</p><ul><li>Você adiciona seu modificador de Sabedoria ou Carisma na rolagem ao tentar capturar Pokémon do tipo escolhido.</li><li>Você possui vantagem em testes de perícia feitos especificamente para localizar ou rastrear Pokémon do tipo escolhido.</li><li>Seus Pokémon do tipo escolhido adicionam 1d4 aos testes das perícias em que sejam proficientes.</li><li>Pokémon que compartilham esse tipo recebem +2 nas jogadas de acerto e dano. Se o Move utilizado receber STAB, seu dano aumenta em +2 adicionais.</li><li>Uma vez por combate, cada um de seus Pokémon do tipo escolhido pode aumentar em 1 a quantidade de dados de dano de um Move desse mesmo tipo. Declare o uso antes de rolar o dano. O bônus só pode ser aplicado uma vez por uso do Move e é calculado após outros aumentos na quantidade de dados de dano, mas antes da duplicação por acerto crítico.</li></ul>"
+  },
+  {
+   "id": "mobilidade",
+   "name": "Mobilidade",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você é excepcionalmente rápido e ágil. Você ganha os seguintes benefícios:</p><ul><li>Seu deslocamento aumenta em 3 metros.</li><li>Quando você usa a ação de Disparada, mover-se através de terreno difícil não lhe custa qualquer movimento adicional neste turno.</li><li>Pokémon: Quando realiza um Move danoso corpo a corpo contra uma criatura, você não provoca ataques de oportunidade dessa criatura pelo restante do turno, independentemente de o Move atingir ou não.</li><li>Treinador: Quando usa um item em um de seus Pokémon, você não provoca ataques de oportunidade pelo restante do turno.</li></ul>"
+  },
+  {
+   "id": "move-extra",
+   "name": "Move Extra",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Seu Pokémon pode conhecer até cinco Moves em vez de quatro.</p><p>Outros talentos que concedem Moves, como Explorador dos Céus, Explorador dos Mares e Explorador das Profundezas, não se acumulam com este talento.</p>"
+  },
+  {
+   "id": "musculoso",
+   "name": "Musculoso",
+   "prerequisites": "",
+   "abilityIncrease": [
+    "Força"
+   ],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você se torna mais forte, ganhando os seguintes benefícios:</p><ul><li>Aumente seu valor de Força em 1.</li><li>Você ganha proficiência na perícia Atletismo. Se já for proficiente, passa a ser especialista, podendo aplicar o dobro do seu bônus de proficiência nos testes realizados com ela.</li><li>Você conta como se fosse um tamanho maior para determinar sua capacidade de carga.</li></ul>"
+  },
+  {
+   "id": "observador",
+   "name": "Observador",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Rápido em perceber os detalhes do ambiente, você ganha os seguintes benefícios:</p><ul><li>Aumente seu valor de Inteligência ou Sabedoria em 1.</li><li>Se você puder ver a boca de uma criatura enquanto ela fala um idioma que você compreende, você pode interpretar o que ela está dizendo ao ler os seus lábios.</li><li>Você tem +5 de bônus nos seus valores passivos de Sabedoria (Percepção) e Inteligência (Investigação).</li></ul>"
+  },
+  {
+   "id": "pequeno-grande",
+   "name": "Pequeno Grande",
+   "prerequisites": "Treinador de nível 8 ou superior",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Pré-requisito: Treinador de nível 8 ou superior.</p><p>Você enxerga o potencial oculto em seus Pokémon e sabe como despertá-lo, sem que eles percam sua força ou, acima de tudo, sua fofura. Embora não impeça seus Pokémon de evoluir, seu apoio e confiança podem fazê-los perceber que não é preciso mudar para provar o próprio valor. Ao atingirem o nível mínimo necessário para realizar sua próxima evolução, seus Pokémon que ainda possuam evoluções possíveis passam a receber os seguintes benefícios:</p><ul><li>Podem utilizar a tabela de Moves da forma final de sua linha evolutiva, respeitando as restrições de nível para aprendê-los. Caso possuam mais de uma evolução possível, uma delas deve ser escolhida quando o Pokémon for afetado por este talento.</li><li>Recebem um bônus de +1 em suas jogadas de ataque e na CD de seus Moves.</li><li>Recebem um bônus nas jogadas de dano de seus Moves igual à metade do Bônus de Proficiência do próprio Pokémon, arredondada para cima. Esse bônus é aplicado apenas uma vez por criatura atingida a cada uso do Move, independentemente da quantidade de golpes.</li><li>Caso estejam a apenas um estágio evolutivo de sua forma final, seu máximo de pontos de vida aumenta em uma quantidade igual ao seu nível atual, e sua CA aumenta em +1.</li><li>Caso estejam a dois ou mais estágios evolutivos de sua forma final, seu máximo de pontos de vida aumenta em uma quantidade igual a duas vezes seu nível atual, e sua CA aumenta em +2. Se um Pokémon evoluir sem alcançar sua forma final, seus bônus de PV e CA são recalculados de acordo com a quantidade de estágios evolutivos restantes. Caso o Pokémon evolua para seu estágio final, ele perde todos os benefícios deste talento.</li></ul>"
+  },
+  {
+   "id": "perceptivo",
+   "name": "Perceptivo",
+   "prerequisites": "",
+   "abilityIncrease": [
+    "Sabedoria"
+   ],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você aprimora seus sentidos até que eles se tornem afiados. Você ganha os seguintes benefícios:</p><ul><li>Aumente seu valor de Sabedoria em 1.</li><li>Você ganha proficiência na perícia Percepção. Se já for proficiente, passa a ser especialista, podendo aplicar o dobro do seu bônus de proficiência nos testes realizados com ela.</li><li>Estar em uma área levemente obscurecida não impõe desvantagem em seus testes de Sabedoria (Percepção) se você puder ver e ouvir.</li></ul>"
+  },
+  {
+   "id": "perito",
+   "name": "Perito",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você ganha proficiência em qualquer combinação de três perícias à sua escolha.</p>"
+  },
+  {
+   "id": "resiliente",
+   "name": "Resiliente",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Escolha um atributo. Você ganha os seguintes benefícios:</p><ul><li>Aumente o valor do atributo escolhido em 1.</li><li>Você ganha proficiência em testes de resistência usando o atributo escolhido. Caso já seja proficiente, este bônus não se acumula.</li></ul>"
+  },
+  {
+   "id": "resistente",
+   "name": "Resistente",
+   "prerequisites": "",
+   "abilityIncrease": [
+    "Constituição"
+   ],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Duro e resistente, você ganha os seguintes benefícios:</p><ul><li>Aumente seu valor de Constituição em 1.</li><li>Quando você rolar um Dado de Vida para recuperar pontos de vida, o valor mínimo de pontos de vida que você recupera dessa rolagem será igual a duas vezes seu modificador de Constituição (mínimo de 2).</li></ul>"
+  },
+  {
+   "id": "robusto",
+   "name": "Robusto",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Seu máximo de pontos de vida aumenta em um valor igual a duas vezes seu nível quando você adquire esse talento. Toda vez que você ganhar um nível, após isso, seu máximo de pontos de vida aumenta em 2 pontos de vida adicionais.</p>"
+  },
+  {
+   "id": "sentinela",
+   "name": "Sentinela",
+   "prerequisites": "",
+   "abilityIncrease": [],
+   "uses": "",
+   "recovery": "",
+   "description": "<p>Você domina técnicas para obter vantagem a cada vez que qualquer inimigo baixar a guarda, ganhando os seguintes benefícios:</p><ul><li>Quando você atinge uma criatura com um ataque de oportunidade, o deslocamento da criatura se torna 0 pelo resto do turno.</li><li>As criaturas provocam ataques de oportunidade de você mesmo se realizarem a ação de Desengajar antes de saírem do seu alcance.</li><li>Quando uma criatura a até 1,5 metro de você atacar ou tentar agarrar um alvo diferente de você, você pode usar sua reação para realizar um Move corpo a corpo danoso contra ela, desde que o alvo não possua este talento.</li></ul>"
+  },
+  {
+   "id": "sorrateiro",
+   "name": "Sorrateiro",
+   "prerequisites": "",
+   "abilityIncrease": [
+    "Destreza"
+   ],
+   "uses": "",
+   "recovery": "lr",
+   "description": "<p>Você sabe como se esconder melhor. Você ganha os seguintes benefícios:</p><ul><li>Aumente seu valor de Destreza em 1.</li><li>Você ganha proficiência na perícia Furtividade. Se já for proficiente, passa a ser especialista, podendo aplicar o dobro do seu bônus de proficiência nos testes realizados com ela.</li><li>Se estiver escondido, você pode se mover até 3 metros ao ar livre sem se revelar se terminar o movimento em uma posição onde não esteja claramente visível.</li></ul><h4>Sortudo</h4><p>Você tem uma sorte inexplicável que parece surgir nos momentos exatos.</p><p>Você tem 3 pontos de sorte. A qualquer momento que você realizar um teste de perícia ou teste de resistência, você pode gastar um ponto de sorte para rolar um d20 adicional. Você pode escolher gastar um dos seus pontos de sorte depois de rolar o dado, mas antes de saber o resultado da jogada. Você escolhe qual dos d20 irá usar para o teste de perícia ou teste de resistência.</p><p>Você também pode gastar um ponto de sorte quando uma jogada de ataque for feita contra você. Role um d20, e então escolha se o ataque irá usar a jogada do atacante ou a sua.</p><p>Se mais de uma criatura gastar um ponto de sorte para influenciar uma mesma jogada, os pontos se cancelam mutuamente; nenhum dado adicional é rolado. Você recupera seus pontos de sorte gastos após terminar um descanso longo.</p>"
+  }
+ ],
+ "conditionsHtml": "<p>Condições causadas a humanos e Pokémon As condições alteram as capacidades de uma criatura de várias maneiras e surgem por efeito de Moves ou outras causas. A maioria das condições, como cego, são prejudiciais, mas algumas poucas, como invisível, podem ser vantajosas.</p><p>A maioria das condições descritas a seguir não é resultado direto de um ataque, Move ou habilidade específica. Em vez disso, elas representam estados físicos, mentais ou ambientais que podem surgir das mais diversas circunstâncias dentro da narrativa. Cabe ao Mestre interpretar o contexto da cena e decidir quando e como essas condições podem ocorrer, levando em consideração o ambiente, as ações dos personagens e os efeitos em jogo.</p><p>Uma condição se encerra ao ser remediada (a condição caído é remediada levantando-se, por exemplo) ou de acordo com uma duração expressada no efeito que a impôs.</p><p>Se mais de um efeito impuser a mesma condição a uma criatura, cada aplicação de uma condição tem sua própria duração, porém, os efeitos das mesmas não se agravam na criatura. Ou a criatura tem a condição ou não.</p><p>Agarrado</p><ul><li>O deslocamento de uma criatura agarrada se torna 0, e ela não pode se beneficiar de qualquer bônus em seu deslocamento. Entretanto, se for maior que todas as criaturas que a estão agarrando, ela pode se mover 10 pés (3 metros) para cada categoria de tamanho acima do maior agarrador, arrastando todos eles consigo. Esse movimento não pode ultrapassar seu deslocamento normal e deve respeitar sua capacidade de carga e os espaços disponíveis.</li><li>A criatura possui desvantagem nas jogadas de ataque contra criaturas que não a estejam agarrando. Essas criaturas também possuem vantagem nos testes de resistência contra Moves e efeitos da criatura agarrada. Essa condição não impõe desvantagem aos ataques realizados contra seus agarradores nem aos ataques realizados pela criatura que está agarrando. A criatura pode realizar ações, usar reações e ativar Moves normalmente, exceto quando outro efeito estabelecer alguma restrição. Estar Agarrado não causa a condição Impedido, não provoca asfixia, não interrompe a sustentação durante o voo e não impede, por si só, que um Pokémon seja recolhido para sua Pokébola. A condição termina se a criatura escapar, se o agarrador ficar incapacitado ou soltar o alvo, ou se a criatura agarrada for removida do alcance que mantém o agarrão. As formas de fuga estão descritas em Agarrão e, quando houver, nas exceções do Move que causou a condição. Amedrontado</li><li>A criatura sofre desvantagem em testes de perícias e jogadas de ataque enquanto a fonte do medo estiver em sua linha de visão.</li><li>A criatura não pode se mover voluntariamente para uma posição que a deixe mais próxima da fonte do medo. Atordoado (no caso de humanos)</li><li>Uma criatura atordoada está incapacitada (veja a condição). Ela não pode se mover e somente pode falar hesitantemente.</li><li>A criatura falha automaticamente em testes de resistência de Força ou Destreza.</li><li>Jogadas de ataque contra a criatura possuem vantagem. Caído</li><li>A única opção de movimento que uma criatura caída tem é rastejar (cada 1,5 metro de movimento enquanto estiver deitada custa 1,5 metro adicional), a menos que ela se levante, encerrando assim a condição. Levantar-se custa metade do seu deslocamento.</li><li>A criatura sofre desvantagem nas jogadas de ataque.</li><li>Uma jogada de ataque contra a criatura caída possui vantagem se o atacante estiver a 1,5 metro dela. De qualquer outra forma a jogada sofre desvantagem. Cego</li><li>Uma criatura cega falha automaticamente em qualquer teste de perícia que requeira o uso da visão.</li><li>Jogadas de ataque contra a criatura possuem vantagem, e os ataques da criatura sofrem desvantagem.</li><li>Você é considerado cego enquanto estiver em uma área de escuridão total, a menos que algo lhe permita perceber no escuro. Confuso (no caso de humanos) O personagem comporta-se de modo aleatório. Role 1d6 no início de seus turnos: 1-2) Movimenta-se em uma direção escolhida por uma rolagem de 1d8, sendo 1 o norte, e o resto em sentido horário, podendo receber ataques de oportunidade. 3-4) Não pode fazer ações, e fica balbuciando incoerentemente. 5-6) A condição termina e pode agir normalmente. Desanimado / Frustrado</li><li>A criatura sofre desvantagem em testes de Inteligência, Sabedoria e Carisma e em testes de perícias baseadas nesses atributos. Em Chamas (no caso de humanos)</li><li>A criatura está pegando fogo. Ao final de seus turnos, sofre 1d6 pontos de dano de fogo. O personagem pode gastar uma ação padrão para apagar o fogo com as mãos. Imersão em água também apaga as chamas. Enfeitiçado (Humanos apenas)</li><li>Uma criatura enfeitiçada não pode atacar quem a enfeitiçou ou tê-lo como alvo de habilidades ou efeitos nocivos.</li><li>Quem a enfeitiçou possui vantagem em testes de perícias feitos para interagir socialmente com a criatura. Não confunda com a Condição de Status Encantado, que só afeta Pokémon. Quando um Pokémon ativa um Move que cause o efeito de Encantado em um ser humano, ele recebe a condição de Enfeitiçado. Enjoado</li><li>O personagem só pode realizar uma ação padrão ou ação de movimento (não ambas) por rodada, e sofre desvantagem em testes de perícias. Envenenado (no caso de humanos)</li><li>O efeito desta condição varia de acordo com o veneno. Pode ser perda de PV igual a 1d6 ao final de seus turnos, ou outra condição (como fraco ou enjoado). Exausto Algumas habilidades especiais e perigos ambientais, como fome e exposição prolongada a temperaturas congelantes ou escaldantes, podem impor uma condição especial chamada exaustão. A exaustão é medida em seis níveis. Um efeito pode fazer com que uma criatura sofra um ou mais níveis de exaustão, como especificado na descrição do efeito: Nível Efeito Desvantagem em testes de perícias. Deslocamento reduzido pela metade. Desvantagem em jogadas de ataque e testes de resistência. Máximo de pontos de vida reduzido pela metade. Deslocamento reduzido a 0. Morte.</li><li>Se uma criatura já exausta sofrer novo efeito de exaustão, o nível aumenta conforme descrito pelo efeito.</li><li>A criatura sofre todos os efeitos de seu nível atual e dos anteriores (exemplo: nível 2 de exaustão = efeitos do nível 1 + deslocamento reduzido pela metade).</li><li>Um efeito que remova exaustão reduz seu nível, com todos os efeitos de exaustão desaparecendo se esse nível for reduzido abaixo de 1.</li><li>Terminar um descanso longo reduz a exaustão de uma criatura em 1 nível, contanto que ela também tenha ingerido um pouco de água e comida.</li><li>Um Pokémon curado num Centro Pokémon reduz a exaustão em 1 nível, podendo recuperar outro nível apenas no dia seguinte. Fascinado</li><li>Com a atenção presa em alguma coisa. A criatura sofre desvantagem em testes de Percepção e não pode fazer ações, exceto observar aquilo que a fascinou. Esta condição é anulada por ações hostis contra a criatura ou se o que a fascinou não estiver mais visível. Balançar uma criatura fascinada para tirá-la desse estado gasta uma ação. Fraco / Debilitado</li><li>A criatura sofre desvantagem em testes de Força, Destreza e Constituição e em testes de perícias baseadas nesses atributos. Impedido</li><li>O deslocamento de uma criatura impedida se torna 0, e ela não pode se beneficiar de qualquer bônus em seu deslocamento.</li><li>Jogadas de ataque contra a criatura possuem vantagem, e os ataques da criatura sofrem desvantagem.</li><li>A criatura sofre desvantagem em testes de resistência de Destreza. Incapacitado Uma criatura incapacitada não pode realizar ação padrão, ação</li><li>bônus ou reação. Isso não consome a ação compartilhada entre Pokémon e Treinador. Inconsciente / Dormindo (no caso de humanos)</li><li>Uma criatura inconsciente está incapacitada (veja a condição). Ela não pode se mover ou falar e não tem ciência de seus arredores.</li><li>A criatura larga tudo que estiver segurando e fica caída.</li><li>A criatura falha automaticamente em testes de resistência de Força ou Destreza.</li><li>Jogadas de ataque contra a criatura possuem vantagem.</li><li>Qualquer ataque realizado a até 1,5 metro que atinja a criatura é um acerto crítico. Invisível</li><li>Uma criatura invisível é impossível de ser vista sem a ajuda de um Move ou sentidos especiais. Para o propósito de se esconder, a criatura é considerada em área de escuridão densa. A localização da criatura pode ser detectada por qualquer barulho que ela faça ou rastros que ela deixe.</li><li>Jogadas de ataque contra a criatura sofrem desvantagem, e os ataques da criatura possuem vantagem, mesmo que sua posição atual seja conhecida. Lento Todas as formas de deslocamento da criatura são reduzidas à metade (arredonde para baixo para o primeiro incremento de 1,5m) e ela não pode fazer disparadas. Paralisado (no caso de humanos)</li><li>Uma criatura paralisada está incapacitada (veja a condição). Ela não pode se mover ou falar.</li><li>A criatura falha automaticamente em teste de resistência de Força e Destreza.</li><li>Jogadas de ataque contra a criatura possuem vantagem.</li><li>Qualquer ataque que atinja a criatura é um acerto crítico, se o atacante estiver a 1,5 metro dela. Petrificado</li><li>Uma criatura petrificada está transformada, juntamente com todos os objetos que estiver vestindo ou carregando, em uma substância sólida e inanimada (geralmente pedra). Seu peso é multiplicado por dez, e ela para de envelhecer.</li><li>A criatura está incapacitada (veja a condição), não pode se mover ou falar, e não tem ciência de seus arredores.</li><li>Jogadas de ataque contra a criatura possuem vantagem.</li><li>A criatura falha automaticamente em testes de resistência de Força e Destreza.</li><li>A criatura tem resistência a todos os tipos de dano.</li><li>A criatura é imune a veneno e doenças, embora um veneno ou doença previamente presente em seu sistema seja apenas suspenso, não neutralizado. Sangrando No início de seu turno, o personagem deve fazer um teste de Constituição (CD 15). Se falhar, perde 1d6 pontos de vida e continua sangrando. Se passar, remove essa condição. Sufocado</li><li>Enquanto respirar fumaça, gases, poeira ou esporos densos, a criatura não consegue falar normalmente.</li><li>No início de cada turno, deve realizar um teste de resistência de Constituição contra a CD do agente (criada pelo Mestre). Em uma falha, ela gasta sua ação padrão daquele turno tossindo incontrolavelmente ou tentando recuperar o fôlego.</li><li>A criatura sofre desvantagem em testes de Percepção baseados no olfato e em testes para manter a concentração.</li><li>Após permanecer exposta por um número de minutos consecutivos igual a 1 + seu modificador de Constituição, mínimo de 1 minuto, a criatura deve repetir o teste de resistência. Em uma falha, sofre 1 nível de Exaustão. Esse teste se repete ao final de cada novo intervalo de exposição de mesma duração.</li><li>A condição termina quando voltar a respirar ar puro. Caso não possa respirar, aplicam-se as regras de Asfixia. Surdo</li><li>Uma criatura surda falha automaticamente em qualquer teste de perícia que requeira o uso da audição. Condições de Status São condições que afetam exclusivamente os Pokémon, alterando suas capacidades e seu desempenho em combate. Status Não-Voláteis Um Pokémon só pode ser afetado por um status não-volátil de cada vez. Se um Pokémon já estiver afetado por um status não-volátil, ele não pode ser afetado por outro até ser curado do status original. Todos os efeitos de final de turno ocorrem sempre após qualquer outro efeito de final de turno de outras fontes. Se um Pokémon mudar de tipo durante o combate e se tornar imune a uma Condição de Status que já possui, ele não será curado dessa condição, permanecendo sob seus efeitos. Queimado Um Pokémon queimado tem o dano de seus ataques corpo a corpo reduzido pela metade (arredondado para baixo), aplicando essa redução separadamente a cada golpe de Moves de múltiplos golpes. Além disso, ao final de cada um de seus turnos, o Pokémon sofre uma quantidade de dano sem tipo igual ao seu bônus de proficiência, até desmaiar ou ser curado da queimadura. Pokémon do tipo Fogo são imunes a esta condição de status. Fora de combate, ao rolar dados de vida durante descansos, o Pokémon queimado rola cada dado duas vezes e utiliza o menor resultado. Além disso, sofre o dano desta condição sempre que realizar uma atividade extenuante, como correr, saltar, escalar ou realizar outro esforço físico intenso. Uma mesma atividade contínua causa esse dano apenas uma vez. Congelado Um Pokémon congelado está incapacitado e impedido. No início de cada um de seus turnos, ele rola um d6 para tentar se descongelar. No primeiro turno, o status termina com resultado 6. A cada turno seguinte, o resultado mínimo necessário para se descongelar diminui em 1, até que o status termine automaticamente quando qualquer resultado no dado seria suficiente. Se o Pokémon se descongelar no início do turno, ele pode agir normalmente nesse mesmo turno. Fora de combate, o status Congelado dura uma quantidade de minutos igual ao bônus de proficiência do atacante multiplicado por 10. O status Congelado termina imediatamente se o Pokémon sofrer dano de um Move do tipo Fogo ou de outro Move capaz de descongelar o alvo. Os Pokémon do tipo Gelo são imunes a esta condição de status. Paralisado Um Pokémon paralisado tem desvantagem em todos os testes de resistência e perícia de DES, seu deslocamento é reduzido pela metade e seu valor de iniciativa também é reduzido pela metade (arredondado para baixo) enquanto permanecer nessa condição. Sua posição na ordem de iniciativa é atualizada apenas no início da rodada seguinte à aplicação ou remoção do efeito. Sempre que um Pokémon paralisado tentar realizar um Move, ele deve primeiro rolar 1d4. Em um resultado de 1, o Move falha sem consumir PP, e o Pokémon fica incapacitado e impedido até o início de seu próximo turno, perdendo suas ações restantes e sua reação, fazendo com que seu Treinador também perca quaisquer ações compartilhadas que ainda poderia realizar com esse Pokémon. Se um Pokémon estiver paralisado e confuso ao mesmo tempo, a rolagem de paralisia é realizada primeiro quando tentar agir. Caso o resultado seja 1, o Pokémon não realiza a rolagem de confusão naquele turno. Os Pokémon do tipo Elétrico são imunes a esta Condição de Status. Envenenado Um Pokémon envenenado sofre uma quantidade de dano sem tipo igual à metade de seu nível (arredondado para cima, mínimo de 2) ao final de cada um de seus turnos até desmaiar ou ser curado do veneno. Enquanto permanecer envenenado, o Pokémon tem desvantagem em todos os testes de perícia e testes de resistência de CON. Os Pokémon do tipo Venenoso e Aço são imunes a esta condição de status. Fora de combate, o Pokémon sofre novamente o dano desta condição sempre que realizar uma atividade extenuante, como correr, saltar, escalar ou realizar outro esforço intenso. Uma mesma atividade contínua causa esse dano apenas uma vez. Gravemente Envenenado Ao final de cada um de seus turnos, um Pokémon gravemente envenenado sofre uma quantidade de dano sem tipo igual ao seu bônus de proficiência, multiplicado pelo número de turnos consecutivos em que manteve esta condição, começando em 1 no primeiro turno e aumentando em 1 a cada turno seguinte. Enquanto permanecer gravemente envenenado, o Pokémon tem desvantagem em todos os testes de perícia e testes de resistência de CON. O dano continua aumentando até o Pokémon desmaiar ou ser curado do veneno, mas seu contador é reiniciado sempre que ele for retirado do campo de batalha ou trocado. Os Pokémon dos tipos Venenoso e Aço são imunes a esta condição de status. O status Gravemente Envenenado pode ser curado por qualquer item ou efeito que também cure a condição de Envenenado. Ao final do combate, este efeito se transforma na condição Envenenado. Sonolento Um Pokémon sonolento faz tudo mais lentamente, tendo seu deslocamento reduzido pela metade. No primeiro turno após adquirir essa condição, ainda pode agir normalmente. A partir do segundo turno, ele alterna entre turnos em que não pode utilizar Moves e turnos em que pode utilizá-los normalmente, começando pelo turno em que seu uso é impedido. Receber um golpe crítico remove a condição de Sonolento. Moves que requerem turno de preparação, como Fly, são interrompidos caso sua execução precise ser concluída em um turno no qual a sonolência impeça o uso de Moves. Já Moves que exigem recarga, como Hyper Beam, podem cumprir a recarga normalmente durante um turno em que a sonolência impediria o uso de Moves. Enquanto estiver sob efeito de sonolência, caso seja afetado novamente por esta condição, passa a ficar Dormindo. Se retornado à Pokébola, a alternância é reiniciada, permitindo que utilize Moves em seu primeiro turno após retornar ao campo de batalha. Dormindo Um Pokémon que adormece é afetado imediatamente e durante seus próximos turnos completos em batalha. Enquanto estiver Dormindo, o Pokémon fica incapacitado, impedido e faz todos os testes de resistência com desvantagem, exceto quanto ao uso de Moves que permitam expressamente sua execução durante o sono. Ao final de cada turno, ele deverá rolar um d6 na tentativa de acordar: no primeiro turno, ele acorda com resultado 5 ou 6; no segundo turno, acorda com resultado 4 a 6; ao final do terceiro turno, acorda automaticamente. Se o Pokémon não agiu no turno anterior devido à sonolência, essas rolagens passam a ser feitas no início do turno. Receber um golpe crítico o acorda imediatamente. Ao acordar, ele também é curado do efeito de Sonolento. Se retornado à Pokébola, a contagem de rodadas de sono é pausada até ser liberado. Status Voláteis Um Pokémon pode ser afetado por um status volátil e não-volátil ao mesmo tempo. Ao contrário dos status não-voláteis, os status voláteis terminam imediatamente fora de combate. Atordoado Um Pokémon atordoado fica incapacitado e impedido até o final de seu próximo turno, caso seja afetado fora de seu próprio turno. Durante esse período, todas as suas ações e reações são consumidas, fazendo com que seu Treinador também perca quaisquer ações compartilhadas com esse Pokémon. Caso o Pokémon seja atordoado durante o próprio turno, como por um Move de reação de um inimigo, a condição é aplicada imediatamente e permanece até o início de seu próximo turno. Confuso Um Pokémon confuso é afetado imediatamente e permanece assim pelos próximos 1d4 + 1 turnos. Enquanto estiver confuso, ele não pode realizar reações. Se o Pokémon retornar à Pokébola, a contagem de rodadas da confusão é pausada até que ele seja liberado novamente. Sempre que um Pokémon confuso tentar utilizar um Move, ele deve primeiro rolar 1d6. Com resultado 5 ou 6, o Pokémon perde a concentração, sofre uma quantidade de dano sem tipo igual à metade de seu nível (arredondado para baixo, mínimo de 2) + seu valor de Força, e o Move falha, sem consumir PP, mas consumindo a ação que seria usada para ativá-lo. Com resultado 4 ou menos, o Move pode ser usado normalmente. Encantado Um Pokémon encantado está apaixonado por outro Pokémon de gênero oposto ao seu. Sempre que tentar utilizar um Move, ele rola 1d4; com resultado 1 ou 2, o Move falha sem gastar PP, mas consome a ação que seria usada para ativá-lo. Isso ocorre mesmo que o Move tenha como alvo um Pokémon diferente daquele por quem ele está encantado. Se o Pokémon estiver encantado, confuso e paralisado ao mesmo tempo, as condições são verificadas na seguinte ordem: paralisia, confusão e encanto. O encanto termina assim que o Pokémon afetado ou o Pokémon por quem ele está encantado desmaiar ou sair do campo de batalha. Receber dano não remove o encanto, e um Pokémon já encantado é imune a novas tentativas de encanto, incluindo tentativas de mudar o alvo de seu encanto para outro Pokémon. Um Pokémon sem gênero definido é incapaz de encantar ou ser encantado por quaisquer meios conhecidos. Encanto não pode ser passado com Baton Pass. Status \"Período de Carência\" Quando um Pokémon se recupera de uma Condição de Status, ele se torna temporariamente imune a essa mesma condição, não podendo ser afetado por ela novamente até o final de seu próximo turno. Status \"Período de Carência\" Mudanças de Status As Mudanças de Status representam alterações temporárias nos atributos de um Pokémon durante a batalha, sempre provocadas por Moves ou habilidades passivas. Elas expressam momentos em que o Pokémon ganha ou perde foco, confiança, precisão ou força, afetando diretamente seu desempenho em combate. Essas variações são medidas em estágios, que indicam aumentos ou reduções em valores de Ataque, Ataque Especial, Defesa, Defesa Especial, Precisão, Evasão e Margem de Crítico. Cada estágio positivo reflete um impulso momentâneo (o Pokémon atacando com mais vigor, reagindo com reflexos aguçados ou demonstrando domínio técnico) enquanto estágios negativos representam desequilíbrio, hesitação, distração ou cansaço. Como são efeitos dinâmicos, as Mudanças de Status não são permanentes. Elas duram apenas enquanto o Pokémon afetado permanecer em combate, e podem ser substituídas, acumuladas ou anuladas por novos efeitos. O uso fora de combate dura 1 minuto, e se o combate começar nesse intervalo, o efeito permanece ativo até o fim dele. Mudança de Status Efeito de 1 estágio Adicione seu bônus de proficiência ao dano de ataques corpo a corpo. Ataque Adicione seu bônus de proficiência ao dano de ataques à distância. Ataque Especial Reduza o dano recebido de ataques corpo a corpo em um valor igual ao seu bônus de proficiência. Defesa Reduza o dano recebido de ataques à distância em um valor igual ao seu bônus de proficiência. Defesa Especial Seu deslocamento aumenta em 5 pés (1,5 metros), aplicável a todos os tipos de deslocamento da criatura. Velocidade Além disso, sua iniciativa aumenta num valor igual ao seu bônus de proficiência. Adicione +1 nas rolagens de ataque e na CD dos Moves. Precisão Adicione +1 na CA e nos testes de resistência. Evasão Margem de Crítico</li><li>Aumente margem de crítico em +3. Considere ataques à distância todos aqueles que não forem corpo a corpo. Isso inclui tanto Moves de acerto quanto Moves que exigem testes de resistência.</li><li>Quando os bônus de Velocidade forem removidos ou dissipados, o Pokémon retorna à sua iniciativa original.</li><li>Alterações na iniciativa causadas por modificações na Velocidade passam a valer apenas a partir da rodada seguinte.</li><li>Moves que possuem múltiplos golpes só podem aplicar ou ser afetados por Mudanças de Status no primeiro golpe.</li><li>Quando um Move acerta um golpe crítico, os estágios negativos do atacante e os estágios positivos do defensor são sempre ignorados. Estágios negativos As Mudanças de Estágios podem se acumular de maneira negativa, gerando o efeito oposto ao da tabela acima: Ataque e Ataque Especial reduzem o dano causado em um valor igual ao bônus de proficiência do próprio usuário, enquanto Defesa e Defesa Especial aumentam o dano recebido com base na proficiência de quem possui os estágios negativos, e não na do atacante. Outras mudanças de estágio reduzem de maneira equivalente. Margem de Crítico é a única incapaz de ser reduzida. Acumulando estágios Cada status pode ser acumulado até um máximo de 6 estágios positivos ou 6 estágios negativos, sendo que um tipo de estágio reduz a quantidade do outro. Por exemplo, se um Pokémon possui 2 estágios positivos de Ataque e o inimigo usa um Move que reduz seu Ataque em 3 estágios, o Pokémon passará a ter 1 estágio negativo de Ataque. Para estágios acumulados, basta seguir o padrão abaixo</li><li>(Estágios positivos/Estágios negativos) Ataque e Ataque Especial adicionam/subtraem seu bônus de proficiência x1/x2/x3/x4/x5/x6 ao dano.</li><li>Defesa e Defesa Especial reduzem/aumentam o dano recebido em um valor igual ao seu bônus de proficiência x1/x2/x3/x4/x5/x6.</li><li>Velocidade aumenta/reduz seu deslocamento em 5 pés (1,5 metros) x1/x2/x3/x4/x5/x6, e adiciona/subtrai seu bônus de proficiência x1/x2/x3/x4/x5/x6 ao seu valor na ordem de iniciativa.</li><li>Precisão e Evasão aumentam/reduzem seus respectivos valores em 1/2/3/4/5/6.</li><li>Margem de Crítico aumenta em +3/+6/+9/+12/+15/+18. Isso serve tanto para rolagens de acerto (abaixo de 20 no dado), quanto para testes de resistência (acima de 1 no dado). Regras Opcionais para Acúmulo de Estágios O acúmulo de estágios pode gerar desequilíbrios em um sistema de RPG, especialmente em combates mais amplos. Pokémon podem aproveitar posições estratégicas ou passar vários turnos usando Moves que aumentam Mudanças de Status sem limites, tornando algumas batalhas mais longas ou previsíveis do que o desejado. Para equilibrar o jogo, é extremamente recomendado que o Mestre adote uma das regras opcionais abaixo. Acúmulos de fontes diferentes Uma forma de evitar o uso repetitivo de um mesmo Move para Mudança de Status, sem eliminar completamente a mecânica de acúmulos, é determinar que aumentos ou reduções em Mudanças de Status só podem ocorrer quando vindos de fontes diferentes. Dessa forma, utilizar repetidamente o mesmo Move não gera efeito adicional. Para isso, siga essas regras:</li><li>Moves de Status (Moves que não causam dano direto) que aumentem ou diminuam Mudanças de Status em si ou em um inimigo não acumulam efeitos se usados repetidas vezes, exceto para repor uma quantidade perdida. Exemplo: se um Pokémon usar Work Up, aumentando seu Ataque em 1 estágio, e depois tiver o Ataque reduzido para -2 estágios por um Move inimigo, ele pode usar Work Up novamente para recuperar os estágios perdidos, mas apenas até retornar ao máximo anterior de +1 estágio.</li><li>Moves danosos que possuam Mudanças de Status como efeito secundário e habilidades passivas são as únicas exceções. Para esses casos, seus efeitos podem se acumular normalmente, mesmo quando vindos do mesmo Move ou habilidade. Sem acúmulo de estágios Se o objetivo é tornar o combate mais prático, o Mestre pode optar por ignorar o acúmulo de estágios. Nesse caso, as batalhas se tornam mais dinâmicas e próximas da experiência vista no anime e no mangá. Para isso, todo Move ou habilidade passiva que aumente ou diminua Mudanças de Status só produz a quantidade de estágios indicada em sua descrição, sem acumular efeitos de usos ou ativações repetidas, ou de outros Moves. Exemplos:</li><li>Ao usar Swords Dance, o Ataque do Pokémon aumenta em 2 estágios. Usar Swords Dance novamente não terá efeito, a menos que o Ataque tenha sido reduzido por outro Move ou habilidade, permitindo usar Swords Dance novamente até recuperar o máximo de 2 estágios.</li><li>Se um Pokémon usar um Move que aumenta um status em 1 estágio e, em seguida, outro Move que aumenta o mesmo status em 2 estágios, o total será limitado a 2 estágios.</li><li>Caso o Pokémon já possua 2 estágios no Ataque (por exemplo, devido ao uso de Swords Dance), e decida usar outro Move que aumente 1 estágio no Ataque (como Work Up, que aumenta o Ataque e o Ataque Especial em 1 estágio), o segundo Move não terá efeito para esse status (porém Work Up ainda concederá 1 estágio no Ataque Especial normalmente).</li></ul>"
+}

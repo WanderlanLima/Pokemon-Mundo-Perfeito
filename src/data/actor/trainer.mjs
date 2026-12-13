@@ -1,0 +1,171 @@
+import { SYSTEM_ID } from "../../config.mjs";
+import { abilityMod, proficiencyMultiplier } from "../../rules/core.mjs";
+import {
+  trainerProgression, trainerMaxHP, trainerAC, TRAINER_HIT_DIE, TRAINER_BASE_SPEED, TRAINER_MAX_LEVEL
+} from "../../rules/trainer.mjs";
+import { int, str, bool, html } from "../fields.mjs";
+
+const { fields } = foundry.data;
+
+/**
+ * Dados do Treinador (jogador) e de NPCs humanos.
+ * Campos armazenados ficam no schema; valores calculados são criados em prepareDerivedData.
+ */
+export default class TrainerData extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    const abilities = {};
+    for (const key of Object.keys(CONFIG.PMP.abilities)) {
+      abilities[key] = new fields.SchemaField({
+        value: int(10, { min: 1, max: 30 }),
+        proficient: bool(false)
+      });
+    }
+
+    const skills = {};
+    for (const [key, cfg] of Object.entries(CONFIG.PMP.skills)) {
+      skills[key] = new fields.SchemaField({
+        value: int(0, { min: 0, max: 2 }),
+        ability: str(cfg.ability, { choices: () => CONFIG.PMP.abilities }),
+        bonus: int(0)
+      });
+    }
+
+    return {
+      abilities: new fields.SchemaField(abilities),
+      skills: new fields.SchemaField(skills),
+      attributes: new fields.SchemaField({
+        hp: new fields.SchemaField({
+          value: int(11, { min: 0 }),
+          max: int(11, { min: 0 }),
+          temp: int(0, { min: 0 }),
+          bonus: int(0)
+        }),
+        hitDice: new fields.SchemaField({
+          spent: int(0, { min: 0 })
+        }),
+        death: new fields.SchemaField({
+          success: int(0, { min: 0, max: 3 }),
+          failure: int(0, { min: 0, max: 3 }),
+          stable: bool(false)
+        }),
+        ac: new fields.SchemaField({
+          override: new fields.NumberField({ required: false, nullable: true, integer: true, initial: null }),
+          bonus: int(0)
+        }),
+        init: new fields.SchemaField({ bonus: int(0) }),
+        movement: new fields.SchemaField({
+          walk: int(TRAINER_BASE_SPEED, { min: 0 }),
+          swim: int(0, { min: 0 }),
+          climb: int(0, { min: 0 }),
+          fly: int(0, { min: 0 })
+        }),
+        inspiration: bool(false)
+      }),
+      details: new fields.SchemaField({
+        level: int(1, { min: 1, max: TRAINER_MAX_LEVEL }),
+        xp: int(0, { min: 0 }),
+        lifestyle: str("modest", { choices: () => CONFIG.PMP.lifestyles }),
+        age: str(""),
+        height: str(""),
+        weight: str(""),
+        gender: str(""),
+        hometown: str(""),
+        goal: str(""),
+        biography: html(),
+        appearance: html(),
+        notes: html()
+      }),
+      currency: new fields.SchemaField({
+        pokedollars: int(0, { min: 0 })
+      }),
+      badges: new fields.ArrayField(new fields.SchemaField({
+        name: str(""),
+        place: str(""),
+        date: str(""),
+        img: new fields.FilePathField({ categories: ["IMAGE"], required: false, blank: true })
+      }))
+    };
+  }
+
+  /** Bônus de proficiência pelo nível. */
+  get proficiency() {
+    return trainerProgression(this.details.level).prof;
+  }
+
+  prepareBaseData() {
+    const prog = trainerProgression(this.details.level);
+    this.attributes.prof = prog.prof;
+    this.progression = {
+      pokeslots: prog.slots,
+      maxSR: prog.maxSR,
+      features: prog.features
+    };
+  }
+
+  prepareDerivedData() {
+    const actor = this.parent;
+    const auto = key => game.settings.get(SYSTEM_ID, key);
+    const prof = this.attributes.prof;
+
+    // Bônus de atributo concedidos por itens (Região de Origem etc.).
+    const itemBonuses = Object.fromEntries(Object.keys(CONFIG.PMP.abilities).map(k => [k, 0]));
+    const grantedSkills = new Set();
+    for (const item of actor.items) {
+      const sys = item.system;
+      if (auto("autoAbilityBonuses") && sys.abilityBonuses) {
+        for (const [k, v] of Object.entries(sys.abilityBonuses)) itemBonuses[k] += Number(v) || 0;
+      }
+      if (auto("autoGrantedSkills") && sys.grantedSkills) {
+        for (const s of sys.grantedSkills) if (s) grantedSkills.add(s);
+      }
+    }
+
+    // Atributos e testes de resistência.
+    for (const [key, ability] of Object.entries(this.abilities)) {
+      ability.bonus = itemBonuses[key];
+      ability.total = ability.value + ability.bonus;
+      ability.mod = abilityMod(ability.total);
+      ability.save = ability.mod + (ability.proficient ? prof : 0);
+    }
+
+    // Perícias.
+    for (const [key, skill] of Object.entries(this.skills)) {
+      skill.granted = grantedSkills.has(key);
+      skill.effective = Math.max(skill.value, skill.granted ? 1 : 0);
+      const mod = this.abilities[skill.ability]?.mod ?? 0;
+      skill.total = mod + prof * proficiencyMultiplier(skill.effective) + skill.bonus;
+      skill.passive = 10 + skill.total;
+    }
+
+    // Pontos de vida e Dados de Vida.
+    const hp = this.attributes.hp;
+    if (auto("autoTrainerHP")) hp.max = trainerMaxHP(this.details.level, this.abilities.con.total) + hp.bonus;
+    hp.value = Math.min(hp.value, hp.max);
+    hp.pct = hp.max ? Math.clamp((hp.value / hp.max) * 100, 0, 100) : 0;
+
+    const hd = this.attributes.hitDice;
+    hd.die = `d${TRAINER_HIT_DIE}`;
+    hd.max = this.details.level;
+    hd.value = Math.max(0, hd.max - hd.spent);
+
+    // CA, iniciativa.
+    const ac = this.attributes.ac;
+    ac.base = auto("autoTrainerAC") ? trainerAC(this.abilities.dex.total) : 10;
+    ac.value = (ac.override ?? ac.base) + ac.bonus;
+
+    const init = this.attributes.init;
+    init.value = this.abilities.dex.mod + init.bonus;
+
+    // Habilidades com usos dependentes dos dados do ator.
+    const rollData = actor.getRollData();
+    for (const item of actor.items) item.system.prepareActorData?.(rollData);
+  }
+
+  /** Dados expostos às fórmulas (@abilities.wis.mod, @prof, @level…). */
+  getRollData() {
+    const data = { ...this };
+    data.prof = this.attributes.prof;
+    data.level = this.details.level;
+    return data;
+  }
+}

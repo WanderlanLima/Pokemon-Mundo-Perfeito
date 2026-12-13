@@ -1,0 +1,45 @@
+<section class="tab pmp-team {{tab.cssClass}}" data-group="primary" data-tab="team">
+  <div class="pmp-team-summary">
+    <div class="pmp-box"><span>{{localize "PMP.Trainer.pokeslots"}}</span><strong class="{{#if team.overflow}}warning{{/if}}">{{team.team.length}} / {{system.progression.pokeslots}}</strong></div>
+    <div class="pmp-box"><span>{{localize "PMP.Trainer.maxSR"}}</span><strong>{{system.progression.maxSR}}</strong></div>
+    <div class="pmp-team-actions">
+      <button type="button" data-action="healTeam"><i class="fa-solid fa-house-medical"></i> {{localize "PMP.Pokemon.center"}}</button>
+      <button type="button" data-action="throwPokeball"><i class="fa-solid fa-circle-dot"></i> {{localize "PMP.Capture.throw"}}</button>
+      <button type="button" data-action="fishing"><i class="fa-solid fa-fish"></i> {{localize "PMP.Fishing.title"}}</button>
+      <button type="button" data-action="breed"><i class="fa-solid fa-egg"></i> {{localize "PMP.Breeding.title"}}</button>
+      <button type="button" data-action="incubate"><i class="fa-solid fa-temperature-arrow-up"></i> {{localize "PMP.Breeding.incubate"}}</button>
+    </div>
+  </div>
+  <div class="pmp-team-slots">
+    {{#each team.team as |p|}}
+    <div class="pmp-team-slot filled {{#if p.fainted}}fainted{{/if}}" data-pokemon-id="{{p.id}}">
+      <img src="{{p.img}}" alt="" data-action="openPokemon">
+      {{#if p.shiny}}<i class="fa-solid fa-star pmp-shiny-star"></i>{{/if}}
+      <a class="name" data-action="openPokemon">{{p.name}}</a>
+      <small>{{localize "PMP.Pokemon.level"}} {{p.level}}{{#if p.overSR}} · <span class="warning" data-tooltip="PMP.Team.overSR">SR {{p.sr}}</span>{{/if}}</small>
+      <div>{{#each p.types}}<span class="pmp-type-chip small" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}</div>
+      <div class="pmp-bar thin"><div class="pmp-bar-fill" style="width: {{p.hp.pct}}%"></div></div>
+      <small>{{p.hp.value}} / {{p.hp.max}}</small>
+      <div class="pmp-slot-controls">
+        <a data-action="togglePokemonLocation" data-tooltip="PMP.Team.toBox"><i class="fa-solid fa-box-archive"></i></a>
+        <a data-action="releasePokemon" data-tooltip="PMP.Team.release"><i class="fa-solid fa-dove"></i></a>
+      </div>
+    </div>
+    {{/each}}
+    {{#each (pmpRange team.empty)}}<div class="pmp-team-slot"><i class="fa-solid fa-circle-dot"></i></div>{{/each}}
+  </div>
+  <p class="pmp-hint">{{localize "PMP.Team.dropHint"}}</p>
+  <h3 class="pmp-section-title">{{localize "PMP.Team.box"}} <small>{{team.box.length}}</small></h3>
+  <ol class="pmp-item-list pmp-box-list">
+    {{#each team.box as |p|}}
+    <li class="pmp-item-row" data-pokemon-id="{{p.id}}">
+      <img class="pmp-item-img" src="{{p.img}}" alt="" data-action="openPokemon">
+      <div class="pmp-item-name"><a data-action="openPokemon">{{p.name}}</a><small>{{localize "PMP.Pokemon.level"}} {{p.level}} · {{#each p.types}}{{this.label}} {{/each}}</small></div>
+      <div class="pmp-item-controls">
+        <a data-action="togglePokemonLocation" data-tooltip="PMP.Team.toTeam"><i class="fa-solid fa-arrow-up-from-bracket"></i></a>
+        <a data-action="releasePokemon" data-tooltip="PMP.Team.release"><i class="fa-solid fa-dove"></i></a>
+      </div>
+    </li>
+    {{else}}<li class="hint">—</li>{{/each}}
+  </ol>
+</section>

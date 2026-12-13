@@ -1,0 +1,23 @@
+<section class="tab pmp-features {{tab.cssClass}}" data-group="primary" data-tab="features">
+  <h3 class="pmp-section-title">{{localize "PMP.Pokemon.abilities"}}
+    {{#if editable}}<a data-action="createItem" data-type="pokemonAbility" data-tooltip="PMP.Item.create"><i class="fa-solid fa-plus"></i></a>{{/if}}</h3>
+  <ol class="pmp-item-list">
+    {{#each items.pokemonAbility as |item|}}{{> "systems/pokemon-mundo-perfeito/templates/actor/parts/item-row.hbs" item=item editable=../editable}}{{else}}<li class="hint">—</li>{{/each}}
+  </ol>
+  <h3 class="pmp-section-title">{{localize "TYPES.Item.feat"}}
+    {{#if editable}}<a data-action="createItem" data-type="feat" data-tooltip="PMP.Item.create"><i class="fa-solid fa-plus"></i></a>{{/if}}</h3>
+  <ol class="pmp-item-list">
+    {{#each items.feat as |item|}}{{> "systems/pokemon-mundo-perfeito/templates/actor/parts/item-row.hbs" item=item editable=../editable}}{{else}}<li class="hint">—</li>{{/each}}
+  </ol>
+  {{#if items.feature.length}}
+  <h3 class="pmp-section-title">{{localize "TYPES.Item.feature"}}</h3>
+  <ol class="pmp-item-list">
+    {{#each items.feature as |item|}}{{> "systems/pokemon-mundo-perfeito/templates/actor/parts/item-row.hbs" item=item editable=../editable}}{{/each}}
+  </ol>
+  {{/if}}
+  <h3 class="pmp-section-title">{{localize "PMP.Pokemon.heldItems"}}
+    {{#if editable}}<a data-action="createItem" data-type="gear" data-category="held" data-tooltip="PMP.Item.create"><i class="fa-solid fa-plus"></i></a>{{/if}}</h3>
+  <ol class="pmp-item-list">
+    {{#each items.gear as |item|}}{{> "systems/pokemon-mundo-perfeito/templates/actor/parts/item-row.hbs" item=item editable=../editable showQuantity=true}}{{else}}<li class="hint">—</li>{{/each}}
+  </ol>
+</section>

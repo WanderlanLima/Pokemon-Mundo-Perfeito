@@ -1,0 +1,500 @@
+import { SYSTEM_ID } from "../config.mjs";
+import { d20Roll } from "../dice/d20.mjs";
+import { hitDiceRecoveredOnLongRest } from "../rules/trainer.mjs";
+import { addStage, emptyStages } from "../rules/stages.mjs";
+import { canApplyStatus, NON_VOLATILE, VOLATILE, CRIT_REMOVES, CONFUSION_DURATION } from "../rules/conditions.mjs";
+import { pokemonMaxHP } from "../rules/pokemon.mjs";
+import { messageOptions, renderTemplate } from "../helpers/compat.mjs";
+
+const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
+
+/** Documento Actor do sistema: rolagens, descansos, dano e cura. */
+export default class PMPActor extends Actor {
+
+  /** Padrões do token: Treinadores e Pokémon com dono ficam vinculados; barra de PV. */
+  async _preCreate(data, options, user) {
+    if ((await super._preCreate(data, options, user)) === false) return false;
+    const token = {};
+    if (!foundry.utils.hasProperty(data, "prototypeToken.actorLink")) {
+      token.actorLink = this.type === "trainer" || (this.type === "pokemon" && !this.system.details?.wild);
+    }
+    if (!foundry.utils.hasProperty(data, "prototypeToken.bar1.attribute")) token.bar1 = { attribute: "attributes.hp" };
+    if (this.type === "trainer" && !foundry.utils.hasProperty(data, "prototypeToken.disposition")) {
+      token.disposition = CONST.TOKEN_DISPOSITIONS.FRIENDLY;
+    }
+    if (!foundry.utils.isEmpty(token)) this.updateSource({ prototypeToken: token });
+  }
+
+  getRollData() {
+    return this.system.getRollData?.() ?? { ...this.system };
+  }
+
+  /* -------------------------------------------- */
+  /*  Rolagens                                    */
+  /* -------------------------------------------- */
+
+  /** Teste de atributo. */
+  async rollAbilityCheck(key, { event } = {}) {
+    const ability = this.system.abilities[key];
+    const label = T(CONFIG.PMP.abilities[key].label);
+    return d20Roll({
+      actor: this, event,
+      parts: ["@mod"],
+      data: { ...this.getRollData(), mod: ability.mod },
+      title: T("PMP.Roll.abilityCheck", { ability: label }),
+      flags: { type: "ability", key }
+    });
+  }
+
+  /**
+   * Desvantagem por condição (Pokémon): Dormindo → todos os testes de resistência;
+   * Paralisado → resistência e perícias de DES; Envenenado → perícias e resistência de CON.
+   */
+  conditionDisadvantage(kind, ability) {
+    if (this.type !== "pokemon" || !game.settings.get(SYSTEM_ID, "autoStatusTurnEffects")) return false;
+    const st = this.statuses;
+    const poisoned = st.has("poisoned") || st.has("badlyPoisoned");
+    if (kind === "save") return st.has("asleep") || (st.has("paralyzed") && ability === "dex") || (poisoned && ability === "con");
+    if (kind === "skill") return poisoned || (st.has("paralyzed") && ability === "dex");
+    return false;
+  }
+
+  /** Teste de resistência. */
+  async rollSavingThrow(key, { event } = {}) {
+    const ability = this.system.abilities[key];
+    const label = T(CONFIG.PMP.abilities[key].label);
+    return d20Roll({
+      actor: this, event, mode: this.conditionDisadvantage("save", key) ? -1 : undefined,
+      parts: ["@save"],
+      data: { ...this.getRollData(), save: ability.save ?? ability.mod },
+      title: T("PMP.Roll.savingThrow", { ability: label }),
+      flags: { type: "save", key }
+    });
+  }
+
+  /** Teste de perícia. */
+  async rollSkill(key, { event } = {}) {
+    const skill = this.system.skills[key];
+    const ability = this.system.abilities[skill.ability];
+    const mult = [0, 1, 2][skill.effective ?? skill.value];
+    const parts = ["@mod"];
+    if (mult === 1) parts.push("@prof");
+    if (mult === 2) parts.push("2 * @prof");
+    if (skill.bonus) parts.push("@skillBonus");
+    if (this.system.specializationBonus) parts.push("@specBonus");
+    return d20Roll({
+      actor: this, event, parts, mode: this.conditionDisadvantage("skill", skill.ability) ? -1 : undefined,
+      data: { ...this.getRollData(), mod: ability.mod, skillBonus: skill.bonus, specBonus: this.system.specializationBonus ?? 0 },
+      title: T("PMP.Roll.skillCheck", {
+        skill: T(CONFIG.PMP.skills[key].label),
+        ability: T(CONFIG.PMP.abilities[skill.ability].abbr)
+      }),
+      flags: { type: "skill", key }
+    });
+  }
+
+  /** Teste de resistência contra a morte (CD 10; 1 natural = 2 falhas; 20 natural = recupera 1 PV). */
+  async rollDeathSave({ event } = {}) {
+    const death = this.system.attributes.death;
+    if (this.system.attributes.hp.value > 0 || death.stable) {
+      ui.notifications.info(T("PMP.Death.notNeeded", { name: this.name }));
+      return null;
+    }
+    const roll = await d20Roll({
+      actor: this, event, parts: [],
+      data: this.getRollData(),
+      title: T("PMP.Death.title"),
+      flags: { type: "death" }
+    });
+    if (!roll) return null;
+
+    const natural = roll.dice[0].total;
+    let { success, failure } = death;
+    const updates = {};
+    let message;
+
+    if (natural === 20) {
+      updates["system.attributes.hp.value"] = 1;
+      success = 0; failure = 0;
+      message = T("PMP.Death.revived", { name: this.name });
+    } else {
+      if (natural === 1) failure += 2;
+      else if (roll.total >= 10) success += 1;
+      else failure += 1;
+      success = Math.min(success, 3);
+      failure = Math.min(failure, 3);
+      if (success >= 3) {
+        updates["system.attributes.death.stable"] = true;
+        success = 0; failure = 0;
+        message = T("PMP.Death.stabilized", { name: this.name });
+      } else if (failure >= 3) {
+        message = T("PMP.Death.died", { name: this.name });
+      }
+    }
+    updates["system.attributes.death.success"] = success;
+    updates["system.attributes.death.failure"] = failure;
+    await this.update(updates);
+    if (failure >= 3) await this.toggleStatusEffect?.("dead", { active: true, overlay: true });
+    if (message) await ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+      content: `<p class="pmp-death-result">${message}</p>`
+    });
+    return roll;
+  }
+
+  /** Rola um Dado de Vida (+ CON) e cura o resultado. */
+  async rollHitDie({ chat = true } = {}) {
+    const hd = this.system.attributes.hitDice;
+    if (hd.value <= 0) {
+      ui.notifications.warn(T("PMP.Rest.noHitDice", { name: this.name }));
+      return null;
+    }
+    const roll = new foundry.dice.Roll(`1${hd.die} + @abilities.con.mod`, this.getRollData());
+    await roll.evaluate();
+    const healed = Math.max(0, roll.total);
+    if (chat) await roll.toMessage({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+      flavor: `<div class="pmp-roll-flavor"><strong>${T("PMP.Rest.hitDie")}</strong></div>`
+    }, messageOptions());
+    const hp = this.system.attributes.hp;
+    await this.update({
+      "system.attributes.hitDice.spent": hd.spent + 1,
+      "system.attributes.hp.value": Math.min(hp.max, hp.value + healed)
+    });
+    return roll;
+  }
+
+  /* -------------------------------------------- */
+  /*  Descansos                                   */
+  /* -------------------------------------------- */
+
+  /** Atualizações para recarregar usos de itens com o período indicado. */
+  _recoverItemUses(periods) {
+    return this.items
+      .filter(i => i.system.uses && periods.includes(i.system.uses.recovery) && i.system.uses.maxValue)
+      .map(i => ({ _id: i.id, "system.uses.value": i.system.uses.maxValue }));
+  }
+
+  /** Descanso curto: gastar Dados de Vida e recarregar habilidades de descanso curto. */
+  async shortRest() {
+    const hd = this.system.attributes.hitDice;
+    const content = await renderTemplate(`systems/${SYSTEM_ID}/templates/dialog/short-rest.hbs`, {
+      available: hd.value, max: hd.max, die: hd.die, con: this.system.abilities.con.mod
+    });
+    const count = await foundry.applications.api.DialogV2.prompt({
+      window: { title: T("PMP.Rest.short") },
+      content,
+      rejectClose: false,
+      ok: {
+        label: T("PMP.Rest.rest"),
+        icon: "fa-solid fa-campground",
+        callback: (event, button) => Number(button.form.elements.count.value) || 0
+      }
+    });
+    if (count === null || count === undefined) return;
+
+    const hpBefore = this.system.attributes.hp.value;
+    for (let i = 0; i < Math.min(count, hd.value); i++) await this.rollHitDie();
+
+    const itemUpdates = this._recoverItemUses(["sr"]);
+    if (itemUpdates.length) await this.updateEmbeddedDocuments("Item", itemUpdates);
+
+    await this._restMessage("PMP.Rest.shortDone", {
+      hp: this.system.attributes.hp.value - hpBefore,
+      dice: Math.min(count, hd.value),
+      features: itemUpdates.length
+    });
+  }
+
+  /** Descanso longo: PV totais, metade dos Dados de Vida (ajustado pelo estilo de vida), usos. */
+  async longRest() {
+    const attr = this.system.attributes;
+    if (attr.hp.value < 1) {
+      ui.notifications.warn(T("PMP.Rest.needsOneHP", { name: this.name }));
+      return;
+    }
+    const confirmed = await foundry.applications.api.DialogV2.confirm({
+      window: { title: T("PMP.Rest.long") },
+      content: `<p>${T("PMP.Rest.longConfirm")}</p>`,
+      rejectClose: false
+    });
+    if (!confirmed) return;
+
+    const lifestyle = game.settings.get(SYSTEM_ID, "lifestyleHitDice") ? this.system.details.lifestyle : "modest";
+    const recovered = Math.min(attr.hitDice.spent, hitDiceRecoveredOnLongRest(attr.hitDice.max, lifestyle));
+    const hpGained = attr.hp.max - attr.hp.value;
+
+    await this.update({
+      "system.attributes.hp.value": attr.hp.max,
+      "system.attributes.hp.temp": 0,
+      "system.attributes.hitDice.spent": attr.hitDice.spent - recovered,
+      "system.attributes.death.success": 0,
+      "system.attributes.death.failure": 0,
+      "system.attributes.death.stable": false
+    });
+    const itemUpdates = this._recoverItemUses(["sr", "lr", "day"]);
+    if (itemUpdates.length) await this.updateEmbeddedDocuments("Item", itemUpdates);
+
+    await this._restMessage("PMP.Rest.longDone", { hp: hpGained, dice: recovered, features: itemUpdates.length });
+  }
+
+  async _restMessage(key, data) {
+    return ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+      content: `<div class="pmp-rest-card"><p>${T(key, { name: this.name, ...data })}</p></div>`
+    });
+  }
+
+  /* -------------------------------------------- */
+  /*  Dano e cura                                 */
+  /* -------------------------------------------- */
+
+  /**
+   * Aplica dano (positivo) ou cura (negativo). O dano consome primeiro os PV temporários.
+   * Dano sofrido a 0 PV conta como falha no teste contra a morte (2 se crítico);
+   * dano igual ou maior que o PV máximo de uma vez mata instantaneamente.
+   */
+  async applyDamage(amount, { critical = false, moveType = null, typeless = false } = {}) {
+    amount = Math.trunc(Number(amount) || 0);
+    if (!amount) return this;
+    if (this.type === "pokemon") return this._applyPokemonDamage(amount, { critical, moveType });
+    const hp = this.system.attributes.hp;
+    const updates = {};
+
+    if (amount < 0) {
+      updates["system.attributes.hp.value"] = Math.min(hp.max, hp.value - amount);
+      if (hp.value === 0) {
+        updates["system.attributes.death.success"] = 0;
+        updates["system.attributes.death.failure"] = 0;
+        updates["system.attributes.death.stable"] = false;
+      }
+      return this.update(updates);
+    }
+
+    const fromTemp = Math.min(hp.temp, amount);
+    const remaining = amount - fromTemp;
+    updates["system.attributes.hp.temp"] = hp.temp - fromTemp;
+    updates["system.attributes.hp.value"] = Math.max(0, hp.value - remaining);
+
+    const autoDeath = game.settings.get(SYSTEM_ID, "autoDeathRules") && this.system.attributes.death;
+    if (autoDeath && remaining > 0) {
+      if (hp.value === 0) {
+        updates["system.attributes.death.failure"] = Math.min(3, this.system.attributes.death.failure + (critical ? 2 : 1));
+        updates["system.attributes.death.stable"] = false;
+        // "Se o dano for igual ou superior ao seu máximo de PV, você morre instantaneamente."
+        if (remaining >= hp.max) updates["system.attributes.death.failure"] = 3;
+      }
+    }
+    await this.update(updates);
+    if (autoDeath && updates["system.attributes.death.failure"] >= 3) {
+      await this.toggleStatusEffect?.("dead", { active: true, overlay: true });
+    }
+    return this;
+  }
+
+  /* -------------------------------------------- */
+  /*  Pokémon                                     */
+  /* -------------------------------------------- */
+
+  async _applyPokemonDamage(amount, { critical = false, moveType = null } = {}) {
+    const hp = this.system.attributes.hp;
+    if (amount < 0) {
+      if (hp.value <= 0) {
+        ui.notifications.warn(T("PMP.Pokemon.faintedNoHeal", { name: this.name }));
+        return this;
+      }
+      return this.update({ "system.attributes.hp.value": Math.min(hp.max, hp.value - amount) });
+    }
+    // Dynamax (opção alternativa): dano recebido pela metade.
+    if (this.system.battle?.dynamax?.active && game.settings.get(SYSTEM_ID, "dynamaxHPMode") === "halfDamage") {
+      amount = Math.floor(amount / 2);
+    }
+    const fromTemp = Math.min(hp.temp, amount);
+    const value = Math.max(0, hp.value - (amount - fromTemp));
+    await this.update({ "system.attributes.hp.temp": hp.temp - fromTemp, "system.attributes.hp.value": value });
+
+    const auto = key => game.settings.get(SYSTEM_ID, key);
+    if (auto("autoStatusTurnEffects")) {
+      // Crítico acorda; dano de Fogo descongela.
+      if (critical) for (const s of CRIT_REMOVES) if (this.statuses.has(s)) await this.removeCondition(s);
+      if (moveType === "fire" && this.statuses.has("frozen")) await this.removeCondition("frozen");
+    }
+    if (value === 0 && auto("autoFaint")) await this.faint();
+    return this;
+  }
+
+  /** Desmaio: remove as condições e marca como desmaiado. */
+  async faint() {
+    const remove = this.effects.filter(e => [...(e.statuses ?? [])].some(s => s in CONFIG.PMP.conditions && s !== "fainted"));
+    if (remove.length) await this.deleteEmbeddedDocuments("ActiveEffect", remove.map(e => e.id));
+    await this.toggleStatusEffect("fainted", { active: true, overlay: true });
+    await this.update({ "system.attributes.stages": emptyStages() });
+    await this.setStatusTurns({});
+    await ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
+      content: `<p class="pmp-fainted">${T("PMP.Pokemon.fainted", { name: this.name })}</p>`
+    });
+  }
+
+  /**
+   * Substitui os contadores de status. ObjectField é mesclado na atualização, então as chaves
+   * que saíram são apagadas com "-=chave".
+   */
+  async setStatusTurns(turns = {}) {
+    const current = this.system._source.attributes?.statusTurns ?? {};
+    const update = {};
+    for (const k of Object.keys(current)) if (!(k in turns)) update[`system.attributes.statusTurns.-=${k}`] = null;
+    for (const [k, v] of Object.entries(turns)) update[`system.attributes.statusTurns.${k}`] = v;
+    if (foundry.utils.isEmpty(update)) return this;
+    return this.update(update);
+  }
+
+  /** Muda um estágio (−6..+6). */
+  async changeStage(stat, delta) {
+    const current = this.system.attributes.stages?.[stat];
+    if (current === undefined) return this;
+    const next = addStage(stat, current, delta);
+    await this.update({ [`system.attributes.stages.${stat}`]: next });
+    const label = T(CONFIG.PMP.stages[stat]);
+    ui.notifications.info(T("PMP.Stage.changed", { name: this.name, stat: label, value: next > 0 ? `+${next}` : next }));
+    return this;
+  }
+
+  async resetStages() {
+    return this.update({ "system.attributes.stages": emptyStages() });
+  }
+
+  /** Período de carência ativo para estes status. */
+  get gracePeriodStatuses() {
+    const grace = this.effects.find(e => e.statuses?.has("gracePeriod"));
+    return new Set(grace?.getFlag(SYSTEM_ID, "statuses") ?? []);
+  }
+
+  /**
+   * Aplica uma condição respeitando imunidades de tipo, status não volátil único e carência.
+   * @returns {Promise<boolean>} se foi aplicada
+   */
+  async applyCondition(status, { force = false } = {}) {
+    if (!(status in CONFIG.PMP.conditions)) return false;
+    let target = status;
+    if (this.type === "pokemon" && !force) {
+      const check = canApplyStatus(status, {
+        types: this.system.typeList, current: this.statuses, grace: this.gracePeriodStatuses, gender: this.system.details.gender
+      });
+      if (!check.ok) {
+        ui.notifications.info(T(`PMP.Condition.blocked.${check.reason}`, { name: this.name, condition: T(CONFIG.PMP.conditions[status].label) }));
+        return false;
+      }
+      if (check.becomes) {
+        await this.toggleStatusEffect(status, { active: false });
+        target = check.becomes;
+      }
+    }
+    await this.toggleStatusEffect(target, { active: true });
+    const turns = { ...(this.system.attributes?.statusTurns ?? {}), [target]: 0 };
+    if (target === "confused") {
+      const r = new foundry.dice.Roll(CONFUSION_DURATION);
+      await r.evaluate();
+      turns.confusedDuration = r.total;
+    }
+    if (this.type === "pokemon") await this.setStatusTurns(turns);
+    return true;
+  }
+
+  /** Remove uma condição; Pokémon ganham período de carência contra ela. */
+  async removeCondition(status, { grace = true } = {}) {
+    if (!this.statuses.has(status)) return;
+    await this.toggleStatusEffect(status, { active: false });
+    if (this.type !== "pokemon") return;
+    const turns = { ...(this.system.attributes.statusTurns ?? {}) };
+    delete turns[status];
+    if (status === "confused") delete turns.confusedDuration;
+    await this.setStatusTurns(turns);
+    if (status === "asleep" && this.statuses.has("drowsy")) await this.toggleStatusEffect("drowsy", { active: false });
+    if (grace && game.settings.get(SYSTEM_ID, "autoGracePeriod") && [...NON_VOLATILE, ...VOLATILE].includes(status)) {
+      await this.addGracePeriod(status);
+    }
+  }
+
+  async addGracePeriod(status) {
+    const existing = this.effects.find(e => e.statuses?.has("gracePeriod"));
+    const list = new Set(existing?.getFlag(SYSTEM_ID, "statuses") ?? []);
+    list.add(status);
+    const combat = game.combat;
+    const data = {
+      name: `${T("PMP.Condition.gracePeriod")} (${[...list].map(s => T(CONFIG.PMP.conditions[s]?.label ?? s)).join(", ")})`,
+      img: CONFIG.PMP.conditions.gracePeriod.img,
+      statuses: ["gracePeriod"],
+      duration: combat ? { rounds: 1, startRound: combat.round, startTurn: combat.turn, combat: combat.id } : { seconds: 12 },
+      flags: { [SYSTEM_ID]: { statuses: [...list], graceUntilRound: (combat?.round ?? 0) + 1 } }
+    };
+    if (existing) return existing.update(data);
+    return this.createEmbeddedDocuments("ActiveEffect", [data]);
+  }
+
+  /**
+   * Aplica uma espécie a este Pokémon: tipos, atributos, CA, PV, dado de vida, deslocamento,
+   * sentidos, perícias, tamanho, SR, nível mínimo e arte.
+   */
+  async applySpecies(species, { keepLevel = true } = {}) {
+    if (this.type !== "pokemon" || species?.type !== "species") return;
+    const s = species.system;
+    const level = keepLevel ? Math.max(this.system.details.level, s.minLevel) : s.minLevel;
+    const updates = {
+      "system.species": { uuid: species.uuid, name: species.name, identifier: s.identifier, number: s.number },
+      "system.types.primary": s.types[0] ?? "normal",
+      "system.types.secondary": s.types[1] ?? "",
+      "system.attributes.ac.base": s.ac,
+      "system.attributes.hp.base": s.hp,
+      "system.attributes.hp.hitDie": s.hitDie,
+      "system.attributes.movement": { walk: s.speed.walk, swim: s.speed.swim, fly: s.speed.fly, climb: s.speed.climb, burrow: s.speed.burrow },
+      "system.attributes.senses": s.senses,
+      "system.attributes.sr": s.sr,
+      "system.attributes.size": s.size,
+      "system.details.minLevel": s.minLevel,
+      "system.details.level": level,
+      "system.details.evolutionStage": s.stage,
+      "system.details.evolutionStages": s.stages,
+      "system.details.eggGroups": s.eggGroups
+    };
+    for (const [k, v] of Object.entries(s.abilities)) updates[`system.abilities.${k}.value`] = v;
+    for (const k of Object.keys(CONFIG.PMP.skills)) updates[`system.skills.${k}.value`] = s.skills.includes(k) ? 1 : 0;
+    if (s.art) {
+      if (this.img === CONST.DEFAULT_TOKEN || this.img?.startsWith("icons/") || this.img?.includes("/assets/pokemon/")) updates.img = s.art;
+      updates["prototypeToken.texture.src"] = s.art;
+    }
+    const sizeSquares = CONFIG.PMP.tokenSizes[s.size] ?? 1;
+    updates["prototypeToken.width"] = sizeSquares;
+    updates["prototypeToken.height"] = sizeSquares;
+    if (this.name === T("TYPES.Actor.pokemon") || !this.name || this.name.startsWith(T("PMP.Item.newPrefix"))) updates.name = species.name;
+    await this.update(updates);
+    // PV cheios ao aplicar a espécie pela primeira vez.
+    const max = pokemonMaxHP({
+      baseHP: s.hp, hitDie: s.hitDie, minLevel: s.minLevel, level, con: this.system.abilities.con.total,
+      loyalty: this.system.details.loyalty, bonus: this.system.attributes.hp.bonus
+    });
+    await this.update({ "system.attributes.hp.value": max });
+    ui.notifications.info(T("PMP.Pokemon.speciesApplied", { name: species.name }));
+  }
+
+  /** Centro Pokémon / descanso longo do Pokémon: PV e PP cheios, sem condições nem estágios. */
+  async pokemonCenter() {
+    if (this.type !== "pokemon") return this.longRest();
+    const remove = this.effects.filter(e => [...(e.statuses ?? [])].some(s => s in CONFIG.PMP.conditions));
+    if (remove.length) await this.deleteEmbeddedDocuments("ActiveEffect", remove.map(e => e.id));
+    await this.update({
+      "system.attributes.hp.value": this.system.attributes.hp.max,
+      "system.attributes.hp.temp": 0,
+      "system.attributes.stages": emptyStages(),
+      "system.battle.zUsed": 0,
+      [`flags.${SYSTEM_ID}.-=teraUsed`]: null,
+      [`flags.${SYSTEM_ID}.-=zCombat`]: null
+    });
+    await this.setStatusTurns({});
+    const moves = this.items.filter(i => i.type === "move" && i.system.pp.max > 0)
+      .map(i => ({ _id: i.id, "system.pp.value": i.system.pp.max }));
+    const uses = this._recoverItemUses(["sr", "lr", "day"]);
+    if (moves.length || uses.length) await this.updateEmbeddedDocuments("Item", [...moves, ...uses]);
+    await this._restMessage("PMP.Pokemon.healed", { hp: this.system.attributes.hp.max });
+  }
+}

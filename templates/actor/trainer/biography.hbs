@@ -1,0 +1,16 @@
+<section class="tab pmp-biography {{tab.cssClass}}" data-group="primary" data-tab="biography">
+  <div class="pmp-bio-details">
+    {{#each (pmpArray "gender" "age" "height" "weight" "hometown" "goal") as |field|}}
+    <label>
+      <span>{{localize (concat "PMP.Bio." field)}}</span>
+      <input type="text" name="system.details.{{field}}" value="{{lookup @root.source.details field}}" {{disabled (not @root.editable)}}>
+    </label>
+    {{/each}}
+  </div>
+  <h3 class="pmp-section-title">{{localize "PMP.Bio.appearance"}}</h3>
+  {{formInput systemFields.details.fields.appearance enriched=enriched.appearance value=source.details.appearance name="system.details.appearance" toggled=true}}
+  <h3 class="pmp-section-title">{{localize "PMP.Bio.biography"}}</h3>
+  {{formInput systemFields.details.fields.biography enriched=enriched.biography value=source.details.biography name="system.details.biography" toggled=true}}
+  <h3 class="pmp-section-title">{{localize "PMP.Bio.notes"}}</h3>
+  {{formInput systemFields.details.fields.notes enriched=enriched.notes value=source.details.notes name="system.details.notes" toggled=true}}
+</section>

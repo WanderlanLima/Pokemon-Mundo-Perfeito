@@ -1,0 +1,32 @@
+<div class="pmp-chat-card pmp-move-card" style="--type-color: {{typeColor}}">
+  <header class="pmp-card-header">
+    <img src="{{item.img}}" alt="">
+    <div>
+      <h3>{{item.name}}{{#if system.altName}} <small>({{system.altName}})</small>{{/if}}</h3>
+      <span class="pmp-card-subtitle"><span class="pmp-type-chip" style="--type-color: {{typeColor}}">{{typeLabel}}</span> · {{activation}}{{#if system.range.text}} · {{system.range.text}}{{/if}}</span>
+    </div>
+  </header>
+  <ul class="pmp-move-facts">
+    {{#if ctx.ability}}<li><span>MOVE</span> <strong>{{pmpSigned ctx.mod}}</strong></li>{{/if}}
+    {{#if ctx.baseName}}<li><span>{{localize "PMP.Move.baseMove"}}</span> <strong>{{ctx.baseName}}</strong></li>{{/if}}
+    {{#if ctx.attackKind}}<li><span>{{localize "PMP.Move.attackRoll"}}</span> <strong>{{pmpSigned ctx.attackBonus}}</strong></li>{{/if}}
+    {{#if ctx.dc}}<li><span>{{localize "PMP.Move.dc"}} {{saveLabel}}</span> <strong>{{ctx.dc}}</strong>{{#if system.save.half}} <em>({{localize "PMP.Move.halfOnSave"}})</em>{{/if}}</li>{{/if}}
+    {{#if ctx.dice}}<li><span>{{#if system.damage.healing}}{{localize "PMP.Move.healing"}}{{else}}{{localize "PMP.Move.damage"}}{{/if}}</span> <strong>{{ctx.dice}}{{#if system.damage.addMod}} + MOVE{{/if}}</strong>{{#if ctx.stab}} <span class="pmp-tag">STAB</span>{{/if}}{{#if ctx.teraBoost}} <span class="pmp-tag">Tera</span>{{/if}}{{#if ctx.weatherBoost}} <span class="pmp-tag" data-tooltip="PMP.Weather.boost"><i class="fa-solid fa-cloud-sun"></i></span>{{/if}}</li>{{/if}}
+    {{#if system.duration}}<li><span>{{localize "PMP.Move.duration"}}</span> {{system.duration}}{{#if system.concentration}} ({{localize "PMP.Move.concentration"}}){{/if}}</li>{{/if}}
+    {{#if (gt system.pp.max 0)}}<li><span>PP</span> {{system.pp.value}} / {{system.pp.max}}</li>{{/if}}
+  </ul>
+  {{#if targets.length}}
+  <div class="pmp-card-targets"><i class="fa-solid fa-bullseye"></i> {{#each targets}}<span>{{this.name}}</span>{{/each}}</div>
+  {{/if}}
+  <div class="pmp-card-description">{{{system.description}}}</div>
+  <div class="pmp-card-buttons">
+    {{#if ctx.attackKind}}<button type="button" data-pmp-action="attack"><i class="fa-solid fa-dice-d20"></i> {{localize "PMP.Move.attackRoll"}}</button>{{/if}}
+    {{#if ctx.dc}}<button type="button" data-pmp-action="save"><i class="fa-solid fa-shield-halved"></i> {{localize "PMP.Move.rollSaves"}}</button>{{/if}}
+    {{#if ctx.dice}}<button type="button" data-pmp-action="damage"><i class="fa-solid fa-burst"></i> {{#if system.damage.healing}}{{localize "PMP.Move.healing"}}{{else}}{{localize "PMP.Move.damageRoll"}}{{/if}}</button>{{/if}}
+    {{#if hasArea}}<button type="button" data-pmp-action="area"><i class="fa-solid fa-ruler-combined"></i> {{localize "PMP.Move.placeArea"}}</button>{{/if}}
+    {{#if (and autoStages stages.length)}}<button type="button" data-pmp-action="stages"><i class="fa-solid fa-arrows-up-down"></i> {{localize "PMP.Move.applyStages"}}: {{#each stages}}{{this.label}} {{this.signed}}{{#unless @last}}, {{/unless}}{{/each}}</button>{{/if}}
+    {{#if autoConditions}}{{#each conditions}}
+    <button type="button" data-pmp-action="condition" data-index="{{this.index}}" data-tooltip="{{this.trigger}}"><i class="fa-solid fa-circle-exclamation"></i> {{this.label}}</button>
+    {{/each}}{{/if}}
+  </div>
+</div>

@@ -1,0 +1,65 @@
+<section class="tab pmp-features {{tab.cssClass}}" data-group="primary" data-tab="features">
+
+  <div class="pmp-two-col">
+    {{#each (pmpArray "region" "origin" "trainerClass" "specialization") as |type|}}
+    <div class="pmp-list-block">
+      <h3 class="pmp-section-title">
+        {{localize (concat "TYPES.Item." type)}}
+        {{#if @root.editable}}<a class="pmp-add" data-action="createItem" data-type="{{type}}" data-tooltip="PMP.Item.create"><i class="fa-solid fa-plus"></i></a>{{/if}}
+      </h3>
+      <ul class="pmp-item-list">
+        {{#each (lookup @root.items type) as |item|}}
+        {{> "systems/pokemon-mundo-perfeito/templates/actor/parts/item-row.hbs" item=item editable=@root.editable}}
+        {{else}}
+        <li class="pmp-empty">{{localize "PMP.Item.dropHere"}}</li>
+        {{/each}}
+      </ul>
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="pmp-list-block">
+    <h3 class="pmp-section-title">
+      {{localize "PMP.Trainer.featuresTitle"}}
+      {{#if editable}}<a class="pmp-add" data-action="createItem" data-type="feature"><i class="fa-solid fa-plus"></i></a>{{/if}}
+    </h3>
+    <ul class="pmp-item-list">
+      {{#each items.feature as |f|}}
+      {{> "systems/pokemon-mundo-perfeito/templates/actor/parts/item-row.hbs" item=f.item subtitle=f.sourceLabel editable=@root.editable}}
+      {{else}}
+      <li class="pmp-empty">{{localize "PMP.Item.dropHere"}}</li>
+      {{/each}}
+    </ul>
+  </div>
+
+  <div class="pmp-list-block">
+    <h3 class="pmp-section-title">
+      {{localize "PMP.Trainer.feats"}}
+      {{#if editable}}<a class="pmp-add" data-action="createItem" data-type="feat"><i class="fa-solid fa-plus"></i></a>{{/if}}
+    </h3>
+    <ul class="pmp-item-list">
+      {{#each items.feat as |item|}}
+      {{> "systems/pokemon-mundo-perfeito/templates/actor/parts/item-row.hbs" item=item editable=@root.editable}}
+      {{else}}
+      <li class="pmp-empty">{{localize "PMP.Trainer.featsHint"}}</li>
+      {{/each}}
+    </ul>
+  </div>
+
+  <details class="pmp-progression">
+    <summary>{{localize "PMP.Trainer.progressionTable"}}</summary>
+    <table>
+      <thead><tr>
+        <th>{{localize "PMP.Trainer.level"}}</th><th>{{localize "PMP.Trainer.proficiency"}}</th>
+        <th>{{localize "PMP.Trainer.features"}}</th><th>{{localize "PMP.Trainer.pokeslots"}}</th><th>{{localize "PMP.Trainer.maxSR"}}</th>
+      </tr></thead>
+      <tbody>
+        {{#each progression.rows as |r|}}
+        <tr class="{{#if r.current}}current{{/if}} {{#if r.reached}}reached{{/if}}">
+          <td>{{r.level}}º</td><td>+{{r.prof}}</td><td>{{r.featureLabels}}</td><td>{{r.slots}}</td><td>{{r.maxSR}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </details>
+</section>

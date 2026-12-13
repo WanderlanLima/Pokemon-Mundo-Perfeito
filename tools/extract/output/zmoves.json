@@ -1,0 +1,352 @@
+[
+ {
+  "id": "acid-downpour",
+  "name": "Acid Downpour",
+  "namePt": "Dilúvio Corrosivo",
+  "type": "poison",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Venenoso",
+  "description": "<p>Z-Move do tipo Venenoso Você cria um pântano venenoso usando seu Venenium Z e afunda o alvo nele com toda a força.</p>",
+  "text": "Z-Move do tipo Venenoso Você cria um pântano venenoso usando seu Venenium Z e afunda o alvo nele com toda a força."
+ },
+ {
+  "id": "all-out-pummeling",
+  "name": "All-Out Pummeling",
+  "namePt": "Batida Demolidora",
+  "type": "fighting",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Lutador",
+  "description": "<p>Z-Move do tipo Lutador Você arremessa um orbe de energia criado pelo seu Lutadorium Z no alvo com toda a força.</p>",
+  "text": "Z-Move do tipo Lutador Você arremessa um orbe de energia criado pelo seu Lutadorium Z no alvo com toda a força."
+ },
+ {
+  "id": "black-hole-eclipse",
+  "name": "Black Hole Eclipse",
+  "namePt": "Eclipse Buraco Negro",
+  "type": "dark",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Sombrio",
+  "description": "<p>Z-Move do tipo Sombrio Você reúne energia sombria usando seu Sombrinium Z e suga o alvo para dentro dela.</p>",
+  "text": "Z-Move do tipo Sombrio Você reúne energia sombria usando seu Sombrinium Z e suga o alvo para dentro dela."
+ },
+ {
+  "id": "bloom-doom",
+  "name": "Bloom Doom",
+  "namePt": "Explosão Floral",
+  "type": "grass",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Grama",
+  "description": "<p>Z-Move do tipo Grama Você coleta energia das plantas usando seu Plantium Z e ataca o alvo com toda a força.</p>",
+  "text": "Z-Move do tipo Grama Você coleta energia das plantas usando seu Plantium Z e ataca o alvo com toda a força."
+ },
+ {
+  "id": "breakneck-blitz",
+  "name": "Breakneck Blitz",
+  "namePt": "Carreira Esmagadora",
+  "type": "normal",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Normal",
+  "description": "<p>Z-Move do tipo Normal Você acumula impulso usando seu Normalium Z e colide com o alvo a toda velocidade.</p>",
+  "text": "Z-Move do tipo Normal Você acumula impulso usando seu Normalium Z e colide com o alvo a toda velocidade."
+ },
+ {
+  "id": "continental-crush",
+  "name": "Continental Crush",
+  "namePt": "Esmagamento Gigalítico",
+  "type": "rock",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Pedra",
+  "description": "<p>Z-Move do tipo Pedra Você invoca uma enorme montanha rochosa usando seu Pedrium Z e a derruba sobre o alvo com toda a força.</p>",
+  "text": "Z-Move do tipo Pedra Você invoca uma enorme montanha rochosa usando seu Pedrium Z e a derruba sobre o alvo com toda a força."
+ },
+ {
+  "id": "corkscrew-crash",
+  "name": "Corkscrew Crash",
+  "namePt": "Broca Perfurante",
+  "type": "steel",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Aço",
+  "description": "<p>Z-Move do tipo Aço Você gira muito rápido e atinge o alvo com toda a força do seu Açonium Z.</p>",
+  "text": "Z-Move do tipo Aço Você gira muito rápido e atinge o alvo com toda a força do seu Açonium Z."
+ },
+ {
+  "id": "devastating-drake",
+  "name": "Devastating Drake",
+  "namePt": "Draco Devastador",
+  "type": "dragon",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Dragão",
+  "description": "<p>Z-Move do tipo Dragão Você materializa sua aura usando seu Dragonium Z e ataca o alvo com toda a força.</p>",
+  "text": "Z-Move do tipo Dragão Você materializa sua aura usando seu Dragonium Z e ataca o alvo com toda a força."
+ },
+ {
+  "id": "gigavolt-havoc",
+  "name": "Gigavolt Havoc",
+  "namePt": "Gigavolt Destruidor",
+  "type": "electric",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Elétrico",
+  "description": "<p>Z-Move do tipo Elétrico Você atinge o alvo com uma poderosa corrente elétrica coletada pelo seu Elétrium Z.</p>",
+  "text": "Z-Move do tipo Elétrico Você atinge o alvo com uma poderosa corrente elétrica coletada pelo seu Elétrium Z."
+ },
+ {
+  "id": "hydro-vortex",
+  "name": "Hydro Vortex",
+  "namePt": "Hidrovórtice",
+  "type": "water",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Água",
+  "description": "<p>Z-Move do tipo Água Você cria uma enorme corrente giratória de água usando seu Aguanium Z para engolir o alvo com toda a força.</p>",
+  "text": "Z-Move do tipo Água Você cria uma enorme corrente giratória de água usando seu Aguanium Z para engolir o alvo com toda a força."
+ },
+ {
+  "id": "inferno-overdrive",
+  "name": "Inferno Overdrive",
+  "namePt": "Cataclismo Pírico",
+  "type": "fire",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Fogo",
+  "description": "<p>Z-Move do tipo Fogo Você lança uma rajada de fogo intenso em direção ao alvo com toda a força do seu Fogonium Z.</p>",
+  "text": "Z-Move do tipo Fogo Você lança uma rajada de fogo intenso em direção ao alvo com toda a força do seu Fogonium Z."
+ },
+ {
+  "id": "never-ending-nightmare",
+  "name": "Never-Ending Nightmare",
+  "namePt": "Pesadelo Sem Fim",
+  "type": "ghost",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Fantasma",
+  "description": "<p>Z-Move do tipo Fantasma Você aprisiona o alvo com rancores profundos evocados pelo seu Fantasmium Z.</p>",
+  "text": "Z-Move do tipo Fantasma Você aprisiona o alvo com rancores profundos evocados pelo seu Fantasmium Z."
+ },
+ {
+  "id": "savage-spin-out",
+  "name": "Savage Spin-Out",
+  "namePt": "Casulo Brutal",
+  "type": "bug",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Inseto",
+  "description": "<p>Z-Move do tipo Inseto Você envolve o alvo com toda a força em fios de seda que você cospe usando seu Insetium Z.</p>",
+  "text": "Z-Move do tipo Inseto Você envolve o alvo com toda a força em fios de seda que você cospe usando seu Insetium Z."
+ },
+ {
+  "id": "shattered-psyche",
+  "name": "Shattered Psyche",
+  "namePt": "Disruptor Psíquico",
+  "type": "psychic",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Psíquico",
+  "description": "<p>Z-Move do tipo Psíquico Você controla o alvo com seu Psíquium Z e o fere com toda a força.</p>",
+  "text": "Z-Move do tipo Psíquico Você controla o alvo com seu Psíquium Z e o fere com toda a força."
+ },
+ {
+  "id": "subzero-slammer",
+  "name": "Subzero Slammer",
+  "namePt": "Frio Implacável",
+  "type": "ice",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Gelo",
+  "description": "<p>Z-Move do tipo Gelo Você reduz dramaticamente a temperatura usando seu Gélium Z e congela o alvo com toda a força.</p>",
+  "text": "Z-Move do tipo Gelo Você reduz dramaticamente a temperatura usando seu Gélium Z e congela o alvo com toda a força."
+ },
+ {
+  "id": "supersonic-skystrike",
+  "name": "Supersonic Skystrike",
+  "namePt": "Corte Supersônico",
+  "type": "flying",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Voador",
+  "description": "<p>Z-Move do tipo Voador Você sobe aos céus com seu Voadorium Z e despenca em direção ao alvo a toda velocidade.</p>",
+  "text": "Z-Move do tipo Voador Você sobe aos céus com seu Voadorium Z e despenca em direção ao alvo a toda velocidade."
+ },
+ {
+  "id": "tectonic-rage",
+  "name": "Tectonic Rage",
+  "namePt": "Fúria Tectônica",
+  "type": "ground",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Terra",
+  "description": "<p>Z-Move do tipo Terra Você se enterra profundamente no chão e colide com o alvo com toda a força do seu Terrium Z.</p>",
+  "text": "Z-Move do tipo Terra Você se enterra profundamente no chão e colide com o alvo com toda a força do seu Terrium Z."
+ },
+ {
+  "id": "twinkle-tackle",
+  "name": "Twinkle Tackle",
+  "namePt": "Impacto Cintilante",
+  "type": "fairy",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Fada",
+  "description": "<p>Z-Move do tipo Fada Você cria um espaço muito encantador usando seu Fadium Z e brinca totalmente com o alvo.</p><p>Lista de Z-Moves Especiais</p>",
+  "text": "Z-Move do tipo Fada Você cria um espaço muito encantador usando seu Fadium Z e brinca totalmente com o alvo. Lista de Z-Moves Especiais"
+ },
+ {
+  "id": "10-000-000-volt-thunderbolt",
+  "name": "10,000,000 Volt Thunderbolt",
+  "namePt": "Choque do Trovão Fulminante",
+  "type": "electric",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Elétrico",
+  "description": "<p>Z-Move do tipo Elétrico Pokémon: Pikachu com o boné do Ash Move Base: Thunderbolt Cristal-Z: Pikashunium Z Você energiza uma descarga elétrica usando seu Poder-Z e a libera, causando 5d10 + MOVE de dano do tipo Elétrico. Além disso, role 1d20, causando um golpe crítico em um resultado de 11 ou mais.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 8d12 no nível 17.</p>",
+  "text": "Z-Move do tipo Elétrico Pokémon: Pikachu com o boné do Ash Move Base: Thunderbolt Cristal-Z: Pikashunium Z Você energiza uma descarga elétrica usando seu Poder-Z e a libera, causando 5d10 + MOVE de dano do tipo Elétrico. Além disso, role 1d20, causando um golpe crítico em um resultado de 11 ou mais. Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 8d12 no nível 17."
+ },
+ {
+  "id": "catastropika",
+  "name": "Catastropika",
+  "namePt": "Catástrofe Pikachu",
+  "type": "electric",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Elétrico",
+  "description": "<p>Z-Move do tipo Elétrico Pokémon: Pikachu Move Base: Volt Tackle Cristal-Z: Pikanium Z Você se envolve com a quantidade máxima de eletricidade usando seu Poder-Z e investe contra o alvo com toda a força, causando 7d10 + MOVE de dano do tipo Elétrico.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 9d10 no nível 5, 8d12 no nível 10 e 9d12 no nível 17.</p>",
+  "text": "Z-Move do tipo Elétrico Pokémon: Pikachu Move Base: Volt Tackle Cristal-Z: Pikanium Z Você se envolve com a quantidade máxima de eletricidade usando seu Poder-Z e investe contra o alvo com toda a força, causando 7d10 + MOVE de dano do tipo Elétrico. Níveis Superiores: Os dados de dano para este Move mudam para 9d10 no nível 5, 8d12 no nível 10 e 9d12 no nível 17."
+ },
+ {
+  "id": "clangorous-soulblaze",
+  "name": "Clangorous Soulblaze",
+  "namePt": "Dracofonia Flamejante",
+  "type": "dragon",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Dragão",
+  "description": "<p>Z-Move do tipo Dragão Pokémon: Kommo-o Move Base: Clanging Scales Cristal-Z: Kommonium Z Após obter o Poder-Z, você sacode suas escamas com força, salta no ar e libera uma onda de choque púrpura de sua boca, atingindo cada criatura em um cone de 30 pés (9 metros) com toda a força, causando 5d10 + MOVE de dano do tipo Dragão. Além disso, você também aumenta seu Ataque, Ataque Especial, Defesa, Defesa Especial e Velocidade em 1 estágio, até um máximo de 6 estágios cada.</p><p>Observações: Clangorous Soulblaze é um Move baseado em som. Este Z-Move falha se os oponentes estiverem no turno semi-invulnerável de um Move, ou se os alvos forem imunes a este Move; os atributos do usuário não são aumentados se o Move não puder causar dano a nenhum dos Pokémon oponentes.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 9d10 no nível 10 e 9d10 no nível 17.</p>",
+  "text": "Z-Move do tipo Dragão Pokémon: Kommo-o Move Base: Clanging Scales Cristal-Z: Kommonium Z Após obter o Poder-Z, você sacode suas escamas com força, salta no ar e libera uma onda de choque púrpura de sua boca, atingindo cada criatura em um cone de 30 pés (9 metros) com toda a força, causando 5d10 + MOVE de dano do tipo Dragão. Além disso, você também aumenta seu Ataque, Ataque Especial, Defesa, Defesa Especial e Velocidade em 1 estágio, até um máximo de 6 estágios cada. Observações: Clangorous Soulblaze é um Move baseado em som. Este Z-Move falha se os oponentes estiverem no turno semi-invulnerável de um Move, ou se os alvos forem imunes a este Move; os atributos do usuário não são aumentados se o Move não puder causar dano a nenhum dos Pokémon oponentes. Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 9d10 no nível 10 e 9d10 no nível 17."
+ },
+ {
+  "id": "extreme-evoboost",
+  "name": "Extreme Evoboost",
+  "namePt": "Impulso Evolutivo",
+  "type": "normal",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Normal",
+  "description": "<p>Z-Move do tipo Normal Pokémon: Eevee Move Base: Last Resort Cristal-Z: Eevium Z Após obter o Poder-Z, você libera um pulso de energia colorido em arco-íris do seu corpo, invocando uma imagem de cada uma de suas formas evoluídas ao seu redor. Cada evolução é envolta por um orbe de energia correspondente à sua cor e se eleva no ar. Em seguida, cada uma dispara um feixe de energia em você, envolvendo-o em uma aura colorida em arco-íris e aumentando seu Ataque, Ataque Especial, Defesa, Defesa Especial e Velocidade em 2 estágios, até um máximo de 6 estágios cada.</p>",
+  "text": "Z-Move do tipo Normal Pokémon: Eevee Move Base: Last Resort Cristal-Z: Eevium Z Após obter o Poder-Z, você libera um pulso de energia colorido em arco-íris do seu corpo, invocando uma imagem de cada uma de suas formas evoluídas ao seu redor. Cada evolução é envolta por um orbe de energia correspondente à sua cor e se eleva no ar. Em seguida, cada uma dispara um feixe de energia em você, envolvendo-o em uma aura colorida em arco-íris e aumentando seu Ataque, Ataque Especial, Defesa, Defesa Especial e Velocidade em 2 estágios, até um máximo de 6 estágios cada."
+ },
+ {
+  "id": "genesis-supernova",
+  "name": "Genesis Supernova",
+  "namePt": "Supernova-Gênese",
+  "type": "psychic",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Psíquico",
+  "description": "<p>Z-Move do tipo Psíquico Pokémon: Mew Move Base: Psychic Cristal-Z: Mewnium Z Após obter o Poder-Z, você ataca o alvo com toda a força, causando 5d10 + MOVE de dano do tipo Psíquico. Após isso, uma área ao redor do alvo se tornará um Psychic Terrain por 5 rodadas.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 9d10 no nível 10 e 9d10 no nível 17.</p>",
+  "text": "Z-Move do tipo Psíquico Pokémon: Mew Move Base: Psychic Cristal-Z: Mewnium Z Após obter o Poder-Z, você ataca o alvo com toda a força, causando 5d10 + MOVE de dano do tipo Psíquico. Após isso, uma área ao redor do alvo se tornará um Psychic Terrain por 5 rodadas. Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 9d10 no nível 10 e 9d10 no nível 17."
+ },
+ {
+  "id": "guardian-of-alola",
+  "name": "Guardian of Alola",
+  "namePt": "Guardião de Alola",
+  "type": "fairy",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Fada",
+  "description": "<p>Z-Move do tipo Fada Pokémon: Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini Move Base: Nature's Madness Cristal-Z: Tapunium Z Você obtém a energia de Alola usando seu Poder-Z, envolvendo-se em energia amarela e invocando uma gigantesca entidade humanoide sem cabeça. Você então se funde no topo da entidade, formando sua “cabeça”, e a criatura desfere um poderoso soco contra o oponente (mas ainda é considerado um ataque à distância), atacando o alvo com toda a força, causando dano igual a 3/4 da vida atual dele. Caso o alvo use um Move de proteção, como Protect ou Detect, a vida dele é reduzida em apenas 20% da vida atual.</p>",
+  "text": "Z-Move do tipo Fada Pokémon: Tapu Koko, Tapu Lele, Tapu Bulu, Tapu Fini Move Base: Nature's Madness Cristal-Z: Tapunium Z Você obtém a energia de Alola usando seu Poder-Z, envolvendo-se em energia amarela e invocando uma gigantesca entidade humanoide sem cabeça. Você então se funde no topo da entidade, formando sua “cabeça”, e a criatura desfere um poderoso soco contra o oponente (mas ainda é considerado um ataque à distância), atacando o alvo com toda a força, causando dano igual a 3/4 da vida atual dele. Caso o alvo use um Move de proteção, como Protect ou Detect, a vida dele é reduzida em apenas 20% da vida atual."
+ },
+ {
+  "id": "let-s-snuggle-forever",
+  "name": "Let's Snuggle Forever",
+  "namePt": "Aconchego Eterno",
+  "type": "fairy",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Fada",
+  "description": "<p>Z-Move do tipo Fada Pokémon: Mimikyu Move Base: Play Rough Cristal-Z: Mimikium Z Após ativar o Poder-Z, você salta em direção ao oponente, aumentando o tamanho do seu disfarce e caindo sobre ele, cobrindo-o completamente. Enquanto está dentro do seu pano, você ataca o oponente com voracidade, causando 5d10 + MOVE de dano do tipo Fada. Níveis Superiores: Os dados de dano para este Move mudam para 7d10 no nível 5, 9d10 no nível 10 e 8d12 no nível 17.</p>",
+  "text": "Z-Move do tipo Fada Pokémon: Mimikyu Move Base: Play Rough Cristal-Z: Mimikium Z Após ativar o Poder-Z, você salta em direção ao oponente, aumentando o tamanho do seu disfarce e caindo sobre ele, cobrindo-o completamente. Enquanto está dentro do seu pano, você ataca o oponente com voracidade, causando 5d10 + MOVE de dano do tipo Fada. Níveis Superiores: Os dados de dano para este Move mudam para 7d10 no nível 5, 9d10 no nível 10 e 8d12 no nível 17."
+ },
+ {
+  "id": "light-that-burns-the-sky",
+  "name": "Light That Burns the Sky",
+  "namePt": "Luz que Queima os Céus",
+  "type": "psychic",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Psíquico",
+  "description": "<p>Z-Move do tipo Psíquico Pokémon: Necrozma Juba Crepúsculo, Necrozma Asas da Alvorada ou Ultra Necrozma Move Base: Photon Geyser Cristal-Z: Ultranecrozium Z Você invoca uma luz ardente celestial usando seu Poder-Z e ataca o alvo com toda a força, causando 6d10 + o maior modificador de atributo que você possuir (exceto Constituição) de dano do tipo Psíquico. Este Z-Move ignora quaisquer habilidades passivas do alvo que possam reduzir seu dano máximo ou impedir o usuário de acertar e causar dano.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 10d10 no nível 17.</p>",
+  "text": "Z-Move do tipo Psíquico Pokémon: Necrozma Juba Crepúsculo, Necrozma Asas da Alvorada ou Ultra Necrozma Move Base: Photon Geyser Cristal-Z: Ultranecrozium Z Você invoca uma luz ardente celestial usando seu Poder-Z e ataca o alvo com toda a força, causando 6d10 + o maior modificador de atributo que você possuir (exceto Constituição) de dano do tipo Psíquico. Este Z-Move ignora quaisquer habilidades passivas do alvo que possam reduzir seu dano máximo ou impedir o usuário de acertar e causar dano. Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 10d10 no nível 17."
+ },
+ {
+  "id": "malicious-moonsault",
+  "name": "Malicious Moonsault",
+  "namePt": "Mortal Malicioso",
+  "type": "dark",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Sombrio",
+  "description": "<p>Z-Move do tipo Sombrio Pokémon: Incineroar Move Base: Darkest Lariat Cristal-Z: Incinium Z Você fortalece seu corpo usando seu Poder-Z, ficando envolto por chamas amarelo-alaranjadas e salta no ar, caindo com o peito sobre o oponente e provocando uma grande explosão, causando 5d10 + MOVE de dano do tipo Sombrio. Se o alvo tiver usado Minimize, Malicious Moonsault causa o dobro dos dados de dano.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 8d10 no nível 10 e 9d10 no nível 17.</p>",
+  "text": "Z-Move do tipo Sombrio Pokémon: Incineroar Move Base: Darkest Lariat Cristal-Z: Incinium Z Você fortalece seu corpo usando seu Poder-Z, ficando envolto por chamas amarelo-alaranjadas e salta no ar, caindo com o peito sobre o oponente e provocando uma grande explosão, causando 5d10 + MOVE de dano do tipo Sombrio. Se o alvo tiver usado Minimize, Malicious Moonsault causa o dobro dos dados de dano. Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 8d10 no nível 10 e 9d10 no nível 17."
+ },
+ {
+  "id": "menacing-moonraze-maelstrom",
+  "name": "Menacing Moonraze Maelstrom",
+  "namePt": "Combustão Lunar Pavorosa",
+  "type": "ghost",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Fantasma",
+  "description": "<p>Z-Move do tipo Fantasma Pokémon: Lunala, Dawn Wings Necrozma Move Base: Moongeist Beam Cristal-Z: Lunalium Z Após obter o Poder-Z, você dispara seis feixes de energia azul ao redor do seu corpo contra o oponente, causando 6d10 + MOVE de dano do tipo Fantasma. Este Z-Move ignora Habilidades Passivas do alvo ou de seus aliados que poderiam impedir, reduzir ou alterar o acerto, o dano ou os efeitos deste Move.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 10d10 no nível 17.</p>",
+  "text": "Z-Move do tipo Fantasma Pokémon: Lunala, Dawn Wings Necrozma Move Base: Moongeist Beam Cristal-Z: Lunalium Z Após obter o Poder-Z, você dispara seis feixes de energia azul ao redor do seu corpo contra o oponente, causando 6d10 + MOVE de dano do tipo Fantasma. Este Z-Move ignora Habilidades Passivas do alvo ou de seus aliados que poderiam impedir, reduzir ou alterar o acerto, o dano ou os efeitos deste Move. Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 10d10 no nível 17."
+ },
+ {
+  "id": "oceanic-operetta",
+  "name": "Oceanic Operetta",
+  "namePt": "Sinfonia Marítima Radiante",
+  "type": "water",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Água",
+  "description": "<p>Z-Move do tipo Água Pokémon: Primarina Move Base: Sparkling Aria Cristal-Z: Primarium Z Você canta uma música e gera uma gigantesca bolha de água do seu nariz usando seu Poder-Z. Em seguida, você move a bolha em direção ao oponente e canta outra música, fazendo a bolha explodir, causando 5d10 + MOVE de dano do tipo Água.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 8d12 no nível 17.</p>",
+  "text": "Z-Move do tipo Água Pokémon: Primarina Move Base: Sparkling Aria Cristal-Z: Primarium Z Você canta uma música e gera uma gigantesca bolha de água do seu nariz usando seu Poder-Z. Em seguida, você move a bolha em direção ao oponente e canta outra música, fazendo a bolha explodir, causando 5d10 + MOVE de dano do tipo Água. Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 8d12 no nível 17."
+ },
+ {
+  "id": "pulverizing-pancake",
+  "name": "Pulverizing Pancake",
+  "namePt": "Panqueca Pulverizadora",
+  "type": "normal",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Normal",
+  "description": "<p>Z-Move do tipo Normal Pokémon: Snorlax Move Base: Giga Impact Cristal-Z: Snorlium Z O Poder-Z revela suas verdadeiras capacidades. Envolto por uma aura amarela, você avança em direção ao oponente com o dobro de seu deslocamento, salta e despenca sobre ele, provocando uma poderosa explosão que causa 7d10 + MOVE de dano do tipo Normal.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 9d10 no nível 5, 8d12 no nível 10 e 9d12 no nível 17.</p>",
+  "text": "Z-Move do tipo Normal Pokémon: Snorlax Move Base: Giga Impact Cristal-Z: Snorlium Z O Poder-Z revela suas verdadeiras capacidades. Envolto por uma aura amarela, você avança em direção ao oponente com o dobro de seu deslocamento, salta e despenca sobre ele, provocando uma poderosa explosão que causa 7d10 + MOVE de dano do tipo Normal. Níveis Superiores: Os dados de dano para este Move mudam para 9d10 no nível 5, 8d12 no nível 10 e 9d12 no nível 17."
+ },
+ {
+  "id": "searing-sunraze-smash",
+  "name": "Searing Sunraze Smash",
+  "namePt": "Colisão Solar Abrasadora",
+  "type": "steel",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Aço",
+  "description": "<p>Z-Move do tipo Aço Pokémon: Solgaleo, Dusk Mane Necrozma Move Base: Sunsteel Strike Cristal-Z: Solganium Z Após obter o Poder-Z, você abre um Ultra Wormhole, transportando o alvo para outra dimensão através dele. Após isso, você também entra no portal, girando seu corpo rapidamente e colidindo contra o oponente com toda a força, causando 6d10 + MOVE de dano do tipo Aço. Este ZMove ignora Habilidades Passivas do alvo ou de seus aliados que poderiam impedir, reduzir ou alterar o acerto, o dano ou os efeitos deste Z-Move. Após isso, ambos retornam à dimensão normal.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 10d10 no nível 17.</p>",
+  "text": "Z-Move do tipo Aço Pokémon: Solgaleo, Dusk Mane Necrozma Move Base: Sunsteel Strike Cristal-Z: Solganium Z Após obter o Poder-Z, você abre um Ultra Wormhole, transportando o alvo para outra dimensão através dele. Após isso, você também entra no portal, girando seu corpo rapidamente e colidindo contra o oponente com toda a força, causando 6d10 + MOVE de dano do tipo Aço. Este ZMove ignora Habilidades Passivas do alvo ou de seus aliados que poderiam impedir, reduzir ou alterar o acerto, o dano ou os efeitos deste Z-Move. Após isso, ambos retornam à dimensão normal. Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 10d10 no nível 17."
+ },
+ {
+  "id": "sinister-arrow-raid",
+  "name": "Sinister Arrow Raid",
+  "namePt": "Chuva de Flechas Sombrias",
+  "type": "ghost",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Fantasma",
+  "description": "<p>Z-Move do tipo Fantasma Pokémon: Decidueye Move Base: Spirit Shackle Cristal-Z: Decidium Z Você sobe ao céu e forma um arco de flechas ao seu redor usando seu Poder-Z e as dispara no alvo com toda a força, provocando uma explosão poderosa que causa 5d10 + MOVE de dano do tipo Fantasma.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 8d10 no nível 10 e 9d10 no nível 17.</p>",
+  "text": "Z-Move do tipo Fantasma Pokémon: Decidueye Move Base: Spirit Shackle Cristal-Z: Decidium Z Você sobe ao céu e forma um arco de flechas ao seu redor usando seu Poder-Z e as dispara no alvo com toda a força, provocando uma explosão poderosa que causa 5d10 + MOVE de dano do tipo Fantasma. Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 8d10 no nível 10 e 9d10 no nível 17."
+ },
+ {
+  "id": "soul-stealing-7-star-strike",
+  "name": "Soul-Stealing 7-Star Strike",
+  "namePt": "Strike 7 Estrelas Roubador de Almas",
+  "type": "ghost",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Fantasma",
+  "description": "<p>Z-Move do tipo Fantasma Pokémon: Marshadow Move Base: Spectral Thief Cristal-Z: Marshadium Z Após obter o Poder-Z, seu corpo é envolto por uma aura amarelo-claro que brevemente toma forma humanoide. Em seguida, você desfere socos rápidos no ar à sua frente, lançando sete orbes de energia azul-claro de seus punhos contra o oponente, antes de saltar em direção a ele e golpeálo com um dos pés, causando 5d10 + MOVE de dano do tipo Fantasma. Diferentemente do Move base, este Z-Move não rouba as Mudanças de Status do alvo.</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 8d12 no nível 17.</p>",
+  "text": "Z-Move do tipo Fantasma Pokémon: Marshadow Move Base: Spectral Thief Cristal-Z: Marshadium Z Após obter o Poder-Z, seu corpo é envolto por uma aura amarelo-claro que brevemente toma forma humanoide. Em seguida, você desfere socos rápidos no ar à sua frente, lançando sete orbes de energia azul-claro de seus punhos contra o oponente, antes de saltar em direção a ele e golpeálo com um dos pés, causando 5d10 + MOVE de dano do tipo Fantasma. Diferentemente do Move base, este Z-Move não rouba as Mudanças de Status do alvo. Níveis Superiores: Os dados de dano para este Move mudam para 8d10 no nível 5, 9d10 no nível 10 e 8d12 no nível 17."
+ },
+ {
+  "id": "splintered-stormshards",
+  "name": "Splintered Stormshards",
+  "namePt": "Tempestade de Gigapedras",
+  "type": "rock",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Pedra",
+  "description": "<p>Z-Move do tipo Pedra Pokémon: Lycanroc Move Base: Stone Edge Cristal-Z: Lycanium Z Após obter o Poder-Z, você quebra o chão ao seu redor, lançando fragmentos gigantes de rochas para o ar. Você então salta junto com os fragmentos, que param e se alinham em direção ao oponente, antes de você dispará-los contra ele, causando 5d10 + MOVE de dano do tipo Pedra. Este Move remove qualquer efeito de terreno no campo de batalha (Grassy Terrain, Electric Terrain, Misty Terrain e Psychic Terrain). Níveis Superiores: Os dados de dano para este Move mudam para 7d10 no nível 5, 9d10 no nível 10 e 8d12 no nível 17.</p>",
+  "text": "Z-Move do tipo Pedra Pokémon: Lycanroc Move Base: Stone Edge Cristal-Z: Lycanium Z Após obter o Poder-Z, você quebra o chão ao seu redor, lançando fragmentos gigantes de rochas para o ar. Você então salta junto com os fragmentos, que param e se alinham em direção ao oponente, antes de você dispará-los contra ele, causando 5d10 + MOVE de dano do tipo Pedra. Este Move remove qualquer efeito de terreno no campo de batalha (Grassy Terrain, Electric Terrain, Misty Terrain e Psychic Terrain). Níveis Superiores: Os dados de dano para este Move mudam para 7d10 no nível 5, 9d10 no nível 10 e 8d12 no nível 17."
+ },
+ {
+  "id": "stoked-sparksurfer",
+  "name": "Stoked Sparksurfer",
+  "namePt": "Surfista Elétrico",
+  "type": "electric",
+  "kind": "general",
+  "requirement": "Z-Move do tipo Elétrico",
+  "description": "<p>Z-Move do tipo Elétrico Pokémon: Raichu de Alola Move Base: Thunderbolt Cristal-Z: Aloraichium Z Após obter o Poder-Z, você ataca o alvo com toda a força, causando 5d10 + MOVE de dano do tipo Elétrico. Este Move deixa o alvo paralisado. Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 7d10 no nível 10 e 9d10 no nível 17.</p><p>Efeito de Poder-Z Z-Moves baseados em Moves de Status são versões aprimoradas dos Moves originais, com o prefixo “Z-” adicionado ao início do nome do Move de Status. Embora mantenham os efeitos do Move original, o usuário geralmente também recebe um Efeito de Poder-Z, que é aplicado antes do efeito do Move base. O efeito dura enquanto você permanecer em batalha e afeta apenas você. Se um Z-Move de status errar, falhar (incluindo falhas causadas por chuva intensa, luz solar intensa ou ventos fortes) ou for bloqueado por um Move de proteção, ainda assim ele aplica seu Efeito de Poder-Z. Move Tipo Efeito de Poder-Z Remove todas as Mudanças de Status negativas.</p><p>Acid Armor Venenoso Aumenta a Margem de Crítico em 2 estágios.</p><p>Acupressure Normal After You Normal Aumenta a Velocidade em 1 estágio.</p><p>Remove todas as Mudanças de Status negativas.</p><p>Agility Psíquico Ally Switch Psíquico Aumenta a Velocidade em 2 estágios.</p><p>Remove todas as Mudanças de Status negativas.</p><p>Amnesia Psíquico Aqua Ring Água Aumenta a Defesa em 1 estágio.</p>",
+  "text": "Z-Move do tipo Elétrico Pokémon: Raichu de Alola Move Base: Thunderbolt Cristal-Z: Aloraichium Z Após obter o Poder-Z, você ataca o alvo com toda a força, causando 5d10 + MOVE de dano do tipo Elétrico. Este Move deixa o alvo paralisado. Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 7d10 no nível 10 e 9d10 no nível 17. Efeito de Poder-Z Z-Moves baseados em Moves de Status são versões aprimoradas dos Moves originais, com o prefixo “Z-” adicionado ao início do nome do Move de Status. Embora mantenham os efeitos do Move original, o usuário geralmente também recebe um Efeito de Poder-Z, que é aplicado antes do efeito do Move base. O efeito dura enquanto você permanecer em batalha e afeta apenas você. Se um Z-Move de status errar, falhar (incluindo falhas causadas por chuva intensa, luz solar intensa ou ventos fortes) ou for bloqueado por um Move de proteção, ainda assim ele aplica seu Efeito de Poder-Z. Move Tipo Efeito de Poder-Z Remove todas as Mudanças de Status negativas. Acid Armor Venenoso Aumenta a Margem de Crítico em 2 estágios. Acupressure Normal After You Normal Aumenta a Velocidade em 1 estágio. Remove todas as Mudanças de Status negativas. Agility Psíquico Ally Switch Psíquico Aumenta a Velocidade em 2 estágios. Remove todas as Mudanças de Status negativas. Amnesia Psíquico Aqua Ring Água Aumenta a Defesa em 1 estágio."
+ }
+]

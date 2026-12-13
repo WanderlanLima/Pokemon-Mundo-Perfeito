@@ -1,0 +1,112 @@
+<section class="tab pmp-main {{tab.cssClass}}" data-group="primary" data-tab="main">
+  <div class="pmp-main-grid">
+
+    {{!-- Atributos e resistências --}}
+    <div class="pmp-col pmp-abilities">
+      <h3 class="pmp-section-title">{{localize "PMP.Trainer.abilities"}}</h3>
+      {{#each abilities as |a|}}
+      <div class="pmp-ability ability-{{a.key}}">
+        <a class="pmp-ability-mod rollable" data-action="rollAbility" data-ability="{{a.key}}" data-tooltip="PMP.Roll.abilityHint">{{pmpSigned a.mod}}</a>
+        <div class="pmp-ability-body">
+          <span class="pmp-ability-label">{{a.label}}</span>
+          <input type="number" name="system.abilities.{{a.key}}.value" value="{{a.value}}" min="1" max="30" {{disabled (not ../editable)}}>
+          {{#if a.bonus}}<span class="pmp-ability-bonus" data-tooltip="PMP.Trainer.itemBonus">{{pmpSigned a.bonus}} = {{a.total}}</span>{{/if}}
+        </div>
+      </div>
+      {{/each}}
+
+      <h3 class="pmp-section-title">{{localize "PMP.Trainer.savingThrows"}}</h3>
+      <ul class="pmp-saves">
+        {{#each abilities as |a|}}
+        <li>
+          <input type="checkbox" name="system.abilities.{{a.key}}.proficient" {{checked a.proficient}} {{disabled (not ../editable)}} data-tooltip="PMP.Proficiency.proficient">
+          <a class="rollable" data-action="rollSave" data-ability="{{a.key}}">{{a.label}}</a>
+          <span class="pmp-mod">{{pmpSigned a.save}}</span>
+        </li>
+        {{/each}}
+      </ul>
+    </div>
+
+    {{!-- Perícias --}}
+    <div class="pmp-col pmp-skills">
+      <h3 class="pmp-section-title">{{localize "PMP.Trainer.skills"}}</h3>
+      <ul>
+        {{#each skills as |s|}}
+        <li class="pmp-skill {{#if s.granted}}granted{{/if}}">
+          <a class="pmp-prof-toggle" data-action="cycleSkill" data-skill="{{s.key}}" data-tooltip="{{s.profLabel}}{{#if s.granted}} ({{localize 'PMP.Trainer.grantedByItem'}}){{/if}}"><i class="{{s.icon}}"></i></a>
+          <span class="pmp-mod">{{pmpSigned s.total}}</span>
+          <a class="rollable pmp-skill-name" data-action="rollSkill" data-skill="{{s.key}}">{{s.label}}</a>
+          <span class="pmp-skill-ability">({{s.abilityAbbr}})</span>
+        </li>
+        {{/each}}
+      </ul>
+      <div class="pmp-passive">
+        <span>{{localize "PMP.Trainer.passivePerception"}}</span>
+        <strong>{{system.skills.prc.passive}}</strong>
+      </div>
+    </div>
+
+    {{!-- Combate --}}
+    <div class="pmp-col pmp-combat">
+      <div class="pmp-combat-row">
+        <div class="pmp-box">
+          <span>{{localize "PMP.Trainer.ac"}}</span>
+          <strong>{{system.attributes.ac.value}}</strong>
+          <input type="number" name="system.attributes.ac.bonus" value="{{source.attributes.ac.bonus}}" data-tooltip="PMP.Trainer.acBonus" {{disabled (not editable)}}>
+        </div>
+        <div class="pmp-box rollable" data-action="rollInitiative">
+          <span>{{localize "PMP.Trainer.initiative"}}</span>
+          <strong>{{pmpSigned system.attributes.init.value}}</strong>
+        </div>
+        <div class="pmp-box">
+          <span>{{localize "PMP.Trainer.speed"}}</span>
+          <input type="number" name="system.attributes.movement.walk" value="{{source.attributes.movement.walk}}" {{disabled (not editable)}}>
+          <small>m</small>
+        </div>
+      </div>
+
+      <div class="pmp-hp">
+        <h3 class="pmp-section-title">{{localize "PMP.Trainer.hp"}}</h3>
+        <div class="pmp-bar"><div class="pmp-bar-fill" style="width: {{system.attributes.hp.pct}}%"></div></div>
+        <div class="pmp-hp-fields">
+          <label><span>{{localize "PMP.Trainer.hpCurrent"}}</span>
+            <input type="number" name="system.attributes.hp.value" value="{{system.attributes.hp.value}}" min="0" {{disabled (not editable)}}></label>
+          <label><span>{{localize "PMP.Trainer.hpMax"}}</span>
+            {{#if autoHP}}<strong>{{system.attributes.hp.max}}</strong>
+            {{else}}<input type="number" name="system.attributes.hp.max" value="{{source.attributes.hp.max}}" min="0" {{disabled (not editable)}}>{{/if}}</label>
+          <label><span>{{localize "PMP.Trainer.hpTemp"}}</span>
+            <input type="number" name="system.attributes.hp.temp" value="{{source.attributes.hp.temp}}" min="0" {{disabled (not editable)}}></label>
+          <label data-tooltip="PMP.Trainer.hpBonusHint"><span>{{localize "PMP.Trainer.hpBonus"}}</span>
+            <input type="number" name="system.attributes.hp.bonus" value="{{source.attributes.hp.bonus}}" {{disabled (not editable)}}></label>
+        </div>
+      </div>
+
+      <div class="pmp-combat-row">
+        <div class="pmp-box">
+          <span>{{localize "PMP.Trainer.hitDice"}}</span>
+          <strong>{{system.attributes.hitDice.value}} / {{system.attributes.hitDice.max}}{{system.attributes.hitDice.die}}</strong>
+          <a class="rollable" data-action="rollHitDie" data-tooltip="PMP.Rest.hitDie"><i class="fa-solid fa-dice-d20"></i></a>
+        </div>
+        <div class="pmp-box pmp-death">
+          <a class="rollable" data-action="rollDeathSave">{{localize "PMP.Death.title"}}</a>
+          <div class="pmp-pips">
+            <span class="success">{{#each deathPips.success}}<i class="fa-{{#if this.filled}}solid{{else}}regular{{/if}} fa-circle"></i>{{/each}}</span>
+            <span class="failure">{{#each deathPips.failure}}<i class="fa-{{#if this.filled}}solid{{else}}regular{{/if}} fa-circle"></i>{{/each}}</span>
+          </div>
+          {{#if system.attributes.death.stable}}<em>{{localize "PMP.Death.stable"}}</em>{{/if}}
+        </div>
+      </div>
+
+      <div class="pmp-rests">
+        <button type="button" data-action="shortRest"><i class="fa-solid fa-mug-hot"></i> {{localize "PMP.Rest.short"}}</button>
+        <button type="button" data-action="longRest"><i class="fa-solid fa-bed"></i> {{localize "PMP.Rest.long"}}</button>
+      </div>
+      <label class="pmp-lifestyle">
+        <span>{{localize "PMP.Trainer.lifestyle"}}</span>
+        <select name="system.details.lifestyle" {{disabled (not editable)}}>
+          {{selectOptions lifestyleOptions selected=source.details.lifestyle localize=true}}
+        </select>
+      </label>
+    </div>
+  </div>
+</section>

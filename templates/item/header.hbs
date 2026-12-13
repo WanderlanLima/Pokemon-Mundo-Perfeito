@@ -1,0 +1,9 @@
+<header class="pmp-header pmp-item-header">
+  <div class="pmp-portrait small">
+    <img src="{{item.img}}" alt="{{item.name}}" data-action="editImage" data-edit="img">
+  </div>
+  <div class="pmp-header-main">
+    <input class="pmp-name" type="text" name="name" value="{{item.name}}" {{disabled (not editable)}}>
+    <div class="pmp-item-type">{{typeLabel}}</div>
+  </div>
+</header>

@@ -1,0 +1,135 @@
+[
+ {
+  "id": "max-strike",
+  "name": "Max Strike",
+  "type": "normal",
+  "gmax": false,
+  "effect": "Aumenta o Ataque do usuário e de todos os aliados em um raio de 40 pés (12 metros) ao redor dele em 1 estágio."
+ },
+ {
+  "id": "max-knuckle",
+  "name": "Max Knuckle",
+  "type": "fighting",
+  "gmax": false,
+  "effect": "Aumenta a Velocidade do usuário e de todos os aliados em um raio de 40 pés (12 metros) ao redor dele em 1 estágio."
+ },
+ {
+  "id": "max-airstream",
+  "name": "Max Airstream",
+  "type": "flying",
+  "gmax": false,
+  "effect": "Aumenta o Ataque Especial do usuário e de todos os aliados em um raio de 40 pés (12 metros) ao redor dele em 1 estágio."
+ },
+ {
+  "id": "max-ooze",
+  "name": "Max Ooze",
+  "type": "poison",
+  "gmax": false,
+  "effect": "Aumenta a Defesa Especial do usuário e de todos os aliados em um raio de 40 pés (12 metros) ao redor dele em 1 estágio."
+ },
+ {
+  "id": "max-quake",
+  "name": "Max Quake",
+  "type": "ground",
+  "gmax": false,
+  "effect": "Diminui o Ataque Especial do alvo e de todos os inimigos em um raio de 40 pés (12 metros) ao redor dele em 1 estágio."
+ },
+ {
+  "id": "max-flutterby",
+  "name": "Max Flutterby",
+  "type": "bug",
+  "gmax": false,
+  "effect": "Diminui a Defesa do alvo e de todos os inimigos em um raio de 40 pés (12 metros) ao redor dele em 1 estágio."
+ },
+ {
+  "id": "max-phantasm",
+  "name": "Max Phantasm",
+  "type": "ghost",
+  "gmax": false,
+  "effect": "Aumenta a Defesa do usuário e de todos os aliados em um raio de 40 pés (12 metros) ao redor dele em 1 estágio."
+ },
+ {
+  "id": "max-steelspike",
+  "name": "Max Steelspike",
+  "type": "steel",
+  "gmax": false,
+  "effect": "Diminui o Ataque do alvo e de todos os inimigos em um raio de 40 pés (12 metros) ao redor dele em 1 estágio."
+ },
+ {
+  "id": "max-wyrmwind",
+  "name": "Max Wyrmwind",
+  "type": "dragon",
+  "gmax": false,
+  "effect": "Diminui a Defesa Especial do alvo e de todos os inimigos em um raio de 40 pés (12 metros) ao redor dele em 1 estágio."
+ },
+ {
+  "id": "max-darkness",
+  "name": "Max Darkness",
+  "type": "dark",
+  "gmax": false,
+  "effect": "Invoca o Move Sandstorm com o triplo do alcance de área."
+ },
+ {
+  "id": "max-rockfall",
+  "name": "Max Rockfall",
+  "type": "rock",
+  "gmax": false,
+  "effect": "Invoca o Move Sunny Day com o triplo do alcance de área."
+ },
+ {
+  "id": "max-flare",
+  "name": "Max Flare",
+  "type": "fire",
+  "gmax": false,
+  "effect": "Invoca o Move Rain Dance com o triplo do alcance de área."
+ },
+ {
+  "id": "max-geyser",
+  "name": "Max Geyser",
+  "type": "water",
+  "gmax": false,
+  "effect": "Invoca o Move Hail com o triplo do alcance de área."
+ },
+ {
+  "id": "max-hailstorm",
+  "name": "Max Hailstorm",
+  "type": "ice",
+  "gmax": false,
+  "effect": "Cria Grassy Terrain por 5 rodadas, com o triplo do alcance de área."
+ },
+ {
+  "id": "max-overgrowth",
+  "name": "Max Overgrowth",
+  "type": "grass",
+  "gmax": false,
+  "effect": "Cria Electric Terrain por 5 rodadas, com o triplo do alcance de área."
+ },
+ {
+  "id": "max-lightning",
+  "name": "Max Lightning",
+  "type": "electric",
+  "gmax": false,
+  "effect": "Cria Psychic Terrain por 5 rodadas, com o triplo do alcance de área."
+ },
+ {
+  "id": "max-mindstorm",
+  "name": "Max Mindstorm",
+  "type": "psychic",
+  "gmax": false,
+  "effect": "Cria Misty Terrain por 5 rodadas, com o triplo do alcance de área."
+ },
+ {
+  "id": "max-starfall",
+  "name": "Max Starfall",
+  "type": "fairy",
+  "gmax": false,
+  "effect": "Até o início de seu próximo turno, você evita o dano e os efeitos de todos os Moves que o afetariam, incluindo Max Moves e Moves que ignoram proteção, assim como qualquer tentativa de agarrá-lo. Essa proteção não encerra agarrões que já estejam em andamento."
+ },
+ {
+  "id": "max-guard",
+  "name": "Max Guard",
+  "type": "normal",
+  "gmax": false,
+  "effect": "consecutivo bem-sucedido desses Moves, até o máximo de 6d6. Este Move só é bem-sucedido se todos os dados rolados resultarem em 5 ou 6."
+ }
+]

@@ -1,0 +1,207 @@
+<section class="tab pmp-item-details {{tab.cssClass}}" data-group="primary" data-tab="details">
+
+  {{#if isType.specialization}}
+  <div class="form-group">
+    <label>{{localize "PMP.Specialization.pokemonType"}}</label>
+    <div class="form-fields">
+      <select name="system.pokemonType" {{disabled (not editable)}}>
+        <option value=""></option>
+        {{selectOptions config.types selected=source.pokemonType labelAttr="label" localize=true}}
+      </select>
+    </div>
+  </div>
+  <div class="form-group">
+    <label>{{localize "PMP.Specialization.rank"}}</label>
+    <div class="form-fields">
+      <input type="number" name="system.rank" value="{{source.rank}}" min="1" max="3" {{disabled (not editable)}}>
+    </div>
+    <p class="hint">{{localize "PMP.Specialization.rankHint"}}</p>
+  </div>
+  {{/if}}
+
+  {{#if hasAbilityBonuses}}
+  <fieldset class="pmp-fieldset">
+    <legend>{{localize "PMP.Region.abilityBonuses"}}</legend>
+    <div class="pmp-ability-bonus-grid">
+      {{#each abilityRows as |a|}}
+      <label><span>{{a.abbr}}</span>
+        <input type="number" name="system.abilityBonuses.{{a.key}}" value="{{a.value}}" {{disabled (not @root.editable)}}></label>
+      {{/each}}
+    </div>
+  </fieldset>
+  {{/if}}
+
+  {{#if hasGrantedSkills}}
+  <fieldset class="pmp-fieldset">
+    <legend>{{localize "PMP.Item.grantedSkills"}}</legend>
+    <div class="pmp-skill-checks">
+      {{#each skillRows as |s|}}
+      <label><input type="checkbox" name="system.grantedSkillsMap.{{s.key}}" {{checked s.checked}} {{disabled (not @root.editable)}}> {{s.label}}</label>
+      {{/each}}
+    </div>
+  </fieldset>
+  {{/if}}
+
+  {{#if isType.origin}}
+  <div class="form-group stacked">
+    <label>{{localize "PMP.Origin.equipment"}}</label>
+    <textarea name="system.equipment" rows="3" {{disabled (not editable)}}>{{source.equipment}}</textarea>
+  </div>
+  {{/if}}
+
+  {{#if isType.feature}}
+  <div class="form-group">
+    <label>{{localize "PMP.Feature.source"}}</label>
+    <div class="form-fields">
+      <select name="system.featureSource" {{disabled (not editable)}}>
+        {{selectOptions config.featureSources selected=source.featureSource localize=true}}
+      </select>
+      <input type="text" name="system.origin" value="{{source.origin}}" placeholder="{{localize 'PMP.Feature.originPlaceholder'}}" {{disabled (not editable)}}>
+    </div>
+  </div>
+  <div class="form-group">
+    <label>{{localize "PMP.Feature.levelRequirement"}}</label>
+    <div class="form-fields"><input type="number" name="system.levelRequirement" value="{{source.levelRequirement}}" min="0" max="20" {{disabled (not editable)}}></div>
+  </div>
+  {{/if}}
+
+  {{#if isType.feat}}
+  <div class="form-group">
+    <label>{{localize "PMP.Feat.target.label"}}</label>
+    <div class="form-fields">
+      <select name="system.target" {{disabled (not editable)}}>
+        {{selectOptions systemFields.target.choices selected=source.target localize=true}}
+      </select>
+    </div>
+  </div>
+  <div class="form-group">
+    <label>{{localize "PMP.Feat.prerequisites"}}</label>
+    <div class="form-fields"><input type="text" name="system.prerequisites" value="{{source.prerequisites}}" {{disabled (not editable)}}></div>
+  </div>
+  <div class="form-group">
+    <label>{{localize "PMP.Feat.levelTaken"}}</label>
+    <div class="form-fields"><input type="number" name="system.levelTaken" value="{{source.levelTaken}}" min="0" max="20" {{disabled (not editable)}}></div>
+  </div>
+  {{/if}}
+
+  {{#if isType.gear}}
+  <div class="form-group">
+    <label>{{localize "PMP.Gear.category"}}</label>
+    <div class="form-fields">
+      <select name="system.category" {{disabled (not editable)}}>
+        {{selectOptions config.gearCategories selected=source.category localize=true}}
+      </select>
+    </div>
+  </div>
+  <div class="pmp-gear-numbers">
+    <label><span>{{localize "PMP.Gear.quantity"}}</span><input type="number" name="system.quantity" value="{{source.quantity}}" min="0" {{disabled (not editable)}}></label>
+    <label><span>{{localize "PMP.Gear.price"}} (₽)</span><input type="number" name="system.price" value="{{source.price}}" min="0" {{disabled (not editable)}}></label>
+    <label><span>{{localize "PMP.Gear.weight"}}</span><input type="number" name="system.weight" value="{{source.weight}}" min="0" step="any" {{disabled (not editable)}}></label>
+    <label class="checkbox"><input type="checkbox" name="system.consumable" {{checked source.consumable}} {{disabled (not editable)}}> {{localize "PMP.Gear.consumable"}}</label>
+  </div>
+  {{/if}}
+
+  {{#if hasUses}}
+  {{> "systems/pokemon-mundo-perfeito/templates/item/parts/uses.hbs"}}
+  {{/if}}
+
+  <fieldset class="pmp-fieldset">
+    <legend>{{localize "PMP.Item.reference"}}</legend>
+    <div class="form-group">
+      <label>{{localize "PMP.Item.source"}}</label>
+      <div class="form-fields"><input type="text" name="system.source" value="{{source.source}}" placeholder="{{localize 'PMP.Item.sourcePlaceholder'}}" {{disabled (not editable)}}></div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "PMP.Item.identifier"}}</label>
+      <div class="form-fields"><input type="text" name="system.identifier" value="{{source.identifier}}" {{disabled (not editable)}}></div>
+    </div>
+  </fieldset>
+
+  {{#if isType.move}}
+  <div class="pmp-move-details">
+    <div class="form-group"><label>{{localize "PMP.Move.altName"}}</label><div class="form-fields"><input type="text" name="system.altName" value="{{source.altName}}" {{disabled (not editable)}}></div></div>
+    <div class="form-group"><label>{{localize "PMP.Move.type"}}</label><div class="form-fields">
+      <select name="system.moveType" {{disabled (not editable)}}>{{selectOptions config.types selected=source.moveType labelAttr="label" localize=true}}</select>
+      <select name="system.category" {{disabled (not editable)}}>{{selectOptions config.moveCategories selected=source.category localize=true}}</select>
+    </div></div>
+    <div class="form-group"><label>{{localize "PMP.Move.power"}}</label><div class="form-fields pmp-checks">
+      {{#each moveCtx.powerRows as |a|}}<label><input type="checkbox" name="system.powerMap.{{a.key}}" {{checked a.checked}} {{disabled (not @root.editable)}}> {{a.abbr}}</label>{{/each}}
+    </div></div>
+    <div class="form-group"><label>{{localize "PMP.Move.activation"}}</label><div class="form-fields">
+      <select name="system.activation.type" {{disabled (not editable)}}>{{selectOptions config.activationTypes selected=source.activation.type localize=true}}</select>
+      <input type="text" name="system.activation.text" value="{{source.activation.text}}" {{disabled (not editable)}}>
+    </div></div>
+    <div class="form-group"><label>PP</label><div class="form-fields">
+      <input type="number" name="system.pp.value" value="{{source.pp.value}}" min="0" {{disabled (not editable)}}> /
+      <input type="number" name="system.pp.max" value="{{source.pp.max}}" min="0" {{disabled (not editable)}}>
+    </div></div>
+    <div class="form-group"><label>{{localize "PMP.Move.duration"}}</label><div class="form-fields">
+      <input type="text" name="system.duration" value="{{source.duration}}" {{disabled (not editable)}}>
+      <label><input type="checkbox" name="system.concentration" {{checked source.concentration}} {{disabled (not editable)}}> {{localize "PMP.Move.concentration"}}</label>
+    </div></div>
+    <div class="form-group"><label>{{localize "PMP.Move.range"}}</label><div class="form-fields">
+      <input type="text" name="system.range.text" value="{{source.range.text}}" {{disabled (not editable)}}>
+      <input type="number" name="system.range.meters" value="{{source.range.meters}}" min="0" step="1.5" {{disabled (not editable)}}> m
+      <label><input type="checkbox" name="system.range.melee" {{checked source.range.melee}} {{disabled (not editable)}}> {{localize "PMP.Move.attack.melee"}}</label>
+      <label><input type="checkbox" name="system.range.self" {{checked source.range.self}} {{disabled (not editable)}}> {{localize "PMP.Move.target.self"}}</label>
+    </div></div>
+    <div class="form-group"><label>{{localize "PMP.Move.area"}}</label><div class="form-fields">
+      <select name="system.area.shape" {{disabled (not editable)}}>{{selectOptions config.areaShapes selected=source.area.shape localize=true}}</select>
+      <input type="number" name="system.area.size" value="{{source.area.size}}" min="0" step="1.5" {{disabled (not editable)}}> m
+    </div></div>
+    <div class="form-group"><label>{{localize "PMP.Move.attackRoll"}}</label><div class="form-fields">
+      <select name="system.attack" {{disabled (not editable)}}>{{selectOptions config.attackKinds selected=source.attack localize=true}}</select>
+    </div></div>
+    <div class="form-group"><label>{{localize "PMP.Move.save"}}</label><div class="form-fields">
+      <select name="system.save.ability" {{disabled (not editable)}}><option value="">—</option>{{selectOptions config.abilities selected=source.save.ability labelAttr="label" localize=true}}</select>
+      <input type="number" name="system.save.statedBase" value="{{source.save.statedBase}}" placeholder="{{localize 'PMP.Move.statedBase'}}" data-tooltip="PMP.Move.statedBaseHint" {{disabled (not editable)}}>
+      <input type="number" name="system.save.dcMod" value="{{source.save.dcMod}}" data-tooltip="PMP.Move.dcMod" {{disabled (not editable)}}>
+      <label><input type="checkbox" name="system.save.half" {{checked source.save.half}} {{disabled (not editable)}}> {{localize "PMP.Move.halfOnSave"}}</label>
+    </div></div>
+    <fieldset class="pmp-fieldset">
+      <legend>{{localize "PMP.Move.damage"}}</legend>
+      <div class="pmp-tier-grid">
+        {{#each moveCtx.tiers as |t|}}<label><span>{{localize "PMP.Pokemon.level"}} {{t.level}}</span><input type="text" name="system.tiersMap.{{t.level}}" value="{{t.dice}}" placeholder="1d6" {{disabled (not @root.editable)}}></label>{{/each}}
+      </div>
+      <label><input type="checkbox" name="system.damage.addMod" {{checked source.damage.addMod}} {{disabled (not editable)}}> + MOVE</label>
+      <label><input type="checkbox" name="system.damage.healing" {{checked source.damage.healing}} {{disabled (not editable)}}> {{localize "PMP.Move.healing"}}</label>
+      <label><input type="checkbox" name="system.effects.crit19" {{checked source.effects.crit19}} {{disabled (not editable)}}> {{localize "PMP.Move.crit19"}}</label>
+    </fieldset>
+    {{#if moveCtx.effects.length}}
+    <fieldset class="pmp-fieldset">
+      <legend>{{localize "PMP.Move.effects"}}</legend>
+      <ul class="pmp-effect-list">{{#each moveCtx.effects}}<li>{{this}}</li>{{/each}}</ul>
+      <p class="hint">{{localize "PMP.Move.effectsHint"}}</p>
+    </fieldset>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  {{#if isType.pokemonAbility}}
+  <div class="form-group"><label>{{localize "PMP.Pokemon.hidden"}}</label><div class="form-fields"><input type="checkbox" name="system.hidden" {{checked source.hidden}} {{disabled (not editable)}}></div></div>
+  {{/if}}
+
+  {{#if isType.species}}
+  <div class="pmp-species-summary">
+    <div class="pmp-species-art">{{#if source.art}}<img src="{{source.art}}" alt="">{{/if}}</div>
+    <dl>
+      <dt>{{localize "PMP.Species.number"}}</dt><dd>#{{source.number}}</dd>
+      <dt>{{localize "PMP.Pokemon.types"}}</dt><dd>{{#each speciesCtx.types}}<span class="pmp-type-chip" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}</dd>
+      <dt>{{localize "PMP.Pokemon.sr"}}</dt><dd>{{source.srText}}</dd>
+      <dt>{{localize "PMP.Pokemon.minLevel"}}</dt><dd>{{source.minLevel}}</dd>
+      <dt>{{localize "PMP.Trainer.ac"}}</dt><dd>{{source.ac}}</dd>
+      <dt>{{localize "PMP.Trainer.hp"}}</dt><dd>{{source.hp}} (d{{source.hitDie}})</dd>
+      <dt>{{localize "PMP.Trainer.speed"}}</dt><dd>{{source.speed.text}}</dd>
+      <dt>{{localize "PMP.Pokemon.size"}}</dt><dd>{{source.sizeText}}</dd>
+      <dt>{{localize "PMP.Pokemon.gender"}}</dt><dd>{{source.gender.text}}</dd>
+      <dt>{{localize "PMP.Pokemon.eggGroups"}}</dt><dd>{{speciesCtx.eggGroups}}</dd>
+      <dt>{{localize "PMP.Pokemon.senses"}}</dt><dd>{{source.senses}}</dd>
+      <dt>{{localize "PMP.Trainer.skills"}}</dt><dd>{{speciesCtx.skills}}</dd>
+    </dl>
+    <div class="pmp-species-abilities">
+      {{#each speciesCtx.abilities as |a|}}<div><span>{{a.abbr}}</span><strong>{{a.value}}</strong><small>{{pmpSigned a.mod}}</small></div>{{/each}}
+    </div>
+    {{#if editable}}<button type="button" data-action="createPokemon"><i class="fa-solid fa-paw"></i> {{localize "PMP.Species.createPokemon"}}</button>{{/if}}
+  </div>
+  {{/if}}
+</section>

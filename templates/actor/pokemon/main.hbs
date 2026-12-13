@@ -1,0 +1,112 @@
+<section class="tab pmp-main {{tab.cssClass}}" data-group="primary" data-tab="main">
+  <div class="pmp-main-grid">
+    <div class="pmp-col pmp-abilities">
+      <h3 class="pmp-section-title">{{localize "PMP.Trainer.abilities"}} <small class="{{#if evWarning}}warning{{/if}}">EV {{system.ev.spent}}/{{system.ev.available}}</small></h3>
+      {{#each abilities as |a|}}
+      <div class="pmp-ability ability-{{a.key}}">
+        <a class="pmp-ability-mod rollable" data-action="rollAbility" data-ability="{{a.key}}">{{pmpSigned a.mod}}</a>
+        <div class="pmp-ability-body">
+          <span class="pmp-ability-label">{{a.label}} <strong>{{a.total}}</strong></span>
+          <div class="pmp-ability-inputs">
+            <input type="number" name="system.abilities.{{a.key}}.value" value="{{a.value}}" min="1" max="40" data-tooltip="PMP.Pokemon.baseValue" {{disabled (not ../editable)}}>
+            <input type="number" class="ev" name="system.abilities.{{a.key}}.ev" value="{{a.ev}}" min="0" max="4" data-tooltip="PMP.Pokemon.ev" {{disabled (not ../editable)}}>
+            {{#if a.nature}}<span class="pmp-ability-bonus" data-tooltip="PMP.Pokemon.nature">{{pmpSigned a.nature}}</span>{{/if}}
+          </div>
+        </div>
+      </div>
+      {{/each}}
+      <h3 class="pmp-section-title">{{localize "PMP.Trainer.savingThrows"}}</h3>
+      <ul class="pmp-saves">
+        {{#each abilities as |a|}}
+        <li>
+          <input type="checkbox" name="system.abilities.{{a.key}}.proficient" {{checked a.proficient}} {{disabled (not ../editable)}}>
+          <a class="rollable" data-action="rollSave" data-ability="{{a.key}}">{{a.label}}</a>
+          <span class="pmp-mod">{{pmpSigned a.save}}</span>
+        </li>
+        {{/each}}
+      </ul>
+    </div>
+
+    <div class="pmp-col pmp-skills">
+      <h3 class="pmp-section-title">{{localize "PMP.Trainer.skills"}}</h3>
+      <ul>
+        {{#each skills as |s|}}
+        <li class="pmp-skill">
+          <a class="pmp-prof-toggle" data-action="cycleSkill" data-skill="{{s.key}}" data-tooltip="{{s.profLabel}}"><i class="{{s.icon}}"></i></a>
+          <span class="pmp-mod">{{pmpSigned s.total}}</span>
+          <a class="rollable pmp-skill-name" data-action="rollSkill" data-skill="{{s.key}}">{{s.label}}</a>
+          <span class="pmp-skill-ability">({{s.abilityAbbr}})</span>
+        </li>
+        {{/each}}
+      </ul>
+      <div class="pmp-passive"><span>{{localize "PMP.Trainer.passivePerception"}}</span><strong>{{system.skills.prc.passive}}</strong></div>
+      {{#if system.attributes.senses}}<div class="pmp-senses"><span>{{localize "PMP.Pokemon.senses"}}:</span> {{system.attributes.senses}}</div>{{/if}}
+    </div>
+
+    <div class="pmp-col pmp-combat">
+      <div class="pmp-combat-row">
+        <div class="pmp-box">
+          <span>{{localize "PMP.Trainer.ac"}}</span>
+          <strong>{{system.attributes.ac.value}}</strong>
+          <input type="number" name="system.attributes.ac.bonus" value="{{source.attributes.ac.bonus}}" data-tooltip="PMP.Trainer.acBonus" {{disabled (not editable)}}>
+        </div>
+        <div class="pmp-box rollable" data-action="rollInitiative">
+          <span>{{localize "PMP.Trainer.initiative"}}</span>
+          <strong>{{pmpSigned system.attributes.init.value}}</strong>
+        </div>
+        <div class="pmp-box pmp-speeds">
+          <span>{{localize "PMP.Trainer.speed"}}</span>
+          {{#each system.attributes.speed as |v k|}}{{#if v}}<small>{{localize (concat "PMP.Movement." k)}} {{v}}m</small>{{/if}}{{/each}}
+        </div>
+      </div>
+
+      <div class="pmp-hp">
+        <h3 class="pmp-section-title">{{localize "PMP.Trainer.hp"}}</h3>
+        <div class="pmp-bar"><div class="pmp-bar-fill" style="width: {{system.attributes.hp.pct}}%"></div></div>
+        <div class="pmp-hp-fields">
+          <label><span>{{localize "PMP.Trainer.hpCurrent"}}</span><input type="number" name="system.attributes.hp.value" value="{{system.attributes.hp.value}}" min="0" {{disabled (not editable)}}></label>
+          <label><span>{{localize "PMP.Trainer.hpMax"}}</span>
+            {{#if autoHP}}<strong>{{system.attributes.hp.max}}</strong>{{else}}<input type="number" name="system.attributes.hp.max" value="{{source.attributes.hp.max}}" min="0" {{disabled (not editable)}}>{{/if}}</label>
+          <label><span>{{localize "PMP.Trainer.hpTemp"}}</span><input type="number" name="system.attributes.hp.temp" value="{{source.attributes.hp.temp}}" min="0" {{disabled (not editable)}}></label>
+          <label><span>{{localize "PMP.Trainer.hpBonus"}}</span><input type="number" name="system.attributes.hp.bonus" value="{{source.attributes.hp.bonus}}" {{disabled (not editable)}}></label>
+        </div>
+      </div>
+
+      <div class="pmp-stages">
+        <h3 class="pmp-section-title">{{localize "PMP.Stage.label"}} <a data-action="resetStages" data-tooltip="PMP.Stage.reset"><i class="fa-solid fa-rotate-left"></i></a></h3>
+        <ul>
+          {{#each stages as |s|}}
+          <li class="{{s.cssClass}}">
+            <span>{{s.label}}</span>
+            <a data-action="changeStage" data-stage="{{s.key}}" data-delta="-1"><i class="fa-solid fa-minus"></i></a>
+            <strong class="pmp-stage-value" data-stage="{{s.key}}">{{s.signed}}</strong>
+            <a data-action="changeStage" data-stage="{{s.key}}" data-delta="1"><i class="fa-solid fa-plus"></i></a>
+          </li>
+          {{/each}}
+        </ul>
+      </div>
+
+      <div class="pmp-conditions">
+        <h3 class="pmp-section-title">{{localize "PMP.Pokemon.conditions"}}</h3>
+        <div class="pmp-condition-grid">
+          {{#each conditions as |c|}}
+          <a class="pmp-condition {{#if c.active}}active{{/if}}" data-action="toggleCondition" data-condition="{{c.key}}" data-tooltip="{{c.label}}"><img src="{{c.img}}" alt=""><span>{{c.label}}</span></a>
+          {{/each}}
+        </div>
+      </div>
+
+      <div class="pmp-defense">
+        <h3 class="pmp-section-title">{{localize "PMP.Pokemon.defense"}}</h3>
+        {{#if defense.x4.length}}<div><span>×4</span> {{#each defense.x4}}<span class="pmp-type-chip small" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}</div>{{/if}}
+        {{#if defense.x2.length}}<div><span>×2</span> {{#each defense.x2}}<span class="pmp-type-chip small" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}</div>{{/if}}
+        {{#if defense.half.length}}<div><span>×½</span> {{#each defense.half}}<span class="pmp-type-chip small" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}</div>{{/if}}
+        {{#if defense.quarter.length}}<div><span>×¼</span> {{#each defense.quarter}}<span class="pmp-type-chip small" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}</div>{{/if}}
+        {{#if defense.immune.length}}<div><span>0</span> {{#each defense.immune}}<span class="pmp-type-chip small" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}</div>{{/if}}
+      </div>
+
+      <div class="pmp-rests">
+        <button type="button" data-action="pokemonCenter"><i class="fa-solid fa-house-medical"></i> {{localize "PMP.Pokemon.center"}}</button>
+      </div>
+    </div>
+  </div>
+</section>

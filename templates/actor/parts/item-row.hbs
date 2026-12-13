@@ -1,0 +1,27 @@
+<li class="pmp-item-row" data-item-id="{{item.id}}">
+  <img class="pmp-item-img" src="{{item.img}}" alt="" data-action="useItem" data-tooltip="PMP.Item.use">
+  <div class="pmp-item-name">
+    <a data-action="editItem">{{item.name}}</a>
+    {{#if subtitle}}<small>{{subtitle}}</small>{{/if}}
+  </div>
+  {{#if item.system.uses.hasUses}}
+  <div class="pmp-item-uses">
+    <a data-action="changeUses" data-delta="-1"><i class="fa-solid fa-minus"></i></a>
+    <span>{{item.system.uses.value}} / {{item.system.uses.maxValue}}</span>
+    <a data-action="changeUses" data-delta="1"><i class="fa-solid fa-plus"></i></a>
+  </div>
+  {{/if}}
+  {{#if showQuantity}}
+  <div class="pmp-item-qty">
+    <a data-action="changeQuantity" data-delta="-1"><i class="fa-solid fa-minus"></i></a>
+    <span>{{item.system.quantity}}</span>
+    <a data-action="changeQuantity" data-delta="1"><i class="fa-solid fa-plus"></i></a>
+  </div>
+  {{/if}}
+  {{#if editable}}
+  <div class="pmp-item-controls">
+    <a data-action="editItem" data-tooltip="PMP.Item.edit"><i class="fa-solid fa-pen"></i></a>
+    <a data-action="deleteItem" data-tooltip="PMP.Item.delete"><i class="fa-solid fa-trash"></i></a>
+  </div>
+  {{/if}}
+</li>

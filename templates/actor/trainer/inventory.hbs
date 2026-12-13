@@ -1,0 +1,47 @@
+<section class="tab pmp-inventory {{tab.cssClass}}" data-group="primary" data-tab="inventory">
+  <div class="pmp-currency">
+    <label>
+      <span>{{localize "PMP.Trainer.pokedollars"}}</span>
+      <span class="pmp-currency-symbol">₽</span>
+      <input type="number" name="system.currency.pokedollars" value="{{source.currency.pokedollars}}" min="0" {{disabled (not editable)}}>
+    </label>
+    {{#if editable}}
+    <button type="button" data-action="createItem" data-type="gear"><i class="fa-solid fa-plus"></i> {{localize "PMP.Item.createGear"}}</button>
+    {{/if}}
+  </div>
+
+  {{#each items.gearCategories as |cat|}}
+  <div class="pmp-list-block">
+    <h3 class="pmp-section-title">
+      {{cat.label}}
+      {{#if @root.editable}}<a class="pmp-add" data-action="createItem" data-type="gear" data-category="{{cat.key}}"><i class="fa-solid fa-plus"></i></a>{{/if}}
+    </h3>
+    <ul class="pmp-item-list">
+      {{#each cat.items as |item|}}
+      {{> "systems/pokemon-mundo-perfeito/templates/actor/parts/item-row.hbs" item=item editable=@root.editable showQuantity=true}}
+      {{/each}}
+    </ul>
+  </div>
+  {{else}}
+  <p class="pmp-empty">{{localize "PMP.Item.inventoryEmpty"}}</p>
+  {{/each}}
+
+  <div class="pmp-list-block pmp-badges">
+    <h3 class="pmp-section-title">
+      {{localize "PMP.Trainer.badges"}}
+      {{#if editable}}<a class="pmp-add" data-action="addBadge"><i class="fa-solid fa-plus"></i></a>{{/if}}
+    </h3>
+    <div class="pmp-badge-grid">
+      {{#each system.badges as |b i|}}
+      <div class="pmp-badge" data-badge-index="{{i}}">
+        <img src="{{#if b.img}}{{b.img}}{{else}}icons/svg/medal.svg{{/if}}" alt="">
+        <input type="text" name="system.badges.{{i}}.name" value="{{b.name}}" placeholder="{{localize 'PMP.Trainer.badgeName'}}" {{disabled (not @root.editable)}}>
+        <input type="text" name="system.badges.{{i}}.place" value="{{b.place}}" placeholder="{{localize 'PMP.Trainer.badgePlace'}}" {{disabled (not @root.editable)}}>
+        <input type="text" name="system.badges.{{i}}.date" value="{{b.date}}" placeholder="{{localize 'PMP.Trainer.badgeDate'}}" {{disabled (not @root.editable)}}>
+        <input type="hidden" name="system.badges.{{i}}.img" value="{{b.img}}">
+        {{#if @root.editable}}<a class="pmp-badge-delete" data-action="deleteBadge"><i class="fa-solid fa-xmark"></i></a>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+  </div>
+</section>

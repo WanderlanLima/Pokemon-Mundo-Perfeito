@@ -1,0 +1,1607 @@
+[
+ {
+  "num": 1,
+  "move": "Acid Spray",
+  "price": 2500
+ },
+ {
+  "num": 2,
+  "move": "Acrobatics",
+  "price": 3000
+ },
+ {
+  "num": 3,
+  "move": "Aerial Ace",
+  "price": 2000
+ },
+ {
+  "num": 4,
+  "move": "After You",
+  "price": 1000
+ },
+ {
+  "num": 5,
+  "move": "Agility",
+  "price": 2000
+ },
+ {
+  "num": 6,
+  "move": "Air Cutter",
+  "price": 1500
+ },
+ {
+  "num": 7,
+  "move": "Air Slash",
+  "price": 3500
+ },
+ {
+  "num": 8,
+  "move": "Alluring Voice",
+  "price": 3500
+ },
+ {
+  "num": 9,
+  "move": "Ally Switch",
+  "price": 3000
+ },
+ {
+  "num": 10,
+  "move": "Amnesia",
+  "price": 3000
+ },
+ {
+  "num": 11,
+  "move": "Aqua Tail",
+  "price": 4000
+ },
+ {
+  "num": 12,
+  "move": "Assurance",
+  "price": 2000
+ },
+ {
+  "num": 13,
+  "move": "Attract",
+  "price": 2000
+ },
+ {
+  "num": 14,
+  "move": "Aura Sphere",
+  "price": 4000
+ },
+ {
+  "num": 15,
+  "move": "Aurora Veil",
+  "price": 3000
+ },
+ {
+  "num": 16,
+  "move": "Avalanche",
+  "price": 2500
+ },
+ {
+  "num": 17,
+  "move": "Baby-Doll Eyes",
+  "price": 2000
+ },
+ {
+  "num": 18,
+  "move": "Baton Pass",
+  "price": 4000
+ },
+ {
+  "num": 19,
+  "move": "Beat Up",
+  "price": 2000
+ },
+ {
+  "num": 20,
+  "move": "Bind",
+  "price": 1000
+ },
+ {
+  "num": 21,
+  "move": "Blast Burn",
+  "price": 7500
+ },
+ {
+  "num": 22,
+  "move": "Blizzard",
+  "price": 6000
+ },
+ {
+  "num": 23,
+  "move": "Block",
+  "price": 1500
+ },
+ {
+  "num": 24,
+  "move": "Body Press",
+  "price": 4000
+ },
+ {
+  "num": 25,
+  "move": "Body Slam",
+  "price": 3500
+ },
+ {
+  "num": 26,
+  "move": "Bounce",
+  "price": 3000
+ },
+ {
+  "num": 27,
+  "move": "Brave Bird",
+  "price": 6000
+ },
+ {
+  "num": 28,
+  "move": "Breaking Swipe",
+  "price": 2500
+ },
+ {
+  "num": 29,
+  "move": "Brick Break",
+  "price": 3500
+ },
+ {
+  "num": 30,
+  "move": "Brine",
+  "price": 2000
+ },
+ {
+  "num": 31,
+  "move": "Brutal Swing",
+  "price": 2000
+ },
+ {
+  "num": 32,
+  "move": "Bug Bite",
+  "price": 1500
+ },
+ {
+  "num": 33,
+  "move": "Bug Buzz",
+  "price": 4500
+ },
+ {
+  "num": 34,
+  "move": "Bulk Up",
+  "price": 3000
+ },
+ {
+  "num": 35,
+  "move": "Bulldoze",
+  "price": 1500
+ },
+ {
+  "num": 36,
+  "move": "Bullet Seed",
+  "price": 2500
+ },
+ {
+  "num": 37,
+  "move": "Burning Jealousy",
+  "price": 3000
+ },
+ {
+  "num": 38,
+  "move": "Calm Mind",
+  "price": 3000
+ },
+ {
+  "num": 39,
+  "move": "Charge",
+  "price": 1500
+ },
+ {
+  "num": 40,
+  "move": "Charge Beam",
+  "price": 2500
+ },
+ {
+  "num": 41,
+  "move": "Charm",
+  "price": 2000
+ },
+ {
+  "num": 42,
+  "move": "Chilling Water",
+  "price": 2000
+ },
+ {
+  "num": 43,
+  "move": "Close Combat",
+  "price": 6000
+ },
+ {
+  "num": 44,
+  "move": "Coaching",
+  "price": 3000
+ },
+ {
+  "num": 45,
+  "move": "Confide",
+  "price": 1000
+ },
+ {
+  "num": 46,
+  "move": "Confuse Ray",
+  "price": 2000
+ },
+ {
+  "num": 47,
+  "move": "Corrosive Gas",
+  "price": 2500
+ },
+ {
+  "num": 48,
+  "move": "Covet",
+  "price": 2500
+ },
+ {
+  "num": 49,
+  "move": "Cross Poison",
+  "price": 3000
+ },
+ {
+  "num": 50,
+  "move": "Crunch",
+  "price": 4000
+ },
+ {
+  "num": 51,
+  "move": "Curse",
+  "price": 3000
+ },
+ {
+  "num": 52,
+  "move": "Dark Pulse",
+  "price": 4000
+ },
+ {
+  "num": 53,
+  "move": "Dazzling Gleam",
+  "price": 4000
+ },
+ {
+  "num": 54,
+  "move": "Defog",
+  "price": 4000
+ },
+ {
+  "num": 55,
+  "move": "Dig",
+  "price": 2500
+ },
+ {
+  "num": 56,
+  "move": "Disarming Voice",
+  "price": 1000
+ },
+ {
+  "num": 57,
+  "move": "Dive",
+  "price": 2500
+ },
+ {
+  "num": 58,
+  "move": "Double Team",
+  "price": 4000
+ },
+ {
+  "num": 59,
+  "move": "Double-Edge",
+  "price": 6000
+ },
+ {
+  "num": 60,
+  "move": "Draco Meteor",
+  "price": 6500
+ },
+ {
+  "num": 61,
+  "move": "Dragon Ascent",
+  "price": 6500
+ },
+ {
+  "num": 62,
+  "move": "Dragon Cheer",
+  "price": 3000
+ },
+ {
+  "num": 63,
+  "move": "Dragon Claw",
+  "price": 3500
+ },
+ {
+  "num": 64,
+  "move": "Dragon Dance",
+  "price": 4000
+ },
+ {
+  "num": 65,
+  "move": "Dragon Pulse",
+  "price": 4000
+ },
+ {
+  "num": 66,
+  "move": "Dragon Tail",
+  "price": 2000
+ },
+ {
+  "num": 67,
+  "move": "Drain Punch",
+  "price": 4500
+ },
+ {
+  "num": 68,
+  "move": "Draining Kiss",
+  "price": 2500
+ },
+ {
+  "num": 69,
+  "move": "Dream Eater",
+  "price": 3000
+ },
+ {
+  "num": 70,
+  "move": "Drill Run",
+  "price": 3500
+ },
+ {
+  "num": 71,
+  "move": "Dual Chop",
+  "price": 3000
+ },
+ {
+  "num": 72,
+  "move": "Dual Wingbeat",
+  "price": 3000
+ },
+ {
+  "num": 73,
+  "move": "Earth Power",
+  "price": 4500
+ },
+ {
+  "num": 74,
+  "move": "Earthquake",
+  "price": 4500
+ },
+ {
+  "num": 75,
+  "move": "Echoed Voice",
+  "price": 2000
+ },
+ {
+  "num": 76,
+  "move": "Eerie Impulse",
+  "price": 2000
+ },
+ {
+  "num": 77,
+  "move": "Electric Terrain",
+  "price": 3000
+ },
+ {
+  "num": 78,
+  "move": "Electro Ball",
+  "price": 2500
+ },
+ {
+  "num": 79,
+  "move": "Electroweb",
+  "price": 2500
+ },
+ {
+  "num": 80,
+  "move": "Embargo",
+  "price": 2000
+ },
+ {
+  "num": 81,
+  "move": "Encore",
+  "price": 3500
+ },
+ {
+  "num": 82,
+  "move": "Endeavor",
+  "price": 4000
+ },
+ {
+  "num": 83,
+  "move": "Endure",
+  "price": 2500
+ },
+ {
+  "num": 84,
+  "move": "Energy Ball",
+  "price": 4500
+ },
+ {
+  "num": 85,
+  "move": "Expanding Force",
+  "price": 4500
+ },
+ {
+  "num": 86,
+  "move": "Explosion",
+  "price": 5000
+ },
+ {
+  "num": 87,
+  "move": "Facade",
+  "price": 3000
+ },
+ {
+  "num": 88,
+  "move": "Fake Tears",
+  "price": 2000
+ },
+ {
+  "num": 89,
+  "move": "False Swipe",
+  "price": 2000
+ },
+ {
+  "num": 90,
+  "move": "Feather Dance",
+  "price": 2000
+ },
+ {
+  "num": 91,
+  "move": "Fire Blast",
+  "price": 6000
+ },
+ {
+  "num": 92,
+  "move": "Fire Fang",
+  "price": 2500
+ },
+ {
+  "num": 93,
+  "move": "Fire Pledge",
+  "price": 15000
+ },
+ {
+  "num": 94,
+  "move": "Fire Punch",
+  "price": 3000
+ },
+ {
+  "num": 95,
+  "move": "Fire Spin",
+  "price": 1500
+ },
+ {
+  "num": 96,
+  "move": "Flame Charge",
+  "price": 2000
+ },
+ {
+  "num": 97,
+  "move": "Flamethrower",
+  "price": 4500
+ },
+ {
+  "num": 98,
+  "move": "Flare Blitz",
+  "price": 6000
+ },
+ {
+  "num": 99,
+  "move": "Flash Cannon",
+  "price": 4000
+ },
+ {
+  "num": 100,
+  "move": "Fling",
+  "price": 2500
+ },
+ {
+  "num": 101,
+  "move": "Flip Turn",
+  "price": 3000
+ },
+ {
+  "num": 102,
+  "move": "Fly",
+  "price": 3000
+ },
+ {
+  "num": 103,
+  "move": "Focus Blast",
+  "price": 6000
+ },
+ {
+  "num": 104,
+  "move": "Focus Energy",
+  "price": 2500
+ },
+ {
+  "num": 105,
+  "move": "Focus Punch",
+  "price": 5500
+ },
+ {
+  "num": 106,
+  "move": "Foul Play",
+  "price": 4500
+ },
+ {
+  "num": 107,
+  "move": "Frenzy Plant",
+  "price": 7500
+ },
+ {
+  "num": 108,
+  "move": "Frost Breath",
+  "price": 2500
+ },
+ {
+  "num": 109,
+  "move": "Frustration",
+  "price": 3500
+ },
+ {
+  "num": 110,
+  "move": "Future Sight",
+  "price": 4500
+ },
+ {
+  "num": 111,
+  "move": "Gastro Acid",
+  "price": 2000
+ },
+ {
+  "num": 112,
+  "move": "Giga Drain",
+  "price": 4500
+ },
+ {
+  "num": 113,
+  "move": "Giga Impact",
+  "price": 7500
+ },
+ {
+  "num": 114,
+  "move": "Grass Knot",
+  "price": 3000
+ },
+ {
+  "num": 115,
+  "move": "Grass Pledge",
+  "price": 15000
+ },
+ {
+  "num": 116,
+  "move": "Grassy Glide",
+  "price": 3500
+ },
+ {
+  "num": 117,
+  "move": "Grassy Terrain",
+  "price": 3000
+ },
+ {
+  "num": 118,
+  "move": "Gravity",
+  "price": 2500
+ },
+ {
+  "num": 119,
+  "move": "Guard Swap",
+  "price": 2000
+ },
+ {
+  "num": 120,
+  "move": "Gunk Shot",
+  "price": 6000
+ },
+ {
+  "num": 121,
+  "move": "Gyro Ball",
+  "price": 2500
+ },
+ {
+  "num": 122,
+  "move": "Hail",
+  "price": 2500
+ },
+ {
+  "num": 123,
+  "move": "Hard Press",
+  "price": 3500
+ },
+ {
+  "num": 124,
+  "move": "Haze",
+  "price": 3000
+ },
+ {
+  "num": 125,
+  "move": "Heal Bell",
+  "price": 3500
+ },
+ {
+  "num": 126,
+  "move": "Heat Crash",
+  "price": 3500
+ },
+ {
+  "num": 127,
+  "move": "Heat Wave",
+  "price": 5000
+ },
+ {
+  "num": 128,
+  "move": "Heavy Slam",
+  "price": 3500
+ },
+ {
+  "num": 129,
+  "move": "Helping Hand",
+  "price": 2000
+ },
+ {
+  "num": 130,
+  "move": "Hex",
+  "price": 3500
+ },
+ {
+  "num": 131,
+  "move": "Hidden Power",
+  "price": 2000
+ },
+ {
+  "num": 132,
+  "move": "High Horsepower",
+  "price": 4000
+ },
+ {
+  "num": 133,
+  "move": "Hurricane",
+  "price": 6000
+ },
+ {
+  "num": 134,
+  "move": "Hydro Cannon",
+  "price": 7500
+ },
+ {
+  "num": 135,
+  "move": "Hydro Pump",
+  "price": 6000
+ },
+ {
+  "num": 136,
+  "move": "Hyper Beam",
+  "price": 7500
+ },
+ {
+  "num": 137,
+  "move": "Hyper Voice",
+  "price": 4500
+ },
+ {
+  "num": 138,
+  "move": "Ice Ball",
+  "price": 3500
+ },
+ {
+  "num": 139,
+  "move": "Ice Beam",
+  "price": 4500
+ },
+ {
+  "num": 140,
+  "move": "Ice Fang",
+  "price": 2500
+ },
+ {
+  "num": 141,
+  "move": "Ice Punch",
+  "price": 3000
+ },
+ {
+  "num": 142,
+  "move": "Ice Spinner",
+  "price": 4000
+ },
+ {
+  "num": 143,
+  "move": "Icicle Spear",
+  "price": 2500
+ },
+ {
+  "num": 144,
+  "move": "Icy Wind",
+  "price": 2500
+ },
+ {
+  "num": 145,
+  "move": "Imprison",
+  "price": 2500
+ },
+ {
+  "num": 146,
+  "move": "Infestation",
+  "price": 1500
+ },
+ {
+  "num": 147,
+  "move": "Iron Defense",
+  "price": 3000
+ },
+ {
+  "num": 148,
+  "move": "Iron Head",
+  "price": 4000
+ },
+ {
+  "num": 149,
+  "move": "Iron Tail",
+  "price": 4500
+ },
+ {
+  "num": 150,
+  "move": "Knock Off",
+  "price": 4500
+ },
+ {
+  "num": 151,
+  "move": "Laser Focus",
+  "price": 2000
+ },
+ {
+  "num": 152,
+  "move": "Lash Out",
+  "price": 3500
+ },
+ {
+  "num": 153,
+  "move": "Last Resort",
+  "price": 5000
+ },
+ {
+  "num": 154,
+  "move": "Leaf Storm",
+  "price": 6500
+ },
+ {
+  "num": 155,
+  "move": "Leech Life",
+  "price": 4500
+ },
+ {
+  "num": 156,
+  "move": "Light Screen",
+  "price": 2000
+ },
+ {
+  "num": 157,
+  "move": "Liquidation",
+  "price": 4000
+ },
+ {
+  "num": 158,
+  "move": "Low Kick",
+  "price": 3000
+ },
+ {
+  "num": 159,
+  "move": "Low Sweep",
+  "price": 2000
+ },
+ {
+  "num": 160,
+  "move": "Lunge",
+  "price": 4000
+ },
+ {
+  "num": 161,
+  "move": "Magic Coat",
+  "price": 3000
+ },
+ {
+  "num": 162,
+  "move": "Magic Room",
+  "price": 2500
+ },
+ {
+  "num": 163,
+  "move": "Magical Leaf",
+  "price": 2000
+ },
+ {
+  "num": 164,
+  "move": "Magnet Rise",
+  "price": 2500
+ },
+ {
+  "num": 165,
+  "move": "Mega Kick",
+  "price": 5000
+ },
+ {
+  "num": 166,
+  "move": "Mega Punch",
+  "price": 3000
+ },
+ {
+  "num": 167,
+  "move": "Megahorn",
+  "price": 5500
+ },
+ {
+  "num": 168,
+  "move": "Metal Claw",
+  "price": 1500
+ },
+ {
+  "num": 169,
+  "move": "Metal Sound",
+  "price": 2000
+ },
+ {
+  "num": 170,
+  "move": "Meteor Beam",
+  "price": 5500
+ },
+ {
+  "num": 171,
+  "move": "Metronome",
+  "price": 1500
+ },
+ {
+  "num": 172,
+  "move": "Misty Explosion",
+  "price": 4500
+ },
+ {
+  "num": 173,
+  "move": "Misty Terrain",
+  "price": 3000
+ },
+ {
+  "num": 174,
+  "move": "Mud Shot",
+  "price": 1500
+ },
+ {
+  "num": 175,
+  "move": "Mud-Slap",
+  "price": 1000
+ },
+ {
+  "num": 176,
+  "move": "Muddy Water",
+  "price": 4500
+ },
+ {
+  "num": 177,
+  "move": "Mystical Fire",
+  "price": 3500
+ },
+ {
+  "num": 178,
+  "move": "Nasty Plot",
+  "price": 3500
+ },
+ {
+  "num": 179,
+  "move": "Nature Power",
+  "price": 1500
+ },
+ {
+  "num": 180,
+  "move": "Night Shade",
+  "price": 2500
+ },
+ {
+  "num": 181,
+  "move": "Ominous Wind",
+  "price": 3000
+ },
+ {
+  "num": 182,
+  "move": "Outrage",
+  "price": 6000
+ },
+ {
+  "num": 183,
+  "move": "Overheat",
+  "price": 6500
+ },
+ {
+  "num": 184,
+  "move": "Pain Split",
+  "price": 3500
+ },
+ {
+  "num": 185,
+  "move": "Pay Day",
+  "price": 1500
+ },
+ {
+  "num": 186,
+  "move": "Payback",
+  "price": 2000
+ },
+ {
+  "num": 187,
+  "move": "Petal Blizzard",
+  "price": 4500
+ },
+ {
+  "num": 188,
+  "move": "Phantom Force",
+  "price": 4000
+ },
+ {
+  "num": 189,
+  "move": "Pin Missile",
+  "price": 2500
+ },
+ {
+  "num": 190,
+  "move": "Play Rough",
+  "price": 4500
+ },
+ {
+  "num": 191,
+  "move": "Poison Jab",
+  "price": 4000
+ },
+ {
+  "num": 192,
+  "move": "Poison Tail",
+  "price": 1500
+ },
+ {
+  "num": 193,
+  "move": "Pollen Puff",
+  "price": 4500
+ },
+ {
+  "num": 194,
+  "move": "Poltergeist",
+  "price": 5500
+ },
+ {
+  "num": 195,
+  "move": "Pounce",
+  "price": 2000
+ },
+ {
+  "num": 196,
+  "move": "Power Gem",
+  "price": 4000
+ },
+ {
+  "num": 197,
+  "move": "Power Shift",
+  "price": 2500
+ },
+ {
+  "num": 198,
+  "move": "Power Swap",
+  "price": 2000
+ },
+ {
+  "num": 199,
+  "move": "Protect",
+  "price": 3000
+ },
+ {
+  "num": 200,
+  "move": "Psybeam",
+  "price": 2000
+ },
+ {
+  "num": 201,
+  "move": "Psych Up",
+  "price": 2000
+ },
+ {
+  "num": 202,
+  "move": "Psychic",
+  "price": 4500
+ },
+ {
+  "num": 203,
+  "move": "Psychic Fangs",
+  "price": 4500
+ },
+ {
+  "num": 204,
+  "move": "Psychic Noise",
+  "price": 3500
+ },
+ {
+  "num": 205,
+  "move": "Psychic Terrain",
+  "price": 3000
+ },
+ {
+  "num": 206,
+  "move": "Psycho Cut",
+  "price": 3000
+ },
+ {
+  "num": 207,
+  "move": "Psyshock",
+  "price": 3500
+ },
+ {
+  "num": 208,
+  "move": "Quash",
+  "price": 2500
+ },
+ {
+  "num": 209,
+  "move": "Rain Dance",
+  "price": 2500
+ },
+ {
+  "num": 210,
+  "move": "Razor Shell",
+  "price": 3000
+ },
+ {
+  "num": 211,
+  "move": "Recycle",
+  "price": 2500
+ },
+ {
+  "num": 212,
+  "move": "Reflect",
+  "price": 2000
+ },
+ {
+  "num": 213,
+  "move": "Relic Song",
+  "price": 3500
+ },
+ {
+  "num": 214,
+  "move": "Rest",
+  "price": 4000
+ },
+ {
+  "num": 215,
+  "move": "Retaliate",
+  "price": 2500
+ },
+ {
+  "num": 216,
+  "move": "Return",
+  "price": 3500
+ },
+ {
+  "num": 217,
+  "move": "Revenge",
+  "price": 2000
+ },
+ {
+  "num": 218,
+  "move": "Reversal",
+  "price": 2500
+ },
+ {
+  "num": 219,
+  "move": "Rising Voltage",
+  "price": 4000
+ },
+ {
+  "num": 220,
+  "move": "Roar",
+  "price": 2000
+ },
+ {
+  "num": 221,
+  "move": "Rock Blast",
+  "price": 2500
+ },
+ {
+  "num": 222,
+  "move": "Rock Polish",
+  "price": 2000
+ },
+ {
+  "num": 223,
+  "move": "Rock Slide",
+  "price": 4000
+ },
+ {
+  "num": 224,
+  "move": "Rock Smash",
+  "price": 2000
+ },
+ {
+  "num": 225,
+  "move": "Rock Tomb",
+  "price": 1500
+ },
+ {
+  "num": 226,
+  "move": "Role Play",
+  "price": 2000
+ },
+ {
+  "num": 227,
+  "move": "Roost",
+  "price": 4500
+ },
+ {
+  "num": 228,
+  "move": "Round",
+  "price": 1500
+ },
+ {
+  "num": 229,
+  "move": "Safeguard",
+  "price": 2000
+ },
+ {
+  "num": 230,
+  "move": "Sand Tomb",
+  "price": 1500
+ },
+ {
+  "num": 231,
+  "move": "Sandstorm",
+  "price": 2500
+ },
+ {
+  "num": 232,
+  "move": "Scald",
+  "price": 4500
+ },
+ {
+  "num": 233,
+  "move": "Scale Shot",
+  "price": 3500
+ },
+ {
+  "num": 234,
+  "move": "Scary Face",
+  "price": 1500
+ },
+ {
+  "num": 235,
+  "move": "Scorching Sands",
+  "price": 3500
+ },
+ {
+  "num": 236,
+  "move": "Screech",
+  "price": 2000
+ },
+ {
+  "num": 237,
+  "move": "Secret Sword",
+  "price": 4500
+ },
+ {
+  "num": 238,
+  "move": "Seed Bomb",
+  "price": 3500
+ },
+ {
+  "num": 239,
+  "move": "Self-Destruct",
+  "price": 4000
+ },
+ {
+  "num": 240,
+  "move": "Shadow Ball",
+  "price": 4000
+ },
+ {
+  "num": 241,
+  "move": "Shadow Claw",
+  "price": 3500
+ },
+ {
+  "num": 242,
+  "move": "Shock Wave",
+  "price": 2000
+ },
+ {
+  "num": 243,
+  "move": "Signal Beam",
+  "price": 3000
+ },
+ {
+  "num": 244,
+  "move": "Skill Swap",
+  "price": 2500
+ },
+ {
+  "num": 245,
+  "move": "Skitter Smack",
+  "price": 3000
+ },
+ {
+  "num": 246,
+  "move": "Sky Attack",
+  "price": 5500
+ },
+ {
+  "num": 247,
+  "move": "Sky Drop",
+  "price": 2500
+ },
+ {
+  "num": 248,
+  "move": "Sleep Talk",
+  "price": 3500
+ },
+ {
+  "num": 249,
+  "move": "Sludge Bomb",
+  "price": 4500
+ },
+ {
+  "num": 250,
+  "move": "Sludge Wave",
+  "price": 5000
+ },
+ {
+  "num": 251,
+  "move": "Smack Down",
+  "price": 1000
+ },
+ {
+  "num": 252,
+  "move": "Smart Strike",
+  "price": 3000
+ },
+ {
+  "num": 253,
+  "move": "Snarl",
+  "price": 2500
+ },
+ {
+  "num": 254,
+  "move": "Snatch",
+  "price": 2500
+ },
+ {
+  "num": 255,
+  "move": "Snore",
+  "price": 1500
+ },
+ {
+  "num": 256,
+  "move": "Snowscape",
+  "price": 2500
+ },
+ {
+  "num": 257,
+  "move": "Solar Beam",
+  "price": 6000
+ },
+ {
+  "num": 258,
+  "move": "Solar Blade",
+  "price": 6000
+ },
+ {
+  "num": 259,
+  "move": "Speed Swap",
+  "price": 2000
+ },
+ {
+  "num": 260,
+  "move": "Spikes",
+  "price": 3500
+ },
+ {
+  "num": 261,
+  "move": "Spite",
+  "price": 1500
+ },
+ {
+  "num": 262,
+  "move": "Stealth Rock",
+  "price": 4000
+ },
+ {
+  "num": 263,
+  "move": "Steel Beam",
+  "price": 6500
+ },
+ {
+  "num": 264,
+  "move": "Steel Roller",
+  "price": 4500
+ },
+ {
+  "num": 265,
+  "move": "Steel Wing",
+  "price": 2000
+ },
+ {
+  "num": 266,
+  "move": "Stomping Tantrum",
+  "price": 3500
+ },
+ {
+  "num": 267,
+  "move": "Stone Edge",
+  "price": 5500
+ },
+ {
+  "num": 268,
+  "move": "Stored Power",
+  "price": 2000
+ },
+ {
+  "num": 269,
+  "move": "Struggle Bug",
+  "price": 2000
+ },
+ {
+  "num": 270,
+  "move": "Substitute",
+  "price": 4500
+ },
+ {
+  "num": 271,
+  "move": "Sunny Day",
+  "price": 2500
+ },
+ {
+  "num": 272,
+  "move": "Super Fang",
+  "price": 3500
+ },
+ {
+  "num": 273,
+  "move": "Supercell Slam",
+  "price": 5000
+ },
+ {
+  "num": 274,
+  "move": "Superpower",
+  "price": 6000
+ },
+ {
+  "num": 275,
+  "move": "Surf",
+  "price": 4500
+ },
+ {
+  "num": 276,
+  "move": "Swagger",
+  "price": 2500
+ },
+ {
+  "num": 277,
+  "move": "Swift",
+  "price": 2000
+ },
+ {
+  "num": 278,
+  "move": "Swords Dance",
+  "price": 3500
+ },
+ {
+  "num": 279,
+  "move": "Synthesis",
+  "price": 4500
+ },
+ {
+  "num": 280,
+  "move": "Tail Slap",
+  "price": 2500
+ },
+ {
+  "num": 281,
+  "move": "Tailwind",
+  "price": 4000
+ },
+ {
+  "num": 282,
+  "move": "Take Down",
+  "price": 3000
+ },
+ {
+  "num": 283,
+  "move": "Taunt",
+  "price": 3000
+ },
+ {
+  "num": 284,
+  "move": "Telekinesis",
+  "price": 2000
+ },
+ {
+  "num": 285,
+  "move": "Temper Flare",
+  "price": 3500
+ },
+ {
+  "num": 286,
+  "move": "Tera Blast",
+  "price": 4000
+ },
+ {
+  "num": 287,
+  "move": "Terrain Pulse",
+  "price": 3500
+ },
+ {
+  "num": 288,
+  "move": "Thief",
+  "price": 2500
+ },
+ {
+  "num": 289,
+  "move": "Throat Chop",
+  "price": 4000
+ },
+ {
+  "num": 290,
+  "move": "Thunder",
+  "price": 6000
+ },
+ {
+  "num": 291,
+  "move": "Thunder Fang",
+  "price": 2500
+ },
+ {
+  "num": 292,
+  "move": "Thunder Punch",
+  "price": 3000
+ },
+ {
+  "num": 293,
+  "move": "Thunder Wave",
+  "price": 3000
+ },
+ {
+  "num": 294,
+  "move": "Thunderbolt",
+  "price": 4500
+ },
+ {
+  "num": 295,
+  "move": "Torment",
+  "price": 2000
+ },
+ {
+  "num": 296,
+  "move": "Toxic",
+  "price": 3500
+ },
+ {
+  "num": 297,
+  "move": "Toxic Spikes",
+  "price": 3500
+ },
+ {
+  "num": 298,
+  "move": "Trailblaze",
+  "price": 2000
+ },
+ {
+  "num": 299,
+  "move": "Tri Attack",
+  "price": 4500
+ },
+ {
+  "num": 300,
+  "move": "Trick",
+  "price": 3000
+ },
+ {
+  "num": 301,
+  "move": "Trick Room",
+  "price": 4000
+ },
+ {
+  "num": 302,
+  "move": "Triple Axel",
+  "price": 4500
+ },
+ {
+  "num": 303,
+  "move": "U-turn",
+  "price": 3000
+ },
+ {
+  "num": 304,
+  "move": "Upper Hand",
+  "price": 3000
+ },
+ {
+  "num": 305,
+  "move": "Uproar",
+  "price": 4000
+ },
+ {
+  "num": 306,
+  "move": "Vacuum Wave",
+  "price": 2500
+ },
+ {
+  "num": 307,
+  "move": "Venoshock",
+  "price": 3000
+ },
+ {
+  "num": 308,
+  "move": "Volt Switch",
+  "price": 3000
+ },
+ {
+  "num": 309,
+  "move": "Volt Tackle",
+  "price": 6000
+ },
+ {
+  "num": 310,
+  "move": "Water Pledge",
+  "price": 15000
+ },
+ {
+  "num": 311,
+  "move": "Water Pulse",
+  "price": 2000
+ },
+ {
+  "num": 312,
+  "move": "Waterfall",
+  "price": 4000
+ },
+ {
+  "num": 313,
+  "move": "Weather Ball",
+  "price": 3500
+ },
+ {
+  "num": 314,
+  "move": "Whirlpool",
+  "price": 1500
+ },
+ {
+  "num": 315,
+  "move": "Wild Charge",
+  "price": 4000
+ },
+ {
+  "num": 316,
+  "move": "Will-O-Wisp",
+  "price": 3000
+ },
+ {
+  "num": 317,
+  "move": "Wonder Room",
+  "price": 2500
+ },
+ {
+  "num": 318,
+  "move": "Work Up",
+  "price": 2000
+ },
+ {
+  "num": 319,
+  "move": "Worry Seed",
+  "price": 2000
+ },
+ {
+  "num": 320,
+  "move": "X-Scissor",
+  "price": 3500
+ },
+ {
+  "num": 321,
+  "move": "Zen Headbutt",
+  "price": 4000
+ }
+]

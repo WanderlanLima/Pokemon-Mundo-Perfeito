@@ -1,0 +1,9 @@
+node_modules/
+*.zip
+.DS_Store
+dist/
+# Gerado por tools/build-packs.mjs (os packs compilados em packs/ são versionados)
+packs-src/
+# Texto bruto dos PDFs (regenerável com columns.py); os JSON extraídos são versionados
+tools/extract/output/*.txt
+tools/extract/__pycache__/

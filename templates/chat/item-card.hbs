@@ -1,0 +1,11 @@
+<div class="pmp-chat-card pmp-item-card" data-item-uuid="{{item.uuid}}">
+  <header class="pmp-card-header">
+    <img src="{{item.img}}" alt="">
+    <div>
+      <h3>{{item.name}}</h3>
+      <span class="pmp-card-subtitle">{{typeLabel}}{{#if activation}} · {{activation}}{{/if}}</span>
+    </div>
+  </header>
+  {{#if uses}}<div class="pmp-card-uses">{{localize "PMP.Item.uses"}}: {{uses.value}} / {{uses.max}}</div>{{/if}}
+  <div class="pmp-card-description">{{{description}}}</div>
+</div>

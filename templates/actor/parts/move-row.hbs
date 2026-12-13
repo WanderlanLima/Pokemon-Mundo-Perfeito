@@ -1,0 +1,21 @@
+<li class="pmp-move-row" data-item-id="{{row.item.id}}" style="--type-color: {{row.typeColor}}">
+  <img class="pmp-item-img" src="{{row.item.img}}" alt="" data-action="useItem" data-tooltip="PMP.Move.use">
+  <div class="pmp-item-name">
+    <a data-action="useItem">{{row.item.name}}</a>
+    <small><span class="pmp-type-chip small" style="--type-color: {{row.typeColor}}">{{row.typeLabel}}</span> {{row.summary}}</small>
+  </div>
+  {{#if (gt row.item.system.pp.max 0)}}
+  <div class="pmp-item-uses">
+    <a data-action="changePP" data-delta="-1"><i class="fa-solid fa-minus"></i></a>
+    <span>PP {{row.item.system.pp.value}}/{{row.item.system.pp.max}}</span>
+    <a data-action="changePP" data-delta="1"><i class="fa-solid fa-plus"></i></a>
+  </div>
+  {{/if}}
+  {{#if editable}}
+  <div class="pmp-item-controls">
+    <a data-action="toggleKnown" data-tooltip="PMP.Move.known"><i class="fa-{{#if row.item.system.known}}solid{{else}}regular{{/if}} fa-bookmark"></i></a>
+    <a data-action="editItem" data-tooltip="PMP.Item.edit"><i class="fa-solid fa-pen"></i></a>
+    <a data-action="deleteItem" data-tooltip="PMP.Item.delete"><i class="fa-solid fa-trash"></i></a>
+  </div>
+  {{/if}}
+</li>

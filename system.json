@@ -1,0 +1,346 @@
+{
+  "id": "pokemon-mundo-perfeito",
+  "title": "Pokémon Mundo Perfeito",
+  "description": "Sistema para jogar Pokémon Mundo Perfeito RPG no Foundry VTT: fichas de Treinador e Pokémon, Moves, tipos, condições e regras automatizadas.",
+  "version": "0.2.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13"
+  },
+  "authors": [
+    {
+      "name": "Mesa Pokémon Mundo Perfeito"
+    }
+  ],
+  "esmodules": [
+    "src/pmp.mjs"
+  ],
+  "styles": [
+    "styles/pmp.css"
+  ],
+  "languages": [
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "trainer": {
+        "htmlFields": [
+          "details.biography",
+          "details.appearance"
+        ]
+      },
+      "npc": {
+        "htmlFields": [
+          "details.biography",
+          "details.appearance"
+        ]
+      },
+      "pokemon": {
+        "htmlFields": [
+          "details.biography",
+          "details.notes"
+        ]
+      }
+    },
+    "Item": {
+      "trainerClass": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "specialization": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "region": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "origin": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "feature": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "feat": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "gear": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "move": {
+        "htmlFields": [
+          "description",
+          "higherLevels"
+        ]
+      },
+      "pokemonAbility": {
+        "htmlFields": [
+          "description"
+        ]
+      },
+      "species": {
+        "htmlFields": [
+          "description"
+        ]
+      }
+    }
+  },
+  "packs": [
+    {
+      "name": "species",
+      "label": "Pokédex",
+      "type": "Item",
+      "path": "packs/species",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "megas",
+      "label": "Mega Evoluções",
+      "type": "Item",
+      "path": "packs/megas",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "moves",
+      "label": "Moves",
+      "type": "Item",
+      "path": "packs/moves",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "special-moves",
+      "label": "Z-Moves e Max Moves",
+      "type": "Item",
+      "path": "packs/special-moves",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "abilities",
+      "label": "Habilidades Passivas",
+      "type": "Item",
+      "path": "packs/abilities",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "items",
+      "label": "Itens",
+      "type": "Item",
+      "path": "packs/items",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "tms",
+      "label": "TMs",
+      "type": "Item",
+      "path": "packs/tms",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "classes",
+      "label": "Classes de Treinador",
+      "type": "Item",
+      "path": "packs/classes",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "class-features",
+      "label": "Habilidades de Classe",
+      "type": "Item",
+      "path": "packs/class-features",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "specializations",
+      "label": "Especializações",
+      "type": "Item",
+      "path": "packs/specializations",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "regions",
+      "label": "Regiões de Origem",
+      "type": "Item",
+      "path": "packs/regions",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "origins",
+      "label": "Origens de Jornada",
+      "type": "Item",
+      "path": "packs/origins",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "feats",
+      "label": "Talentos",
+      "type": "Item",
+      "path": "packs/feats",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "rules",
+      "label": "Livros de Regras",
+      "type": "JournalEntry",
+      "path": "packs/rules",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "tables",
+      "label": "Tabelas de Rolagem",
+      "type": "RollTable",
+      "path": "packs/tables",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    }
+  ],
+  "grid": {
+    "type": 1,
+    "distance": 1.5,
+    "units": "m"
+  },
+  "primaryTokenAttribute": "attributes.hp",
+  "secondaryTokenAttribute": null,
+  "background": "",
+  "url": "https://github.com/WanderlanLima/Pokemon-Mundo-Perfeito",
+  "manifest": "https://github.com/WanderlanLima/Pokemon-Mundo-Perfeito/releases/latest/download/system.json",
+  "download": "https://github.com/WanderlanLima/Pokemon-Mundo-Perfeito/releases/download/v0.2.0/system.zip",
+  "license": "LICENSE",
+  "packFolders": [
+    {
+      "name": "Pokémon",
+      "sorting": "m",
+      "color": "#c0392b",
+      "packs": [
+        "species",
+        "megas",
+        "moves",
+        "special-moves",
+        "abilities"
+      ],
+      "sort": 0
+    },
+    {
+      "name": "Treinador",
+      "sorting": "m",
+      "color": "#c0392b",
+      "packs": [
+        "classes",
+        "class-features",
+        "specializations",
+        "regions",
+        "origins",
+        "feats"
+      ],
+      "sort": 1
+    },
+    {
+      "name": "Itens",
+      "sorting": "m",
+      "color": "#c0392b",
+      "packs": [
+        "items",
+        "tms"
+      ],
+      "sort": 2
+    },
+    {
+      "name": "Regras",
+      "sorting": "m",
+      "color": "#c0392b",
+      "packs": [
+        "rules",
+        "tables"
+      ],
+      "sort": 3
+    }
+  ]
+}

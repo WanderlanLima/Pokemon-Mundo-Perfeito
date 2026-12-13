@@ -1,0 +1,449 @@
+/**
+ * Gera os compêndios do sistema a partir dos JSON extraídos dos livros (tools/extract/output).
+ *
+ *   node tools/build-packs.mjs            → packs-src/<pack>/*.json + packs/<pack> (LevelDB)
+ *   node tools/build-packs.mjs --no-compile
+ *
+ * IDs são estáveis (hash do pack + identificador), então recompilar não quebra links/UUIDs.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { NATURES } from "../src/rules/pokemon.mjs";
+import { WEATHER, WEATHER_TABLES } from "../src/rules/weather.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = path.join(ROOT, "tools/extract/output");
+const SRC = path.join(ROOT, "packs-src");
+const DEST = path.join(ROOT, "packs");
+const SYSTEM_ID = "pokemon-mundo-perfeito";
+const SYS = `systems/${SYSTEM_ID}`;
+
+const read = f => JSON.parse(fs.readFileSync(path.join(OUT, f), "utf8"));
+const ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+/** ID de 16 caracteres estável para (pack, chave). */
+export function stableId(pack, key) {
+  const hash = crypto.createHash("sha256").update(`${pack}:${key}`).digest();
+  let id = "";
+  for (let i = 0; i < 16; i++) id += ALNUM[hash[i] % ALNUM.length];
+  return id;
+}
+
+const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const para = s => (s ? (String(s).trim().startsWith("<") ? String(s) : String(s).split(/\n{2,}/).map(p => `<p>${esc(p.trim())}</p>`).join("")) : "");
+
+const stats = () => ({ coreVersion: "13.351", systemId: SYSTEM_ID, systemVersion: readSystemVersion(), createdTime: 0, modifiedTime: 0, lastModifiedBy: null, compendiumSource: null, duplicateSource: null, exportSource: null });
+let _sysVersion;
+function readSystemVersion() {
+  return (_sysVersion ??= JSON.parse(fs.readFileSync(path.join(ROOT, "system.json"), "utf8")).version);
+}
+
+const PACKS = {};
+const uuidIndex = { moves: new Map(), abilities: new Map(), species: new Map(), items: new Map() };
+
+function itemDoc(pack, key, { name, type, img, system, sort = 0, folder = null, flags = {} }) {
+  const _id = stableId(pack, key);
+  return {
+    _id, _key: `!items!${_id}`, name, type, img: img ?? "icons/svg/item-bag.svg", system,
+    effects: [], folder, sort, ownership: { default: 0 }, flags: { [SYSTEM_ID]: { sourceId: key, ...flags } }, _stats: stats()
+  };
+}
+
+function add(pack, doc) {
+  (PACKS[pack] ??= []).push(doc);
+  return doc;
+}
+
+const uuid = (pack, type, id) => `Compendium.${SYSTEM_ID}.${pack}.${type}.${id}`;
+const moveLink = name => {
+  const id = uuidIndex.moves.get(name.toLowerCase());
+  return id ? `@UUID[${uuid("moves", "Item", id)}]{${esc(name)}}` : esc(name);
+};
+const abilityLink = name => {
+  const id = uuidIndex.abilities.get(name.toLowerCase());
+  return id ? `@UUID[${uuid("abilities", "Item", id)}]{${esc(name)}}` : esc(name);
+};
+
+/* ------------------------------------------------------------------ Moves */
+const moves = read("moves.json");
+const MOVE_ICON = t => `${SYS}/assets/types/${t}.webp`;
+const typeIconsExist = fs.existsSync(path.join(ROOT, "assets/types"));
+
+const TYPE_KEYS = new Set(["normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison", "ground", "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy"]);
+const SKILL_KEYS = ["acr", "ani", "arc", "ath", "prf", "dec", "ste", "his", "itm", "ins", "inv", "med", "nat", "prc", "per", "slt", "rel", "sur"];
+const SKILL_FIX = { Persuaion: "per", "Persuasão": "per" };
+/** Perícias da espécie: "Todas" = todas; corrige erros de digitação do livro. */
+function fixSkills(list = []) {
+  if (list.includes("Todas")) return [...SKILL_KEYS];
+  return [...new Set(list.map(k => SKILL_FIX[k] ?? k).filter(k => SKILL_KEYS.includes(k)))];
+}
+
+function moveSystem(m, category = "standard") {
+  const variableType = !TYPE_KEYS.has(m.type);
+  return {
+    description: para(m.description),
+    source: m.book ?? "",
+    identifier: m.id,
+    altName: m.namePt ?? "",
+    moveType: variableType ? "normal" : m.type,
+    category,
+    power: m.power ?? [],
+    powerText: m.powerText ?? "",
+    activation: { type: m.activation ?? "action", text: m.activationText ?? "" },
+    pp: { value: m.pp ?? 0, max: m.pp ?? 0 },
+    duration: m.duration ?? "",
+    concentration: !!m.concentration,
+    range: { text: m.range ?? "", meters: m.rangeMeters ?? 0, melee: !!m.melee, self: !!m.self },
+    area: { shape: m.area?.shape ?? "", size: m.area?.size ?? 0 },
+    attack: m.attack ?? "",
+    save: { ability: m.save?.ability ?? "", statedBase: m.save?.statedBase ?? null, dcMod: m.save?.dcMod ?? 0, half: !!m.save?.half },
+    damage: { tiers: m.damage?.tiers ?? {}, addMod: m.damage?.addMod ?? true, healing: !!m.damage?.healing },
+    effects: {
+      conditions: (m.effects?.conditions ?? []).map(c => ({ status: c.status, trigger: { kind: c.trigger?.kind ?? "hit", min: c.trigger?.min ?? 0, max: c.trigger?.max ?? 0 } })),
+      stages: (m.effects?.stages ?? []).map(s => ({ stat: s.stat, value: s.value, target: s.target ?? "target" })),
+      crit19: !!m.effects?.crit19
+    },
+    ignoresSubstitute: !!m.ignoresSubstitute,
+    ignoresProtect: !!m.ignoresProtect,
+    higherLevels: para(m.higherLevels),
+    notes: [m.notes, variableType ? "Tipo variável (ver descrição)." : ""].filter(Boolean).join(" "),
+    known: true
+  };
+}
+
+moves.sort((a, b) => a.name.localeCompare(b.name)).forEach((m, i) => {
+  const doc = add("moves", itemDoc("moves", m.id, {
+    name: m.name, type: "move", img: typeIconsExist && TYPE_KEYS.has(m.type) ? MOVE_ICON(m.type) : "icons/svg/explosion.svg",
+    system: moveSystem(m), sort: i * 10
+  }));
+  uuidIndex.moves.set(m.name.toLowerCase(), doc._id);
+});
+
+/* --------------------------------------------------------- Z / Max Moves */
+for (const z of read("zmoves.json")) {
+  add("special-moves", itemDoc("special-moves", `z:${z.id}`, {
+    name: z.name, type: "move", img: typeIconsExist ? MOVE_ICON(z.type) : "icons/svg/lightning.svg",
+    system: { ...moveSystem({ id: z.id, type: z.type, namePt: z.namePt, description: z.description, book: "zmoves", pp: 0 }, "z"), notes: z.requirement ?? "" }
+  }));
+}
+for (const mx of read("maxmoves.json")) {
+  add("special-moves", itemDoc("special-moves", `max:${mx.id}`, {
+    name: mx.name, type: "move", img: typeIconsExist ? MOVE_ICON(mx.type) : "icons/svg/sun.svg",
+    system: moveSystem({ id: mx.id, type: mx.type, description: mx.effect, book: "gen8", pp: 0 }, mx.gmax ? "gmax" : "max")
+  }));
+}
+
+/* -------------------------------------------------------------- Abilities */
+read("abilities.json").sort((a, b) => a.name.localeCompare(b.name)).forEach((a, i) => {
+  const doc = add("abilities", itemDoc("abilities", a.id, {
+    name: a.name, type: "pokemonAbility", img: "icons/svg/aura.svg",
+    system: { description: para(a.description), source: a.book ?? "", identifier: a.id, hidden: false }, sort: i * 10
+  }));
+  uuidIndex.abilities.set(a.name.toLowerCase(), doc._id);
+});
+
+/* ---------------------------------------------------------------- Species */
+const species = read("species.json");
+const artPath = id => (fs.existsSync(path.join(ROOT, "assets/pokemon", `${id}.webp`)) ? `${SYS}/assets/pokemon/${id}.webp` : null);
+
+function speciesSystem(s) {
+  const list = names => (names ?? []).map(moveLink).join(", ");
+  const lm = Object.entries(s.levelMoves ?? {}).sort((a, b) => Number(a[0]) - Number(b[0]))
+    .map(([lv, ms]) => `<li><strong>${lv}</strong>: ${list(ms)}</li>`).join("");
+  const description = [
+    para(s.description),
+    s.evolutionText ? `<h3>Evolução</h3>${para(s.evolutionText)}` : "",
+    s.formChange ? `<h3>Mudança de forma</h3>${para(s.formChange)}` : "",
+    `<h3>Habilidades passivas</h3><p>${(s.passives ?? []).map(abilityLink).join(", ") || "—"}${s.hidden?.length ? ` · <em>Oculta:</em> ${s.hidden.map(abilityLink).join(", ")}` : ""}</p>`,
+    lm ? `<h3>Moves por nível</h3><ul>${lm}</ul>` : "",
+    s.tms?.length ? `<h3>TMs</h3><p>${list(s.tms)}</p>` : "",
+    s.eggMoves?.length ? `<h3>Moves de ovo</h3><p>${list(s.eggMoves)}</p>` : ""
+  ].join("");
+  return {
+    description, source: "pokedex", identifier: s.id,
+    number: s.num ?? 0, types: s.types ?? [], sr: s.sr ?? 0, srText: s.srText ?? "",
+    size: s.size ?? "medium", sizeText: s.sizeText ?? "", height: s.height ?? 0, minLevel: s.minLevel ?? 1,
+    eggGroups: s.eggGroups ?? [],
+    gender: { male: s.gender?.male ?? 0, female: s.gender?.female ?? 0, text: s.genderText ?? "" },
+    stage: s.stage ?? 1, stages: s.stages ?? 1, ac: s.ac ?? 10, hp: Math.max(1, s.hp ?? 1), hitDie: s.hitDie ?? 6,
+    speed: { walk: s.speed?.walk ?? 0, swim: s.speed?.swim ?? 0, fly: s.speed?.fly ?? 0, climb: s.speed?.climb ?? 0, burrow: s.speed?.burrow ?? 0, text: s.speedText ?? "" },
+    abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10, ...(s.abilities ?? {}) },
+    skills: fixSkills(s.skills), senses: s.senses ?? "",
+    passives: s.passives ?? [], hiddenPassives: s.hidden ?? [], formChange: s.formChange ?? "",
+    evolutionText: s.evolutionText ?? "", evolutions: (s.evolutions ?? []).map(e => ({ to: e.to ?? "", level: e.level ?? null, item: e.item ?? null, condition: e.condition ?? "" })),
+    levelMoves: s.levelMoves ?? {}, tms: s.tms ?? [], eggMoves: s.eggMoves ?? [],
+    art: artPath(s.id) ?? ""
+  };
+}
+
+species.forEach((s, i) => {
+  const doc = add("species", itemDoc("species", s.id, {
+    name: s.name, type: "species", img: artPath(s.id) ?? "icons/svg/mystery-man.svg", system: speciesSystem(s), sort: (s.num ?? 0) * 100 + i
+  }));
+  uuidIndex.species.set(s.name.toLowerCase(), doc._id);
+});
+
+/* ------------------------------------------------------------------ Megas */
+const speciesByName = new Map(species.map(s => [s.name.toLowerCase(), s]));
+/** Bases com nome diferente na Pokédex (formas). */
+const MEGA_BASE_ALIASES = {
+  "eternal flower floette": "floette",
+  meowstic: "meowstic macho",
+  tatsugiri: "tatsugiri forma curva",
+  "": null
+};
+const MEGA_NAME_BASE = { zygardite: "zygarde forma completa" };
+for (const mg of read("megas.json")) {
+  const baseKey = MEGA_NAME_BASE[mg.name.toLowerCase()] ?? MEGA_BASE_ALIASES[mg.base.toLowerCase()] ?? mg.base.toLowerCase();
+  const base = baseKey ? speciesByName.get(baseKey) : null;
+  if (!base) { console.warn(`Mega sem espécie base: ${mg.name}`); continue; }
+  const sys = speciesSystem(base);
+  const d = mg.delta ?? {};
+  for (const [k, v] of Object.entries(d.abilities ?? {})) sys.abilities[k] = (sys.abilities[k] ?? 10) + v;
+  sys.ac += d.ac ?? 0;
+  if (d.speed) sys.speed.walk += d.speed;
+  if (Array.isArray(d.types) && d.types.length) sys.types = d.types;
+  if (d.ability) { sys.passives = [d.ability]; sys.hiddenPassives = []; }
+  if (d.size) sys.size = d.size;
+  sys.identifier = `mega-${mg.id}`;
+  sys.formChange = mg.stone;
+  sys.description = `${mg.description}${sys.description}`;
+  add("megas", itemDoc("megas", mg.id, {
+    name: mg.name, type: "species", img: artPath(`mega-${base.id}`) ?? artPath(base.id) ?? "icons/svg/mystery-man.svg", system: sys,
+    flags: { mega: { stone: mg.stone, base: mg.base, delta: d } }
+  }));
+}
+
+/* ------------------------------------------------------------------ Items */
+const GEAR_CATEGORIES = new Set(["equipment", "pack", "clothing", "medicine", "pokeball", "xItem", "treasure", "fossil", "evolution", "berry", "held", "key", "consumable", "vitamin", "mint", "tm", "fishing", "misc"]);
+const CONSUMABLE = new Set(["medicine", "pokeball", "xItem", "berry", "consumable", "vitamin", "mint"]);
+const GEAR_ICON = {
+  pokeball: "icons/svg/target.svg", berry: "icons/consumables/fruit/berry-red.webp", medicine: "icons/consumables/potions/potion-tube-corked-red.webp",
+  held: "icons/svg/item-bag.svg", evolution: "icons/commodities/gems/gem-faceted-round-white.webp", fossil: "icons/commodities/bones/bone-fossil.webp",
+  mint: "icons/consumables/plants/leaf-herb-green.webp", vitamin: "icons/consumables/potions/bottle-round-corked-yellow.webp", key: "icons/sundries/misc/key-steel.webp"
+};
+const seenItem = new Set();
+read("items.json").forEach((it, i) => {
+  let key = it.id;
+  if (seenItem.has(key)) key = `${it.id}-${it.book}-${i}`;
+  seenItem.add(key);
+  const category = GEAR_CATEGORIES.has(it.category) ? it.category : "misc";
+  const doc = add("items", itemDoc("items", key, {
+    name: it.name, type: "gear", img: GEAR_ICON[category] ?? "icons/svg/item-bag.svg", sort: i * 10,
+    system: {
+      description: `${para(it.effect)}${it.section ? `<p><em>${esc(it.section)}</em></p>` : ""}`,
+      source: it.book ?? "", identifier: it.id,
+      activation: { type: "", cost: 1 }, uses: { value: 0, max: "", recovery: "" },
+      category, quantity: 1, price: Math.max(0, Math.round(it.price ?? 0)), weight: 0, consumable: CONSUMABLE.has(category)
+    }
+  }));
+  uuidIndex.items.set(it.name.toLowerCase(), doc._id);
+});
+
+/* -------------------------------------------------------------------- TMs */
+read("tms.json").forEach(tm => {
+  const n = String(tm.num).padStart(3, "0");
+  add("tms", itemDoc("tms", `tm${n}`, {
+    name: `TM${n} — ${tm.move}`, type: "gear", img: "icons/sundries/documents/document-sealed-red.webp", sort: tm.num,
+    system: {
+      description: `<p>Ensina o Move ${moveLink(tm.move)} a um Pokémon compatível.</p>`, source: "regras", identifier: `tm${n}`,
+      activation: { type: "", cost: 1 }, uses: { value: 0, max: "", recovery: "" },
+      category: "tm", quantity: 1, price: tm.price ?? 0, weight: 0, consumable: true
+    },
+    flags: { tm: { move: tm.move, number: tm.num } }
+  }));
+});
+
+/* -------------------------------------------------- Criação de Treinador */
+const character = read("character.json");
+const RECOVERY = new Set(["", "sr", "lr", "day", "combat"]);
+
+character.specializations.forEach((s, i) => add("specializations", itemDoc("specializations", s.id, {
+  name: s.name, type: "specialization", img: typeIconsExist ? MOVE_ICON(s.pokemonType) : "icons/svg/target.svg", sort: i * 10,
+  system: { description: s.description, source: "regras", identifier: s.id, pokemonType: s.pokemonType ?? "", rank: 1, grantedSkills: s.skills ?? [] }
+})));
+
+character.regions.forEach((r, i) => add("regions", itemDoc("regions", r.id, {
+  name: r.name, type: "region", img: "icons/svg/village.svg", sort: i * 10,
+  system: {
+    description: r.description, source: "regras", identifier: r.id,
+    abilityBonuses: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0, ...(r.abilityBonuses ?? {}) }, grantedSkills: r.skills ?? []
+  }
+})));
+
+character.origins.forEach((o, i) => add("origins", itemDoc("origins", o.id, {
+  name: o.name, type: "origin", img: "icons/svg/book.svg", sort: i * 10,
+  system: { description: o.description, source: "regras", identifier: o.id, grantedSkills: o.skills ?? [], equipment: o.equipment ?? "" }
+})));
+
+character.classes.forEach((c, i) => {
+  const links = [];
+  c.features.forEach((f, j) => {
+    const fid = `${c.id}:${slug(f.name)}`;
+    const doc = add("class-features", itemDoc("class-features", fid, {
+      name: f.name, type: "feature", img: "icons/svg/aura.svg", sort: i * 1000 + j * 10,
+      system: {
+        description: f.description, source: "regras", identifier: slug(f.name),
+        activation: { type: "", cost: 1 },
+        uses: { value: 0, max: f.uses ?? "", recovery: RECOVERY.has(f.recovery) ? f.recovery : "" },
+        featureSource: "trainerClass", origin: c.name, levelRequirement: f.level ?? 0
+      }
+    }));
+    links.push(`<li><strong>${f.level}º nível</strong> — @UUID[${uuid("class-features", "Item", doc._id)}]{${esc(f.name)}}</li>`);
+  });
+  add("classes", itemDoc("classes", c.id, {
+    name: c.name, type: "trainerClass", img: "icons/svg/statue.svg", sort: i * 10,
+    system: { description: `<h3>Habilidades de classe</h3><ul>${links.join("")}</ul>${c.features[0]?.description ?? ""}`, source: "regras", identifier: c.id, grantedSkills: [] },
+    flags: { features: c.features.map(f => ({ name: f.name, level: f.level, uuid: uuid("class-features", "Item", stableId("class-features", `${c.id}:${slug(f.name)}`)) })) }
+  }));
+});
+
+character.feats.forEach((f, i) => add("feats", itemDoc("feats", f.id, {
+  name: f.name, type: "feat", img: "icons/svg/upgrade.svg", sort: i * 10,
+  system: {
+    description: f.description, source: "regras", identifier: f.id,
+    activation: { type: "", cost: 1 }, uses: { value: 0, max: f.uses ?? "", recovery: RECOVERY.has(f.recovery) ? f.recovery : "" },
+    prerequisites: f.prerequisites ?? "", target: "trainer", levelTaken: 0
+  }
+})));
+
+/* ---------------------------------------------------------------- Regras */
+function journal(pack, key, name, pages, sort = 0) {
+  const _id = stableId(pack, key);
+  const docPages = pages.map((p, i) => {
+    const pid = stableId(`${pack}:${key}`, p.name + i);
+    return {
+      _id: pid, _key: `!journal.pages!${_id}.${pid}`, name: p.name, type: "text", sort: (i + 1) * 100,
+      title: { show: true, level: 1 }, text: { format: 1, content: p.html }, image: {}, video: { controls: true, volume: 0.5 }, src: null,
+      system: {}, ownership: { default: -1 }, flags: {}, _stats: stats()
+    };
+  });
+  return add(pack, { _id, _key: `!journal!${_id}`, name, pages: docPages, folder: null, sort, ownership: { default: 0 }, flags: {}, _stats: stats() });
+}
+
+const books = read("journals.json");
+Object.entries(books).forEach(([book, chapters], i) => journal("rules", book, book, chapters, i * 10));
+journal("rules", "condicoes", "Condições", [{ name: "Condições", html: character.conditionsHtml }], 100);
+journal("rules", "criacao", "Criação de Treinador — Regras", [
+  { name: "Especializações", html: character.specializationRules },
+  { name: "Talentos", html: character.featRules }
+], 110);
+
+const xp = read("xp.json");
+{
+  const levels = Array.from({ length: 20 }, (_, i) => i + 1);
+  const head = `<tr><th>SR</th>${levels.map(l => `<th>${l}</th>`).join("")}</tr>`;
+  const rows = Object.entries(xp).map(([sr, vals]) => {
+    const arr = Array.isArray(vals) ? vals : levels.map(l => vals[l] ?? vals[String(l)] ?? "");
+    return `<tr><th>${esc(sr)}</th>${arr.map(v => `<td>${v ?? ""}</td>`).join("")}</tr>`;
+  }).join("");
+  journal("rules", "xp", "Tabela de XP por SR e nível", [{ name: "XP por SR", html: `<table>${head}${rows}</table>` }], 120);
+}
+
+/* ---------------------------------------------------------------- Tabelas */
+function table(key, name, formula, results, description = "") {
+  const _id = stableId("tables", key);
+  return add("tables", {
+    _id, _key: `!tables!${_id}`, name, img: "icons/svg/d20-grey.svg", description, formula, replacement: true, displayRoll: true,
+    results: results.map((r, i) => {
+      const rid = stableId(`tables:${key}`, String(i));
+      return {
+        _id: rid, _key: `!tables.results!${_id}.${rid}`, type: "text", name: r.name, description: r.description ?? "", img: r.img ?? "icons/svg/d20-black.svg",
+        weight: 1, range: [r.roll, r.roll], drawn: false, flags: {}, _stats: stats()
+      };
+    }),
+    folder: null, sort: 0, ownership: { default: 0 }, flags: {}, _stats: stats()
+  });
+}
+
+const metronome = read("metronome.json");
+table("metronome", "Metronome", `1d${metronome.length}`, metronome.map(r => ({ roll: r.roll, name: r.move, description: moveLink(r.move) })));
+const ABBR = { str: "Força", dex: "Destreza", con: "Constituição", int: "Inteligência", wis: "Sabedoria", cha: "Carisma" };
+table("natures", "Naturezas", "1d20", NATURES.map(n => ({
+  roll: n.roll, name: n.name,
+  description: [n.plus ? `+2 ${ABBR[n.plus]}` : "+1 CA", `−2 ${ABBR[n.minus]}`].join(", ")
+})));
+{
+  const t = table("shiny", "Shiny (1d100)", "1d100", [{ roll: 1, name: "Normal" }, { roll: 100, name: "Brilhante!" }],
+    "<p>100 = Brilhante. Se um dos pais for brilhante: 96–100.</p>");
+  t.results[0].range = [1, 99];
+}
+
+for (const [season, label] of [["springSummer", "Clima — Primavera/Verão"], ["autumnWinter", "Clima — Outono/Inverno"]]) {
+  let lo = 1;
+  const t = table(`weather-${season}`, label, "1d100", WEATHER_TABLES[season].map(([max, key]) => ({ roll: lo, name: WEATHER[key].name })));
+  t.results.forEach((r, i) => {
+    const max = WEATHER_TABLES[season][i][0];
+    r.range = [lo, max];
+    lo = max + 1;
+  });
+}
+
+/* -------------------------------------------------------------- Escrita */
+const META = {
+  species: { label: "Pokédex", type: "Item" },
+  megas: { label: "Mega Evoluções", type: "Item" },
+  moves: { label: "Moves", type: "Item" },
+  "special-moves": { label: "Z-Moves e Max Moves", type: "Item" },
+  abilities: { label: "Habilidades Passivas", type: "Item" },
+  items: { label: "Itens", type: "Item" },
+  tms: { label: "TMs", type: "Item" },
+  classes: { label: "Classes de Treinador", type: "Item" },
+  "class-features": { label: "Habilidades de Classe", type: "Item" },
+  specializations: { label: "Especializações", type: "Item" },
+  regions: { label: "Regiões de Origem", type: "Item" },
+  origins: { label: "Origens de Jornada", type: "Item" },
+  feats: { label: "Talentos", type: "Item" },
+  rules: { label: "Livros de Regras", type: "JournalEntry" },
+  tables: { label: "Tabelas de Rolagem", type: "RollTable" }
+};
+
+export function packManifest() {
+  const folders = {
+    "Pokémon": ["species", "megas", "moves", "special-moves", "abilities"],
+    "Treinador": ["classes", "class-features", "specializations", "regions", "origins", "feats"],
+    "Itens": ["items", "tms"],
+    "Regras": ["rules", "tables"]
+  };
+  const packs = Object.entries(META).map(([name, m]) => ({
+    name, label: m.label, type: m.type, path: `packs/${name}`, system: SYSTEM_ID,
+    ownership: { PLAYER: "OBSERVER", ASSISTANT: "OWNER" }, flags: {}
+  }));
+  const packFolders = Object.entries(folders).map(([name, list], i) => ({ name, sorting: "m", color: "#c0392b", packs: list, sort: i }));
+  return { packs, packFolders };
+}
+
+async function main() {
+  const compile = !process.argv.includes("--no-compile");
+  fs.rmSync(SRC, { recursive: true, force: true });
+  for (const [pack, docs] of Object.entries(PACKS)) {
+    const dir = path.join(SRC, pack);
+    fs.mkdirSync(dir, { recursive: true });
+    for (const doc of docs) {
+      const file = `${slug(doc.name).slice(0, 60) || "doc"}_${doc._id}.json`;
+      fs.writeFileSync(path.join(dir, file), JSON.stringify(doc, null, 2));
+    }
+  }
+
+  // Atualiza o system.json com packs e pastas.
+  const sysPath = path.join(ROOT, "system.json");
+  const system = JSON.parse(fs.readFileSync(sysPath, "utf8"));
+  Object.assign(system, packManifest());
+  fs.writeFileSync(sysPath, JSON.stringify(system, null, 2) + "\n");
+
+  if (compile) {
+    const { compilePack } = await import("@foundryvtt/foundryvtt-cli");
+    fs.rmSync(DEST, { recursive: true, force: true });
+    for (const pack of Object.keys(PACKS)) {
+      await compilePack(path.join(SRC, pack), path.join(DEST, pack), { log: false });
+    }
+  }
+  const summary = Object.entries(PACKS).map(([k, v]) => `${k}: ${v.length}`).join(", ");
+  console.log(`Packs gerados — ${summary}${compile ? "" : " (sem compilar)"}`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

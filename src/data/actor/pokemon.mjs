@@ -1,0 +1,207 @@
+import { SYSTEM_ID } from "../../config.mjs";
+import { abilityMod, proficiencyMultiplier } from "../../rules/core.mjs";
+import {
+  pokemonProficiency, pokemonMaxHP, natureModifiers, loyaltySaveBonus, evPointsAtLevel,
+  pokemonLevelFromXP, xpForNextLevel, POKEMON_MAX_LEVEL
+} from "../../rules/pokemon.mjs";
+import { STAGE_KEYS, speedModifiers, evasionBonus } from "../../rules/stages.mjs";
+import { defensiveProfile } from "../../rules/types.mjs";
+import { int, num, str, bool, html } from "../fields.mjs";
+
+const { fields } = foundry.data;
+
+/**
+ * Dados do Pokémon. Atributos = base da espécie + EV + natureza; PV e CA vêm da espécie,
+ * com PV por nível acima do nível mínimo (desligável).
+ */
+export default class PokemonData extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    const abilities = {};
+    for (const key of Object.keys(CONFIG.PMP.abilities)) {
+      abilities[key] = new fields.SchemaField({
+        value: int(10, { min: 1, max: 40 }),
+        ev: int(0, { min: 0, max: 4 }),
+        proficient: bool(false)
+      });
+    }
+    const skills = {};
+    for (const [key, cfg] of Object.entries(CONFIG.PMP.skills)) {
+      skills[key] = new fields.SchemaField({
+        value: int(0, { min: 0, max: 2 }),
+        ability: str(cfg.ability, { choices: () => CONFIG.PMP.abilities }),
+        bonus: int(0)
+      });
+    }
+    const stages = {};
+    for (const k of STAGE_KEYS) stages[k] = int(0, { min: -6, max: 6 });
+    const typeField = () => new fields.StringField({ required: true, blank: true, initial: "", choices: () => CONFIG.PMP.types });
+
+    return {
+      abilities: new fields.SchemaField(abilities),
+      skills: new fields.SchemaField(skills),
+      species: new fields.SchemaField({
+        uuid: str(""),
+        name: str(""),
+        identifier: str(""),
+        number: int(0, { min: 0 })
+      }),
+      types: new fields.SchemaField({ primary: typeField(), secondary: typeField(), tera: typeField() }),
+      attributes: new fields.SchemaField({
+        hp: new fields.SchemaField({
+          value: int(10, { min: 0 }),
+          max: int(10, { min: 0 }),
+          temp: int(0, { min: 0 }),
+          bonus: int(0),
+          base: int(10, { min: 1 }),
+          hitDie: int(6, { min: 2 })
+        }),
+        ac: new fields.SchemaField({ base: int(10), bonus: int(0) }),
+        init: new fields.SchemaField({ bonus: int(0) }),
+        movement: new fields.SchemaField({
+          walk: num(9, { min: 0 }), swim: num(0, { min: 0 }), fly: num(0, { min: 0 }),
+          climb: num(0, { min: 0 }), burrow: num(0, { min: 0 })
+        }),
+        senses: str(""),
+        sr: num(0, { min: 0 }),
+        size: str("medium", { choices: () => CONFIG.PMP.sizes }),
+        stages: new fields.SchemaField(stages),
+        statusTurns: new fields.ObjectField({ initial: {} })
+      }),
+      details: new fields.SchemaField({
+        level: int(1, { min: 1, max: POKEMON_MAX_LEVEL }),
+        minLevel: int(1, { min: 1, max: POKEMON_MAX_LEVEL }),
+        xp: int(0, { min: 0 }),
+        gender: str("", { choices: () => CONFIG.PMP.genders }),
+        shiny: bool(false),
+        nature: str("", { choices: () => CONFIG.PMP.natures }),
+        loyalty: int(0, { min: -3, max: 3 }),
+        heldItem: str(""),
+        pokeball: str(""),
+        trainer: str(""),
+        location: str("team", { choices: () => CONFIG.PMP.pokemonLocations }),
+        wild: bool(false),
+        alpha: bool(false),
+        evolutionStage: int(1, { min: 0 }),
+        evolutionStages: int(1, { min: 0 }),
+        eggGroups: new fields.ArrayField(new fields.StringField()),
+        biography: html(),
+        notes: html()
+      }),
+      battle: new fields.SchemaField({
+        mega: bool(false),
+        dynamax: new fields.SchemaField({ active: bool(false), turns: int(0, { min: 0 }), gigantamax: bool(false), level: int(0, { min: 0, max: 5 }) }),
+        terastal: bool(false),
+        zUsed: int(0, { min: 0 })
+      })
+    };
+  }
+
+  get proficiency() {
+    return this.attributes.prof;
+  }
+
+  /** Treinador dono (ator), se houver. */
+  get trainerActor() {
+    const id = this.details.trainer;
+    if (!id) return null;
+    return game.actors?.get(id) ?? (id.includes(".") ? fromUuidSync(id) : null);
+  }
+
+  get typeList() {
+    return [this.types.primary, this.types.secondary].filter(Boolean);
+  }
+
+  /** Tipos defensivos: com Terastalização ativa, vale só o Tera Tipo. */
+  get defensiveTypes() {
+    return this.battle.terastal && this.types.tera ? [this.types.tera] : this.typeList;
+  }
+
+  prepareBaseData() {
+    const setting = key => game.settings.get(SYSTEM_ID, key);
+    const trainerProf = this.trainerActor?.system?.attributes?.prof;
+    this.attributes.prof = setting("pokemonProfSource") === "trainer" && trainerProf
+      ? trainerProf
+      : pokemonProficiency(this.details.level);
+  }
+
+  prepareDerivedData() {
+    const actor = this.parent;
+    const auto = key => game.settings.get(SYSTEM_ID, key);
+    const prof = this.attributes.prof;
+    const nature = natureModifiers(this.details.nature);
+
+    for (const [key, ability] of Object.entries(this.abilities)) {
+      ability.nature = nature.abilities[key] ?? 0;
+      ability.total = ability.value + ability.ev + ability.nature;
+      ability.mod = abilityMod(ability.total);
+      ability.save = ability.mod + (ability.proficient ? prof : 0) + loyaltySaveBonus(this.details.loyalty);
+    }
+    this.ev = {
+      spent: Object.values(this.abilities).reduce((a, b) => a + b.ev, 0),
+      available: evPointsAtLevel(this.details.level)
+    };
+
+    // Especializações do Treinador: +1 por vez escolhida nos testes de perícia de Pokémon do tipo.
+    const trainer = this.trainerActor;
+    const types = this.typeList;
+    this.specializationBonus = auto("autoGrantedSkills") && trainer
+      ? trainer.items.filter(i => i.type === "specialization" && types.includes(i.system.pokemonType)).reduce((n, i) => n + (i.system.rank || 1), 0)
+      : 0;
+    for (const skill of Object.values(this.skills)) {
+      const mod = this.abilities[skill.ability]?.mod ?? 0;
+      skill.total = mod + prof * proficiencyMultiplier(skill.value) + skill.bonus + this.specializationBonus;
+      skill.passive = 10 + skill.total;
+    }
+
+    const hp = this.attributes.hp;
+    if (auto("autoPokemonHP")) {
+      hp.max = pokemonMaxHP({
+        baseHP: hp.base, hitDie: hp.hitDie, minLevel: this.details.minLevel, level: this.details.level,
+        con: this.abilities.con.total, loyalty: this.details.loyalty, bonus: hp.bonus
+      });
+      if (this.battle.dynamax.active) hp.max = Math.floor(hp.max * dynamaxMultiplier(this));
+    }
+    hp.value = Math.min(hp.value, hp.max);
+    hp.pct = hp.max ? Math.clamp((hp.value / hp.max) * 100, 0, 100) : 0;
+
+    const stages = this.attributes.stages;
+    const ac = this.attributes.ac;
+    ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages);
+
+    const spe = speedModifiers(stages, prof);
+    this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative;
+    this.attributes.speed = Object.fromEntries(Object.entries(this.attributes.movement)
+      .map(([k, v]) => [k, v ? Math.max(0, v + spe.meters) : 0]));
+
+    const xp = this.details;
+    xp.levelFromXP = pokemonLevelFromXP(xp.xp);
+    xp.nextXP = xpForNextLevel(xp.level);
+    xp.canLevelUp = xp.levelFromXP > xp.level;
+
+    this.defense = defensiveProfile(this.defensiveTypes);
+
+    const rollData = actor.getRollData();
+    for (const item of actor.items) item.system.prepareActorData?.(rollData);
+  }
+
+  getRollData() {
+    const data = { ...this };
+    data.prof = this.attributes.prof;
+    data.level = this.details.level;
+    return data;
+  }
+}
+
+/**
+ * Multiplicador de PV do Dynamax/Gigantamax (Geração 8, "Nível de Dynamax e PV"):
+ * - double: Opção 1 (×2);  - halfDamage: PV inalterados, dano recebido pela metade (×1);
+ * - trainerLevel: Opção 2 (Treinador ≤16 → ×1,5; ≥17 → ×2);
+ * - dynamaxLevel: Opção 3 (×1,5 no Nível de Dynamax 0, +10% por nível até ×2).
+ */
+export function dynamaxMultiplier(system) {
+  const mode = game.settings.get(SYSTEM_ID, "dynamaxHPMode");
+  if (mode === "halfDamage") return 1;
+  if (mode === "trainerLevel") return (system.trainerActor?.system?.details?.level ?? 1) >= 17 ? 2 : 1.5;
+  if (mode === "dynamaxLevel") return 1.5 + 0.1 * (system.battle.dynamax.level ?? 0);
+  return 2;
+}

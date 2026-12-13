@@ -1,0 +1,1906 @@
+[
+ {
+  "id": "venusaurite",
+  "stone": "Venusaurite",
+  "base": "Venusaur",
+  "name": "Mega Venusaur",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 2,
+    "wis": 1
+   },
+   "ac": 3,
+   "speed": 0,
+   "types": null,
+   "ability": "Thick Fat",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Venusaur Mega Evolua para Mega Venusaur enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Venusaur recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Thick Fat</li><li>+3 na CA</li><li>+2 na Força</li><li>+2 na Destreza</li><li>+1 na Sabedoria As pernas e as costas de Mega Venusaur tornaram-se mais robustas para sustentar o peso adicional de sua flor, e o aumento de suas defesas permite que ele suporte praticamente qualquer ataque. Ele é capaz de gerar vinhas espinhosas a partir da flor, que absorvem energia para se curar, além de disparar um poderoso feixe de luz após um período de carga e criar um círculo venenoso ao seu redor para atacar inimigos.</li></ul>"
+ },
+ {
+  "id": "charizardite-y",
+  "stone": "Charizardite Y",
+  "base": "Charizard",
+  "name": "Mega Charizard Y",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 5
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Drought",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Charizard Mega Evolua para Mega Charizard Y enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Charizard Y recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Drought</li><li>+2 na CA</li><li>+2 na Força</li><li>+5 na Destreza Mega Charizard Y possui uma incrível habilidade de voo que lhe permite alcançar grandes alturas no céu. Sua velocidade e manobrabilidade são superiores às de um caça a jato, e diz-se que a fonte de seu poder vem do vínculo com seu Treinador.</li></ul>"
+ },
+ {
+  "id": "charizardite-x",
+  "stone": "Charizardite X",
+  "base": "Charizard",
+  "name": "Mega Charizard X",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "dex": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": [
+    "fire",
+    "dragon"
+   ],
+   "ability": "Tough Claws",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Charizard Mega Evolua para Mega Charizard X enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Charizard X recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Tough Claws</li><li>Seu tipo muda para Fogo/Dragão</li><li>+2 na CA</li><li>+5 na Força</li><li>+2 na Destreza O poder avassalador da Mega Evolução transforma o corpo de Mega Charizard X em um tom negro profundo, enquanto suas chamas se intensificam, assumem uma coloração azul vívida e passam a queimar com uma temperatura ainda mais extrema.</li></ul>"
+ },
+ {
+  "id": "beedrillite",
+  "stone": "Beedrillite",
+  "base": "Beedrill",
+  "name": "Mega Beedrill",
+  "delta": {
+   "abilities": {
+    "wis": -3
+   },
+   "ac": 1,
+   "speed": 4.5,
+   "types": null,
+   "ability": "Adaptability",
+   "size": "medium",
+   "choices": [
+    "+6 na"
+   ]
+  },
+  "description": "<p>Permite que Beedrill Mega Evolua para Mega Beedrill enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Beedrill recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Adaptability</li><li>+1 na CA</li><li>+6 na Força ou na Destreza (à escolha do jogador)</li><li>-3 na Sabedoria</li><li>+15 pés (4,5 metros) em todos os seus deslocamentos</li><li>Seu tamanho muda para Médio Graças às suas seis asas, Mega Beedrill pode voar em alta velocidade para atacar rapidamente seus inimigos. Um veneno de ação rápida é armazenado nos ferrões de seus membros, enquanto o ferrão da cauda produz um veneno de ação lenta usado para finalizar os oponentes. Mega Beedrill geralmente perfura sua presa repetidamente com os ferrões das pernas antes de usar o ferrão da cauda por último. Os venenos de efeito instantâneo, por sua vez, são usados para impedir que o inimigo fuja.</li></ul>"
+ },
+ {
+  "id": "blastoisinite",
+  "stone": "Blastoisinite",
+  "base": "Blastoise",
+  "name": "Mega Blastoise",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 6,
+    "wis": 1
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": "Mega Launcher",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Blastoise Mega Evolua para Mega Blastoise enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Blastoise recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Mega Launcher</li><li>+1 na CA</li><li>+2 na Força</li><li>+6 na Destreza</li><li>+1 na Sabedoria Mega Blastoise possui uma disposição mais agressiva devido ao aumento de sua força. O poder de seu canhão principal é, no mínimo, equivalente ao de um canhão de tanque. Suas pernas e costas fortalecidas permitem que ele suporte o recuo de seus próprios disparos, mas ele também pode usar os canhões de seus braços para se sustentar ainda mais, utilizando Moves como Ice Beam para se fixar ao chão antes de disparar um ataque massivo.</li></ul>"
+ },
+ {
+  "id": "pidgeotite",
+  "stone": "Pidgeotite",
+  "base": "Pidgeot",
+  "name": "Mega Pidgeot",
+  "delta": {
+   "abilities": {
+    "dex": 2,
+    "wis": 3
+   },
+   "ac": 1,
+   "speed": 3.0,
+   "types": null,
+   "ability": "No Guard",
+   "size": null,
+   "choices": [
+    "+2 no Carisma"
+   ]
+  },
+  "description": "<p>Permite que Pidgeot Mega Evolua para Mega Pidgeot enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Pidgeot recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para No Guard</li><li>+1 na CA</li><li>+2 na Destreza</li><li>+3 na Sabedoria</li><li>+2 no Carisma</li><li>+10 pés (3 metros) em todos os seus deslocamentos Como resultado da Mega Evolução, o corpo de Mega Pidgeot se torna muito mais forte, assim como suas asas. Sua crista é sensível às correntes de ar, funcionando como uma grande antena e estabilizando o voo de Mega Pidgeot. Graças às suas asas resistentes e bem desenvolvidas, Mega Pidgeot pode gerar rajadas de vento poderosas o suficiente para atravessar grandes árvores. Além disso, o aumento do poder de suas asas permite que ele voe por duas semanas sem descanso.</li></ul>"
+ },
+ {
+  "id": "raichunite-x",
+  "stone": "Raichunite X",
+  "base": "Raichu",
+  "name": "Mega Raichu X",
+  "delta": {
+   "abilities": {
+    "str": 5
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Electric Surge",
+   "size": "medium",
+   "choices": [
+    "Ganha deslocamento de voo (flutuação) igual ao de caminhada"
+   ]
+  },
+  "description": "<p>Permite que Raichu Mega Evolua para Mega Raichu X enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Raichu X recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Electric Surge</li><li>+2 na CA</li><li>+5 na Força</li><li>Ganha deslocamento de voo (flutuação) igual ao de caminhada</li><li>Seu tamanho muda para Médio As duas caudas de Mega Raichu X podem gerar uma força eletromagnética capaz de criar repulsão suficiente para fazê-lo flutuar e se impulsionar rapidamente no ar. Ele concentra seu poder elétrico nos punhos como seu principal método de ataque, permitindo derrotar oponentes muito maiores com um único golpe. Ele possui uma grande quantidade de gordura subcutânea que armazena eletricidade, aumentando suas defesas e permitindo manter uma alta produção elétrica por longos períodos de tempo. Sua aparência enquanto levita lembra a letra \"X\", e suas orelhas e cauda bifurcada produzem 50 milhões de volts de eletricidade enquanto voa.</li></ul>"
+ },
+ {
+  "id": "clefablite",
+  "stone": "Clefablite",
+  "base": "Clefable",
+  "name": "Mega Clefable",
+  "delta": {
+   "abilities": {
+    "dex": 3,
+    "wis": 4
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": "Magic Bounce",
+   "size": null,
+   "choices": [
+    "+2 no Carisma",
+    "Ganha deslocamento de voo (flutuação) igual ao de caminhada"
+   ]
+  },
+  "description": "<p>Permite que Clefable Mega Evolua para Mega Clefable enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Clefable recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Magic Bounce</li><li>+1 na CA</li><li>+3 na Destreza</li><li>+4 na Sabedoria</li><li>+2 no Carisma</li><li>Ganha deslocamento de voo (flutuação) igual ao de caminhada Apesar de possuir asas, Mega Clefable não as utiliza para voar; em vez disso, ela canaliza o poder da luz da lua para controlar a gravidade em um raio de mais de 10 metros ao seu redor, permitindo que ela levite. Mega Clefable emite constantemente brilhos ao seu redor.</li></ul>"
+ },
+ {
+  "id": "raichunite-y",
+  "stone": "Raichunite Y",
+  "base": "Raichu",
+  "name": "Mega Raichu Y",
+  "delta": {
+   "abilities": {
+    "dex": 5
+   },
+   "ac": 1,
+   "speed": 3.0,
+   "types": null,
+   "ability": "No Guard",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Raichu Mega Evolua para Mega Raichu Y enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Raichu Y recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para No Guard</li><li>+1 na CA</li><li>+5 na Destreza</li><li>+10 pés (3 metros) em todos os seus deslocamentos A maior força de Mega Raichu Y é sua capacidade de liberar seu poder instantaneamente, fazendo com que ele se destaque em batalhas curtas e decisivas. A quantidade de eletricidade que ele gera em suas bochechas é amplificada, percorrendo um padrão em zigue-zague entre sua cauda e seus “chifres”; isso permite que ele utilize poderosos Moves do tipo Elétrico. Acumular tanta energia lhe dá um temperamento selvagem e combativo, então ele prefere uma abordagem direta na luta em vez de realizar manobras táticas. Mega Raichu Y dispara raios elétricos em forma de “Y” a partir da ponta de sua cauda e dos tufos de pelos pontiagudos que crescem em suas têmporas.</li></ul>"
+ },
+ {
+  "id": "victreebelite",
+  "stone": "Victreebelite",
+  "base": "Victreebel",
+  "name": "Mega Victreebel",
+  "delta": {
+   "abilities": {
+    "str": 3,
+    "dex": 3,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Innards Out",
+   "size": "large",
+   "choices": []
+  },
+  "description": "<p>Permite que Victreebel Mega Evolua para Mega Victreebel enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Victreebel recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Innards Out</li><li>+2 na CA</li><li>+3 na Força</li><li>+3 na Destreza</li><li>+1 na Sabedoria</li><li>Seu tamanho muda para Grande Devido ao ácido transbordando dentro do corpo de Mega Victreebel, ele não captura mais presas ficando parado com a boca aberta. Em vez disso, ele persegue agressivamente suas presas saltando de um lado para o outro, desferindo investidas destrutivas com o próprio corpo. O ácido amadurecido possui um aroma doce e atordoante, que Mega Victreebel usa para imobilizar oponentes ao espalhar os vapores em sua direção com as folhas no topo de sua cabeça. Ele também pode usar o ácido de forma ofensiva, dissolvendo facilmente concreto ou aço. Quando Mega Victreebel abre a boca para liberar seu ácido, sua aparência murcha lembra brevemente a forma normal de Victreebel.</li></ul>"
+ },
+ {
+  "id": "alakazite",
+  "stone": "Alakazite",
+  "base": "Alakazam",
+  "name": "Mega Alakazam",
+  "delta": {
+   "abilities": {
+    "dex": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Trace",
+   "size": null,
+   "choices": [
+    "+4 na"
+   ]
+  },
+  "description": "<p>Permite que Alakazam Mega Evolua para Mega Alakazam enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Alakazam recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Trace</li><li>+2 na CA</li><li>+2 na Destreza</li><li>+4 na Inteligência ou na Sabedoria (à escolha do jogador) Ao custo de sua já baixa força muscular, o poder de Mega Alakazam é totalmente convertido em pura energia psíquica. Mega Alakazam está constantemente flutuando graças aos seus poderes psíquicos. Ele pode ler o curso de toda a vida de uma pessoa com um único olhar. O órgão vermelho de Mega Alakazam permite que ele preveja todos os movimentos que um oponente fará e qualquer outra coisa. Sua precognição é poderosa o suficiente para fazer com que um ataque simplesmente não o atinja.</li></ul>"
+ },
+ {
+  "id": "slowbronite",
+  "stone": "Slowbronite",
+  "base": "Slowbro",
+  "name": "Mega Slowbro",
+  "delta": {
+   "abilities": {
+    "dex": 3
+   },
+   "ac": 4,
+   "speed": 0,
+   "types": null,
+   "ability": "Shell Armor",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Slowbro Mega Evolua para Mega Slowbro enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Slowbro recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Shell Armor</li><li>+4 na CA</li><li>+3 na Destreza Mega Slowbro pode se mover saltando, usando sua cauda como uma mola. A energia de Mega Slowbro se concentrou no Shellder, o que aumentou sua dureza. Isso permite que ele funcione como uma armadura tão resistente que nada consegue arranhá-la. O Slowbro em seu interior permanece praticamente inalterado, mas ganha um pouco de poder e motivação a partir dos fluidos digestivos do Shellder. Mega Slowbro pode criar tornados de água para atacar seus oponentes.</li></ul>"
+ },
+ {
+  "id": "gengarite",
+  "stone": "Gengarite",
+  "base": "Gengar",
+  "name": "Mega Gengar",
+  "delta": {
+   "abilities": {
+    "dex": 4,
+    "wis": 3
+   },
+   "ac": 2,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Shadow Tag",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Gengar Mega Evolua para Mega Gengar enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Gengar recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Shadow Tag</li><li>+2 na CA</li><li>+4 na Destreza</li><li>+3 na Sabedoria</li><li>+10 pés (3 metros) em todos os seus deslocamentos Mega Gengar possui a habilidade de acessar outras dimensões e tem uma natureza cruel. Ele não demonstra interesse em oponentes, a menos que os veja como presas, e seus relacionamentos são distorcidos devido à Mega Evolução. Mega Gengar deseja tomar e amaldiçoar a vida de qualquer pessoa ou coisa em seu caminho; ele pode até amaldiçoar seu próprio Treinador. Ele afunda em outra dimensão para esperar uma oportunidade de atacar; esse poder permite que ele apareça em qualquer lugar que desejar. Certa vez, Mega Gengar causou um incidente ao deixar uma de suas pernas atravessar uma parede.</li></ul>"
+ },
+ {
+  "id": "starminite",
+  "stone": "Starminite",
+  "base": "Starmie",
+  "name": "Mega Starmie",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "dex": 2,
+    "wis": 2
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": "Huge Power",
+   "size": "medium",
+   "choices": []
+  },
+  "description": "<p>Permite que Starmie Mega Evolua para Mega Starmie enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Starmie recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Huge Power</li><li>+1 na CA</li><li>+5 na Força</li><li>+2 na Destreza</li><li>+2 na Sabedoria</li><li>Seu tamanho muda para Médio Não está claro se as tentativas de Mega Starmie de imitar humanos são feitas com o objetivo de se comunicar com a humanidade ou de superá-la completamente. Ele é capaz de sobreviver às condições severas do espaço sideral sem assistência.</li></ul>"
+ },
+ {
+  "id": "kangaskhanite",
+  "stone": "Kangaskhanite",
+  "base": "Kangaskhan",
+  "name": "Mega Kangaskhan",
+  "delta": {
+   "abilities": {
+    "str": 3,
+    "dex": 3,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Parental Bond",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Kangaskhan Mega Evolua para Mega Kangaskhan enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Kangaskhan recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Parental Bond</li><li>+2 na CA</li><li>+3 na Força</li><li>+3 na Destreza</li><li>+1 na Sabedoria</li><li>+10 pés (3 metros) em todos os seus deslocamentos O filhote é temperamental, odeia perder e desafiará seus oponentes com coragem para proteger sua mãe. A felicidade da mãe com o crescimento de seu filho é a fonte de sua força adicional. No entanto, ela se sente inquieta quanto ao futuro do filhote, já que ele é habilidoso apenas em lutar e nada mais. Ela também se entristece ao lembrar que seu filho um dia irá partir. Mega Kangaskhan e seu filhote são conhecidos por demonstrar um trabalho em equipe harmonioso em batalha.</li></ul>"
+ },
+ {
+  "id": "gyaradosite",
+  "stone": "Gyaradosite",
+  "base": "Gyarados",
+  "name": "Mega Gyarados",
+  "delta": {
+   "abilities": {
+    "str": 3,
+    "dex": 1,
+    "wis": 1
+   },
+   "ac": 3,
+   "speed": 0,
+   "types": [
+    "water",
+    "dark"
+   ],
+   "ability": "Mold Breaker",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Gyarados Mega Evolua para Mega Gyarados enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Gyarados recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Mold Breaker</li><li>Seu tipo muda para Água/Sombrio</li><li>+3 na CA</li><li>+3 na Força</li><li>+1 na Destreza</li><li>+1 na Sabedoria Devido ao estresse que a Mega Evolução causa no corpo de Gyarados, ele se torna ainda mais feroz e de temperamento agressivo do que antes. Todas as outras funções cerebrais cessam quando a Mega Evolução ocorre, exceto pelo impulso destrutivo de reduzir tudo a cinzas. Apesar de seu cérebro possuir esse poderoso instinto destrutivo, ele ainda obedecerá a um Treinador em quem realmente confia. Mega Gyarados pode se lançar em velocidade Mach ao liberar água por aberturas em ambos os lados do corpo. Com essa velocidade, ele possui poder suficiente para partir grandes navios ao meio.</li></ul>"
+ },
+ {
+  "id": "pinsirite",
+  "stone": "Pinsirite",
+  "base": "Pinsir",
+  "name": "Mega Pinsir",
+  "delta": {
+   "abilities": {
+    "str": 3,
+    "dex": 2,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": [
+    "bug",
+    "flying"
+   ],
+   "ability": "Aerilate",
+   "size": null,
+   "choices": [
+    "Ganha deslocamento de voo igual ao de caminhada Quando Mega Evolui,"
+   ]
+  },
+  "description": "<p>Permite que Pinsir Mega Evolua para Mega Pinsir enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Pinsir recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Aerilate</li><li>Seu tipo muda para Inseto/Voador</li><li>+2 na CA</li><li>+3 na Força</li><li>+2 na Destreza</li><li>+1 na Sabedoria</li><li>Ganha deslocamento de voo igual ao de caminhada Quando Mega Evolui, Pinsir fica em um estado constante de agitação. Ele raramente toca o chão devido à sua capacidade de voar. Mega Pinsir pode atingir velocidades de aproximadamente 50 km/h e usa seus dois grandes chifres para perfurar seus inimigos antes de dilacerá-los. Mega Pinsir consegue erguer oponentes com até 10 vezes o seu próprio peso usando seus chifres e ainda assim voar com facilidade.</li></ul>"
+ },
+ {
+  "id": "aerodactylite",
+  "stone": "Aerodactylite",
+  "base": "Aerodactyl",
+  "name": "Mega Aerodactyl",
+  "delta": {
+   "abilities": {
+    "str": 3,
+    "dex": 2,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Tough Claws",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Aerodactyl Mega Evolua para Mega Aerodactyl enquanto estiver segurando a pedra. Ao Mega Evoluir, Mega Aerodactyl recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Tough Claws</li><li>+2 na CA</li><li>+3 na Força</li><li>+2 na Destreza</li><li>+1 na Sabedoria</li><li>+10 pés (3 metros) em todos os seus deslocamentos O poder da Mega Evolução permite que alguns dos genes dormentes de Aerodactyl despertem novamente. Alguns estudiosos afirmam que Mega Aerodactyl é a verdadeira aparência de Aerodactyl na pré-história, antes de ser revivido. Algumas das rochas no corpo de Mega Aerodactyl são mais duras que diamante. Devido ao peso da Mega Evolução, Mega Aerodactyl é mais feroz e irritadiço do que antes. Como resultado, Mega Aerodactyl ataca qualquer coisa que se mova.</li></ul>"
+ },
+ {
+  "id": "dragoninite",
+  "stone": "Dragoninite",
+  "base": "Dragonite",
+  "name": "Mega Dragonite",
+  "delta": {
+   "abilities": {
+    "dex": 4,
+    "wis": 2
+   },
+   "ac": 1,
+   "speed": 4.5,
+   "types": null,
+   "ability": "Multiscale",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Dragonite Mega Evolua para Mega Dragonite enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Dragonite recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Multiscale</li><li>+1 na CA</li><li>+4 na Destreza</li><li>+2 na Sabedoria</li><li>+15 pés (4,5 metros) em todos os seus deslocamentos A velocidade e o poder de Mega Dragonite aumentaram significativamente em relação à sua forma normal, mas o processo de Mega Evolução também intensificou sua bondade e natureza prestativa. Sua natureza misericordiosa faz com que ele prefira encerrar batalhas rapidamente, sorrindo enquanto ataca seus oponentes com técnicas poderosas. Da mesma forma, ele corre para ajudar qualquer pessoa que perceba estar em perigo, mesmo enquanto está lutando. Mega Dragonite pode disparar Moves como Hyper Beam a partir da pérola próxima à ponta de sua cauda.</li></ul>"
+ },
+ {
+  "id": "mewtwonite-y",
+  "stone": "Mewtwonite Y",
+  "base": "Mewtwo",
+  "name": "Mega Mewtwo Y",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 4,
+    "wis": 2
+   },
+   "ac": 0,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Insomnia",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Mewtwo Mega Evolua para Mega Mewtwo Y enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Mewtwo Y recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Insomnia</li><li>+4 na Força</li><li>+4 na Destreza</li><li>+2 na Sabedoria</li><li>+10 pés (3 metros) em todos os seus deslocamentos Apesar de seu tamanho reduzido, Mega Mewtwo Y possui um poder mental fenomenal e é capaz de destruir prédios com um simples pensamento. Mega Mewtwo Y permanece constantemente no ar devido ao seu tamanho menor e ao aumento de seu poder.</li></ul>"
+ },
+ {
+  "id": "mewtwonite-x",
+  "stone": "Mewtwonite X",
+  "base": "Mewtwo",
+  "name": "Mega Mewtwo X",
+  "delta": {
+   "abilities": {
+    "str": 8
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": [
+    "psychic",
+    "fighting"
+   ],
+   "ability": "Steadfast",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Mewtwo Mega Evolua para Mega Mewtwo X enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Mewtwo X recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Steadfast</li><li>Seu tipo muda para Psíquico/Lutador</li><li>+1 na CA</li><li>+8 na Força Devido à Mega Evolução, o poder físico de Mega Mewtwo X recebeu um aumento formidável. Seus músculos são fortalecidos com poder psíquico, concedendo a ele uma força de preensão de uma tonelada e a capacidade de percorrer 100 metros em dois segundos. Ele pode esticar seus braços e pernas durante a batalha.</li></ul>"
+ },
+ {
+  "id": "feraligite",
+  "stone": "Feraligite",
+  "base": "Feraligatr",
+  "name": "Mega Feraligatr",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "dex": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": [
+    "water",
+    "dragon"
+   ],
+   "ability": "Dragonize",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Feraligatr Mega Evolua para Mega Feraligatr enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Feraligatr recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Dragonize</li><li>Seu tipo muda para Água/Dragão</li><li>+2 na CA</li><li>+5 na Força</li><li>+2 na Destreza Mega Feraligatr usa sua enorme nadadeira dorsal em conjunto com os espinhos dos braços para criar uma falsa mandíbula massiva, que possui uma força de mordida dez vezes mais forte que suas mandíbulas reais e é capaz até de esmagar objetos maiores do que elas. Para realizar isso, ele junta as mãos para formar a mandíbula inferior e abaixa a máscara de Totodile para atuar como a maxila; ao fazer isso, o centro de seus olhos falsos brilha em branco, lembrando pupilas. A nadadeira dorsal de Mega Feraligatr também tem outras funções: ela protege sua cabeça de ataques físicos e ajuda a dissipar o excesso de calor corporal gerado pela Mega Evolução. Embora o motivo de sua nadadeira dorsal se assemelhar à cabeça de um Totodile ainda seja desconhecido, foi teorizado que isso pode servir para restaurar a força de mordida otimizada que ele tinha como Totodile.</li></ul>"
+ },
+ {
+  "id": "meganiumite",
+  "stone": "Meganiumite",
+  "base": "Meganium",
+  "name": "Mega Meganium",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 5,
+    "wis": 2
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": [
+    "grass",
+    "fairy"
+   ],
+   "ability": "Mega Sol",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Meganium Mega Evolua para Mega Meganium enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Meganium recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Mega Sol</li><li>Seu tipo muda para Grama/Fada</li><li>+1 na CA</li><li>+2 na Força</li><li>+5 na Destreza</li><li>+2 na Sabedoria Mega Meganium pode detectar mudanças no clima com suas antenas, permitindo que encontre locais onde possa realizar fotossíntese de forma mais eficiente. Consequentemente, suas quatro flores armazenam enormes quantidades de energia solar, produzindo uma substância perfumada que, dependendo da quantidade inalada, pode acalmar ou causar agitação em quem a sente. A energia solar acumulada também permite que Mega Meganium dispare poderosos Solar Beams instantaneamente a partir de suas quatro flores, um Move também conhecido como \"Mega Sol Cannon\". Devido ao seu corpo maior, as capacidades físicas de Mega Meganium foram aprimoradas, fazendo com que ele agora se destaque em combate corpo a corpo e atropele inimigos quando seus Solar Beams não são eficazes. Diz-se que a Mega Evolução tornou seu estilo de luta mais ousado, mas isso também o fez ficar mais descuidado em certas situações.</li></ul>"
+ },
+ {
+  "id": "ampharosite",
+  "stone": "Ampharosite",
+  "base": "Ampharos",
+  "name": "Mega Ampharos",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 4,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": [
+    "electric",
+    "dragon"
+   ],
+   "ability": "Mold Breaker",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Ampharos Mega Evolua para Mega Ampharos enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Ampharos recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Mold Breaker</li><li>Seu tipo muda para Elétrico/Dragão</li><li>+2 na CA</li><li>+2 na Força</li><li>+4 na Destreza</li><li>+1 na Sabedoria Quando aumenta a quantidade de energia elétrica dentro de si, as esferas vermelhas em seu corpo e lã emitem uma forte luz. Mega Ampharos pode gerar uma barreira elétrica para defesa, eletrocutando qualquer um que fique preso dentro dela. Além disso, pode criar pontos elétricos no chão que, junto com ataques de relâmpago, liberam esferas que explodem com o tempo.</li></ul>"
+ },
+ {
+  "id": "steelixite",
+  "stone": "Steelixite",
+  "base": "Steelix",
+  "name": "Mega Steelix",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "wis": 3
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Sand Force",
+   "size": "gargantuan",
+   "choices": [
+    "Ganha deslocamento de voo (flutuação) igual ao de caminhada"
+   ]
+  },
+  "description": "<p>Permite que Steelix Mega Evolua para Mega Steelix enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Steelix recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Sand Force</li><li>+2 na CA</li><li>+4 na Força</li><li>+3 na Sabedoria</li><li>Ganha deslocamento de voo (flutuação) igual ao de caminhada</li><li>Seu tamanho muda para Imenso Vários fragmentos com aparência metálica giram magneticamente ao redor do pescoço de Mega Steelix; eles reagem aos seus movimentos e se posicionam de forma defensiva durante ataques. As células dentro de seu corpo, cristalizadas pela energia produzida pela Mega Evolução, são mais fortes do que qualquer mineral e capazes de resistir a qualquer temperatura. Ele se move de forma incrivelmente lenta, mas seu corpo fortalecido também é praticamente imune a danos, e ele investe contra os oponentes sem recuar. Ele pode usar o magnetismo para controlar partes de sua casca externa endurecida que se soltaram, permitindo que ele se proteja dos ataques dos adversários.</li></ul>"
+ },
+ {
+  "id": "heracronite",
+  "stone": "Heracronite",
+  "base": "Heracross",
+  "name": "Mega Heracross",
+  "delta": {
+   "abilities": {
+    "str": 6,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Skill Link",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Heracross Mega Evolua para Mega Heracross enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Heracross recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Skill Link</li><li>+2 na CA</li><li>+6 na Força</li><li>+1 na Sabedoria Mega Heracross tem uma temperatura corporal elevada, então ele abre as partes rígidas de seus braços e torso para permitir que o calor escape. Mega Heracross possui uma força tão incrível que consegue levantar objetos até 500 vezes o seu próprio peso entre seus chifres. Essa mesma força permite que ele levante um avião de combate. No entanto, ele fica com dor muscular após reverter à sua forma original.</li></ul>"
+ },
+ {
+  "id": "scizorite",
+  "stone": "Scizorite",
+  "base": "Scizor",
+  "name": "Mega Scizor",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 2,
+    "wis": 1
+   },
+   "ac": 3,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Technician",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Scizor Mega Evolua para Mega Scizor enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Scizor recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Technician</li><li>+3 na CA</li><li>+2 na Força</li><li>+2 na Destreza</li><li>+1 na Sabedoria</li><li>+10 pés (3 metros) em todos os seus deslocamentos Embora Mega Scizor seja formidável, ele não consegue manter essa forma por períodos prolongados, pois fica sobrecarregado com o excesso de energia de sua Mega Evolução e é incapaz de regular adequadamente sua temperatura corporal. Após tempo demais, seu corpo começa a derreter, perdendo a força para manejar suas pesadas pinças. As pinças de Mega Scizor podem despedaçar qualquer coisa que agarrem, embora ele prefira espancar os oponentes em vez de segurá-los.</li></ul>"
+ },
+ {
+  "id": "houndoominite",
+  "stone": "Houndoominite",
+  "base": "Houndoom",
+  "name": "Mega Houndoom",
+  "delta": {
+   "abilities": {
+    "dex": 4,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Solar Power",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Houndoom Mega Evolua para Mega Houndoom enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Houndoom recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Solar Power</li><li>+2 na CA</li><li>+4 na Destreza</li><li>+1 na Sabedoria</li><li>+10 pés (3 metros) em todos os seus deslocamentos Suas garras são de um vermelho escuro devido à sua capacidade de gerar mais calor, o que causa dor ao Mega Houndoom. Por fim, a ponta de sua cauda agora é dividida ao meio. Quando ele Mega Evolui, todo o seu corpo gera calor. Seu sopro de fogo agora é poderoso o suficiente para reduzir inimigos a carvão.</li></ul>"
+ },
+ {
+  "id": "skarmorite",
+  "stone": "Skarmorite",
+  "base": "Skarmory",
+  "name": "Mega Skarmory",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "wis": 2
+   },
+   "ac": 1,
+   "speed": 4.5,
+   "types": null,
+   "ability": "Stalwart",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Skarmory Mega Evolua para Mega Skarmory enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Skarmory recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Stalwart</li><li>+1 na CA</li><li>+4 na Força</li><li>+2 na Sabedoria</li><li>+15 pés (4,5 metros) em todos os seus deslocamentos Mega Skarmory pode voar mais rápido que a velocidade do som. Ele conjura ondas de choque para lançar seus oponentes ao longe e, em seguida, finaliza-os com suas grandes e afiadas garras.</li></ul>"
+ },
+ {
+  "id": "tyranitarite",
+  "stone": "Tyranitarite",
+  "base": "Tyranitar",
+  "name": "Mega Tyranitar",
+  "delta": {
+   "abilities": {
+    "str": 3,
+    "dex": 1,
+    "wis": 2
+   },
+   "ac": 2,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Sand Stream",
+   "size": "large",
+   "choices": []
+  },
+  "description": "<p>Permite que Tyranitar Mega Evolua para Mega Tyranitar enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Tyranitar recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Sand Stream</li><li>+2 na CA</li><li>+3 na Força</li><li>+1 na Destreza</li><li>+2 na Sabedoria</li><li>+10 pés (3 metros) em todos os seus deslocamentos</li><li>Seu tamanho muda para Grande Suas costas se abriram devido ao poder esmagador da Mega Evolução. Como Mega Tyranitar, seus instintos se tornaram ainda mais destrutivos, a ponto de ele talvez nem conseguir ouvir os comandos de seu Treinador.</li></ul>"
+ },
+ {
+  "id": "sceptilite",
+  "stone": "Sceptilite",
+  "base": "Sceptile",
+  "name": "Mega Sceptile",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 5
+   },
+   "ac": 1,
+   "speed": 4.5,
+   "types": [
+    "grass",
+    "dragon"
+   ],
+   "ability": "Lightning Rod",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Sceptile Mega Evolua para Mega Sceptile enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Sceptile recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Lightning Rod</li><li>Seu tipo muda para Grama/Dragão</li><li>+1 na CA</li><li>+2 na Força</li><li>+5 na Destreza</li><li>+15 pés (4,5 metros) em todos os seus deslocamentos Mega Sceptile pode cortar parte de sua cauda e lançá-la como um míssil contra o oponente (normalmente ao usar o Move Leaf Storm). Ele também consegue detonar as sementes em suas costas e na parte inferior da cauda para impulsioná-la em alta velocidade. A cauda perdida continua se regenerando enquanto ainda houver energia suficiente para sustentar a Mega Evolução. Além disso, Mega Sceptile pode se mover até seu oponente muito rapidamente em um flash, graças às suas pernas velozes.</li></ul>"
+ },
+ {
+  "id": "swampertite",
+  "stone": "Swampertite",
+  "base": "Swampert",
+  "name": "Mega Swampert",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 3
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Swift Swim",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Swampert Mega Evolua para Mega Swampert enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Swampert recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Swift Swim</li><li>+2 na CA</li><li>+4 na Força</li><li>+3 na Destreza Mega Swampert enche os órgãos em suas costas com ar antes de mergulhar na água ou entrar em combate, usando essa pressão para aumentar a força de seus socos. Com a Mega Evolução, ele se tornou ainda mais forte e resistente, com um corpo mais desenvolvido. Essa nova forma faz com que a água em seu corpo amplifique ainda mais a força de seus músculos já ampliados, em um processo comparado ao funcionamento de uma bomba hidráulica. Isso permite que Mega Swampert exerça uma força poderosa tanto em terra quanto na água. Ele também consegue se sustentar melhor sobre duas pernas e desferir golpes ainda mais devastadores com seus punhos pesados e reforçados.</li></ul>"
+ },
+ {
+  "id": "blazikenite",
+  "stone": "Blazikenite",
+  "base": "Blaziken",
+  "name": "Mega Blaziken",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 4
+   },
+   "ac": 1,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Speed Boost",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Blaziken Mega Evolua para Mega Blaziken enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Blaziken recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Speed Boost</li><li>+1 na CA</li><li>+4 na Força</li><li>+4 na Destreza</li><li>+10 pés (3 metros) em todos os seus deslocamentos Quando Blaziken Mega Evolui para Mega Blaziken, ele aperfeiçoa ainda mais o poder de seus chutes, sempre uma fonte de orgulho para ele. Ao liberar uma sequência de chutes selvagens, suas pernas podem começar a queimar devido ao atrito com a atmosfera ao redor. Conforme a temperatura corporal de Mega Blaziken aumenta, seu poder e velocidade continuam a crescer.</li></ul>"
+ },
+ {
+  "id": "sablenite",
+  "stone": "Sablenite",
+  "base": "Sableye",
+  "name": "Mega Sableye",
+  "delta": {
+   "abilities": {
+    "str": 1,
+    "dex": -2,
+    "wis": 3
+   },
+   "ac": 5,
+   "speed": 0,
+   "types": null,
+   "ability": "Magic Bounce",
+   "size": null,
+   "choices": [
+    "-10 pés (-3 metros) em todos os seus deslocamentos A joia ampliada possui uma dureza tão extraordinária que nenhum ataque consegue sequer arranhá-la. Em batalha, Mega"
+   ]
+  },
+  "description": "<p>Permite que Sableye Mega Evolua para Mega Sableye enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Sableye recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Magic Bounce</li><li>+5 na CA</li><li>+1 na Força</li><li>-2 na Destreza</li><li>+3 na Sabedoria</li><li>-10 pés (-3 metros) em todos os seus deslocamentos A joia ampliada possui uma dureza tão extraordinária que nenhum ataque consegue sequer arranhá-la. Em batalha, Mega Sableye se protege atrás dela, aproveitando qualquer abertura que o oponente deixe exposta para contra-atacar. No entanto, sustentar uma joia tão massiva limita sua mobilidade, tornando difícil uma virada rápida de posição e deixando suas costas vulneráveis. Quando a energia da Mega Evolução começa a se esgotar, a joia encolhe até atingir um tamanho muito pequeno, e Sableye a consome antes de retornar ao seu estado normal.</li></ul>"
+ },
+ {
+  "id": "gardevoirite",
+  "stone": "Gardevoirite",
+  "base": "Gardevoir",
+  "name": "Mega Gardevoir",
+  "delta": {
+   "abilities": {
+    "str": 2
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": "Pixilate",
+   "size": null,
+   "choices": [
+    "+7 na"
+   ]
+  },
+  "description": "<p>Permite que Gardevoir Mega Evolua para Mega Gardevoir enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Gardevoir recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Pixilate</li><li>+1 na CA</li><li>+2 na Força</li><li>+7 na Destreza ou na Sabedoria (à escolha do jogador) A placa em seu peito agora se divide em duas na parte frontal, com as metades se estendendo para cada lado. Diz-se que essa placa é uma manifestação física do coração deste Pokémon, e ele é capaz de usar um poder psíquico tremendo agora que ela está aberta.</li></ul>"
+ },
+ {
+  "id": "mawilite",
+  "stone": "Mawilite",
+  "base": "Mawile",
+  "name": "Mega Mawile",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 1,
+    "wis": 1
+   },
+   "ac": 4,
+   "speed": 0,
+   "types": null,
+   "ability": "Huge Power",
+   "size": "small",
+   "choices": []
+  },
+  "description": "<p>Permite que Mawile Mega Evolua para Mega Mawile enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Mawile recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Huge Power</li><li>+4 na CA</li><li>+2 na Força</li><li>+1 na Destreza</li><li>+1 na Sabedoria</li><li>Seu tamanho muda para Pequeno A força de Mega Mawile aumentou drasticamente em relação à sua forma anterior, permitindo-lhe usar ambas as mandíbulas para agarrar presas e despedaçá-las. Essas mandíbulas se movem de forma violenta e imprevisível, aumentando ainda mais seu poder de combate</li></ul>"
+ },
+ {
+  "id": "aggronite",
+  "stone": "Aggronite",
+  "base": "Aggron",
+  "name": "Mega Aggron",
+  "delta": {
+   "abilities": {
+    "str": 3,
+    "wis": 1
+   },
+   "ac": 4,
+   "speed": 0,
+   "types": [
+    "steel"
+   ],
+   "ability": "Filter",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Aggron Mega Evolua para Mega Aggron enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Aggron recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Filter</li><li>Seu tipo muda para Aço (perde o tipo Pedra)</li><li>+4 na CA</li><li>+3 na Força</li><li>+1 na Sabedoria Mega Aggron é mais robusto do que sua forma original, e os efeitos da Mega Evolução expandiram sua armadura de aço para cobrir todo o seu corpo. Usando seus chifres, diz-se que ele é capaz de destruir um tanque de aço.</li></ul>"
+ },
+ {
+  "id": "manectite",
+  "stone": "Manectite",
+  "base": "Manectric",
+  "name": "Mega Manectric",
+  "delta": {
+   "abilities": {
+    "dex": 5,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 6.0,
+   "types": null,
+   "ability": "Intimidate",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Manectric Mega Evolua para Mega Manectric enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Manectric recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Intimidate</li><li>+2 na CA</li><li>+5 na Destreza</li><li>+1 na Sabedoria</li><li>+20 pés (6 metros) em todos os seus deslocamentos Ao Mega Evoluir, sua velocidade é explosiva e se equipara a um raio. No entanto, seu corpo fica cheio de uma quantidade tão incrível de eletricidade que Manectric não consegue controlá-la totalmente, o que acaba o deixando irritado.</li></ul>"
+ },
+ {
+  "id": "medichamite",
+  "stone": "Medichamite",
+  "base": "Medicham",
+  "name": "Mega Medicham",
+  "delta": {
+   "abilities": {
+    "str": 4
+   },
+   "ac": 1,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Pure Power",
+   "size": null,
+   "choices": [
+    "+4 na"
+   ]
+  },
+  "description": "<p>Permite que Medicham Mega Evolua para Mega Medicham enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Medicham recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Pure Power</li><li>+1 na CA</li><li>+4 na Força</li><li>+4 na Destreza ou na Sabedoria (à escolha do jogador)</li><li>+10 pés (3 metros) em todos os seus deslocamentos A Mega Evolução aumentou o poder mental de Medicham a um potencial praticamente ilimitado. Com essa vontade aprimorada, ele criou quatro braços fantasmagóricos ao seu redor, cada um imbuído de energia maligna. Ele pode transformar seu espírito em força física por meio de seus poderes mentais. Quanto mais treinado seu espírito, mais sólidos, precisos e habilidosos se tornam os braços que ele manifesta.</li></ul>"
+ },
+ {
+  "id": "cameruptite",
+  "stone": "Cameruptite",
+  "base": "Camerupt",
+  "name": "Mega Camerupt",
+  "delta": {
+   "abilities": {
+    "str": 6,
+    "dex": -2
+   },
+   "ac": 4,
+   "speed": 0,
+   "types": null,
+   "ability": "Sheer Force",
+   "size": "large",
+   "choices": []
+  },
+  "description": "<p>Permite que Camerupt Mega Evolua para Mega Camerupt enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Camerupt recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Sheer Force</li><li>+4 na CA</li><li>+6 na Força</li><li>-2 na Destreza</li><li>Seu tamanho muda para Grande Magma borbulha constantemente de dentro de seu corpo. Ele possui um ódio profundo por água e qualquer tipo de umidade, além de uma personalidade explosiva e pavio curto. O vulcão em suas costas entra em erupção de forma contínua, como uma tentativa de intimidar seus inimigos. Quando sua fúria atinge o auge, ele libera uma erupção ainda mais intensa.</li></ul>"
+ },
+ {
+  "id": "sharpedonite",
+  "stone": "Sharpedonite",
+  "base": "Sharpedo",
+  "name": "Mega Sharpedo",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 4,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Strong Jaw",
+   "size": "large",
+   "choices": []
+  },
+  "description": "<p>Permite que Sharpedo Mega Evolua para Mega Sharpedo enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Sharpedo recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Strong Jaw</li><li>+2 na CA</li><li>+2 na Força</li><li>+4 na Destreza</li><li>+1 na Sabedoria</li><li>Seu tamanho muda para Grande Como Mega Sharpedo, as presas em sua boca se transformaram, e os chifres que surgiram de seu nariz são presas retráteis que podem crescer novamente inúmeras vezes. Os padrões amarelos em seu corpo são cicatrizes antigas que ressurgiram, marcadas em batalha, causando-lhe dor aguda e sofrimento. Com propulsão explosiva, ele pode ultrapassar 125 milhas por hora em um instante. Seus instintos de combate foram aumentados devido à Mega Evolução. Os espinhos afiados de Mega Sharpedo podem causar ferimentos profundos em seus oponentes após investir contra eles.</li></ul>"
+ },
+ {
+  "id": "altarianite",
+  "stone": "Altarianite",
+  "base": "Altaria",
+  "name": "Mega Altaria",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 5
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": [
+    "dragon",
+    "fairy"
+   ],
+   "ability": "Pixilate",
+   "size": "medium",
+   "choices": []
+  },
+  "description": "<p>Permite que Altaria Mega Evolua para Mega Altaria enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Altaria recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Pixilate</li><li>Seu tipo muda para Dragão/Fada</li><li>+1 na CA</li><li>+4 na Força</li><li>+5 na Destreza</li><li>Seu tamanho muda para Médio A voz de canto de Mega Altaria é ainda mais bela do que em sua forma normal. Ao entoar suas melodias encantadoras, sua voz cristalina pode fazer seus ouvintes entrarem em um estado de encantamento sonhador. Ele é conhecido por sua personalidade agradável e não é tímido. O pluma de Mega Altaria é tão macio que parece que um único toque pode derretê-lo. Na realidade, esse pluma é tão resistente que apenas alguns fios dele poderiam ser usados para levantar um caminhão basculante.</li></ul>"
+ },
+ {
+  "id": "banettite",
+  "stone": "Banettite",
+  "base": "Banette",
+  "name": "Mega Banette",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "dex": 1,
+    "wis": 2
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": "Prankster",
+   "size": "medium",
+   "choices": []
+  },
+  "description": "<p>Permite que Banette Mega Evolua para Mega Banette enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Banette recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Prankster</li><li>+1 na CA</li><li>+5 na Força</li><li>+1 na Destreza</li><li>+2 na Sabedoria</li><li>Seu tamanho muda para Médio Ao Mega Evoluir, Banette é tomado por um poder e um desejo de vingança tão intensos que chega a amaldiçoar o próprio Treinador. Mega Banette pode liberar toda a energia que mantém contida ao abrir seus zíperes, liberando uma força maligna e suprimida.</li></ul>"
+ },
+ {
+  "id": "absolite",
+  "stone": "Absolite",
+  "base": "Absol",
+  "name": "Mega Absol",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 4,
+    "wis": 4
+   },
+   "ac": 0,
+   "speed": 0,
+   "types": null,
+   "ability": "Magic Bounce",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Absol Mega Evolua para Mega Absol enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Absol recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Magic Bounce</li><li>+2 na Força</li><li>+4 na Destreza</li><li>+4 na Sabedoria Mega Absol emite uma aura assustadora que já foi conhecida por matar pessoas de coração fraco devido ao choque. Ele direciona essa aura contra seus oponentes batendo suas “asas”, que não são capazes de voo. No entanto, Absol aparentemente detesta assumir essa forma, já que normalmente não gosta de lutar. Mega Absol pode criar ataques de vento para lançar contra inimigos e ondas de choque sombrias ao seu redor.</li></ul>"
+ },
+ {
+  "id": "chimechite",
+  "stone": "Chimechite",
+  "base": "Chimecho",
+  "name": "Mega Chimecho",
+  "delta": {
+   "abilities": {
+    "dex": 4,
+    "wis": 3
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": [
+    "psychic",
+    "steel"
+   ],
+   "ability": "Levitate",
+   "size": "medium",
+   "choices": []
+  },
+  "description": "<p>Permite que Chimecho Mega Evolua para Mega Chimecho enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Chimecho recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Levitate</li><li>Seu tipo muda para Psíquico/Aço</li><li>+2 na CA</li><li>+4 na Destreza</li><li>+3 na Sabedoria</li><li>Seu tamanho muda para Médio Os chamados de Mega Chimecho possuem um tom claro e refrescante, capaz de acalmar o coração dos Treinadores que os ouvem. Esses sons tranquilizam as almas dos ouvintes e dizem ter um poder de purificação, afastando a malícia e purificando espíritos malignos. Ele pode liberar poderosos ataques sônicos ao vibrar seu corpo, desestabilizando a mente de seus oponentes e enfraquecendo seu espírito. Qualquer um afetado pelo som pode sentir uma desconexão da realidade, sofrendo lapsos de memória e, em alguns casos, esquecendo o que estava fazendo ou até mesmo quem é. Suas pequenas cópias flutuam continuamente, mesmo na ausência de vento. Quando ele canta, essas cópias se unem em perfeita ressonância, amplificando seus ecos. Esses sons se sobrepõem e reverberam, criando uma onda sonora intensa capaz de sobrepujar qualquer oponente.</li></ul>"
+ },
+ {
+  "id": "glalitite",
+  "stone": "Glalitite",
+  "base": "Glalie",
+  "name": "Mega Glalie",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 5
+   },
+   "ac": 1,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Refrigerate",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Glalie Mega Evolua para Mega Glalie enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Glalie recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Refrigerate</li><li>+1 na CA</li><li>+4 na Força</li><li>+5 na Destreza</li><li>+10 pés (3 metros) em todos os seus deslocamentos Mega Glalie pode liberar nevascas intermináveis a partir de sua boca quebrada, embora fique constantemente irritado por não conseguir mais consumir suas presas. As áreas onde ele costuma surgir acabam completamente cobertas por um manto branco de neve e gelo. Ele também tende a arremessar inimigos diretamente em sua boca escancarada. Qualquer presa que ele envolva dentro de sua boca é congelada instantaneamente.</li></ul>"
+ },
+ {
+  "id": "absolite-z",
+  "stone": "Absolite Z",
+  "base": "Absol",
+  "name": "Mega Absol Z",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 7
+   },
+   "ac": 0,
+   "speed": 0,
+   "types": [
+    "dark",
+    "ghost"
+   ],
+   "ability": "Sharpness",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Absol Mega Evolua para Mega Absol Z enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Absol Z recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Sharpness</li><li>Seu tipo muda para Sombrio/Fantasma</li><li>+4 na Força</li><li>+7 na Destreza Usando o pelo que se moldou em formas afiadas semelhantes a garras, Mega Absol Z elimina seus inimigos com um único golpe como um ato de bondade, evitando qualquer sofrimento prolongado.</li></ul>"
+ },
+ {
+  "id": "salamencite",
+  "stone": "Salamencite",
+  "base": "Salamence",
+  "name": "Mega Salamence",
+  "delta": {
+   "abilities": {
+    "str": 1,
+    "dex": 3,
+    "wis": 1
+   },
+   "ac": 3,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Aerilate",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Salamence Mega Evolua para Mega Salamence enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Salamence recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Aerilate</li><li>+3 na CA</li><li>+1 na Força</li><li>+3 na Destreza</li><li>+1 na Sabedoria</li><li>+10 pés (3 metros) em todos os seus deslocamentos As propriedades rígidas, porém flexíveis, de suas asas permitem que sejam usadas como lâminas em batalhas aéreas. O estresse causado pela deformação das asas de Salamence durante sua Mega Evolução o irrita profundamente, levando-o a entrar em fúria. Isso intensifica sua natureza já brutal e o torna propenso a se voltar contra o próprio Treinador que o criou. Por esse motivo, Mega Salamence é temido como “o crescente banhado em sangue”. Ele é um voador extremamente rápido e ágil, capaz de navegar por terrenos complexos com facilidade. Qualquer objeto em seu caminho é cortado ao meio por suas asas em forma de lâmina, sem que isso interrompa seu voo.</li></ul>"
+ },
+ {
+  "id": "metagrossite",
+  "stone": "Metagrossite",
+  "base": "Metagross",
+  "name": "Mega Metagross",
+  "delta": {
+   "abilities": {
+    "str": 1,
+    "dex": 3,
+    "wis": 2
+   },
+   "ac": 2,
+   "speed": 6.0,
+   "types": null,
+   "ability": "Tough Claws",
+   "size": "large",
+   "choices": []
+  },
+  "description": "<p>Permite que Metagross Mega Evolua para Mega Metagross enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Metagross recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Tough Claws</li><li>+2 na CA</li><li>+1 na Força</li><li>+3 na Destreza</li><li>+2 na Sabedoria</li><li>+20 pés (6 metros) em todos os seus deslocamentos</li><li>Seu tamanho muda para Grande Seus múltiplos cérebros processam informações simultaneamente, permitindo que ele avalie com calma o andamento de uma batalha e derrote seu oponente com precisão. Mega Metagross também usa o poder psíquico dentro de seu corpo para lançar ataques poderosos. Suas garras são duras como aço e podem facilmente esmagar até grandes blocos de rocha. Como a Mega Evolução estimula seus múltiplos cérebros e aumenta sua inteligência, Mega Metagross se torna um combatente implacável que busca a vitória por quaisquer meios, não importa quão cruelmente horríveis sejam.</li></ul>"
+ },
+ {
+  "id": "latiosite",
+  "stone": "Latiosite",
+  "base": "Latios",
+  "name": "Mega Latios",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 2,
+    "wis": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": null,
+   "size": null,
+   "choices": [
+    "Mantém sua Habilidade Levitate"
+   ]
+  },
+  "description": "<p>Permite que Latios Mega Evolua para Mega Latios enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Latios recebe os seguintes benefícios:</p><ul><li>Mantém sua Habilidade Levitate</li><li>+2 na CA</li><li>+4 na Força</li><li>+2 na Destreza</li><li>+2 na Sabedoria Mega Latios é considerado um dos Pokémon mais rápidos do mundo e um dos mais eficientes em combate aéreo. Sua Mega Evolução aumenta ainda mais sua velocidade em voo, elevando seu desempenho a níveis extremos. Maior e mais robusto que Mega Latias, ele combina tamanho e velocidade de forma impressionante. Mega Latios pode atingir velocidades de até Mach 4, dominando os céus com potência e precisão.</li></ul>"
+ },
+ {
+  "id": "latiasite",
+  "stone": "Latiasite",
+  "base": "Latias",
+  "name": "Mega Latias",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 3,
+    "wis": 3
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": null,
+   "size": null,
+   "choices": [
+    "Mantém sua Habilidade Levitate"
+   ]
+  },
+  "description": "<p>Permite que Latias Mega Evolua para Mega Latias enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Latias recebe os seguintes benefícios:</p><ul><li>Mantém sua Habilidade Levitate</li><li>+2 na CA</li><li>+2 na Força</li><li>+3 na Destreza</li><li>+3 na Sabedoria Mega Latias é considerado um dos Pokémon mais rápidos da existência. Ele pode atingir velocidades de até Mach 4, superando até mesmo jatos em pleno voo. Por ser menor que Mega Latios, Mega Latias é significativamente mais ágil e consegue realizar curvas extremamente fechadas com facilidade. Sua Mega Evolução aprimora tanto suas capacidades de voo quanto seu poder ofensivo, permitindo que ele espalhe partículas transparentes no ar para confundir rapidamente seus inimigos.</li></ul>"
+ },
+ {
+  "id": "lopunnite",
+  "stone": "Lopunnite",
+  "base": "Lopunny",
+  "name": "Mega Lopunny",
+  "delta": {
+   "abilities": {
+    "str": 6,
+    "dex": 3
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": [
+    "normal",
+    "fighting"
+   ],
+   "ability": "Scrappy",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Lopunny Mega Evolua para Mega Lopunny enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Lopunny recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Scrappy</li><li>Seu tipo muda para Normal/Lutador</li><li>+1 na CA</li><li>+6 na Força</li><li>+3 na Destreza Como Mega Lopunny, sua personalidade muda drasticamente, tornando-se extremamente agressivo com instintos de combate selvagens. Um golpe completo das orelhas de Mega Lopunny pode amassar placas de aço.</li></ul>"
+ },
+ {
+  "id": "staraptite",
+  "stone": "Staraptite",
+  "base": "Staraptor",
+  "name": "Mega Staraptor",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 2,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": [
+    "fighting",
+    "flying"
+   ],
+   "ability": "Contrary",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Staraptor Mega Evolua para Mega Staraptor enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Staraptor recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Contrary</li><li>Seu tipo muda para Lutador/Voador</li><li>+2 na CA</li><li>+4 na Força</li><li>+2 na Destreza</li><li>+1 na Sabedoria Mega Staraptor é considerado um excelente voador. Sua força aumentou a ponto de conseguir carregar sem esforço um Steelix, que pesa 400 quilogramas, enquanto manobra pelos céus.</li></ul>"
+ },
+ {
+  "id": "garchompite",
+  "stone": "Garchompite",
+  "base": "Garchomp",
+  "name": "Mega Garchomp",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 4,
+    "wis": 1
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": "Sand Force",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Garchomp Mega Evolua para Mega Garchomp enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Garchomp recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Sand Force</li><li>+1 na CA</li><li>+4 na Força</li><li>+4 na Destreza</li><li>+1 na Sabedoria A energia intensificada da Mega Evolução transforma os braços de Mega Garchomp em lâminas afiadas. Extremamente orgulhoso de suas nadadeiras semelhantes a asas, ele se enfurece ao vê-las se fundirem em armas, tornando-se ainda mais violento após Mega Evoluir. Mega Garchomp despedaça o solo e seus oponentes com suas foices de forma brutal. Embora seja visto principalmente em combate terrestre, ele ainda mantém sua capacidade de voo.</li></ul>"
+ },
+ {
+  "id": "garchompite-z",
+  "stone": "Garchompite Z",
+  "base": "Garchomp",
+  "name": "Mega Garchomp Z",
+  "delta": {
+   "abilities": {
+    "dex": 7
+   },
+   "ac": 0,
+   "speed": 6.0,
+   "types": [
+    "dragon"
+   ],
+   "ability": "Levitate",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Garchomp Mega Evolua para Mega Garchomp Z enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Garchomp Z recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Levitate</li><li>Seu tipo muda para Dragão (perde o tipo Terra)</li><li>+7 na Destreza</li><li>+20 pés (6 metros) em todos os seus deslocamentos Mega Garchomp Z é dito manter uma personalidade calma e composta. Diferente de sua forma base e de Mega Garchomp, ele permanece constantemente pairando acima do solo, observando seus oponentes do ar com um olhar afiado. Isso é resultado do aumento do poder de sua energia do tipo Dragão, o que também faz com que seus Moves do tipo Dragão se tornem mais fortes e ganhem mais agilidade e impulso quando usados durante o voo. As asas em seus braços se expandiram, permitindo maior sustentação. Essas asas são revestidas com garras grandes, afiadas e sinistras que dilaceram os oponentes de forma ainda mais agressiva do que as asas em forma de foice de Mega Garchomp, capazes de rasgar alvos com um movimento de perfuração enquanto voa em velocidade Mach. Além disso, há pequenas asas em ambos os lados de sua cabeça que melhoram seu desempenho de voo.</li></ul>"
+ },
+ {
+  "id": "lucarionite-z",
+  "stone": "Lucarionite Z",
+  "base": "Lucario",
+  "name": "Mega Lucario Z",
+  "delta": {
+   "abilities": {
+    "dex": 7
+   },
+   "ac": 0,
+   "speed": 6.0,
+   "types": null,
+   "ability": "Aura Guard",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Lucario Mega Evolua para Mega Lucario Z enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Lucario Z recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Aura Guard</li><li>+7 na Destreza</li><li>+20 pés (6 metros) em todos os seus deslocamentos Mega Lucario Z é uma forma extremamente poderosa de Lucario, com força superior à versão comum e um estilo de combate focado em velocidade, agilidade e controle de aura. Ele usa seu pelo e cauda para confundir o oponente, enquanto partes reforçadas com energia de aço aumentam a potência de seus golpes físicos. Sua manipulação de aura é mais defensiva que a de Mega Lucario, permitindo criar escudos, melhorar atributos como defesa e velocidade e até desviar ataques com grande eficiência. Seu estilo de luta é fluido e quase dançante, a ponto de parecer desaparecer durante o combate, dominando os inimigos com rapidez e precisão.</li></ul>"
+ },
+ {
+  "id": "lucarionite",
+  "stone": "Lucarionite",
+  "base": "Lucario",
+  "name": "Mega Lucario",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "dex": 4
+   },
+   "ac": 1,
+   "speed": 6.0,
+   "types": null,
+   "ability": "Adaptability",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Lucario Mega Evolua para Mega Lucario enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Lucario recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Adaptability</li><li>+1 na CA</li><li>+5 na Força</li><li>+4 na Destreza</li><li>+20 pés (6 metros) em todos os seus deslocamentos Mega Lucario é considerado o primeiro Pokémon Mega Evoluído descoberto. Uma lenda contada na Torre da Maestria afirma que um Treinador e um Lucario encontraram a primeira Mega Pedra e Pedra-Chave, desencadeando a primeira Mega Evolução do mundo. Sua aura se intensifica por todo o corpo, formando marcas pretas em sua pelagem azul, juntamente com a energia interligada da Mega Evolução. Mega Lucario se prepara para enfrentar seus inimigos ao concentrar suas energias mentais. Seu estilo de combate é descrito como agressivo e impiedoso, já que está envolto na energia explosiva da Mega Evolução, que desperta seus instintos de batalha e o leva a atacar seus oponentes sem misericórdia. Mega Lucario tende a concentrar seus poderes de Aura em um único ponto, desferindo golpes de grande impacto contra seus inimigos a cada ataque.</li></ul>"
+ },
+ {
+  "id": "galladite",
+  "stone": "Galladite",
+  "base": "Gallade",
+  "name": "Mega Gallade",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 2
+   },
+   "ac": 2,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Inner Focus",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Gallade Mega Evolua para Mega Gallade enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Gallade recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Inner Focus</li><li>+2 na CA</li><li>+4 na Força</li><li>+2 na Destreza</li><li>+10 pés (3 metros) em todos os seus deslocamentos Quando a situação exige, Mega Gallade pode usar seu poder psíquico para remodelar ambos os braços em lâminas simultaneamente e lutar usando um estilo de empunhadura dupla. Sua força e habilidade de combate derivam de seu vínculo com seu Treinador.</li></ul>"
+ },
+ {
+  "id": "abomasite",
+  "stone": "Abomasite",
+  "base": "Abomasnow",
+  "name": "Mega Abomasnow",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 2,
+    "wis": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": null,
+   "size": "large",
+   "choices": [
+    "Mantém a habilidade Snow Warning (torna-se Snow",
+    "Seu deslocamento é reduzido pela metade"
+   ]
+  },
+  "description": "<p>Permite que Abomasnow Mega Evolua para Mega Abomasnow enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Abomasnow recebe os seguintes benefícios:</p><ul><li>Mantém a habilidade Snow Warning (torna-se Snow Warning caso tenha Habilidade Oculta)</li><li>+2 na CA</li><li>+4 na Força</li><li>+2 na Destreza</li><li>+2 na Sabedoria</li><li>Seu deslocamento é reduzido pela metade</li><li>Seu tamanho muda para Grande Os brotos em suas costas crescem e se transformam em grandes pilares de gelo quando este Pokémon Mega Evolui para Mega Abomasnow. Utilizando esses pilares, Mega Abomasnow é capaz de conjurar nevascas intensas, com temperaturas que podem chegar a aproximadamente -30 °C.</li></ul>"
+ },
+ {
+  "id": "froslassite",
+  "stone": "Froslassite",
+  "base": "Froslass",
+  "name": "Mega Froslass",
+  "delta": {
+   "abilities": {
+    "dex": 2,
+    "wis": 5
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Snow Warning",
+   "size": "large",
+   "choices": []
+  },
+  "description": "<p>Permite que Froslass Mega Evolua para Mega Froslass enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Froslass recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Snow Warning</li><li>+2 na CA</li><li>+2 na Destreza</li><li>+5 na Sabedoria</li><li>Seu tamanho muda para Grande Mega Froslass tem sua capacidade de manipular o gelo e congelar objetos aumentada substancialmente; ela pode usar ar frio infundido com energia espectral para congelar coisas intangíveis, como vento ou chamas. Mega Froslass pode criar grandes estalactites de gelo para atingir inimigos ou formar pilares de gelo. Ela também pode se teleportar ao desaparecer nas sombras.</li></ul>"
+ },
+ {
+  "id": "heatranite",
+  "stone": "Heatranite",
+  "base": "Heatran",
+  "name": "Mega Heatran",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 5,
+    "wis": 5
+   },
+   "ac": 0,
+   "speed": 0,
+   "types": null,
+   "ability": null,
+   "size": "large",
+   "choices": [
+    "Sua habilidade passiva muda para [ainda a ser lançada]",
+    "-5 pés (-1,5 metros) em todos os seus deslocamentos"
+   ]
+  },
+  "description": "<p>Permite que Heatran Mega Evolua para Mega Heatran enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Heatran recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para [ainda a ser lançada]</li><li>+2 na Força</li><li>+5 na Destreza</li><li>+5 na Sabedoria</li><li>-5 pés (-1,5 metros) em todos os seus deslocamentos</li><li>Seu tamanho muda para Grande Como resultado da Mega Evolução, Mega Heatran torna-se significativamente maior e mais pesado, e sua temperatura corporal atinge níveis extremos. Ele pode liberar calor intenso para manter os inimigos afastados, chegando a temperaturas superiores a 1.000.000 °C quando atinge sua potência máxima</li></ul>"
+ },
+ {
+  "id": "darkranite",
+  "stone": "Darkranite",
+  "base": "Darkrai",
+  "name": "Mega Darkrai",
+  "delta": {
+   "abilities": {
+    "dex": -2,
+    "int": 3
+   },
+   "ac": 3,
+   "speed": 0,
+   "types": null,
+   "ability": null,
+   "size": null,
+   "choices": [
+    "Sua habilidade passiva muda para [ainda a ser lançada]",
+    "+7 na",
+    "-15 pés (-4,5 metros) em todos os seus deslocamentos Graças à Mega Evolução, os poderes de pesadelo de"
+   ]
+  },
+  "description": "<p>Permite que Darkrai Mega Evolua para Mega Darkrai enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Darkrai recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para [ainda a ser lançada]</li><li>+3 na CA</li><li>+7 na Força ou na Sabedoria (à escolha do jogador)</li><li>-2 na Destreza</li><li>+3 na Inteligência</li><li>-15 pés (-4,5 metros) em todos os seus deslocamentos Graças à Mega Evolução, os poderes de pesadelo de Darkrai aumentaram significativamente, a ponto de conseguir bloquear o Sol e mergulhar toda a área em escuridão total. Isso lhe permite se misturar perfeitamente ao ambiente e desaparecer nas sombras. Diz-se que ninguém consegue escapar do olhar do grande e ameaçador olho de Mega Darkrai, que ele pode usar para ataques. Mega Darkrai pode criar cópias de si mesmo para cercar os inimigos antes de atacá-los com energia sombria.</li></ul>"
+ },
+ {
+  "id": "excadrite",
+  "stone": "Excadrite",
+  "base": "Excadrill",
+  "name": "Mega Excadrill",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "dex": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Piercing Drill",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Excadrill Mega Evolua para Mega Excadrill enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Excadrill recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Piercing Drill</li><li>+2 na CA</li><li>+5 na Força</li><li>+2 na Destreza Mega Excadrill pode unir as brocas de seus braços e cabeça, com as placas metálicas triangulares em seu peito e ombros, preenchendo os espaços entre elas. Isso cria uma broca massiva e aerodinâmica, permitindo que ele destrua qualquer coisa.</li></ul>"
+ },
+ {
+  "id": "emboarite",
+  "stone": "Emboarite",
+  "base": "Emboar",
+  "name": "Mega Emboar",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 2,
+    "wis": 3
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": "Mold Breaker",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Emboar Mega Evolua para Mega Emboar enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Emboar recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Mold Breaker</li><li>+1 na CA</li><li>+4 na Força</li><li>+2 na Destreza</li><li>+3 na Sabedoria Em batalha, Mega Emboar empunha uma lança em forma de alabarda serpentina, moldada a partir das chamas ardentes que emite pelas palmas. Fortemente guiado por suas emoções, que são intensificadas pela Mega Evolução, Mega Emboar tende a agir de forma independente, desafiando incansavelmente qualquer adversário que encontre. Ainda assim, mantém um forte senso de dever, sendo capaz de arriscar a própria vida para salvar um aliado em perigo. Quanto mais exaltado fica, mais intensas se tornam as chamas de sua barba e de sua lança, que pode atingir temperaturas de até 10.000 °C. Ao desferir um soco com seus músculos aprimorados, um único golpe já é poderoso o suficiente para destruir metade de um prédio de concreto armado.</li></ul>"
+ },
+ {
+  "id": "audinite",
+  "stone": "Audinite",
+  "base": "Audino",
+  "name": "Mega Audino",
+  "delta": {
+   "abilities": {
+    "dex": 3,
+    "wis": 2
+   },
+   "ac": 4,
+   "speed": 0,
+   "types": [
+    "normal",
+    "fairy"
+   ],
+   "ability": "Healer",
+   "size": "medium",
+   "choices": []
+  },
+  "description": "<p>Permite que Audino Mega Evolua para Mega Audino enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Audino recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Healer</li><li>Seu tipo muda para Normal/Fada</li><li>+4 na CA</li><li>+3 na Destreza</li><li>+2 na Sabedoria</li><li>Seu tamanho muda para Médio Mega Audino pode liberar pulsos que reduzem a hostilidade, e seus apêndices secundários podem colocar em sono profundo aqueles que entram em contato com eles.</li></ul>"
+ },
+ {
+  "id": "scolipite",
+  "stone": "Scolipite",
+  "base": "Scolipede",
+  "name": "Mega Scolipede",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "dex": -2,
+    "wis": 3
+   },
+   "ac": 3,
+   "speed": 0,
+   "types": null,
+   "ability": "Shell Armor",
+   "size": null,
+   "choices": [
+    "+2 no Carisma",
+    "-15 pés (-4,5 metros) em todos os seus deslocamentos O veneno de Mega"
+   ]
+  },
+  "description": "<p>Permite que Scolipede Mega Evolua para Mega Scolipede enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Scolipede recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Shell Armor</li><li>+3 na CA</li><li>+5 na Força</li><li>-2 na Destreza</li><li>+3 na Sabedoria</li><li>+2 no Carisma</li><li>-15 pés (-4,5 metros) em todos os seus deslocamentos O veneno de Mega Scolipede agora é luminoso, e ele se tornou ainda mais feroz do que sua forma original, graças ao veneno que altera sua mente.</li></ul>"
+ },
+ {
+  "id": "eelektrossite",
+  "stone": "Eelektrossite",
+  "base": "Eelektross",
+  "name": "Mega Eelektross",
+  "delta": {
+   "abilities": {
+    "wis": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Eelevate",
+   "size": null,
+   "choices": [
+    "+5 na",
+    "+ 10 pés (3 metros) em todos os seus deslocamentos Mega"
+   ]
+  },
+  "description": "<p>Permite que Eelektross Mega Evolua para Mega Eelektross enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Eelektross recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Eelevate</li><li>+2 na CA</li><li>+5 na Força ou na Destreza (à escolha do jogador)</li><li>+2 na Sabedoria</li><li>+ 10 pés (3 metros) em todos os seus deslocamentos Mega Eelektross gera dez vezes mais eletricidade do que antes de Mega Evoluir e direciona a maior parte dela para o falso Eelektrik, de onde pode descarregá-la para atordoar até Pokémon massivos como Wailord. O falso Eelektrik também lhe concede maior estabilidade ao nadar, permitindo que se mova mais rápido que um Eelektross comum. O poder da eletricidade carregada de Mega Eelektross permite que ele levite continuamente acima do solo. Quando a Mega Evolução termina, o muco no corpo de Mega Eelektross se dissolve, mas ainda pode ser preservado por meio de congelamento. Algumas pessoas usam esse muco preservado para tratamentos de beleza ou treinamento de força, embora a extensão de seus benefícios ainda seja desconhecida.</li></ul>"
+ },
+ {
+  "id": "scraftinite",
+  "stone": "Scraftinite",
+  "base": "Scrafty",
+  "name": "Mega Scrafty",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "dex": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Intimidate",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Scrafty Mega Evolua para Mega Scrafty enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Scrafty recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Intimidate</li><li>+2 na CA</li><li>+5 na Força</li><li>+2 na Destreza As peles descartadas de Mega Scrafty deixam de ter uma coloração amarelada e passam a um branco puro graças à Mega Evolução, que também as torna mais resistentes e duráveis. Em batalha, Mega Scrafty adota uma postura curvada e imponente, estalando o pescoço ao Mega Evoluir. Apesar das mudanças, ele continua tão briguento quanto sempre foi.</li></ul>"
+ },
+ {
+  "id": "golurkite",
+  "stone": "Golurkite",
+  "base": "Golurk",
+  "name": "Mega Golurk",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "dex": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Unseen Fist",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Golurk Mega Evolua para Mega Golurk enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Golurk recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Unseen Fist</li><li>+2 na CA</li><li>+5 na Força</li><li>+2 na Destreza A Mega Evolução estimulou a energia interna de Mega Golurk a tal ponto que seu selo já não consegue mais contê-la. Por causa disso, ele permanece em um estado constante de quase detonação. Mega Golurk também é capaz de disparar seus próprios punhos como foguetes a partir da energia armazenada em suas pulseiras, fazendo com que eles retornem posteriormente aos seus braços.</li></ul>"
+ },
+ {
+  "id": "chandelurite",
+  "stone": "Chandelurite",
+  "base": "Chandelure",
+  "name": "Mega Chandelure",
+  "delta": {
+   "abilities": {
+    "dex": 5
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Infiltrator",
+   "size": "large",
+   "choices": [
+    "+2 na"
+   ]
+  },
+  "description": "<p>Permite que Chandelure Mega Evolua para Mega Chandelure enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Chandelure recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Infiltrator</li><li>+2 na CA</li><li>+2 na Força ou na Sabedoria (à escolha do jogador)</li><li>+5 na Destreza</li><li>Seu tamanho muda para Grande Mega Chandelure pode absorver o ódio ao seu redor e convertêlo em poder para utilizar em combate. Ele também é conhecido por girar seu corpo como um lustre giratório antes de liberar seus ataques.</li></ul>"
+ },
+ {
+  "id": "pyroarite",
+  "stone": "Pyroarite",
+  "base": "Pyroar",
+  "name": "Mega Pyroar",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 4,
+    "wis": 1
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Fire Mane",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Pyroar Mega Evolua para Mega Pyroar enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Pyroar recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Fire Mane</li><li>+2 na CA</li><li>+2 na Força</li><li>+4 na Destreza</li><li>+1 na Sabedoria A energia da Mega Evolução elevou a temperatura do sopro de fogo de Pyroar de 6.000 graus Celsius para 10.000 graus Celsius. Em batalha, ele protege seus aliados ao atingir os oponentes com sua juba ampliada. Mega Pyroar também pode manipular os fios da parte superior de sua juba para realizar ataques de balanço ou liberar Moves de fogo. Diferente do Pyroar comum, não há diferença nas formas masculina e feminina de Mega Pyroar. Cada tufo de sua juba é vermelho com uma faixa amarela. A juba de Mega Pyroar lembra o kanji 炎 (que significa “chama”).</li></ul>"
+ },
+ {
+  "id": "chesnaughtite",
+  "stone": "Chesnaughtite",
+  "base": "Chesnaught",
+  "name": "Mega Chesnaught",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "wis": 2
+   },
+   "ac": 3,
+   "speed": 0,
+   "types": null,
+   "ability": "Bulletproof",
+   "size": null,
+   "choices": [
+    "-10 pés (-3 metros) em todos os seus deslocamentos A carapaça externa e o corpo de Mega"
+   ]
+  },
+  "description": "<p>Permite que Chesnaught Mega Evolua para Mega Chesnaught enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Chesnaught recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Bulletproof</li><li>+3 na CA</li><li>+5 na Força</li><li>+2 na Sabedoria</li><li>-10 pés (-3 metros) em todos os seus deslocamentos A carapaça externa e o corpo de Mega Chesnaught passam por um aumento significativo em suas capacidades defensivas devido à Mega Evolução. O pelo em seu corpo cresceu a ponto de formar uma espécie de capa capaz de absorver impactos. Com uma nova confiança em sua resistência, Mega Chesnaught demonstra um espírito firme e uma personalidade equilibrada. Sua armadura em formato de escudo nos ombros pode se transformar em armas destrutivas. Ao remover uma peça de sua armadura extremamente resistente, espinhos se projetam do escudo, formando uma arma semelhante a um machado de cabo longo. A lâmina desse machado é tão pesada que nem mesmo a força bruta de Mega Chesnaught consegue manejá-la com uma única mão. No entanto, ao empunhá-la com ambas as mãos, ele consegue usá-la com precisão para dominar seus oponentes.</li></ul>"
+ },
+ {
+  "id": "greninjite",
+  "stone": "Greninjite",
+  "base": "Greninja",
+  "name": "Mega Greninja",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 5
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": "Protean",
+   "size": null,
+   "choices": [
+    "Ganha deslocamento de voo igual ao de caminhada Mega"
+   ]
+  },
+  "description": "<p>Permite que Greninja Mega Evolua para Mega Greninja enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Greninja recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Protean</li><li>+1 na CA</li><li>+4 na Força</li><li>+5 na Destreza</li><li>Ganha deslocamento de voo igual ao de caminhada Mega Greninja se prende de cabeça para baixo a um enorme Water Shuriken de seis pontas, que flutua enquanto gira em alta velocidade, formado a partir do muco secretado por uma membrana gelatinosa. A Mega Evolução aprimorou significativamente seus reflexos, e como resultado ele abandonou a furtividade, passando a exibir confiança em suas capacidades e uma determinação absoluta para vencer a qualquer custo. Ao se revelar de forma intencional, ele provoca os oponentes a atacarem, enquanto seus reflexos aguçados lhe permitem reagir instantaneamente. Apenas a visão de Mega Greninja agarrado ao seu gigantesco Water Shuriken já é suficiente para distrair seus inimigos, permitindo que ele interrompa suas ações ao prendê-los com sua longa língua.</li></ul>"
+ },
+ {
+  "id": "delphoxite",
+  "stone": "Delphoxite",
+  "base": "Delphox",
+  "name": "Mega Delphox",
+  "delta": {
+   "abilities": {
+    "dex": 5,
+    "int": 2,
+    "wis": 4
+   },
+   "ac": 0,
+   "speed": 0,
+   "types": null,
+   "ability": "Levitate",
+   "size": null,
+   "choices": [
+    "Ganha deslocamento de voo de 40 pés (12 metros) A Mega"
+   ]
+  },
+  "description": "<p>Permite que Delphox Mega Evolua para Mega Delphox enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Delphox recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Levitate</li><li>+5 na Destreza</li><li>+2 na Inteligência</li><li>+4 na Sabedoria</li><li>Ganha deslocamento de voo de 40 pés (12 metros) A Mega Evolução aprimorou as habilidades psíquicas de Mega Delphox. Seu estilo de combate consiste em desorientar os observadores com sua magia, enquanto permanece calmo e controlado, o que lhe permite desferir golpes precisos em oponentes atordoados. Os dois galhos em chamas que flutuam ao seu lado se movem sozinhos, como se estivessem vivos, mas podem ser controlados com maestria por Mega Delphox, permitindo coordenar ações com eles e até combinar suas chamas com as que ele expele pela boca, formando uma enorme bola de fogo capaz de consumir tudo ao redor. Eternal Flower Floette Uma forma específica de Floette possui uma sexta forma única chamada Eternal Flower Floette. Diferente de uma Floette comum, ela possui um corpo inferior azul, cílios azuis e anéis vermelhos ao redor da base de suas orelhas. Eternal Flower Floette carrega uma flor completamente diferente chamada Eternal Flower, que não floresce mais em nenhum lugar do mundo, tendo sido extinta na antiguidade. Ela possui três pétalas pretas com um padrão vermelho e preto na parte superior, três sépalas vermelhas, um caule vermelho sem folhas e um pistilo preto em formato cônico, e parece ter sido a inspiração para a aparência da arma suprema. Diz-se que a Eternal Flower abriga um poder aterrorizante, embora Floette a manuseie de forma inocente. Eternal Flower Floette tem mais de 3.000 anos como resultado de ter sido revivida e inadvertidamente concedida com vida eterna pela máquina de AZ, que mais tarde se tornaria a arma suprema. Possivelmente por isso, ela é incapaz de evoluir. Ela também está intimamente relacionada a Ange, uma máquina construída por AZ para usar a vida eterna que ele havia concedido a Floette. Eternal Flower Floette é o único Pokémon conhecido capaz de aprender o Move Light of Ruin. Bloco de estatísticas Tipo: Fada</li></ul><h4>Sr: 15</h4><p>Tamanho: Pequeno Nível mínimo encontrado: 18 Evolução: Incapaz de evoluir</p><h4>Ca: 17</h4><p>Pontos de Vida: 161 Dado de Vida: d8 Deslocamento: 10 pés de caminhada, 20 pés de voo (flutuação) FOR DES CON INT SAB CAR 15 (+2) 15 (+2) 16 (+3) 12 (+1) 18 (+4) 18 (+4) Perícias Proficientes: Medicina, Sobrevivência Vulnerabilidades: Venenoso, Aço Resistências: Inseto, Sombrio, Lutador Imunidades: Dragão Habilidade Passiva Flower Veil: Qualquer aliado do tipo Grama dentro de 20 pés (6 metros) deste Pokémon é imune a novas Condições de Status e novas Mudanças de Status negativas. Reduções de Mudanças de Status causadas pelo próprio Pokémon, como por Leaf Storm ou Weak Armor, não são impedidas. Se este Pokémon for do tipo Grama, ele também recebe esse efeito.</p><p>Habilidade Oculta Symbiosis: Este Pokémon pode trocar itens segurados com um aliado como uma ação livre ou reação (imediatamente após o item do aliado ser consumido, roubado, removido ou destruído), desde que estejam dentro de 15 pés (4,5 metros) um do outro.</p><p>Moves: Aromatherapy, Fairy Wind, Grassy Terrain, Lucky Chant, Magical Leaf, Misty Terrain, Moonblast, Petal Blizzard, Petal Dance, Razor Leaf, Safeguard, Solar Beam, Synthesis, Tackle, Vine Whip, Wish Move Assinatura: Light of Ruin</p>"
+ },
+ {
+  "id": "floettite",
+  "stone": "Floettite",
+  "base": "Eternal Flower Floette",
+  "name": "Mega Floette",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 2
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": null,
+   "size": null,
+   "choices": [
+    "Ganha a habilidade Fairy Aura",
+    "+5 no Carisma A Floette de AZ é a única de sua espécie capaz de Mega Evoluir, possivelmente por ser incapaz de evoluir como resultado de ter sido revivida pela arma suprema. A Eternal"
+   ]
+  },
+  "description": "<p>Permite que Eternal Flower Floette Mega Evolua para Mega Floette enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Floette recebe os seguintes benefícios:</p><ul><li>Ganha a habilidade Fairy Aura</li><li>+1 na CA</li><li>+2 na Força</li><li>+2 na Destreza</li><li>+5 no Carisma A Floette de AZ é a única de sua espécie capaz de Mega Evoluir, possivelmente por ser incapaz de evoluir como resultado de ter sido revivida pela arma suprema. A Eternal Flower absorveu toda a energia da Mega Evolução, como resultado, desenvolveu uma vontade separada da de Mega Floette, tornando-se capaz de atacar por conta própria. Ela tem sido referida como \"A Flor Eterna\".</li></ul>"
+ },
+ {
+  "id": "meowsticite",
+  "stone": "Meowsticite",
+  "base": "Meowstic",
+  "name": "Mega Meowstic",
+  "delta": {
+   "abilities": {
+    "dex": 4,
+    "int": 2,
+    "wis": 3
+   },
+   "ac": 0,
+   "speed": 0,
+   "types": null,
+   "ability": "Trace",
+   "size": "small",
+   "choices": [
+    "+2 no Carisma"
+   ]
+  },
+  "description": "<p>Permite que Meowstic Mega Evolua para Mega Meowstic enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Meowstic recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Trace</li><li>+4 na Destreza</li><li>+2 na Inteligência</li><li>+3 na Sabedoria</li><li>+2 no Carisma</li><li>Seu tamanho muda para Pequeno Os poderes psíquicos de Mega Meowstic permitem que ele comprima ou expanda qualquer objeto, sobrecarregando seus oponentes ao dobrar o próprio espaço. Mega Meowstic levita constantemente usando seus poderes psíquicos. A aparência de Mega Meowstic combina as formas de ambas as variações de Meowstic; por isso, não há diferença visual entre um Mega Meowstic macho e fêmea.</li></ul>"
+ },
+ {
+  "id": "barbaracite",
+  "stone": "Barbaracite",
+  "base": "Barbaracle",
+  "name": "Mega Barbaracle",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 3,
+    "wis": 2
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": [
+    "rock",
+    "fighting"
+   ],
+   "ability": "Tough Claws",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Barbaracle Mega Evolua para Mega Barbaracle enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Barbaracle recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Tough Claws</li><li>Seu tipo muda para Pedra/Lutador</li><li>+1 na CA</li><li>+4 na Força</li><li>+3 na Destreza</li><li>+2 na Sabedoria Mega Barbaracle usa seus muitos braços para confundir seus oponentes, mantendo a cabeça ocupada. Ele é capaz de se mover muito rapidamente, desferindo socos poderosos seguidos por um ataque de raio amarelo ou vermelho.</li></ul>"
+ },
+ {
+  "id": "malamarite",
+  "stone": "Malamarite",
+  "base": "Malamar",
+  "name": "Mega Malamar",
+  "delta": {
+   "abilities": {
+    "dex": 4,
+    "int": 2,
+    "wis": 5
+   },
+   "ac": 0,
+   "speed": 0,
+   "types": null,
+   "ability": "Contrary",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Malamar Mega Evolua para Mega Malamar enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Malamar recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Contrary</li><li>+4 na Destreza</li><li>+2 na Inteligência</li><li>+5 na Sabedoria Mega Malamar possui poderes psíquicos grandemente aprimorados, permitindo que ele vá além de simples hipnose e reescreva as personalidades e memórias de seus alvos, fazendo com que ajam de forma completamente diferente. Mega Malamar pode ainda aumentar seus poderes psíquicos ao enfiar seus braços em sua cabeça, estimulando seu cérebro. Altamente inteligente, esse Pokémon prefere batalhar com eficiência e usa sua poderosa inteligência para analisar calmamente a situação durante as batalhas. A personalidade arrogante de Mega Malamar faz com que ele veja os outros, incluindo Treinadores Pokémon, como peças em um jogo, e ele pode até mesmo hipnotizar seu próprio Treinador caso discorde de seus comandos.</li></ul>"
+ },
+ {
+  "id": "dragalgite",
+  "stone": "Dragalgite",
+  "base": "Dragalge",
+  "name": "Mega Dragalge",
+  "delta": {
+   "abilities": {
+    "str": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Regenerator",
+   "size": null,
+   "choices": [
+    "+5 na"
+   ]
+  },
+  "description": "<p>Permite que Dragalge Mega Evolua para Mega Dragalge enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Dragalge recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Regenerator</li><li>+2 na CA</li><li>+2 na Força</li><li>+5 na Destreza ou na Sabedoria (à escolha do jogador) Mega Dragalge produz um líquido que faz com que a capacidade regenerativa das células entre em estado de descontrole, aumentando sua própria habilidade de cura. No entanto, esse líquido é um veneno mortal para qualquer outro ser vivo.</li></ul>"
+ },
+ {
+  "id": "hawluchanite",
+  "stone": "Hawluchanite",
+  "base": "Hawlucha",
+  "name": "Mega Hawlucha",
+  "delta": {
+   "abilities": {
+    "wis": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "No Guard",
+   "size": null,
+   "choices": [
+    "+5 na",
+    "+2 no Carisma A Mega"
+   ]
+  },
+  "description": "<p>Permite que Hawlucha Mega Evolua para Mega Hawlucha enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Hawlucha recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para No Guard</li><li>+2 na CA</li><li>+5 na Força ou na Destreza (à escolha do jogador)</li><li>+2 na Sabedoria</li><li>+2 no Carisma A Mega Evolução aumenta as capacidades ofensivas e defensivas de Hawlucha, permitindo que ele use seus músculos para aguentar golpes de Moves dos oponentes. Ele gosta de exibir sua força recém-adquirida ao flexionar. A defesa elevada de Mega Hawlucha também permite que ele faça poses e demonstre sua resistência e beleza, mantendo as mãos estendidas e as asas abertas sem se preocupar em baixar a guarda. Mega Zygarde Diz-se que Mega Zygarde nasce como resultado das emoções das pessoas durante uma crise sem precedentes, permitindo que ele acalme a situação com seu poder incomparável. Ele já foi referido como o Guardião de Lumiose. Quando Mega Zygarde ataca com seu canhão, o padrão na boca brilha formando um “X”, “Y” e “Z” antes de se abrir, liberando um feixe de luz que desafia a própria natureza, sendo comparado aos Z-Moves encontrados na região de Alola. Um ataque desse tipo foi poderoso o suficiente para sobrepujar o Light of Ruin fortalecido de Hyperrogue Ange Floette, que ameaçava aniquilar toda a cidade de Lumiose.</li></ul>"
+ },
+ {
+  "id": "zygardite",
+  "stone": "Zygardite",
+  "base": "",
+  "name": "Zygardite",
+  "delta": {
+   "abilities": {
+    "str": -2,
+    "dex": 5,
+    "int": 2,
+    "wis": 7
+   },
+   "ac": -1,
+   "speed": 0,
+   "types": null,
+   "ability": null,
+   "size": null,
+   "choices": [
+    "Ganha a habilidade [ainda a ser lançada]",
+    "Ganha deslocamento de voo (flutuação) igual ao de caminhada",
+    "Aumenta de tamanho para Imenso Nihil Light (Luz do Vazio) Tipo: Dragão Poder do Move: FOR/SAB Tempo de Execução: 1 ação PP: 5 Duração: Instantânea Alcance: Pessoal (linha de 200 pés / 60 metros de comprimento e 15 pés / 4,5 metros de largura) Descrição:"
+   ]
+  },
+  "description": "<p>Permite que Zygarde Mega Evolua para Mega Zygarde ao atingir a Forma Completa. Se souber o Move Core Enforcer, este se torna Nihil Light até retornar à Forma Completa.</p><p>Mega Zygarde recebe os seguintes benefícios:</p><ul><li>Ganha a habilidade [ainda a ser lançada]</li><li>-1 na CA</li><li>-2 na Força</li><li>+5 na Destreza</li><li>+2 na Inteligência</li><li>+7 na Sabedoria</li><li>Ganha deslocamento de voo (flutuação) igual ao de caminhada</li><li>Aumenta de tamanho para Imenso Nihil Light (Luz do Vazio) Tipo: Dragão Poder do Move: FOR/SAB Tempo de Execução: 1 ação</li></ul><h4>Pp: 5</h4><p>Duração: Instantânea Alcance: Pessoal (linha de 200 pés / 60 metros de comprimento e 15 pés / 4,5 metros de largura) Descrição: Você ataca liberando uma luz poderosa que desafia todas as leis da natureza, em uma linha de 200 pés (60 metros) de comprimento e 15 pés (4,5 metros) de largura. Qualquer criatura pega na linha deve ter sucesso em um teste de DES contra sua CD de Move, sofrendo 4d10 + MOVE de dano do tipo Dragão em caso de falha, e metade em um sucesso. Este Move ignora Mudanças de Status do alvo, Moves de proteção (como Protect ou Detect), e também ignora a imunidade de Pokémon do tipo Fada a Moves do tipo Dragão, causando dano neutro.</p><p>Observações: Se usado em um Pokémon de tipo duplo que tenha Fada como um de seus tipos, o cálculo de dano levará em conta apenas o outro tipo (por exemplo, um Pokémon de tipo duplo Fada/Dragão será tratado apenas como tipo Dragão, e Nihil Light será super efetivo).</p><p>Níveis Superiores: Os dados de dano para este Move mudam para 6d10 no nível 5, 8d10 no nível 10 e 10d10 no nível 17.</p>"
+ },
+ {
+  "id": "crabominite",
+  "stone": "Crabominite",
+  "base": "Crabominable",
+  "name": "Mega Crabominable",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": -1,
+    "wis": 2
+   },
+   "ac": 3,
+   "speed": 0,
+   "types": null,
+   "ability": "Iron Fist",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Crabominable Mega Evolua para Mega Crabominable enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Crabominable recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Iron Fist</li><li>+3 na CA</li><li>+4 na Força</li><li>-1 na Destreza</li><li>+2 na Sabedoria Mega Crabominable é poderoso o suficiente para pulverizar concreto armado com apenas um leve movimento de suas pinças cobertas de gelo. Ele também pode usar suas pinças para ajudar a se impulsionar para frente, junto de suas pernas extremamente fortes. Caso dois Mega Crabominable se encontrem, a batalha resultante representa um risco potencial de destruir toda a área onde o combate ocorrer.</li></ul>"
+ },
+ {
+  "id": "diancite",
+  "stone": "Diancite",
+  "base": "Diancie",
+  "name": "Mega Diancie",
+  "delta": {
+   "abilities": {
+    "str": 6,
+    "dex": 6,
+    "wis": 2
+   },
+   "ac": -2,
+   "speed": 3.0,
+   "types": null,
+   "ability": "Magic Bounce",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Diancie Mega Evolua para Mega Diancie enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Diancie recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Magic Bounce</li><li>-2 na CA</li><li>+6 na Força</li><li>+6 na Destreza</li><li>+2 na Sabedoria</li><li>+10 pés (3 metros) em todos os seus deslocamentos Mega Diancie não possui mais nenhuma impureza na superfície de seu corpo, fazendo com que brilhe de forma tão intensa que, ao refletir a luz, não se pode olhar diretamente para ela. Devido à sua beleza nobre, ela tem sido chamada de “Princesa Rosa Real”. O diamante em sua testa possui 2.000 quilates. Mega Diancie já foi mostrada como capaz de empunhar uma espada feita de seus próprios diamantes.</li></ul>"
+ },
+ {
+  "id": "golisopite",
+  "stone": "Golisopite",
+  "base": "Golisopod",
+  "name": "Mega Golisopod",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "wis": 3
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": [
+    "bug",
+    "steel"
+   ],
+   "ability": "Tough Claws",
+   "size": null,
+   "choices": [
+    "Perde seu deslocamento de nado O estilo de combate de Mega"
+   ]
+  },
+  "description": "<p>Permite que Golisopod Mega Evolua para Mega Golisopod enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Golisopod recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Tough Claws</li><li>Seu tipo muda para Inseto/Aço</li><li>+2 na CA</li><li>+4 na Força</li><li>+3 na Sabedoria</li><li>Perde seu deslocamento de nado O estilo de combate de Mega Golisopod envolve usar quatro de seus braços principais para atacar ferozmente seus inimigos. Assim que o oponente é levado ao limite da derrota, ele o finaliza com os braços adicionais que manteve escondidos, pegando-o de surpresa.</li></ul>"
+ },
+ {
+  "id": "drampanite",
+  "stone": "Drampanite",
+  "base": "Drampa",
+  "name": "Mega Drampa",
+  "delta": {
+   "abilities": {
+    "wis": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Berserk",
+   "size": null,
+   "choices": [
+    "+5 na"
+   ]
+  },
+  "description": "<p>Permite que Drampa Mega Evolua para Mega Drampa enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Drampa recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Berserk</li><li>+2 na CA</li><li>+5 na Força ou na Destreza (à escolha do jogador)</li><li>+2 na Sabedoria As células de Mega Drampa são revigoradas, reativando sua juventude. Ele pode manipular a atmosfera para invocar tempestades. Mega Drampa está constantemente flutuando acima do chão.</li></ul>"
+ },
+ {
+  "id": "zeraorite",
+  "stone": "Zeraorite",
+  "base": "Zeraora",
+  "name": "Mega Zeraora",
+  "delta": {
+   "abilities": {
+    "str": 5,
+    "dex": 5,
+    "wis": 1
+   },
+   "ac": 0,
+   "speed": 0,
+   "types": null,
+   "ability": null,
+   "size": null,
+   "choices": [
+    "Sua habilidade passiva muda para [ainda a ser lançada]"
+   ]
+  },
+  "description": "<p>Permite que Zeraora Mega Evolua para Mega Zeraora enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Zeraora recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para [ainda a ser lançada]</li><li>+5 na Força</li><li>+5 na Destreza</li><li>+1 na Sabedoria Dizem que a Mega Evolução remove um limitador interno no corpo de Zeraora que contém a eletricidade em seu organismo, permitindo que Mega Zeraora acumule e armazene energia elétrica equivalente a 10 raios. Quando deixa de se conter, Mega Zeraora é considerado o Pokémon do tipo Elétrico mais forte. Ele libera todo o seu poder e descarrega sua energia quando bem entende, exigindo que seu Treinador confie em suas decisões ou esteja em perfeita sintonia com ele para acompanhar seu ritmo. A energia armazenada é tão potente que ele consegue derrubar múltiplos oponentes próximos com um único golpe.</li></ul>"
+ },
+ {
+  "id": "magearnite",
+  "stone": "Magearnite",
+  "base": "Magearna",
+  "name": "Mega Magearna",
+  "delta": {
+   "abilities": {
+    "str": 2,
+    "dex": 5
+   },
+   "ac": 0,
+   "speed": 0,
+   "types": null,
+   "ability": null,
+   "size": null,
+   "choices": [
+    "Sua habilidade passiva muda para [ainda a ser lançada]",
+    "+4 no Carisma A Mega"
+   ]
+  },
+  "description": "<p>Permite que Magearna Mega Evolua para Mega Magearna enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Magearna recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para [ainda a ser lançada]</li><li>+2 na Força</li><li>+5 na Destreza</li><li>+4 no Carisma A Mega Pedra que desencadeia a Mega Evolução de Magearna também ativa um mecanismo secreto que foi instalado em sua criação, removendo suas limitações, mas selando seus sentimentos no processo. Por causa disso, Mega Magearna se torna uma máquina de combate sem emoções, que busca derrotar inimigos incessantemente. Ela pode lançar suas engrenagens flutuantes contra oponentes e combiná-las em uma única engrenagem gigante ao redor de seu canhão em forma de flor para disparar feixes extremamente poderosos.</li></ul>"
+ },
+ {
+  "id": "scovillainite",
+  "stone": "Scovillainite",
+  "base": "Scovillain",
+  "name": "Mega Scovillain",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 4,
+    "wis": 1
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": "Spicy Spray",
+   "size": "medium",
+   "choices": []
+  },
+  "description": "<p>Permite que Scovillain Mega Evolua para Mega Scovillain enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Scovillain recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Spicy Spray</li><li>+1 na CA</li><li>+4 na Força</li><li>+4 na Destreza</li><li>+1 na Sabedoria</li><li>Seu tamanho muda para Médio A ardência de Mega Scovillain foi ainda mais aumentada pela Mega Evolução. Em batalha, ele usa sua gravata em forma de pimenta para golpear seus inimigos.</li></ul>"
+ },
+ {
+  "id": "falinksite",
+  "stone": "Falinksite",
+  "base": "Falinks",
+  "name": "Mega Falinks",
+  "delta": {
+   "abilities": {
+    "str": 4,
+    "dex": 4
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Defiant",
+   "size": null,
+   "choices": []
+  },
+  "description": "<p>Permite que Falinks Mega Evolua para Mega Falinks enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Falinks recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Defiant</li><li>+2 na CA</li><li>+4 na Força</li><li>+4 na Destreza Mega Falinks adotou a formação de batalha suprema, que só pode ser alcançada caso os troopers e o brass possuam os laços mais fortes possíveis.</li></ul>"
+ },
+ {
+  "id": "glimmoranite",
+  "stone": "Glimmoranite",
+  "base": "Glimmora",
+  "name": "Mega Glimmora",
+  "delta": {
+   "abilities": {
+    "str": 3,
+    "dex": 4,
+    "wis": 2
+   },
+   "ac": 1,
+   "speed": 0,
+   "types": null,
+   "ability": "Adaptability",
+   "size": "large",
+   "choices": []
+  },
+  "description": "<p>Permite que Glimmora Mega Evolua para Mega Glimmora enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Glimmora recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Adaptability</li><li>+1 na CA</li><li>+3 na Força</li><li>+4 na Destreza</li><li>+2 na Sabedoria</li><li>Seu tamanho muda para Grande As pétalas orbitais de Mega Glimmora lhe concedem melhores defesas e permitem que ele espalhe detritos venenosos por uma área maior. Forma Esticada Forma Curva Forma Caída</li></ul>"
+ },
+ {
+  "id": "baxcalibrite",
+  "stone": "Baxcalibrite",
+  "base": "Baxcalibur",
+  "name": "Mega Baxcalibur",
+  "delta": {
+   "abilities": {
+    "wis": 2
+   },
+   "ac": 2,
+   "speed": 0,
+   "types": null,
+   "ability": "Thermal Exchange",
+   "size": null,
+   "choices": [
+    "+5 na"
+   ]
+  },
+  "description": "<p>Permite que Baxcalibur Mega Evolua para Mega Baxcalibur enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Baxcalibur recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para Thermal Exchange</li><li>+2 na CA</li><li>+5 na Força ou na Destreza (à escolha do jogador)</li><li>+2 na Sabedoria Mega Baxcalibur pode absorver energia de gelo por meio do cabo localizado no plexo solar e liberá-la na forma de feixes. Com a Mega Evolução, essa energia se espalha por todo o seu corpo, afetando órgãos internos e nervos. Como resultado, sua velocidade de reação e sua agilidade muscular são ampliadas, intensificando o poder de seus ataques e movimentos explosivos, tornando-o ainda mais poderoso do que sua forma padrão. A coloração avermelhada de suas pupilas indica que a energia de gelo também alcançou seus nervos ópticos. Mega Baxcalibur pode utilizar o imenso peso de sua lâmina maior para cortar praticamente qualquer coisa ao meio ou esmagá-la em pedaços. Curiosamente, o “cabo” da lâmina de Mega Baxcalibur parece se assemelhar ao símbolo da Terastalização.</li></ul>"
+ },
+ {
+  "id": "tatsugirinite",
+  "stone": "Tatsugirinite",
+  "base": "Tatsugiri",
+  "name": "Mega Tatsugiri (Curly Form)",
+  "delta": {
+   "abilities": {
+    "dex": 2,
+    "wis": 3
+   },
+   "ac": 3,
+   "speed": 0,
+   "types": null,
+   "ability": null,
+   "size": null,
+   "choices": [
+    "Sua habilidade passiva muda para [ainda a ser lançada]",
+    "Ganha deslocamento de voo (flutuação) de 40 pés (12 metros) O cérebro de Mega",
+    "O",
+    "O",
+    "O"
+   ]
+  },
+  "description": "<p>Permite que Tatsugiri Mega Evolua para Mega Tatsugiri (Curly Form) enquanto estiver segurando esta pedra. Ao Mega Evoluir, Mega Tatsugiri recebe os seguintes benefícios:</p><ul><li>Sua habilidade passiva muda para [ainda a ser lançada]</li><li>+3 na CA</li><li>+2 na Destreza</li><li>+3 na Sabedoria</li><li>Ganha deslocamento de voo (flutuação) de 40 pés (12 metros) O cérebro de Mega Tatsugiri foi ainda mais aprimorado pela Mega Evolução, tornando-o excepcionalmente inteligente. Ele pode comandar suas cópias para auxiliá-lo em batalha e também pode solidificar a energia da Mega Evolução, permitindo que crie seu prato e gere um suprimento infinito de projéteis explosivos em formato de ovas. Ao montar em seu prato, Mega Tatsugiri ganha a liberdade de se mover para qualquer lugar que desejar, inclusive pelo ar. O Trio do Clima Kyogre, Groudon e Rayquaza, os lendários emblemáticos da região de Hoenn, são as forças da natureza e causadores de conflitos na região. Eles têm uma pequena variação em relação à Mega Evolução padrão. Kyogre e Groudon passam pela Reversão Primal, um processo semelhante à Mega Evolução, enquanto Rayquaza pode Mega Evoluir, mas tradicionalmente não precisa de uma Mega Pedra para fazê-lo. Mega Evolução de Rayquaza Rayquaza pode Mega Evoluir assim que aprende o Move Dragon Ascent, desde que todos os requisitos não relacionados à Mega Pedra sejam atendidos e Rayquaza não esteja segurando um Cristal-Z. Se a falta de uma Mega Pedra (e, portanto, a capacidade de usar um item segurado enquanto Mega Evoluído) parecer muito poderosa, o Mestre pode determinar que Rayquaza deve segurar um Meteorite, um Item Chave frequentemente obtido apenas em eventos de trama, que permite que Rayquaza acesse a energia cósmica necessária para Mega Evoluir. O Mestre também pode inventar uma Rayquazanite, uma Mega Pedra para Rayquaza. Mega Rayquaza é um dos Pokémon mais poderosos, então tenha cuidado ao incluí-lo em seus jogos. Mega Rayquaza Ao Mega Evoluir, Mega Rayquaza ganha a habilidade Delta Stream, e seu tamanho muda para Imenso. Além disso, ele ganha: +1 na sua CA, +5 na sua Força, +5 na sua Destreza e +2 na sua Sabedoria. Reversão Primal Os lendários Pokémon antigos Kyogre e Groudon não Mega Evoluem. Eles passam pela Reversão Primal, um processo em que retornam a um poder que uma vez tiveram ao absorver a força da natureza ao seu redor. Semelhante à Mega Evolução, a Reversão Primal causa uma mudança de forma, habilidade passiva e estatísticas. Diferente da Mega Evolução, há poucos requisitos para ativar a Reversão Primal. Os únicos requisitos para Kyogre e Groudon são:</li><li>O Pokémon deve estar no nível 10 para usar a Reversão Primal.</li><li>O Pokémon pode usar a Reversão Primal apenas uma vez por descanso, até que alcance o nível 15 e ganhe um uso adicional por descanso.</li><li>O Pokémon deve segurar um item específico da espécie: a Blue Orb para Kyogre e a Red Orb para Groudon. Esses itens são passados e guardados por uma família específica em Hoenn e têm sido assim por gerações, e grupos com intenções malignas frequentemente buscam os Orbes para tentar controlar os Pokémon antigos e usá-los para seus próprios fins. A Reversão Primal não requer um Treinador ou qualquer lealdade ao Treinador, e não depende do nível do Treinador. Na verdade, se um Pokémon passar pela Reversão Primal enquanto sob o controle do Treinador, a menos que o Treinador tenha lealdade máxima com ele, o Pokémon não obedecerá seus comandos e, em vez disso, atacará qualquer coisa que perceba como uma ameaça com toda a sua força. Se o Treinador puder comunicar a ameaça ao Pokémon, especialmente antes que ele passe pela Reversão Primal, o Treinador pode ser capaz de direcionar um pouco as ações do Pokémon, mas não com a precisão que o Treinador estaria acostumado. Um Pokémon Primal leal a um Treinador ainda atacará qualquer coisa que perceba como uma ameaça, mas ouvirá as sugestões, direções e estratégias do Treinador, e não perceberá seu Treinador ou seus aliados como ameaças, a menos que eles causem dano ao Pokémon diretamente. Mesmo assim, o Pokémon não obedecerá seu Treinador se ele o direcionar a fazer algo contra suas intenções, como proteger uma ameaça, causar dano a si mesmo, ou atacar algo percebido como um aliado ou neutro quando poderia atacar uma ameaça. Os Pokémon Primal são tão fortes que estão quase fora de controle, mesmo em seu nível mais controlável, e podem causar sérios danos colaterais com sua destruição focada e incrível poder. Os jogadores devem temer esses Pokémon, mesmo antes da Reversão Primal, e uma vez que eles a realizem, provavelmente levará vários dos melhores Treinadores da região para derrotar até mesmo um deles. Seu poder cria vulcões e inundações em continentes. Eles podem causar desastres naturais massivos e jogar ecossistemas em caos. Eles são forças incrivelmente perigosas, ainda mais do que a maioria dos Pokémon lendários. Kyogre Primal Ao passar pela Reversão Primal, Kyogre Primal ganha a habilidade Primordial Sea, e seu tamanho muda para Imenso. Além disso, ganha: +1 na sua CA, +3 na sua Força, e +5 na sua Destreza e +2 na sua Sabedoria. Groudon Primal Ao passar pela Reversão Primal, Groudon Primal ganha a habilidade Desolate Land, seu tamanho muda para Imenso, e seu tipo muda para Terra/Fogo. Além disso, ganha: +2 na sua CA, +5 na sua Força, e +3 na sua Destreza.</li></ul>"
+ }
+]

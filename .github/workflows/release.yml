@@ -1,0 +1,40 @@
+# Gera o pacote instalável quando você publica uma Release no GitHub (tag no formato v0.1.0).
+# A URL de manifesto para colar no Foundry fica:
+#   https://github.com/<usuario>/<repositorio>/releases/latest/download/system.json
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Testes e verificações
+        run: |
+          npm test
+          npm run check
+
+      - name: Preencher versão e URLs no system.json
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: node scripts/release.mjs "$TAG" "$REPO"
+
+      - name: Empacotar
+        run: zip -r system.zip system.json LICENSE README.md src templates styles lang assets packs -x "*.DS_Store" || zip -r system.zip system.json LICENSE README.md src templates styles lang assets
+
+      - name: Anexar à release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" system.json system.zip --clobber
