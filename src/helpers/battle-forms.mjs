@@ -59,7 +59,20 @@ export async function megaEvolve(actor) {
     changes.push({ key: "system.types.primary", mode: MODES().OVERRIDE, value: d.types[0] });
     changes.push({ key: "system.types.secondary", mode: MODES().OVERRIDE, value: d.types[1] ?? "" });
   }
-  if (d.speed) changes.push({ key: "system.attributes.movement.walk", mode: MODES().ADD, value: String(d.speed) });
+  // Atributo à escolha do jogador ("+6 na Força ou na Destreza").
+  if (d.abilityChoice?.options?.length) {
+    const opts = d.abilityChoice.options;
+    const html = opts.map(k => `<option value="${k}">${T(CONFIG.PMP.abilities[k]?.label ?? k)}</option>`).join("");
+    const key = await foundry.applications.api.DialogV2.prompt({
+      window: { title: mega.name }, rejectClose: false,
+      content: `<div class="form-group"><label>${T("PMP.Forms.chooseAbility", { value: d.abilityChoice.value })}</label><select name="ability">${html}</select></div>`,
+      ok: { label: T("PMP.Forms.mega"), callback: (ev, b) => b.form.elements.ability.value }
+    });
+    if (!key) return;
+    changes.push({ key: `system.abilities.${key}.value`, mode: MODES().ADD, value: String(d.abilityChoice.value) });
+  }
+  for (const c of megaMovementChanges(actor.system.attributes.movement, d)) changes.push({ ...c, mode: MODES().OVERRIDE });
+  if (d.size) changes.push({ key: "system.attributes.size", mode: MODES().OVERRIDE, value: d.size });
   await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: mega.name, img: mega.img, changes, origin: mega.uuid,
     flags: { [SYSTEM_ID]: { form: "mega", previousImg: actor.img, previousToken: actor.prototypeToken.texture.src } }
@@ -77,6 +90,31 @@ export async function megaEvolve(actor) {
   await actor.update({ "system.battle.mega": true, ...(art ? { img: art } : {}) });
   if (art) for (const t of actor.getActiveTokens()) await t.document.update({ "texture.src": art });
   await announce(actor, "PMP.Forms.megaDone", { mega: mega.name });
+}
+
+/**
+ * Deslocamento da Mega: "+X m em todos os seus deslocamentos" vale para cada deslocamento que o
+ * Pokémon já tem; "reduzido pela metade"; voo igual à caminhada ou fixo; perda do nado.
+ */
+export function megaMovementChanges(movement, d) {
+  const changes = [];
+  const kinds = ["walk", "swim", "fly", "climb", "burrow"];
+  const after = {};
+  for (const k of kinds) {
+    let v = Number(movement?.[k]) || 0;
+    if (v > 0 && d.speed) v = Math.max(0, v + d.speed);
+    if (d.speedMult && d.speedMult !== 1) v = Math.floor((v * d.speedMult) / 1.5) * 1.5;
+    after[k] = v;
+  }
+  if (d.fly === "walk") after.fly = Math.max(after.fly, after.walk);
+  else if (Number(d.fly) > 0) after.fly = Math.max(after.fly, Number(d.fly));
+  if (d.noSwim) after.swim = 0;
+  for (const k of kinds) {
+    if (after[k] !== (Number(movement?.[k]) || 0)) {
+      changes.push({ key: `system.attributes.movement.${k}`, value: String(after[k]) });
+    }
+  }
+  return changes;
 }
 
 export async function revertMega(actor) {

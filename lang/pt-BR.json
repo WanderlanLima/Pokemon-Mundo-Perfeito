@@ -307,7 +307,8 @@
       "target": {
         "label": "Para",
         "trainer": "Treinador",
-        "pokemon": "Pokémon"
+        "pokemon": "Pokémon",
+        "both": "Treinador ou Pokémon"
       },
       "prerequisites": "Pré-requisitos",
       "levelTaken": "Nível em que foi escolhido"
@@ -688,7 +689,9 @@
       "battleForms": "Formas de batalha",
       "learnable": "Moves da espécie até o nível atual",
       "maxMoves": "Um Pokémon só pode ter 4 Moves aprendidos ao mesmo tempo.",
-      "centerConfirm": "Curar totalmente este Pokémon (PV, PP, condições e estágios)?"
+      "centerConfirm": "Curar totalmente este Pokémon (PV, PP, condições e estágios)?",
+      "hitDieFixed": "0 = PV fixo, sem dado de vida (Shedinja)",
+      "fixedHP": "PV fixo"
     },
     "Species": {
       "number": "Nº",
@@ -799,7 +802,8 @@
       "noTera": "Defina o Tera Tipo de {name} na aba Detalhes.",
       "teraUsed": "{name} já Terastalizou desde o último descanso longo.",
       "teraDone": "{name} Terastalizou: Tera Tipo {type}!",
-      "teraEnd": "{name} deixou de estar Terastalizado."
+      "teraEnd": "{name} deixou de estar Terastalizado.",
+      "chooseAbility": "Escolha o atributo que recebe +{value}"
     },
     "Encounter": {
       "title": "Gerar encontro",

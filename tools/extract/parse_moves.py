@@ -31,6 +31,17 @@ STAT_PT = [("Ataque Especial", "spa"), ("Defesa Especial", "spd"), ("Ataque", "a
 NUM_PT = {"um": 1, "uma": 1, "dois": 2, "duas": 2, "três": 3, "quatro": 4, "1": 1, "2": 2, "3": 3, "4": 4, "6": 6}
 
 
+SECTION_END = re.compile(r"Habilidades Passivas\b.*$")
+
+# Estágios que o texto não deixa extrair de forma confiável.
+STAGE_OVERRIDES = {
+    # Fantasma: sem estágios; outros tipos: +1 Ataque e Defesa, −1 Velocidade (no usuário)
+    "curse": [{"stat": "atk", "value": 1, "target": "self"}, {"stat": "def", "value": 1, "target": "self"},
+              {"stat": "spe", "value": -1, "target": "self"}],
+    "secret-power": [],  # efeito depende do ambiente (tabela)
+}
+
+
 def find_starts(lines):
     starts = []
     for i in range(len(lines) - 3):
@@ -132,6 +143,37 @@ def parse_effects(desc, notes):
             if pt in seg and not any(s["stat"] == key for s in eff["stages"]):
                 eff["stages"].append({"stat": key, "value": sign * n, "target": target})
                 seg = seg.replace(pt, "")
+    # Atributo antes do verbo: "o alvo tem sua Defesa reduzida em 1 estágio",
+    # "Sua Defesa aumenta em 2 estágios", "sua Velocidade aumenta 1 estágio",
+    # "seu Ataque aumenta ao máximo (6 estágios)".
+    stat_alt = r"(?:Ataque Especial|Defesa Especial|Ataque|Defesa|Velocidades?|Precisão|Evasão)"
+    stat_list = rf"{stat_alt}(?:(?:,\s*|\s+e\s+)(?:a\s+|o\s+|sua\s+|seu\s+)?{stat_alt})*"
+    verb = r"aument\w*|reduzid\w*|reduz\w*|diminu\w*|elev\w*|cai\w*"
+    pat = rf"({stat_list})(?:\s+(?:dele|dela|deles|do alvo|dos alvos))?\s+(?:também\s+)?({verb})\s+(?:em\s+|ao máximo\s+\()?(\w+)\s+estágios?"
+    for m in re.finditer(pat, text, re.I):
+        sign = -1 if re.match(r"reduz|diminu|cai", m.group(2), re.I) else 1
+        n = NUM_PT.get(m.group(3).lower(), 1)
+        sent_start = max(text.rfind(". ", 0, m.start()), text.rfind("Descrição", 0, m.start()), 0)
+        sentence = text[sent_start:m.end()]
+        target = "target" if re.search(r"alvo|criatura|aqueles|inimig|oponente|\bela tem\b|\beles\b", sentence, re.I) \
+            else "self" if re.search(r"\bseu\b|\bsua\b|\bseus\b|\bsuas\b|usuário|você", sentence, re.I) else "target"
+        seg = m.group(1)
+        for pt, key in STAT_PT:
+            if pt in seg:
+                seg = seg.replace(pt, "")
+                if not any(x["stat"] == key and x["target"] == target for x in eff["stages"]):
+                    eff["stages"].append({"stat": key, "value": sign * n, "target": target})
+    # Verbo antes, com maiúscula ("Aumente sua Velocidade em 2 estágios") ou "elevando o Ataque ... em dois estágios".
+    for m in re.finditer(r"(Aument\w+|Reduz\w*|Diminu\w+|elevando)\s+([^.]{0,80}?)\s+em\s+(\w+)\s+estágios?", text):
+        sign = 1 if m.group(1).lower().startswith(("aument", "elev")) else -1
+        n = NUM_PT.get(m.group(3).lower(), 1)
+        seg = m.group(2)
+        target = "target" if re.search(r"\bdele\b|\bdela\b|alvo", seg) else "self" if re.search(r"\bseu\b|\bsua\b|\bseus\b|\bsuas\b|você", seg) else "target"
+        for pt, key in STAT_PT:
+            if pt in seg:
+                seg = seg.replace(pt, "")
+                if not any(x["stat"] == key and x["target"] == target for x in eff["stages"]):
+                    eff["stages"].append({"stat": key, "value": sign * n, "target": target})
     return eff
 
 
@@ -205,10 +247,16 @@ def main():
         starts = find_starts(lines)
         for i, s in enumerate(starts):
             end = starts[i + 1] if i + 1 < len(starts) else min(len(lines), s + 60)
+            # o último Move de um livro não pode invadir o capítulo seguinte (Habilidades)
+            end = next((j for j in range(s + 1, end) if SECTION_END.match(lines[j].strip())), end)
             name_line = lines[s]
             if name_line.strip().endswith(")") and "(" not in name_line and s and "(" in lines[s - 1]:
                 name_line = lines[s - 1].strip() + " " + name_line.strip()
+            elif name_line.strip().startswith("(") and s:  # "Thunderous Kick" / "(Chute Trovejante)"
+                name_line = lines[s - 1].strip() + " " + name_line.strip()
             mv = parse_move(name_line, parse_fields(lines[s + 1:end]), book)
+            if mv["id"] in STAGE_OVERRIDES:
+                mv["effects"]["stages"] = STAGE_OVERRIDES[mv["id"]]
             if mv["id"] in seen:  # suplementos substituem o livro base (versões atualizadas)
                 moves[seen[mv["id"]]] = mv
             else:

@@ -128,7 +128,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spd",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -174,7 +180,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "def",
+     "value": 2,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -463,7 +475,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": 2,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -621,7 +639,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spd",
+     "value": 2,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -721,7 +745,33 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "spd",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "atk",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "def",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "spe",
+     "value": 1,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -1752,7 +1802,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "atk",
+     "value": 6,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -2729,7 +2785,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -2872,7 +2934,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spd",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -2966,7 +3034,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -3220,7 +3294,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": -2,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -3302,7 +3382,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": 1,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -3342,7 +3428,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "atk",
+     "value": -2,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -4251,7 +4343,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -2,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -4695,9 +4793,19 @@
    "conditions": [],
    "stages": [
     {
+     "stat": "atk",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "def",
+     "value": 1,
+     "target": "self"
+    },
+    {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "self"
     }
    ],
    "crit19": false
@@ -6990,7 +7098,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -8158,7 +8272,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "def",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -8712,7 +8832,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "acc",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -10248,7 +10374,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -13115,7 +13247,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -13767,7 +13905,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "atk",
+     "value": -2,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -14690,7 +14834,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -14802,7 +14952,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "atk",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -14854,7 +15010,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spd",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -15662,7 +15824,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "atk",
+     "value": 1,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -16299,7 +16467,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -16473,7 +16647,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "acc",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -16528,7 +16708,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -16609,7 +16795,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "acc",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -16661,7 +16853,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "acc",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -16753,7 +16951,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -17000,7 +17204,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "acc",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -17321,7 +17531,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "acc",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -19332,7 +19548,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spd",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -20142,7 +20364,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": 1,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -21232,7 +21460,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -21905,7 +22139,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -2,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -22233,7 +22473,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spd",
+     "value": -2,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -23229,7 +23475,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "def",
+     "value": 1,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -24000,7 +24252,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "acc",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -24052,7 +24310,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -25216,7 +25480,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -25723,7 +25993,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -26726,7 +27002,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "def",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -27902,7 +28184,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -28175,7 +28463,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "atk",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -30441,7 +30735,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "atk",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -30492,7 +30792,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -30666,7 +30972,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "atk",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -31029,7 +31341,18 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": 2,
+     "target": "target"
+    },
+    {
+     "stat": "atk",
+     "value": 2,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -31223,7 +31546,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -32073,9 +32402,9 @@
   "notes": ""
  },
  {
-  "id": "cura-da-selva",
-  "name": "(Cura da Selva)",
-  "namePt": "",
+  "id": "jungle-healing",
+  "name": "Jungle Healing",
+  "namePt": "Cura da Selva",
   "book": "gen8",
   "type": "grass",
   "power": [
@@ -32385,7 +32714,13 @@
      }
     }
    ],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": 1,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -32569,7 +32904,33 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "spd",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "atk",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "def",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "spe",
+     "value": 1,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -32601,7 +32962,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "def",
+     "value": -2,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -33084,7 +33451,18 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "def",
+     "value": -1,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -33472,7 +33850,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "atk",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -33830,7 +34214,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -33983,9 +34373,9 @@
   "notes": ""
  },
  {
-  "id": "chute-trovejante",
-  "name": "(Chute Trovejante)",
-  "namePt": "",
+  "id": "thunderous-kick",
+  "name": "Thunderous Kick",
+  "namePt": "Chute Trovejante",
   "book": "gen8",
   "type": "fighting",
   "power": [
@@ -34017,7 +34407,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "def",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -34325,8 +34721,8 @@
   "ignoresSubstitute": false,
   "ignoresProtect": false,
   "description": "Você invoca uma tempestade estrondosa e ataca de forma brutal com raios e ventos violentos em um cone de 40 pés (12 metros). Qualquer criatura pega no cone deve ter sucesso em um teste de DES contra sua CD de Move -2, sofrendo 2d10 + MOVE de dano elétrico em uma falha, ou metade do dano em um sucesso. Qualquer criatura que rolar um resultado natural de 6 ou menos no teste ficará paralisada. Caso este Move seja usado durante a chuva, remova o -2 na CD, e os alvos rolam o teste na desvantagem.",
-  "higherLevels": "Os dados de dano para este Move mudam para 5d6 no nível 5, 5d8 no nível 10 e 5d10 no nível 17. Habilidades Passivas da Oitava Geração As One Como Ice Rider Calyrex, esta habilidade combina os efeitos tanto da habilidade Unnerve de Calyrex quanto da habilidade Chilling Neigh de Glastrier. Como Shadow Rider Calyrex, esta habilidade combina os efeitos tanto da habilidade Unnerve de Calyrex quanto da habilidade Grim Neigh de Spectrier.",
-  "notes": "• Gastro Acid, Worry Seed e Simple Beam falham se o alvo tiver qualquer versão de As One. • Role Play, Skill Swap, Entrainment e Doodle falham se qualquer um dos Pokémon tiver As One. • As One não pode ser copiada por Trace, Power of Alchemy ou Receiver. • As One não pode ser substituída por Mummy ou Lingering Aroma, suprimida por Core Enforcer ou Neutralizing Gas, nem trocada por Wandering Spirit. Ball Fetch Caso seu Treinador falhe em um teste de captura, e este Pokémon não esteja segurando nenhum item, a Pokébola perdida é recuperada ao final da rodada. Esta habilidade só pode ser usada uma vez por combate. Chilling Neigh Quando este Pokémon faz uma criatura desmaiar utilizando diretamente um Move danoso, seu Ataque aumenta em 1 estágio, até o máximo de 6 estágios. Formas de dano secundárias como clima ou condições de status não ativam esta habilidade. Cotton Down Quando este Pokémon é atingido por um Move de dano, ele libera uma nuvem de algodão, afetando a mobilidade de todos ao redor. Todas as criaturas em um raio de 20 pés (6 metros) deste Pokémon devem fazer um teste de CON contra uma CD igual a 8 + Bônus de Proficiência + CON. Aqueles que falharem terão sua Velocidade reduzida em 1 estágio, até o máximo de -6 estágios. Curious Medicine Quando este Pokémon entra em batalha, todas as Mudanças de Status de seus aliados são desfeitas. Dauntless Shield Quando este Pokémon entra em batalha, sua Defesa aumenta em 1 estágio, até o máximo de 6 estágios. Esta habilidade só pode ser ativada uma vez por combate. Dragon's Maw Moves do tipo Dragão usados por este Pokémon têm seu dano aumentado. Para cada 2 dados de dano, adicione +1 dado do mesmo tipo. Se restar 1 dado, adicione um bônus fixo igual a 1/4 do valor máximo desse dado, arredondado para cima. Gorilla Tactics O portador só pode utilizar o primeiro Move escolhido durante o combate até o fim da batalha ou até ser substituído. Em troca, o dano de seus ataques corpo a corpo é aumentado. Para cada 2 dados de dano, adicione +1 dado do mesmo tipo. Se restar 1 dado, adicione um bônus fixo igual a 1/4 do valor máximo desse dado, arredondado para cima. Pode ser acumulado com o item Choice Band. Gorilla Tactics deixa de funcionar temporariamente se o usuário estiver Dynamax. Grim Neigh Quando este Pokémon faz uma criatura desmaiar utilizando diretamente um Move danoso, seu Ataque Especial aumenta em 1 estágio, até o máximo de 6 estágios. Formas de dano secundárias como clima ou condições de status não ativam esta habilidade. Gulp Missile"
+  "higherLevels": "Os dados de dano para este Move mudam para 5d6 no nível 5, 5d8 no nível 10 e 5d10 no nível 17.",
+  "notes": ""
  },
  {
   "id": "alluring-voice",
@@ -35181,7 +35577,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": 1,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -35256,7 +35658,23 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spa",
+     "value": 2,
+     "target": "self"
+    },
+    {
+     "stat": "atk",
+     "value": 2,
+     "target": "self"
+    },
+    {
+     "stat": "spe",
+     "value": 2,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -35796,7 +36214,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spd",
+     "value": -2,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -36320,7 +36744,13 @@
   },
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -36670,7 +37100,13 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -37160,7 +37596,18 @@
   "damage": null,
   "effects": {
    "conditions": [],
-   "stages": [],
+   "stages": [
+    {
+     "stat": "atk",
+     "value": 1,
+     "target": "self"
+    },
+    {
+     "stat": "spe",
+     "value": 1,
+     "target": "self"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,
@@ -37456,8 +37903,8 @@
   "ignoresSubstitute": false,
   "ignoresProtect": false,
   "description": "Você emana energia sombria pela frente do corpo e em seguida investe contra o oponente. Faça um ataque corpo a corpo, causando 4d4 + MOVE de dano do tipo Sombrio em um acerto. Em um resultado natural de 19 ou 20 no acerto, o alvo fica Sonolento. Este Move não aciona efeitos de inimigos que se ativam ao contato corpo a corpo.",
-  "higherLevels": "Os dados de dano para este Move mudam para 4d6 no nível 5, 4d8 no nível 10 e 4d10 no nível 17. Habilidades Passivas da Nona Geração Anger Shell Quando este Pokémon sofre dano direto de um Move usado por outro Pokémon que o faça cair de mais de 50% para 50% ou menos de seus PV máximos, seu Ataque, Ataque Especial e Velocidade aumentam em 1 estágio cada, podendo ser acumulados em até 6 estágios. Ao mesmo tempo, sua Defesa e Defesa Especial são reduzidas em 1 estágio cada, podendo ser acumuladas em até -6 estágios. Esta Habilidade não é ativada por dano indireto, como dano de Condições de Status, clima, recuo, Life Orb, armadilhas, Leech Seed ou qualquer perda de PV causada pelo próprio Pokémon. Caso o Pokémon seja atingido por um Move de múltiplos golpes, Anger Shell só é ativada após todos os golpes serem resolvidos. Armor Tail Este Pokémon e seus aliados em um raio de 20 pés (6 metros) ao redor dele não sofrem dano ou efeitos de Moves de Prioridade usados por inimigos. Também protege contra Moves sob efeito de Gale Wings, Prankster ou Triage. Mold Breaker, Turboblaze e Teravolt ignoram esta Habilidade. Beads of Ruin Enquanto este Pokémon estiver em batalha, todas as criaturas sem esta Habilidade em um raio de 50 pés (15 metros) ao redor dele ficam enfraquecidas por uma energia ruinosa. Ataques à distância feitos contra essas criaturas rolam os dados de dano duas vezes, mantendo a rolagem de maior resultado apenas para elas. Se Wonder Room estiver ativo, este efeito passa a afetar ataques corpo a corpo em vez de ataques à distância. O efeito não se acumula caso mais de um Pokémon com Beads of Ruin esteja na área. Commander Quando um Tatsugiri com Commander está em alcance corpo a corpo de um Dondozo aliado, ele pode usar uma ação livre para entrar na boca do Dondozo, fazendo com que o Dondozo tenha seu Ataque, Defesa, Ataque Especial, Defesa Especial e Velocidade aumentados em 2 estágios cada. Enquanto Tatsugiri estiver dentro da boca de Dondozo, Dondozo não poderá ser trocado, nem mesmo por efeitos de Moves, itens ou habilidades. Nessa forma, Tatsugiri é incapaz de agir, e qualquer Move de oponente, mesmo se tiver No Guard, é incapaz de atingir o Tatsugiri. Tatsugiri continuará sofrendo dano de efeitos climáticos, assim como de condições de status, como envenenamento, caso já tivesse recebido uma antes de entrar na boca de Dondozo, e o efeito de Perish Song continuará normalmente. Quando Dondozo desmaia, Tatsugiri retorna normalmente à batalha. Somente um Tatsugiri pode estar dentro da boca de um Dondozo por vez.",
-  "notes": "Encore, Instruct, Mimic e Sketch falham se o último Move usado pelo alvo foi Wicked Torque. Copycat falha se o último Move usado foi Wicked Torque. • Gastro Acid e Worry Seed falham se o alvo tiver a Habilidade Commander. • Role Play, Skill Swap, Entrainment e Doodle falham se qualquer um dos Pokémon tiver Commander. • Commander não pode ser copiada por Trace, Power of Alchemy ou Receiver. Porém, ela pode ser substituída por Simple Beam. • Commander não pode ser substituída por Lingering Aroma. • Imposter consegue usar Transform em um Tatsugiri dentro da boca de Dondozo. • Se Dondozo tiver a habilidade Contrary, todas as Mudanças de Status serão reduzidas em vez de aumentadas. Costar Quando este Pokémon entra em batalha, ele escolhe um aliado que possa ver em até 50 pés (15 metros) e copia todas as Mudanças de Status atuais desse aliado para si, tanto positivas quanto negativas. Cud Chew"
+  "higherLevels": "Os dados de dano para este Move mudam para 4d6 no nível 5, 4d8 no nível 10 e 4d10 no nível 17.",
+  "notes": "Encore, Instruct, Mimic e Sketch falham se o último Move usado pelo alvo foi Wicked Torque. Copycat falha se o último Move usado foi Wicked Torque."
  },
  {
   "id": "nihil-light",

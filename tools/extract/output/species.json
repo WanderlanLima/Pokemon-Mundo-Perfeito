@@ -3897,7 +3897,13 @@
     "to": "Raichu",
     "level": 6,
     "item": "Thunder Stone",
-    "condition": "no nível 6 ou superior com a ajuda de uma Thunder Stone, ou Raichu de Alola no nível 6 ou superior com a ajuda de uma Alola Stone (fora de Alola) ou uma Thunder Stone (dentro de Alola)"
+    "condition": "no nível 6 ou superior com a ajuda de uma Thunder Stone"
+   },
+   {
+    "to": "Raichu de Alola",
+    "level": 6,
+    "item": "Alola Stone",
+    "condition": "no nível 6 ou superior com a ajuda de uma Alola Stone (fora de Alola) ou uma Thunder Stone (dentro de Alola)"
    }
   ],
   "levelMoves": {
@@ -8117,7 +8123,13 @@
     "to": "Vileplume",
     "level": 14,
     "item": "Leaf Stone",
-    "condition": "no nível 14 ou superior com a ajuda de uma Leaf Stone, ou Bellossom no nível 14 ou superior com a ajuda de uma Sun Stone"
+    "condition": "no nível 14 ou superior com a ajuda de uma Leaf Stone"
+   },
+   {
+    "to": "Bellossom",
+    "level": 14,
+    "item": "Sun Stone",
+    "condition": "no nível 14 ou superior com a ajuda de uma Sun Stone"
    }
   ],
   "levelMoves": {
@@ -12310,7 +12322,13 @@
     "to": "Poliwrath",
     "level": 11,
     "item": "Water Stone",
-    "condition": "no nível 11 ou superior com a ajuda de uma Water Stone, ou Politoed no nível 11 ou superior enquanto segura uma King's Rock"
+    "condition": "no nível 11 ou superior com a ajuda de uma Water Stone"
+   },
+   {
+    "to": "Politoed",
+    "level": 11,
+    "item": "King's Rock",
+    "condition": "no nível 11 ou superior enquanto segura uma King's Rock"
    }
   ],
   "levelMoves": {
@@ -16040,7 +16058,13 @@
     "to": "Slowbro",
     "level": 13,
     "item": null,
-    "condition": "no nível 13 ou superior, ou Slowking no nível 13 ou superior enquanto segura uma King's Rock"
+    "condition": "no nível 13 ou superior"
+   },
+   {
+    "to": "Slowking",
+    "level": 13,
+    "item": "King's Rock",
+    "condition": "no nível 13 ou superior enquanto segura uma King's Rock"
    }
   ],
   "levelMoves": {
@@ -19812,7 +19836,7 @@
    {
     "to": "Steelix",
     "level": 12,
-    "item": null,
+    "item": "Metal Coat",
     "condition": "no nível 12 ou superior enquanto segura um Metal Coat"
    }
   ],
@@ -23643,7 +23667,7 @@
    {
     "to": "Rhyperior",
     "level": 14,
-    "item": null,
+    "item": "Protector",
     "condition": "no nível 14 ou superior enquanto segura uma Protector"
    }
   ],
@@ -24601,7 +24625,7 @@
    {
     "to": "Kingdra",
     "level": 12,
-    "item": null,
+    "item": "Dragon Scale",
     "condition": "no nível 12 ou superior enquanto segura uma Dragon Scale"
    }
   ],
@@ -25699,7 +25723,7 @@
    {
     "to": "Scizor",
     "level": 12,
-    "item": null,
+    "item": "Metal Coat",
     "condition": "no nível 12 ou superior enquanto segura um Metal Coat, ou para Kleavor no nível 12 ou superior enquanto segura um Black Augurite"
    }
   ],
@@ -26072,7 +26096,7 @@
    {
     "to": "Electivire",
     "level": 12,
-    "item": null,
+    "item": "Electirizer",
     "condition": "no nível 12 ou superior enquanto segura um Electirizer"
    }
   ],
@@ -26249,7 +26273,7 @@
    {
     "to": "Magmortar",
     "level": 12,
-    "item": null,
+    "item": "Magmarizer",
     "condition": "no nível 12 ou superior enquanto segura um Magmarizer"
    }
   ],
@@ -27746,7 +27770,13 @@
     "to": "Umbreon",
     "level": null,
     "item": null,
-    "condition": "à noite com um nível de Lealdade +2 ou maior, ou Sylveon com um nível de Lealdade +2 ou maior se conhecer um Move do tipo Fada em seus Moves equipados"
+    "condition": "à noite com um nível de Lealdade +2 ou maior"
+   },
+   {
+    "to": "Sylveon",
+    "level": null,
+    "item": null,
+    "condition": "com um nível de Lealdade +2 ou maior se conhecer um Move do tipo Fada em seus Moves equipados"
    }
   ],
   "levelMoves": {
@@ -28455,7 +28485,7 @@
    {
     "to": "Porygon2",
     "level": 6,
-    "item": null,
+    "item": "Upgrade",
     "condition": "no nível 6 ou superior enquanto segura um Upgrade"
    }
   ],
@@ -41873,7 +41903,7 @@
    {
     "to": "Gliscor",
     "level": 11,
-    "item": null,
+    "item": "Razor Fang",
     "condition": "no nível 11 ou superior enquanto segura uma Razor Fang à noite"
    }
   ],
@@ -43587,7 +43617,7 @@
    {
     "to": "Weavile",
     "level": 11,
-    "item": null,
+    "item": "Razor Claw",
     "condition": "no nível 11 ou superior enquanto segura uma Razor Claw à noite"
    }
   ],
@@ -43799,7 +43829,7 @@
    {
     "to": "Sneasler",
     "level": 11,
-    "item": null,
+    "item": "Razor Claw",
     "condition": "no nível 11 ou superior enquanto segura uma Razor Claw de dia"
    }
   ],
@@ -47512,7 +47542,13 @@
     "to": "Hitmonlee",
     "level": null,
     "item": null,
-    "condition": "se sua DES for maior que sua FOR, ou Hitmontop se sua FOR for igual à sua DES"
+    "condition": "se sua DES for maior que sua FOR"
+   },
+   {
+    "to": "Hitmontop",
+    "level": null,
+    "item": null,
+    "condition": "se sua FOR for igual à sua DES"
    }
   ],
   "levelMoves": {
@@ -53033,7 +53069,13 @@
     "to": "Silcoon",
     "level": 4,
     "item": null,
-    "condition": "ao atingir o nível 4 ou superior durante o dia, ou Cascoon ao atingir o nível 4 ou superior à noite"
+    "condition": "ao atingir o nível 4 ou superior durante o dia"
+   },
+   {
+    "to": "Cascoon",
+    "level": 4,
+    "item": null,
+    "condition": "ao atingir o nível 4 ou superior à noite"
    }
   ],
   "levelMoves": {
@@ -55436,7 +55478,7 @@
    {
     "to": "Gallade",
     "level": 10,
-    "item": null,
+    "item": "Dawn Stone",
     "condition": "no nível 10 ou superior enquanto segura uma Dawn Stone"
    }
   ],
@@ -57322,8 +57364,8 @@
   "stages": 2,
   "description": "O Pokémon Casca. Shedinja é um Pokémon extremamente peculiar que, de algum modo, aparece dentro de uma Poké Bola quando Nincada evolui. Ele voa sem mover as asas, possui uma carapaça vazia como corpo e não respira.",
   "ac": 12,
-  "hp": null,
-  "hitDie": 6,
+  "hp": 1,
+  "hitDie": 0,
   "speed": {
    "fly": 9.0
   },
@@ -57340,7 +57382,7 @@
    "ins",
    "nat"
   ],
-  "senses": "Visão no Escuro 18m, Visão Verdadeira 3m A Shedinja has both of its abilities, all the time.",
+  "senses": "Visão no Escuro 18m, Visão Verdadeira 3m",
   "passives": [
    "Wonder Guard"
   ],
@@ -67365,7 +67407,7 @@
    {
     "to": "Milotic",
     "level": 12,
-    "item": null,
+    "item": "Prism Scale",
     "condition": "no nível 12 ou superior enquanto segura uma Prism Scale"
    }
   ],
@@ -68962,7 +69004,7 @@
    {
     "to": "Dusknoir",
     "level": 16,
-    "item": null,
+    "item": "Reaper Cloth",
     "condition": "no nível 16 ou superior enquanto segura um Reaper Cloth"
    }
   ],
@@ -70593,8 +70635,14 @@
    {
     "to": "Huntail",
     "level": 6,
-    "item": null,
-    "condition": "no nível 6 ou superior enquanto segura um Deep Sea Tooth, ou Gorebyss no nível 6 ou superior enquanto segura uma Deep Sea Scale"
+    "item": "Deep Sea Tooth",
+    "condition": "no nível 6 ou superior enquanto segura um Deep Sea Tooth"
+   },
+   {
+    "to": "Gorebyss",
+    "level": 6,
+    "item": "Deep Sea Scale",
+    "condition": "no nível 6 ou superior enquanto segura uma Deep Sea Scale"
    }
   ],
   "levelMoves": {
@@ -93723,7 +93771,14 @@
    "fly": 24.0
   },
   "speedText": "24m de caminhada, 24m de natação, 24m de voo",
-  "abilities": null,
+  "abilities": {
+   "str": 30,
+   "dex": 30,
+   "con": 25,
+   "int": 25,
+   "wis": 25,
+   "cha": 25
+  },
   "skills": [
    "Todas"
   ],
@@ -140784,7 +140839,13 @@
     "to": "Lycanroc Forma Crepúsculo",
     "level": null,
     "item": null,
-    "condition": "durante o pôr do sol, ou Lycanroc Forma Noturna durante a noite"
+    "condition": "durante o pôr do sol"
+   },
+   {
+    "to": "Lycanroc Forma Noturna",
+    "level": null,
+    "item": null,
+    "condition": "durante a noite"
    }
   ],
   "levelMoves": {
@@ -148882,7 +148943,13 @@
     "to": "Solgaleo",
     "level": 16,
     "item": null,
-    "condition": "no nível 16 ou superior durante o dia, ou Lunala no nível 16 ou superior à noite"
+    "condition": "no nível 16 ou superior durante o dia"
+   },
+   {
+    "to": "Lunala",
+    "level": 16,
+    "item": null,
+    "condition": "no nível 16 ou superior à noite"
    }
   ],
   "levelMoves": {

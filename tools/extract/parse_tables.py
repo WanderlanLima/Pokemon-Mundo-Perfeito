@@ -18,7 +18,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import slugify, normalize_name
 
-PRICE = r"₽\s?[\d\.]+"
+PRICE = r"₽\s?[\d\.,]+"
+MAX_LINE_GAP = 14
 
 
 def parse_tms(text):
@@ -116,9 +117,10 @@ def extract_items(pdf, first, last, book):
                     events.append((y, "section", s))
                     break
             names = [w[4] for w in ws]
-            eff_label = "Efeito" if "Efeito" in names else ("Descrição" if "Descrição" in names else None)
-            if "Item" in names and eff_label:
-                xi = next(w[0] for w in ws if w[4] == "Item")
+            eff_label = next((l for l in ("Efeito", "Descrição", "Pokémon") if l in names), None)
+            name_label = next((l for l in ("Item", "Erva") if l in names), None)
+            if name_label and eff_label and ws[0][4] in ("Nº", "N°", "No", name_label):
+                xi = next(w[0] for w in ws if w[4] == name_label)
                 xe = next(w[0] for w in ws if w[4] == eff_label)
                 xp = next((w[0] for w in ws if w[4] == "Preço"), None)
                 has_num = any(w[4] in ("Nº", "N°", "No") for w in ws)
@@ -132,13 +134,18 @@ def extract_items(pdf, first, last, book):
                 continue
             first_w = ws[0]
             if hdr[3]:
+                if len(ws) == 1 and y > 790:
+                    continue  # número da página
                 if re.fullmatch(r"\d{1,3}", first_w[4]) and first_w[0] < hdr[0] - 5:
                     rows.append((y, int(first_w[4])))
+                elif first_w[4] in ("—", "–") and first_w[0] < hdr[0] - 5:  # linha sem número (acessórios)
+                    rows.append((y, rows[-1][1] if rows else 0))
             elif hdr[2] and any(w[0] >= hdr[2] - 8 and (w[4].startswith("₽") or w[4] in ("N/A", "—")) for w in ws):
                 auto_num += 1
                 rows.append((y, auto_num))
         # palavras de preço podem estar desalinhadas, vamos atribuí-las por proximidade vertical
         ev_iter = sorted(events)
+        prev_below = 0
         for ri, (y, num) in enumerate(rows):
             # atualiza seção/cabeçalho vigente
             for ey, kind, val in ev_iter:
@@ -149,19 +156,48 @@ def extract_items(pdf, first, last, book):
                         cols = val
             if not cols:
                 continue
-            top = (rows[ri - 1][0] + y) / 2 if ri else y - 14
-            bottom = (rows[ri + 1][0] + y) / 2 if ri + 1 < len(rows) else y + 30
-            # não atravessa um novo cabeçalho/seção
-            for ey, kind, _ in ev_iter:
-                if y < ey < bottom:
-                    bottom = ey
-                if top < ey < y:
-                    top = ey + 7
             xi, xe, xp, _ = cols
+            # Limites da célula: o texto de uma célula longa fica centralizado verticalmente na
+            # linha do número/preço, com o mesmo número de linhas acima e abaixo. As linhas entre
+            # duas linhas numeradas são divididas assim, em cadeia; a 1ª da tabela usa as linhas
+            # contíguas logo acima dela.
+            lo = rows[ri - 1][0] if ri else y - 80
+            hi = rows[ri + 1][0] if ri + 1 < len(rows) else y + 80
+            fresh = ri == 0
+            for ey, kind, _ in ev_iter:  # não atravessa cabeçalho/seção
+                if y < ey < hi:
+                    hi = ey
+                if lo < ey < y:
+                    lo, fresh = ey, True
+
+            def is_cell_line(lws):
+                cells = [w for w in lws if w[0] >= xi - 5 and not re.fullmatch(PRICE, w[4]) and w[4] != "₽"
+                         and not (xp and w[0] >= xp - 8)]
+                return bool(cells)
+
+            tl = sorted(ly for ly, lws in lines if lo < ly < hi and abs(ly - y) > 2 and is_cell_line(lws))
+            above = [ly for ly in tl if ly < y]
+            below = [ly for ly in tl if ly > y]
+            if fresh:
+                n_above, last = 0, y
+                for ly in reversed(above):
+                    if last - ly > MAX_LINE_GAP:
+                        break
+                    n_above, last = n_above + 1, ly
+            else:
+                n_above = max(0, len(above) - prev_below)
+            used_above = above[len(above) - n_above:] if n_above else []
+            n_below, last = 0, y
+            for ly in below[:n_above]:
+                if ly - last > MAX_LINE_GAP:
+                    break
+                n_below, last = n_below + 1, ly
+            prev_below = n_below
+            top = (used_above[0] if used_above else y) - 1
+            bottom = (below[n_below - 1] if n_below else y) + 1
             name_w, eff_w, price_w = [], [], []
             for w in words:
-                cy = (w[1] + w[3]) / 2
-                if not (top <= cy < bottom):
+                if not (top <= w[1] <= bottom):
                     continue
                 if w[0] < xi - 5:
                     continue
@@ -174,14 +210,14 @@ def extract_items(pdf, first, last, book):
             txt = lambda ws: " ".join(w[4] for w in sorted(ws, key=lambda w: (round(w[1] / 4), w[0])))
             name = re.sub(r"^(Nº\s+)?Item\s+", "", normalize_name(txt(name_w)))
             price_txt = txt(price_w)
-            pm = re.search(r"(\d[\d\.]*)", price_txt.replace("₽", ""))
+            pm = re.search(r"(\d[\d\.,]*)", price_txt.replace("₽", ""))
             if not name:
                 continue
             items.append({
                 "id": slugify(name), "num": num, "name": name, "book": book, "page": page,
                 "section": section, "category": CATEGORY.get(section, "misc"),
-                "effect": re.sub(r"^(Efeito|Descrição)\s+", "", re.sub(r"\s+", " ", txt(eff_w)).strip()),
-                "price": int(pm.group(1).replace(".", "")) if pm else 0,
+                "effect": re.sub(r"\s+", " ", txt(eff_w)).strip(),
+                "price": int(re.sub(r"[.,]", "", pm.group(1))) if pm else 0,
                 "priceText": price_txt.strip(),
             })
     return items
@@ -190,6 +226,41 @@ def extract_items(pdf, first, last, book):
 def current_header(cols, events, y):
     hdr = [v for ey, k, v in sorted(events) if k == "header" and ey < y - 2]
     return hdr[-1] if hdr else cols
+
+
+GEM_TYPES = ["Fire", "Water", "Grass", "Electric", "Ice", "Fighting", "Poison", "Ground", "Flying", "Psychic",
+             "Bug", "Rock", "Ghost", "Dragon", "Dark", "Steel", "Normal", "Fairy"]
+GEM_EFFECT = ("Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar "
+              "os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum "
+              "efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.")
+
+
+def fix_items(items):
+    """Correções de tabelas que a leitura por coordenadas não resolve: as 18 Gems dividem
+    uma única célula de efeito e preço (₽200)."""
+    gems = {x["name"]: x for x in items if x["section"] == "Itens Seguráveis consumíveis" and x["name"].endswith(" Gem")}
+    if gems:
+        tpl = next(iter(gems.values()))
+        at = items.index(tpl)
+        items = [x for x in items if x["name"] not in gems]
+        for i, t in enumerate(GEM_TYPES):
+            g = dict(tpl, id=slugify(f"{t} Gem"), num=15 + i, name=f"{t} Gem", effect=GEM_EFFECT, price=200, priceText="₽200")
+            items.insert(at + i, g)
+    # Varas de pesca: estão em "Diversos"; as regras de cada uma ficam na página de Pescaria.
+    for x in items:
+        rule = ROD_RULES.get(x["name"])
+        if rule and x["section"] == "Diversos":
+            x["category"] = "fishing"
+            if rule not in x["effect"]:
+                x["effect"] = f'{x["effect"]} {rule}'.strip()
+    return items
+
+
+ROD_RULES = {
+    "Old Rod": "Aguenta Pokémon de SR até 5. Reduz a CD de captura do Pokémon pescado em 5.",
+    "Good Rod": "Aguenta Pokémon de SR até 10 e dá +1 nos testes de Força para puxar. Reduz a CD de captura do Pokémon pescado em 10.",
+    "Super Rod": "Aguenta qualquer Pokémon e dá +2 nos testes de Força para puxar. Reduz a CD de captura do Pokémon pescado em 15.",
+}
 
 
 def main():
@@ -202,6 +273,7 @@ def main():
     for extra in sys.argv[6:]:
         p, a, b, book = extra.rsplit(":", 3)
         items += extract_items(p, int(a), int(b), book)
+    items = fix_items(items)
     json.dump(items, open(os.path.join(outdir, "items.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"TMs/XP/Metronome ok; {len(items)} itens")
 

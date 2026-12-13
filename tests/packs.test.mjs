@@ -55,7 +55,7 @@ test("packs: espécies e Megas válidas", { skip: !has }, () => {
       assert.ok(s.size in PMP.sizes, `${d.name}: tamanho ${s.size}`);
       for (const k of s.skills) assert.ok(k in PMP.skills, `${d.name}: perícia ${k}`);
       for (const [k, v] of Object.entries(s.abilities)) assert.ok(Number.isInteger(v) && v >= 1 && v <= 30, `${d.name}: ${k}=${v}`);
-      assert.ok(s.hp >= 1 && s.hitDie >= 2 && s.minLevel >= 1 && s.minLevel <= 20, `${d.name}: PV/dado/nível`);
+      assert.ok(s.hp >= 1 && (s.hitDie === 0 || s.hitDie >= 2) && s.minLevel >= 1 && s.minLevel <= 20, `${d.name}: PV/dado/nível`);
     }
   }
 });
@@ -91,4 +91,21 @@ test("packs: journals e tabelas", { skip: !has }, () => {
     const covered = t.results.reduce((n, r) => n + (r.range[1] - r.range[0] + 1), 0);
     assert.equal(covered, Number(faces), `${t.name}: faixas cobrem o dado`);
   }
+});
+
+test("packs: dados corrigidos dos livros", { skip: !has }, () => {
+  const species = load("species");
+  const by = n => species.find(d => d.name === n);
+  assert.equal(by("Shedinja").system.hp, 1);
+  assert.equal(by("Shedinja").system.hitDie, 0);
+  assert.equal(by("Arceus").system.abilities.str, 30);
+  assert.deepEqual(by("Gloom").system.evolutions.map(e => e.to), ["Vileplume", "Bellossom"]);
+  const moves = load("moves");
+  for (const n of ["Thunderous Kick", "Jungle Healing"]) assert.ok(moves.some(m => m.name === n), n);
+  const agility = moves.find(m => m.name === "Agility");
+  assert.deepEqual(agility.system.effects.stages.map(s => [s.stat, s.value, s.target]), [["spe", 2, "self"]]);
+  const megas = load("megas");
+  for (const n of ["Mega Rayquaza", "Kyogre Primal", "Groudon Primal"]) assert.ok(megas.some(m => m.name === n), n);
+  const beedrill = megas.find(m => m.name === "Mega Beedrill").flags["pokemon-mundo-perfeito"].mega.delta;
+  assert.deepEqual(beedrill.abilityChoice, { value: 6, options: ["str", "dex"] });
 });

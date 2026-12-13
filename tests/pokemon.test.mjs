@@ -25,6 +25,10 @@ test("PV: exemplo do Raichu (d10, CON 15 → +8 por nível)", () => {
   assert.equal(R.pokemonMaxHP({ baseHP: 16, hitDie: 6, level: 1, loyalty: 3 }), 17);
 });
 
+test("PV fixo (Shedinja: dado de vida 0) não cresce", () => {
+  assert.equal(R.pokemonMaxHP({ baseHP: 1, hitDie: 0, minLevel: 5, level: 15, con: 18, loyalty: 3 }), 1);
+});
+
 test("EV: redistribuição do exemplo do livro (capturado no nível 8)", () => {
   assert.deepEqual(R.evScheduleForCapture(8), { 10: 1, 12: 1, 14: 2, 16: 2, 18: 2, 20: 2 });
   assert.deepEqual(R.evScheduleForCapture(20), {});

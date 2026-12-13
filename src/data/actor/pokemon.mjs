@@ -53,7 +53,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
           temp: int(0, { min: 0 }),
           bonus: int(0),
           base: int(10, { min: 1 }),
-          hitDie: int(6, { min: 2 })
+          hitDie: int(6, { min: 0 }) // 0 = PV fixo (Shedinja)
         }),
         ac: new fields.SchemaField({ base: int(10), bonus: int(0) }),
         init: new fields.SchemaField({ bonus: int(0) }),

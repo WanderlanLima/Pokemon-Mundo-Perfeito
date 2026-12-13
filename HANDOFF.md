@@ -7,7 +7,7 @@ Sistema completo para Foundry VTT **v13 (prioridade) e pronto para v14**, cobrin
 - **Tudo automático, cada automação desligável** em Configurações (pedido do usuário).
 - **v13 primeiro**: só APIs modernas (TypeDataModel, ApplicationV2/HandlebarsApplicationMixin, DialogV2). O que muda entre versões fica isolado em `src/helpers/compat.mjs`.
 - **O autor liberou o uso do texto e das artes** (12/12/2026): compêndios e artes podem ir no pacote e no repo. O `.gitignore` já foi ajustado: `packs/` e `assets/` são versionados; só `packs-src/` e os `.txt` da extração ficam fora.
-- **GitHub só para instalar via manifesto**: o workflow `.github/workflows/release.yml` + `scripts/release.mjs` preenchem as URLs a cada Release. Commit/push só quando o usuário pedir (ainda não houve nenhum commit).
+- **GitHub só para instalar via manifesto**: o workflow `.github/workflows/release.yml` + `scripts/release.mjs` preenchem as URLs a cada Release. Commit/push só quando o usuário pedir.
 - **Foundry fica hospedado no servidor do usuário**: aqui não dá para rodar o Foundry. A validação é `npm test` (node:test) + `npm run check`.
 - **CD dos Moves**: regra geral 8 + Prof + MOVE. Muitos Moves dizem "CD igual a 17 + MOVE", o que parece resto de outra versão; esse valor é guardado em `save.statedBase` e vai ter uma opção para usá-lo.
 - **PV do Pokémon**: o bloco da espécie vale para o nível mínimo; somar (metade do dado + 1 + CON) por nível acima do mínimo; na evolução, +2×nível e passa a usar o novo dado.
@@ -23,11 +23,13 @@ Sistema completo para Foundry VTT **v13 (prioridade) e pronto para v14**, cobrin
   - `parse_moves.py` → `moves.json` (834 Moves com ataque/teste/dados por nível/condições/estágios/área).
   - `repair.py`: corrige os nomes de Moves nos learnsets (rodar depois dos dois acima).
   - `parse_abilities.py` → `abilities.json` (322). Argumentos: `output/regras.txt:23426:24495 output/gen8.txt:3434:end output/gen9.txt:3490:end output/mega.txt:2095:2441`.
-  - `parse_tables.py` → `tms.json` (321), `xp.json` (SR 1/8–15 × nível), `metronome.json` (603), `items.json` (464). Argumentos: layout `/tmp/.../txt/Livro de Regras.txt`, páginas 76–91, + `Geração 8.pdf:15:18:gen8`, `Geração 9.pdf:12:25:gen9`.
+  - `parse_tables.py` → `tms.json` (321), `xp.json` (SR 1/8–15 × nível), `metronome.json` (603), `items.json` (465). Argumentos: layout `/tmp/.../txt/Livro de Regras.txt`, `"<Download>/Livro de Regras - Pokémon Mundo Perfeito.pdf"`, `output`, `76 91`, `"<Download>/Geração 8 - Pokémon Mundo Perfeito.pdf:15:18:gen8"`, `"<Download>/Geração 9 - Pokémon Mundo Perfeito.pdf:12:25:gen9"`. As células são divididas pela centralização vertical (mesmo nº de linhas acima e abaixo da linha numerada); `fix_items()` trata as Gems (célula única) e as varas de pesca.
+  - `parse_moves.py`: `python3 -I parse_moves.py output/moves.json output/regras.txt:regras output/gen8.txt:gen8 output/gen9.txt:gen9 output/mega.txt:mega`, depois `repair.py`. `STAGE_OVERRIDES` para Curse e Secret Power.
   - `parse_character.py` → `character.json` (18 especializações, 7 regiões, 7 origens, 12 classes com recursos em 2/5/9/15 e fórmulas de usos, 33 talentos, HTML das condições).
   - `parse_special.py` → `megas.json` (92, com delta de atributos/CA/tipo/habilidade), `zmoves.json` (35), `maxmoves.json` (19), `journals.json` (21 capítulos do Livro de Regras + regras de Gen8/Gen9/Mega/Z).
   - `extract_art.py`: criado, **ainda não executado** (o usuário interrompeu essa chamada).
 - **Atenção**: o texto em layout fica em `/tmp/claude-0/s/094320839486/scratchpad/txt/` (temporário). Se sumir, regenerar com `pdftotext -layout`.
+- `parse_special.py output/` reescreve megas/zmoves/maxmoves/journals (rodar numa cópia se só quiser as Megas).
 
 ## Regras-chave já levantadas (para implementar)
 - Ataque: d20 + MOVE + Prof contra CA. Dano: dados + MOVE. CD = 8 + Prof + MOVE. Nos testes: 20 natural anula; 1 natural = crítico (dobra os dados).
@@ -102,12 +104,21 @@ Sistema completo para Foundry VTT **v13 (prioridade) e pronto para v14**, cobrin
 - Habilidades passivas e talentos são texto (sem automação própria).
 - Itens segurados (Choice Band etc.) são texto.
 
+## Correções de dados (13/12/2026, não commitadas)
+- Pokédex: Shedinja com PV fixo 1 (`hitDie: 0` = sem dado; `pokemonMaxHP` devolve o PV base) e sem a frase em inglês nos Sentidos; Arceus com atributos (30/30/25…); 10 evoluções com ", ou X" que se perdiam (Gloom→Bellossom, Pikachu→Raichu de Alola, Poliwhirl→Politoed, Slowpoke→Slowking, Eevee→Sylveon, Tyrogue→Hitmontop, Wurmple→Cascoon, Clamperl→Gorebyss, Rockruff→Lycanroc Noturno, Cosmoem→Lunala); item segurado ("enquanto segura") em +14 evoluções.
+- Moves: Thunderous Kick e Jungle Healing (nome em 2 linhas no topo da página); estágios em 133 → 195 Moves (Agility, Charm, Icy Wind, Moonblast… o atributo vinha antes do verbo); Wildbolt Storm e Wicked Torque não engolem mais o capítulo de Habilidades.
+- Megas: benefícios lidos linha a linha (antes "+6 na / Destreza" perdia o atributo); campos novos no delta: `abilityChoice` (o jogador escolhe na hora de Mega Evoluir), `fly`, `speedMult`, `noSwim`; "+X m em todos os deslocamentos" vale para cada deslocamento, não só caminhada; tamanho aplicado. Novas: Mega Rayquaza, Kyogre Primal, Groudon Primal (95 no total). O "+3/+3 de Galar" não existe nas Megas (era leitura errada).
+- Itens: ~110 textos corrigidos (célula dividida pela centralização), primeiras linhas das tabelas (Helix Fossil, Pedra-Chave, Hortelã da Apatia, Fossilized Bird, Terrain Extender, Toxic Orb), Gems com efeito e ₽200, preços com vírgula (Sacred Ash ₽20.000, Comet Shard, Box Link, pedras da Gen 8 ₽4.000), Bicicleta Rotom e acessórios separados, varas com categoria Pesca e regras.
+- Talentos: alvo novo "Ambos" (padrão); 11 de Pokémon e 2 de Treinador deduzidos do texto (`featTarget` em build-packs).
+- Arte do Iron Boulder conferida: está certa.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
-- Pokédex: Shedinja e Arceus com parse incompleto; Gloom→Bellossom não detectado; 2 Moves de learnset sem definição (Thunderous Kick, Jungle Healing).
-- Megas: alguns "choices" com lixo (ex.: Tatsugiri); Galar com bônus +3/+3 suspeito.
-- Itens: algumas linhas com nome e efeito misturados (células com várias linhas); pesca com só 1 item.
-- Alvo dos talentos (Treinador ou Pokémon) é ícone no livro: definir como "ambos".
+- Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
+- Megas com habilidade "[ainda a ser lançada]" no livro (Heatran, Darkrai, Zeraora, Magearna, Tatsugiri, Zygarde) ficam só com o texto.
+
+## Estado do GitHub (13/12/2026)
+- `main` = `dcb3ddd` em origin; tag e Release `v0.2.0` publicadas (assets `system.json` e `system.zip`). O usuário já instalou e testou no Foundry.
 
 ## Próximo passo exato
-Pacote pronto: `dist/pokemon-mundo-perfeito-0.2.0.zip` (23 MB, também em Download/). Próximo: o usuário instalar/testar no Foundry v13 e trazer os erros do console (F12). Commit/push só quando ele pedir.
+Usuário já testou a v0.2.0 no Foundry e quer ajustes ("tem coisas que não me agradaram"). Ordem combinada: (1) erros dos dados — FEITO 13/12; (2) automação de itens segurados; (3) ajustes pedidos pelo usuário; depois habilidades passivas e talentos. Commit/push só quando ele pedir.

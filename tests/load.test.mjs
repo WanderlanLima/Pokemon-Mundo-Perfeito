@@ -43,3 +43,16 @@ test("todos os módulos de src/ carregam", async () => {
   }
   assert.ok(files.length > 30);
 });
+
+test("Mega: deslocamentos (todos, metade, voo, nado)", async () => {
+  const { megaMovementChanges } = await import(pathToFileURL(path.resolve("src/helpers/battle-forms.mjs")).href);
+  const asMap = list => Object.fromEntries(list.map(c => [c.key.split(".").pop(), Number(c.value)]));
+  const mov = { walk: 9, swim: 6, fly: 0, climb: 0, burrow: 0 };
+  // "+15 pés (4,5 m) em todos os seus deslocamentos": só nos que já existem
+  assert.deepEqual(asMap(megaMovementChanges(mov, { speed: 4.5 })), { walk: 13.5, swim: 10.5 });
+  // reduzido pela metade (arredonda para baixo em quadrados de 1,5 m)
+  assert.deepEqual(asMap(megaMovementChanges(mov, { speedMult: 0.5 })), { walk: 4.5, swim: 3 });
+  // voo igual à caminhada; perde o nado
+  assert.deepEqual(asMap(megaMovementChanges(mov, { fly: "walk", noSwim: true })), { swim: 0, fly: 9 });
+  assert.deepEqual(asMap(megaMovementChanges(mov, { fly: 12 })), { fly: 12 });
+});

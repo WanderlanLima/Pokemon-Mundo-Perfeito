@@ -21,54 +21,122 @@ def clean(lines):
     return [l for l in strip_art_credits(lines) if not l.startswith("=== PAGE") and not re.fullmatch(r"\s*\d{1,3}\s*", l)]
 
 
+CONT_END = re.compile(r"(?:\b(?:na|no|de|da|do|para|em|e|a|o|ou|sua|seu|com)|[(,+−-])$", re.I)
+
+
+def mega_bullets(body):
+    """Benefícios ("• ...") linha a linha. Uma linha seguinte continua o benefício quando ele
+    ficou incompleto (termina em preposição/artigo, parêntese aberto) ou ela começa em minúscula,
+    dígito ou parêntese; senão começa o texto descritivo."""
+    bullets, cur, done = [], None, False
+    for ln in body:
+        t = ln.strip()
+        if done or not t:
+            continue
+        if t.startswith("•"):
+            if cur is not None:
+                bullets.append(cur)
+            cur = t[1:].strip()
+            continue
+        if cur is None:
+            continue
+        incomplete = not cur or CONT_END.search(cur) or cur.count("(") > cur.count(")")
+        if incomplete or re.match(r"[a-zà-ú0-9(]", t):
+            cur = f"{cur} {t}".strip()
+        else:
+            bullets.append(cur)
+            cur, done = None, True
+    if cur is not None:
+        bullets.append(cur)
+    return bullets
+
+
+def mega_delta(bullets):
+    delta = {"abilities": {}, "ac": 0, "speed": 0, "speedMult": 1, "fly": None, "noSwim": False,
+             "types": None, "ability": None, "size": None, "abilityChoice": None, "choices": []}
+    for bl in bullets:
+        bl = re.sub(r"\s+", " ", bl.replace("−", "-")).strip()
+        am = re.search(r"(?:habilidade passiva muda para|Ganha a habilidade) ([\w' -]+?)\s*$", bl)
+        if am and "[" not in bl:
+            delta["ability"] = normalize_name(am.group(1).strip())
+            continue
+        tm = re.search(r"tipo muda para ([\wÀ-ú]+)(?:\s*/\s*([\wÀ-ú]+))?", bl)
+        if tm:
+            delta["types"] = [TYPE_PT.get(t, t) for t in tm.groups() if t]
+            continue
+        cm = re.match(r"([+-]\s?\d+) na CA", bl)
+        if cm:
+            delta["ac"] += int(cm.group(1).replace(" ", ""))
+            continue
+        sm = re.match(r"([+-])\s?\d+ pés \((?:[+-])?([\d,]+) metros\) em todos", bl)
+        if sm:
+            delta["speed"] += float(sm.group(2).replace(",", ".")) * (1 if sm.group(1) == "+" else -1)
+            continue
+        if re.search(r"deslocamento é reduzido pela metade", bl):
+            delta["speedMult"] = 0.5
+            continue
+        fm = re.match(r"Ganha deslocamento de voo(?: \(flutuação\))? (?:igual ao de caminhada|de \d+ pés \(([\d,]+) metros\))", bl)
+        if fm:
+            delta["fly"] = float(fm.group(1).replace(",", ".")) if fm.group(1) else "walk"
+            continue
+        if re.match(r"Perde seu deslocamento de nado", bl):
+            delta["noSwim"] = True
+            continue
+        zm = re.search(r"(?:tamanho muda para|Aumenta de tamanho para) (\w+)", bl)
+        if zm:
+            delta["size"] = SIZES.get(zm.group(1))
+            continue
+        ab = re.match(r"([+-]\s?\d+) n[ao] (Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma)(?: ou n[ao] (Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma))?", bl)
+        if ab:
+            val = int(ab.group(1).replace(" ", ""))
+            if ab.group(3):
+                delta["abilityChoice"] = {"value": val, "options": [ABIL_PT[ab.group(2)], ABIL_PT[ab.group(3)]]}
+            else:
+                key = ABIL_PT[ab.group(2)]
+                delta["abilities"][key] = delta["abilities"].get(key, 0) + val
+            continue
+        delta["choices"].append(bl)  # texto livre (habilidade ainda não lançada, "mantém Levitate"...)
+    return delta
+
+
+# Formas sem pedra no capítulo "O Trio do Clima" (texto corrido no livro).
+WEATHER_TRIO = [
+    {"id": "mega-rayquaza", "stone": "", "base": "Rayquaza", "name": "Mega Rayquaza",
+     "bullets": ["Sua habilidade passiva muda para Delta Stream", "Aumenta de tamanho para Imenso", "+1 na CA",
+                 "+5 na Força", "+5 na Destreza", "+2 na Sabedoria"],
+     "intro": "Rayquaza pode Mega Evoluir assim que aprende o Move Dragon Ascent, desde que não esteja segurando um Cristal-Z (o Mestre pode exigir um Meteorite)."},
+    {"id": "kyogre-primal", "stone": "Blue Orb", "base": "Kyogre", "name": "Kyogre Primal",
+     "bullets": ["Sua habilidade passiva muda para Primordial Sea", "Aumenta de tamanho para Imenso", "+1 na CA",
+                 "+3 na Força", "+5 na Destreza", "+2 na Sabedoria"],
+     "intro": "Reversão Primal: nível 10 ou mais, segurando a Blue Orb; 1 vez por descanso (2 a partir do nível 15)."},
+    {"id": "groudon-primal", "stone": "Red Orb", "base": "Groudon", "name": "Groudon Primal",
+     "bullets": ["Sua habilidade passiva muda para Desolate Land", "Aumenta de tamanho para Imenso",
+                 "Seu tipo muda para Terra / Fogo", "+2 na CA", "+5 na Força", "+3 na Destreza"],
+     "intro": "Reversão Primal: nível 10 ou mais, segurando a Red Orb; 1 vez por descanso (2 a partir do nível 15)."},
+]
+
+
 def parse_megas(lines):
     a = next(i for i, l in enumerate(lines) if l.strip() == "Lista de Mega Evoluções")
     b = next(i for i in range(a + 1, len(lines)) if lines[i].strip() == "Habilidades Passivas")
     seg = clean(lines[a + 1:b])
-    starts = [i for i in range(len(seg) - 1) if seg[i + 1].startswith("Permite que")]
+    trio = next((i for i, l in enumerate(seg) if l.strip() == "O Trio do Clima"), len(seg))
+    starts = [i for i in range(trio - 1) if seg[i + 1].startswith("Permite que")]
     megas = []
     for k, s in enumerate(starts):
-        body = seg[s + 1:starts[k + 1] if k + 1 < len(starts) else len(seg)]
+        body = seg[s + 1:starts[k + 1] if k + 1 < len(starts) else trio]
         text = join_lines(body)
         m = re.search(r"Permite que (.+?) Mega Evolua para (Mega [^\n]+?)\s+enquanto", text)
         if not m:
             m = re.search(r"Permite que (.+?) (?:se transforme|evolua|assuma) (?:em|para) (.+?)[ ,.]", text)
-        bullets = re.findall(r"•\s*([^•]+?)(?=\s*•|\s+[A-Z][a-zà-ú]+ [a-zà-ú]+ [a-zà-ú]+|$)", text)
-        delta = {"abilities": {}, "ac": 0, "speed": 0, "types": None, "ability": None, "size": None, "choices": []}
-        for bl in bullets:
-            bl = bl.strip()
-            am = re.search(r"habilidade passiva muda para ([\w' -]+)", bl)
-            if am:
-                delta["ability"] = normalize_name(am.group(1).strip())
-                continue
-            tm = re.search(r"tipo muda para ([\wÀ-ú]+)(?:\s*/\s*([\wÀ-ú]+))?", bl)
-            if tm:
-                delta["types"] = [TYPE_PT.get(t, t) for t in tm.groups() if t]
-                continue
-            cm = re.match(r"([+-−]\d+) na CA", bl)
-            if cm:
-                delta["ac"] += int(cm.group(1).replace("−", "-"))
-                continue
-            sm = re.match(r"([+-]\d+) pés \(([\d,]+) metros\) em todos", bl)
-            if sm:
-                delta["speed"] += float(sm.group(2).replace(",", ".")) * (1 if sm.group(1)[0] == "+" else -1)
-                continue
-            zm = re.search(r"tamanho muda para (\w+)", bl)
-            if zm:
-                delta["size"] = SIZES.get(zm.group(1))
-                continue
-            ab = re.match(r"([+-−]\d+) na (Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma)(?: ou na (\w+))?", bl)
-            if ab:
-                key = ABIL_PT[ab.group(2)]
-                delta["abilities"][key] = delta["abilities"].get(key, 0) + int(ab.group(1).replace("−", "-"))
-                if ab.group(3):
-                    delta["choices"].append(bl)
-                continue
-            delta["choices"].append(bl)
         megas.append({
             "id": slugify(seg[s].strip()), "stone": seg[s].strip(),
             "base": m.group(1).strip() if m else "", "name": m.group(2).strip() if m else seg[s].strip(),
-            "delta": delta, "description": to_html(body)})
+            "delta": mega_delta(mega_bullets(body)), "description": to_html(body)})
+    for t in WEATHER_TRIO:
+        items = "".join(f"<li>{x}</li>" for x in t["bullets"])
+        megas.append({"id": t["id"], "stone": t["stone"], "base": t["base"], "name": t["name"],
+                      "delta": mega_delta(t["bullets"]), "description": f"<p>{t['intro']}</p><ul>{items}</ul>"})
     return megas
 
 

@@ -190,7 +190,7 @@
       <dt>{{localize "PMP.Pokemon.sr"}}</dt><dd>{{source.srText}}</dd>
       <dt>{{localize "PMP.Pokemon.minLevel"}}</dt><dd>{{source.minLevel}}</dd>
       <dt>{{localize "PMP.Trainer.ac"}}</dt><dd>{{source.ac}}</dd>
-      <dt>{{localize "PMP.Trainer.hp"}}</dt><dd>{{source.hp}} (d{{source.hitDie}})</dd>
+      <dt>{{localize "PMP.Trainer.hp"}}</dt><dd>{{source.hp}} ({{#if source.hitDie}}d{{source.hitDie}}{{else}}{{localize "PMP.Pokemon.fixedHP"}}{{/if}})</dd>
       <dt>{{localize "PMP.Trainer.speed"}}</dt><dd>{{source.speed.text}}</dd>
       <dt>{{localize "PMP.Pokemon.size"}}</dt><dd>{{source.sizeText}}</dd>
       <dt>{{localize "PMP.Pokemon.gender"}}</dt><dd>{{source.gender.text}}</dd>

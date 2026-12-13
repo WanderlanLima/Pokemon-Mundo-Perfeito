@@ -91,9 +91,12 @@ def fields_from_body(body):
 
 
 def parse_scores(lines):
+    # Cada valor vem como "13 (+1)"; valores altos às vezes vêm só como "30", com o
+    # modificador "(+10)" em linha separada (Arceus).
     nums = []
     for ln in lines:
-        for m in re.finditer(r"(\d+)\s*\(([+-]?\d+)\)", ln):
+        m = re.fullmatch(r"\s*(\d+)(?:\s*\([+-]?\d+\))?\s*", ln)
+        if m:
             nums.append(int(m.group(1)))
     keys = ["str", "dex", "con", "int", "wis", "cha"]
     return dict(zip(keys, nums[:6])) if len(nums) >= 6 else None
@@ -152,7 +155,7 @@ def parse_evolution(text):
     return evos
 
 
-ITEM_RE = re.compile(r"(?:com|usando|exposto a|ao usar|ao receber|segurando|ajuda de) (?:uma |um |a |o )?([A-Z][\w'’-]*(?: [A-Z][\w'’-]*)*)")
+ITEM_RE = re.compile(r"(?:com|usando|exposto a|ao usar|ao receber|segurando|segura|ajuda de) (?:uma |um |a |o )?([A-Z][\w'’-]*(?: [A-Z][\w'’-]*)*)")
 
 
 def resolve_evolutions(text, names):
@@ -162,14 +165,14 @@ def resolve_evolutions(text, names):
         sentence = re.split(r"(?<!Mr)(?<!Jr)\. (?=[A-Z])", text[m.end():], maxsplit=1)[0]
         # posições onde começa um nome de espécie (após início, vírgula, "ou", "e")
         hits = []
-        for pos in [0] + [mm.end() for mm in re.finditer(r"(?:, | ou | e )", sentence)]:
+        for pos in [0] + [mm.end() for mm in re.finditer(r"(?:,\s*(?:ou |e )?| ou | e )", sentence)]:
             n = next((n for n in names if sentence.startswith(n, pos)), None)
             if n:
                 hits.append((pos, n))
         for i, (pos, n) in enumerate(hits):
             end = hits[i + 1][0] if i + 1 < len(hits) else len(sentence)
             clause = sentence[pos + len(n):end].strip(" ,.")
-            clause = re.sub(r"\s+(ou|e)$", "", clause)
+            clause = re.sub(r"\s+(ou|e)$", "", clause).strip(" ,.")
             if n in seen:
                 continue
             seen.add(n)
@@ -191,7 +194,8 @@ def parse_block(block):
     gender_text = g("Gênero")
     gm = re.search(r"([\d,\.]+)%\s*M\s*/\s*([\d,\.]+)%\s*F", gender_text)
     hp_text = g("Pontos de Vida")
-    hpm = re.search(r"(\d+)\s*\|\s*Dado de Vida:\s*d(\d+)", hp_text)
+    # "1 | Dado de Vida: —" (Shedinja) = PV fixo, sem dado: hitDie 0.
+    hpm = re.search(r"(\d+)\s*\|\s*Dado de Vida:\s*(?:d(\d+)|[—–-])", hp_text)
     stage = re.search(r"(\d)\s*/\s*(\d)", g("Estágio Evolutivo"))
 
     # Descrição: linhas entre "Estágio Evolutivo" e "CA" (continuações do campo Estágio Evolutivo)
@@ -232,12 +236,13 @@ def parse_block(block):
         "description": description,
         "ac": int(re.search(r"\d+", g("CA")).group()) if re.search(r"\d+", g("CA")) else 10,
         "hp": int(hpm.group(1)) if hpm else None,
-        "hitDie": int(hpm.group(2)) if hpm else 6,
+        "hitDie": (int(hpm.group(2)) if hpm.group(2) else 0) if hpm else 6,
         "speed": parse_speed(speed_text),
         "speedText": speed_text,
         "abilities": scores,
         "skills": skills,
-        "senses": g("Sentidos"),
+        # o livro tem uma frase em inglês esquecida no fim dos Sentidos (Shedinja)
+        "senses": re.sub(r"\s*A\s+Shedinja has both.*$", "", g("Sentidos")),
         "passives": [ABILITY_PT.get(p.strip(), p.strip()) for p in passives],
         "hidden": [h.strip() for h in re.split(r",| ou ", g("Habilidade Oculta")) if h.strip()],
         "formChange": g("Mudança de Forma"),

@@ -9,7 +9,7 @@
   "category": "pack",
   "effect": "Mochila, Kit de Escalada, Lanterna, Célula de Energia (5), Pederneira e Aço, Ração de Acampamento (10), Cantil, Corda de 30 pés (9m).",
   "price": 1200,
-  "priceText": "Preço ₽1.200"
+  "priceText": "₽1.200"
  },
  {
   "id": "pacote-de-explorador",
@@ -43,7 +43,7 @@
   "page": 78,
   "section": "Pacotes para Treinador",
   "category": "pack",
-  "effect": "Mochila, Saco de Dormir, Kit de Jardinagem, Lanterna, Célula de Energia (2), Cantil, Bússola, Canivete de Bolso, Repelente,",
+  "effect": "Mochila, Saco de Dormir, Kit de Jardinagem, Lanterna, Célula de Energia (2), Cantil, Bússola, Canivete de Bolso, Repelente, Pederneira e Aço, Carregador Solar.",
   "price": 1200,
   "priceText": "₽1.200"
  },
@@ -55,7 +55,7 @@
   "page": 78,
   "section": "Pacotes para Treinador",
   "category": "pack",
-  "effect": "Pederneira e Aço, Carregador Solar. Mochila, Kit de Mergulho, Respirador, Filtro para Respirador, Lanterna, Célula de Energia (2).",
+  "effect": "Mochila, Kit de Mergulho, Respirador, Filtro para Respirador, Lanterna, Célula de Energia (2).",
   "price": 1200,
   "priceText": "₽1.200"
  },
@@ -79,7 +79,7 @@
   "page": 78,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "Um par de algemas de ferro para criaturas de porte Médio. Prender uma criatura que não esteja indefesa exige empunhar a algema, agarrar o alvo e vencer um novo teste de agarrar contra ela. Você pode prender os dois pulsos da pessoa (–5 em testes que exijam o uso das mãos) ou um dos pulsos em um objeto imóvel adjacente, para impedir que ela se mova. Escapar",
+  "effect": "Um par de algemas de ferro para criaturas de porte Médio. Prender uma criatura que não esteja indefesa exige empunhar a algema, agarrar o alvo e vencer um novo teste de agarrar contra ela. Você pode prender os dois pulsos da pessoa (–5 em testes que exijam o uso das mãos) ou um dos pulsos em um objeto imóvel adjacente, para impedir que ela se mova. Escapar das algemas exige uma ação completa e um teste de Acrobacia (CD 30) ou de Força (CD 25), ou ter as chaves.",
   "price": 50,
   "priceText": "₽50"
  },
@@ -91,7 +91,7 @@
   "page": 78,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "das algemas exige uma ação completa e um teste de Acrobacia (CD 30) ou de Força (CD 25), ou ter as chaves. Um gancho de aço preso à extremidade de uma corda resistente de 9 metros, usado para alcançar e se fixar em superfícies elevadas como muros, janelas ou parapeitos. Prender um arpéu requer um teste de Destreza (CD 10). Uma vez fixado, ele",
+  "effect": "Um gancho de aço preso à extremidade de uma corda resistente de 9 metros, usado para alcançar e se fixar em superfícies elevadas como muros, janelas ou parapeitos. Prender um arpéu requer um teste de Destreza (CD 10). Uma vez fixado, ele permite ao usuário escalar pela corda com velocidade igual à sua velocidade de caminhada.",
   "price": 120,
   "priceText": "₽120"
  },
@@ -103,7 +103,7 @@
   "page": 78,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "permite ao usuário escalar pela corda com velocidade igual à sua velocidade de caminhada. Você pode ver objetos com o dobro do tamanho deles.",
+  "effect": "Você pode ver objetos com o dobro do tamanho deles.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -163,7 +163,7 @@
   "page": 78,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "Um casaco capaz de proteger das situações mais adversas, como frio, vento ou chuvas, garantindo um bônus de +2 em testes",
+  "effect": "Um casaco capaz de proteger das situações mais adversas, como frio, vento ou chuvas, garantindo um bônus de +2 em testes para resistir ao frio.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -175,7 +175,7 @@
   "page": 78,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "para resistir ao frio. Um disco plano pequeno, usado para fornecer energia para vários objetos eletrônicos.",
+  "effect": "Um disco plano pequeno, usado para fornecer energia para vários objetos eletrônicos.",
   "price": 20,
   "priceText": "₽20"
  },
@@ -199,7 +199,7 @@
   "page": 78,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "Uma corda capaz de sustentar grandes pesos e auxiliar nas mais diversas situações. Ela tem 2 PV e pode ser arrebentada",
+  "effect": "Uma corda capaz de sustentar grandes pesos e auxiliar nas mais diversas situações. Ela tem 2 PV e pode ser arrebentada com um teste de Força CD 18 bem-sucedido.",
   "price": 20,
   "priceText": "₽20"
  },
@@ -211,7 +211,7 @@
   "page": 78,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "com um teste de Força CD 18 bem-sucedido. Um filtro para respirador.",
+  "effect": "Um filtro para respirador.",
   "price": 50,
   "priceText": "₽50"
  },
@@ -283,7 +283,7 @@
   "page": 78,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "Inclui roupa de mergulho, cinto de mergulho, máscara, nadadeiras e cilindros de ar. Enquanto estiver usando, reduz sua velocidade de movimento em 20 pés (6m), mas lhe dá uma velocidade de natação de 30 pés (9m). Além disso, você tem 2",
+  "effect": "Inclui roupa de mergulho, cinto de mergulho, máscara, nadadeiras e cilindros de ar. Enquanto estiver usando, reduz sua velocidade de movimento em 20 pés (6m), mas lhe dá uma velocidade de natação de 30 pés (9m). Além disso, você tem 2 horas de ar, pode mergulhar até uma profundidade de 200 pés (60m) e não é afetado pela temperatura da água.",
   "price": 750,
   "priceText": "₽750"
  },
@@ -295,9 +295,9 @@
   "page": 78,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "horas de ar, pode mergulhar até uma profundidade de 200 pés (60m) e não é afetado pela temperatura da água. Uma bolsa prática contendo ataduras, pomadas e talas, suficiente para 10 usos. Com uma ação, você pode gastar um uso do kit para estabilizar um Treinador que tenha 0 de pontos de vida, sem precisar de teste de Medicina.",
+  "effect": "Uma bolsa prática contendo ataduras, pomadas e talas, suficiente para 10 usos. Com uma ação, você pode gastar um uso do kit para estabilizar um Treinador que tenha 0 de pontos de vida, sem precisar de teste de Medicina.",
   "price": 100,
-  "priceText": "₽100 78"
+  "priceText": "₽100"
  },
  {
   "id": "kit-de-refeicao",
@@ -355,7 +355,7 @@
   "page": 79,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "Emite luz plena em um cone de 15 pés (4,5m) e penumbra por mais 30 pés (9m).",
+  "effect": "Emite luz plena em um cone de 15 pés (4,5m) e penumbra por mais 30 pés (9m). Carrega na luz do Sol - para cada hora fazendo isso, ganha uma hora de uso, até 4 horas.",
   "price": 120,
   "priceText": "₽120"
  },
@@ -367,7 +367,7 @@
   "page": 79,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "Carrega na luz do Sol - para cada hora fazendo isso, ganha uma hora de uso, até 4 horas. Um mapa detalhado de uma região. Fornece +5 em testes de Sobrevivência para orientar-se nessa região.",
+  "effect": "Um mapa detalhado de uma região. Fornece +5 em testes de Sobrevivência para orientar-se nessa região.",
   "price": 500,
   "priceText": "₽500"
  },
@@ -415,7 +415,7 @@
   "page": 79,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "Óculos robustos que cobrem ambos os olhos, com lentes resistentes e armação firme. Neutralizam qualquer efeito negativo",
+  "effect": "Óculos robustos que cobrem ambos os olhos, com lentes resistentes e armação firme. Neutralizam qualquer efeito negativo causado por condições climáticas, sem prejudicar a visão. Grandes fontes de luz ainda podem afetar a visão.",
   "price": 350,
   "priceText": "₽350"
  },
@@ -427,7 +427,7 @@
   "page": 79,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "causado por condições climáticas, sem prejudicar a visão. Grandes fontes de luz ainda podem afetar a visão. Um par de óculos robustos e metálicos que permite enxergar claramente no escuro, porém não é capaz de diferenciar cores.",
+  "effect": "Um par de óculos robustos e metálicos que permite enxergar claramente no escuro, porém não é capaz de diferenciar cores.",
   "price": 2500,
   "priceText": "₽2.500"
  },
@@ -487,7 +487,7 @@
   "page": 79,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "Um pequeno aparelho respiratório que permite respirar debaixo d'água. Seu filtro precisa ser substituído após 4 horas de",
+  "effect": "Um pequeno aparelho respiratório que permite respirar debaixo d'água. Seu filtro precisa ser substituído após 4 horas de uso.",
   "price": 500,
   "priceText": "₽500"
  },
@@ -499,7 +499,7 @@
   "page": 79,
   "section": "Itens para Treinador",
   "category": "equipment",
-  "effect": "uso. Um saco de dormir para uma pessoa.",
+  "effect": "Um saco de dormir para uma pessoa.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -571,7 +571,7 @@
   "page": 79,
   "section": "Vestimentas para Treinador",
   "category": "clothing",
-  "effect": "Tênis especialmente fabricados para reduzir o ruído ao caminhar, permitindo movimentos silenciosos. Fornece +1 em",
+  "effect": "Tênis especialmente fabricados para reduzir o ruído ao caminhar, permitindo movimentos silenciosos. Fornece +1 em Furtividade.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -583,7 +583,7 @@
   "page": 79,
   "section": "Vestimentas para Treinador",
   "category": "clothing",
-  "effect": "Furtividade. Um par de luvas feitas de couro de alta qualidade, proporcionando destreza manual. Fornece +1 em Prestidigitação.",
+  "effect": "Um par de luvas feitas de couro de alta qualidade, proporcionando destreza manual. Fornece +1 em Prestidigitação.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -607,7 +607,7 @@
   "page": 79,
   "section": "Vestimentas para Treinador",
   "category": "clothing",
-  "effect": "Um pequeno livro contendo imagens e resumos históricos que auxiliam na memorização de eventos importantes. Fornece",
+  "effect": "Um pequeno livro contendo imagens e resumos históricos que auxiliam na memorização de eventos importantes. Fornece +1 em História.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -619,7 +619,7 @@
   "page": 79,
   "section": "Vestimentas para Treinador",
   "category": "clothing",
-  "effect": "+1 em História. Óculos elegantes e intelectuais, ideais para a leitura e pesquisa. Fornece +1 em Investigação.",
+  "effect": "Óculos elegantes e intelectuais, ideais para a leitura e pesquisa. Fornece +1 em Investigação.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -655,7 +655,7 @@
   "page": 79,
   "section": "Vestimentas para Treinador",
   "category": "clothing",
-  "effect": "Uma pulseira com galhos retorcidos que emitem vibrações leves em resposta a energias ou situações intuitivamente",
+  "effect": "Uma pulseira com galhos retorcidos que emitem vibrações leves em resposta a energias ou situações intuitivamente relevantes. Fornecem +1 em Intuição.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -667,7 +667,7 @@
   "page": 79,
   "section": "Vestimentas para Treinador",
   "category": "clothing",
-  "effect": "relevantes. Fornecem +1 em Intuição. Um cinto leve com bolsos para armazenar suprimentos médicos. Fornece +1 em Medicina.",
+  "effect": "Um cinto leve com bolsos para armazenar suprimentos médicos. Fornece +1 em Medicina.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -691,7 +691,7 @@
   "page": 79,
   "section": "Vestimentas para Treinador",
   "category": "clothing",
-  "effect": "Um pequeno amuleto com um cristal no centro que vibra levemente ao detectar energias sutis, ajudando a perceber",
+  "effect": "Um pequeno amuleto com um cristal no centro que vibra levemente ao detectar energias sutis, ajudando a perceber movimentos, sons e mudanças ao redor. Fornece +1 em Percepção.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -703,7 +703,7 @@
   "page": 79,
   "section": "Vestimentas para Treinador",
   "category": "clothing",
-  "effect": "movimentos, sons e mudanças ao redor. Fornece +1 em Percepção. Favorita entre famosos ousados, esta capa de seda produz movimentos amplos e chamativos. Fornece +1 em Enganação.",
+  "effect": "Favorita entre famosos ousados, esta capa de seda produz movimentos amplos e chamativos. Fornece +1 em Enganação.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -753,7 +753,7 @@
   "category": "medicine",
   "effect": "Restaura 2d4+2 PV.",
   "price": 200,
-  "priceText": "Preço ₽200"
+  "priceText": "₽200"
  },
  {
   "id": "pocao-super",
@@ -955,8 +955,8 @@
   "page": 80,
   "section": "Restauradores e Medicamentos Básicos",
   "category": "medicine",
-  "effect": "Restaura completamente os PV de todos os Pokémon desmaiados carregados pelo Treinador. Apenas utilizável fora",
-  "price": 20,
+  "effect": "Restaura completamente os PV de todos os Pokémon desmaiados carregados pelo Treinador. Apenas utilizável fora de batalha.",
+  "price": 20000,
   "priceText": "₽20,000"
  },
  {
@@ -967,7 +967,7 @@
   "page": 80,
   "section": "Restauradores e Medicamentos Básicos",
   "category": "medicine",
-  "effect": "de batalha. Cura todas as condições de status.",
+  "effect": "Cura todas as condições de status.",
   "price": 400,
   "priceText": "₽400"
  },
@@ -1173,7 +1173,7 @@
   "category": "pokeball",
   "effect": "+0 para Rolagens de Captura.",
   "price": 250,
-  "priceText": "Preço ₽250"
+  "priceText": "₽250"
  },
  {
   "id": "great-ball",
@@ -1207,7 +1207,7 @@
   "page": 81,
   "section": "Pokébolas",
   "category": "pokeball",
-  "effect": "+10 nas Rolagens de Captura para cada 5 níveis que o Pokémon alvo tiver a menos que o Pokémon ativo,",
+  "effect": "+10 nas Rolagens de Captura para cada 5 níveis que o Pokémon alvo tiver a menos que o Pokémon ativo, até um máximo de +30.",
   "price": 800,
   "priceText": "₽800"
  },
@@ -1219,7 +1219,7 @@
   "page": 81,
   "section": "Pokébolas",
   "category": "pokeball",
-  "effect": "até um máximo de +30. +15 para Rolagens de Captura contra Pokémon do tipo Inseto ou Água.",
+  "effect": "+15 para Rolagens de Captura contra Pokémon do tipo Inseto ou Água.",
   "price": 800,
   "priceText": "₽800"
  },
@@ -1389,7 +1389,7 @@
   "category": "pokeball",
   "effect": "+20 para Rolagens de Captura contra um Pokémon Ultra Beast.",
   "price": 0,
-  "priceText": "Não Vendida"
+  "priceText": ""
  },
  {
   "id": "master-ball",
@@ -1401,7 +1401,7 @@
   "category": "pokeball",
   "effect": "Sucesso automático na Rolagem de Captura.",
   "price": 0,
-  "priceText": "Não Vendida"
+  "priceText": ""
  },
  {
   "id": "x-attack",
@@ -1507,7 +1507,7 @@
   "page": 82,
   "section": "Tesouros e itens destinados à venda",
   "category": "treasure",
-  "effect": "Um osso raro de grande valor para o estudo da arqueologia dos Pokémon. Pode ser vendido por",
+  "effect": "Um osso raro de grande valor para o estudo da arqueologia dos Pokémon. Pode ser vendido por um preço alto nas lojas.",
   "price": 2500,
   "priceText": "₽2.500"
  },
@@ -1519,7 +1519,7 @@
   "page": 82,
   "section": "Tesouros e itens destinados à venda",
   "category": "treasure",
-  "effect": "um preço alto nas lojas. Um pequeno e raro cogumelo. É bastante popular entre um certo tipo de colecionadores.",
+  "effect": "Um pequeno e raro cogumelo. É bastante popular entre um certo tipo de colecionadores.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -1568,7 +1568,7 @@
   "section": "Tesouros e itens destinados à venda",
   "category": "treasure",
   "effect": "Uma grande pepita de ouro puro que brilha com um esplendor lustroso. Pode ser vendida por um preço alto nas lojas.",
-  "price": 20,
+  "price": 20000,
   "priceText": "₽20,000"
  },
  {
@@ -1604,7 +1604,7 @@
   "section": "Tesouros e itens destinados à venda",
   "category": "treasure",
   "effect": "Pérolas muito grandes que possuem um bonito brilho prateado. Podem ser vendidas por um preço alto nas lojas.",
-  "price": 10,
+  "price": 10000,
   "priceText": "₽10,000"
  },
  {
@@ -1640,20 +1640,20 @@
   "section": "Tesouros e itens destinados à venda",
   "category": "treasure",
   "effect": "Um fragmento que caiu no chão quando um cometa passou por perto. Pode ser vendido por um preço alto nas lojas.",
-  "price": 12,
+  "price": 12500,
   "priceText": "₽12,500"
  },
  {
-  "id": "fosseis-de-pokemon-onde-sao-restaurados-apenas-encontrados-item-helix-fossil",
+  "id": "helix-fossil",
   "num": 1,
-  "name": "fósseis de Pokémon onde são restaurados apenas encontrados Item Helix Fossil",
+  "name": "Helix Fossil",
   "book": "regras",
   "page": 82,
   "section": "Fósseis",
   "category": "fossil",
-  "effect": "extintos podem ser encontrados em regiões específicas. Esses fósseis podem ser levados a museus e trazem de volta os Pokémon há muito desaparecidos. Dificilmente são encontrados para na natureza, embora possam ser vendidos. Pokémon Um registro fóssil antigo capaz de trazer um Omanyte de volta à vida.",
+  "effect": "Um registro fóssil antigo capaz de trazer um Omanyte de volta à vida.",
   "price": 250,
-  "priceText": "ou laboratórios compra, sendo Preço de venda ₽250"
+  "priceText": "₽250"
  },
  {
   "id": "dome-fossil",
@@ -1785,7 +1785,7 @@
   "category": "evolution",
   "effect": "Evolui Pikachu, Exeggcute e Cubone para suas formas de Alola, mesmo que fora desta região.",
   "price": 4000,
-  "priceText": "Preço ₽4.000"
+  "priceText": "₽4.000"
  },
  {
   "id": "hisui-stone",
@@ -1795,7 +1795,7 @@
   "page": 83,
   "section": "Itens Evolutivos",
   "category": "evolution",
-  "effect": "Evolui Quilava, Dewott, Dartrix, Goomy, Bergmite, Petilil e Rufflet para suas",
+  "effect": "Evolui Quilava, Dewott, Dartrix, Goomy, Bergmite, Petilil e Rufflet para suas formas de Hisui, mesmo que fora desta região ou da época de Hisui.",
   "price": 4000,
   "priceText": "₽4.000"
  },
@@ -1807,7 +1807,7 @@
   "page": 83,
   "section": "Itens Evolutivos",
   "category": "evolution",
-  "effect": "formas de Hisui, mesmo que fora desta região ou da época de Hisui. Evolui Koffing e Mime Jr. para suas formas de Galar, mesmo que fora desta região.",
+  "effect": "Evolui Koffing e Mime Jr. para suas formas de Galar, mesmo que fora desta região.",
   "price": 4000,
   "priceText": "₽4.000"
  },
@@ -2124,28 +2124,16 @@
   "priceText": "₽4.000"
  },
  {
-  "id": "pedra-chave-pedra-chave-raramente-pode-ser-geralmente-devem-procurar-o-carater-e-os-valores-antes-de-o-que-pode-estar-em-um-pode-tambem-exigir-que-mega-evoluido-sem-possuir-um-dedicado-a-um-poderoso-pokemon",
+  "id": "pedra-chave",
   "num": 30,
-  "name": "Pedra-Chave Pedra-Chave raramente pode ser geralmente devem procurar o caráter e os valores antes de o que pode estar em um pode também exigir que Mega Evoluído sem possuir um), dedicado a um poderoso Pokémon",
+  "name": "Pedra-Chave",
   "book": "regras",
   "page": 83,
   "section": "Itens Evolutivos",
   "category": "evolution",
-  "effect": "Permite que um Pokémon em seu último estágio \"Mega Evolua\" (veja abaixo). encontrada em lojas, mesmo aquelas que se especializam em itens mágicos. Para receber uma Pedra-Chave, um especialista em Mega Evolução, que julgará o vínculo do Treinador com seu Pokémon, entregar a Pedra-Chave. Esse especialista pode simplesmente informar o Treinador onde encontrar local perigoso ou exigir uma jornada traiçoeira. o Treinador cumpra uma missão, derrote-o em uma batalha (onde o Treinador terá que enfrentar ou realize outra tarefa para provar seu valor. O especialista pode ser um pesquisador, o sacerdote lendário ou mítico, um Treinador poderoso, um monge ou guru, um membro de um grupo que",
+  "effect": "Permite que um Pokémon em seu último estágio \"Mega Evolua\" (veja abaixo).",
   "price": 0,
-  "priceText": "Não vendido o estilo de uma um de um regula,"
- },
- {
-  "id": "ou-tem-uma-tradicao-envolvendo-alem-da-pedra-chave-para-mais-detalhes-sobre-as-mega-evolucoes",
-  "num": 83,
-  "name": "ou tem uma tradição envolvendo além da Pedra-Chave, para mais detalhes sobre as Mega Evoluções,",
-  "book": "regras",
-  "page": 83,
-  "section": "Itens Evolutivos",
-  "category": "evolution",
-  "effect": "a Mega Evolução, ou simplesmente a única pessoa na área que saiba algo sobre Mega Evolução. haver a Mega Evolução, o Pokémon ainda precisa estar segurando uma Mega Pedra específica para leia o livro de Mega Evoluções.",
-  "price": 0,
-  "priceText": "ele."
+  "priceText": ""
  },
  {
   "id": "cheri-berry",
@@ -2157,7 +2145,7 @@
   "category": "berry",
   "effect": "Cura paralisia. Ativado quando o Pokémon fica paralisado.",
   "price": 150,
-  "priceText": "Preço ₽150"
+  "priceText": "₽150"
  },
  {
   "id": "chesto-berry",
@@ -2347,7 +2335,7 @@
   "page": 84,
   "section": "Berries",
   "category": "berry",
-  "effect": "Reduz a FOR de um Pokémon em 2 até o próximo descanso longo e aumenta sua Lealdade em 1 pelo mesmo período.",
+  "effect": "Reduz a FOR de um Pokémon em 2 até o próximo descanso longo e aumenta sua Lealdade em 1 pelo mesmo período. Se Pokémon possuir pontos de EV gastos nesse atributo, ele pode redistribuir permanentemente os pontos removidos.",
   "price": 500,
   "priceText": "₽500"
  },
@@ -2359,7 +2347,7 @@
   "page": 84,
   "section": "Berries",
   "category": "berry",
-  "effect": "Se Pokémon possuir pontos de EV gastos nesse atributo, ele pode redistribuir permanentemente os pontos removidos. Reduz a CA de um Pokémon em 2 até o próximo descanso longo e aumenta sua Lealdade em 1 pelo mesmo período.",
+  "effect": "Reduz a CA de um Pokémon em 2 até o próximo descanso longo e aumenta sua Lealdade em 1 pelo mesmo período.",
   "price": 500,
   "priceText": "₽500"
  },
@@ -2395,7 +2383,7 @@
   "page": 84,
   "section": "Berries",
   "category": "berry",
-  "effect": "Reduz o deslocamento de um Pokémon em 10 pés (3 metros) até o próximo descanso longo e aumenta sua Lealdade",
+  "effect": "Reduz o deslocamento de um Pokémon em 10 pés (3 metros) até o próximo descanso longo e aumenta sua Lealdade em 1 pelo mesmo período.",
   "price": 500,
   "priceText": "₽500"
  },
@@ -2407,7 +2395,7 @@
   "page": 84,
   "section": "Berries",
   "category": "berry",
-  "effect": "em 1 pelo mesmo período. Quando segurado por um Pokémon em combate, o Treinador ganha +1 nas tentativas de captura. (Não consumível)",
+  "effect": "Quando segurado por um Pokémon em combate, o Treinador ganha +1 nas tentativas de captura. (Não consumível)",
   "price": 1000,
   "priceText": "₽1000"
  },
@@ -2589,7 +2577,7 @@
   "category": "berry",
   "effect": "Pokémon sofre metade do dano de um Move do tipo sombrio. Ativado ao receber o dano.",
   "price": 200,
-  "priceText": "₽200 84"
+  "priceText": "₽200"
  },
  {
   "id": "babiri-berry",
@@ -2695,7 +2683,7 @@
   "page": 85,
   "section": "Berries",
   "category": "berry",
-  "effect": "Role 1d6 e aumente em 2 estágios o status correspondente. Ativado quando o Pokémon cai abaixo de 25% de PV.",
+  "effect": "Role 1d6 e aumente em 2 estágios o status correspondente. Ativado quando o Pokémon cai abaixo de 25% de PV. 1: Ataque / 2: Ataque Especial / 3: Defesa / 4: Defesa Especial / 5: Velocidade / 6: role novamente.",
   "price": 350,
   "priceText": "₽350"
  },
@@ -2707,7 +2695,7 @@
   "page": 85,
   "section": "Berries",
   "category": "berry",
-  "effect": "1: Ataque / 2: Ataque Especial / 3: Defesa / 4: Defesa Especial / 5: Velocidade / 6: role novamente. Aumenta a Precisão em 2 estágios. Ativado quando o Pokémon cai abaixo de 25% de PV.",
+  "effect": "Aumenta a Precisão em 2 estágios. Ativado quando o Pokémon cai abaixo de 25% de PV.",
   "price": 400,
   "priceText": "₽400"
  },
@@ -2779,7 +2767,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "O portador reduz todo dano recebido de ataques à distância em um valor igual ao seu bônus de proficiência, mas só",
+  "effect": "O portador reduz todo dano recebido de ataques à distância em um valor igual ao seu bônus de proficiência, mas só pode usar Moves de dano.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -2791,7 +2779,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "pode usar Moves de dano. Moves que roubam PV restauram um adicional de 1d12 PV (sem dano adicional ao alvo).",
+  "effect": "Moves que roubam PV restauram um adicional de 1d12 PV (sem dano adicional ao alvo).",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -2827,7 +2815,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "Restaura uma quantidade de PV igual ao bônus de proficiência no final de seus turnos, caso seja do tipo venenoso. Caso não seja do tipo venenoso, recebe dano sem tipo igual à metade de seu nível (arredondada para cima, mínimo de",
+  "effect": "Restaura uma quantidade de PV igual ao bônus de proficiência no final de seus turnos, caso seja do tipo venenoso. Caso não seja do tipo venenoso, recebe dano sem tipo igual à metade de seu nível (arredondada para cima, mínimo de 2) no final de seus turnos.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -2839,7 +2827,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "2) no final de seus turnos. O portador recebe um bônus de +1 em sua Classe de Armadura e em todos os testes de resistência.",
+  "effect": "O portador recebe um bônus de +1 em sua Classe de Armadura e em todos os testes de resistência.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -2863,7 +2851,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "O portador só pode utilizar o primeiro Move escolhido durante o combate até o fim da batalha ou até ser substituído. Em troca, o dano de seus ataques corpo a corpo é aumentado. Para cada 2 dados de dano, adicione +1 dado do mesmo",
+  "effect": "O portador só pode utilizar o primeiro Move escolhido durante o combate até o fim da batalha ou até ser substituído. Em troca, o dano de seus ataques corpo a corpo é aumentado. Para cada 2 dados de dano, adicione +1 dado do mesmo tipo. Se restar 1 dado, adicione um bônus fixo igual a 1/4 do valor máximo desse dado, arredondado para cima.",
   "price": 4000,
   "priceText": "₽4.000"
  },
@@ -2875,7 +2863,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "tipo. Se restar 1 dado, adicione um bônus fixo igual a 1/4 do valor máximo desse dado, arredondado para cima. O portador só pode utilizar o primeiro Move escolhido durante o combate até o fim da batalha ou até ser substituído. Em troca, ele adiciona o bônus de proficiência em sua iniciativa, e seu deslocamento aumenta em 5 pés (1,5 metros).",
+  "effect": "O portador só pode utilizar o primeiro Move escolhido durante o combate até o fim da batalha ou até ser substituído. Em troca, ele adiciona o bônus de proficiência em sua iniciativa, e seu deslocamento aumenta em 5 pés (1,5 metros).",
   "price": 4000,
   "priceText": "₽4.000"
  },
@@ -2887,7 +2875,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "O portador só pode utilizar o primeiro Move escolhido durante o combate até o fim da batalha ou até ser substituído. Em troca, o dano de seus ataques à distância é aumentado. Para cada 2 dados de dano, adicione +1 dado do mesmo",
+  "effect": "O portador só pode utilizar o primeiro Move escolhido durante o combate até o fim da batalha ou até ser substituído. Em troca, o dano de seus ataques à distância é aumentado. Para cada 2 dados de dano, adicione +1 dado do mesmo tipo. Se restar 1 dado, adicione um bônus fixo igual a 1/4 do valor máximo desse dado, arredondado para cima.",
   "price": 4000,
   "priceText": "₽4.000"
  },
@@ -2899,7 +2887,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "tipo. Se restar 1 dado, adicione um bônus fixo igual a 1/4 do valor máximo desse dado, arredondado para cima. O portador aumenta a duração de seu Rain Dance e efeitos de chuva em 3 rodadas.",
+  "effect": "O portador aumenta a duração de seu Rain Dance e efeitos de chuva em 3 rodadas.",
   "price": 2500,
   "priceText": "₽2.500"
  },
@@ -2935,7 +2923,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "Enquanto segurado, se o Pokémon possuir evolução e não estiver em seu último estágio evolutivo, ele reduz todo o",
+  "effect": "Enquanto segurado, se o Pokémon possuir evolução e não estiver em seu último estágio evolutivo, ele reduz todo o dano recebido de ataques corpo a corpo ou à distância em um valor igual ao seu bônus de proficiência.",
   "price": 5000,
   "priceText": "₽5.000"
  },
@@ -2947,7 +2935,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "dano recebido de ataques corpo a corpo ou à distância em um valor igual ao seu bônus de proficiência. O portador rola os dados de dano de seus Moves do tipo Fada duas vezes, mantendo a rolagem de maior resultado.",
+  "effect": "O portador rola os dados de dano de seus Moves do tipo Fada duas vezes, mantendo a rolagem de maior resultado.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -2983,7 +2971,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "Quando o portador sofrer dano de um ataque que o faria desmaiar, role um d20. Em um resultado de 19 ou 20, ele não",
+  "effect": "Quando o portador sofrer dano de um ataque que o faria desmaiar, role um d20. Em um resultado de 19 ou 20, ele não desmaia e permanece com 1 PV.",
   "price": 2500,
   "priceText": "₽2.500"
  },
@@ -2995,7 +2983,7 @@
   "page": 85,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "desmaia e permanece com 1 PV. O portador rola os dados de dano de seus Moves do tipo Pedra duas vezes, mantendo a rolagem de maior resultado.",
+  "effect": "O portador rola os dados de dano de seus Moves do tipo Pedra duas vezes, mantendo a rolagem de maior resultado.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -3031,7 +3019,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "dobro do seu bônus de proficiência. Se for adquirido, perdido ou tiver seu efeito suprimido, isso não altera sua posição na iniciativa até o início da próxima rodada. Além disso, o portador é sempre considerado No Chão, sendo incapaz de voar e perdendo qualquer imunidade causada pelo tipo Voador e habilidades como Levitate, Eelevate, Magnet Rise",
+  "effect": "O portador tem todos os seus deslocamentos reduzidos pela metade, e sua iniciativa é reduzida em um valor igual ao dobro do seu bônus de proficiência. Se for adquirido, perdido ou tiver seu efeito suprimido, isso não altera sua posição na iniciativa até o início da próxima rodada. Além disso, o portador é sempre considerado No Chão, sendo incapaz de voar e perdendo qualquer imunidade causada pelo tipo Voador e habilidades como Levitate, Eelevate, Magnet Rise ou Telekinesis. Todos os efeitos da Iron Ball são anulados por Klutz, Embargo e Magic Room.",
   "price": 2500,
   "priceText": "₽2.500"
  },
@@ -3043,7 +3031,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "ou Telekinesis. Todos os efeitos da Iron Ball são anulados por Klutz, Embargo e Magic Room. Em rolagens de ataque natural de 19 ou 20, o alvo recebe o status Atordoado.",
+  "effect": "Em rolagens de ataque natural de 19 ou 20, o alvo recebe o status Atordoado.",
   "price": 4000,
   "priceText": "₽4.000"
  },
@@ -3055,7 +3043,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "O portador sempre será o último na ordem de iniciativa, independentemente de sua Velocidade ou dos efeitos de Trick Room. Sua iniciativa é sempre definida como 1 ponto abaixo do menor valor atual na ordem de iniciativa do combate (exemplo: se o último a agir possui iniciativa 10, o portador terá iniciativa 9). Se for adquirido, perdido ou tiver seu efeito suprimido, isso não altera sua posição na ordem de iniciativa até o início da próxima rodada. Caso mais de um",
+  "effect": "O portador sempre será o último na ordem de iniciativa, independentemente de sua Velocidade ou dos efeitos de Trick Room. Sua iniciativa é sempre definida como 1 ponto abaixo do menor valor atual na ordem de iniciativa do combate (exemplo: se o último a agir possui iniciativa 10, o portador terá iniciativa 9). Se for adquirido, perdido ou tiver seu efeito suprimido, isso não altera sua posição na ordem de iniciativa até o início da próxima rodada. Caso mais de um Pokémon possua este item, ambos rolam suas iniciativas normalmente, e o mais lento será considerado o último.",
   "price": 2500,
   "priceText": "₽2.500"
  },
@@ -3067,7 +3055,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "Pokémon possua este item, ambos rolam suas iniciativas normalmente, e o mais lento será considerado o último. Restaura uma quantidade de PV igual ao bônus de proficiência no final de cada um de seus turnos.",
+  "effect": "Restaura uma quantidade de PV igual ao bônus de proficiência no final de cada um de seus turnos.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -3079,7 +3067,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "O portador aumenta o dano de seus Moves. Para cada 3 dados de dano, adicione +1 dado do mesmo tipo. Se restarem 1 ou 2 dados, role os dados restantes duas vezes, mantendo a rolagem de maior resultado. Além disso, ele perde uma quantidade de pontos de vida igual à metade do próprio nível (arredondada para baixo, mínimo de 2) ao causar dano",
+  "effect": "O portador aumenta o dano de seus Moves. Para cada 3 dados de dano, adicione +1 dado do mesmo tipo. Se restarem 1 ou 2 dados, role os dados restantes duas vezes, mantendo a rolagem de maior resultado. Além disso, ele perde uma quantidade de pontos de vida igual à metade do próprio nível (arredondada para baixo, mínimo de 2) ao causar dano com esse efeito. Este aumento de dano conta como 1 Ponto de Amplificação de Dano.",
   "price": 2000,
   "priceText": "₽2.000"
  },
@@ -3091,7 +3079,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "com esse efeito. Este aumento de dano conta como 1 Ponto de Amplificação de Dano. O portador aumenta a duração de Light Screen, Reflect ou Aurora Veil em 3 rodadas, se usados por ele.",
+  "effect": "O portador aumenta a duração de Light Screen, Reflect ou Aurora Veil em 3 rodadas, se usados por ele.",
   "price": 2500,
   "priceText": "₽2.500"
  },
@@ -3151,7 +3139,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "O portador causa dano adicional igual à metade de seu bônus de proficiência (arredondado para baixo, mínimo de 1)",
+  "effect": "O portador causa dano adicional igual à metade de seu bônus de proficiência (arredondado para baixo, mínimo de 1) com seus ataques corpo a corpo (uma vez por Move).",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -3163,7 +3151,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "com seus ataques corpo a corpo (uma vez por Move). O portador rola os dados de dano de seus Moves do tipo Água duas vezes, mantendo a rolagem de maior resultado.",
+  "effect": "O portador rola os dados de dano de seus Moves do tipo Água duas vezes, mantendo a rolagem de maior resultado.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -3187,7 +3175,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "O portador rola os dados de dano de seus Moves do tipo Venenoso duas vezes, mantendo a rolagem de maior",
+  "effect": "O portador rola os dados de dano de seus Moves do tipo Venenoso duas vezes, mantendo a rolagem de maior resultado.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -3199,7 +3187,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "resultado. No início de cada rodada, o portador rola 1d20. Com um resultado de 17 ou mais, ele age primeiro nessa rodada.",
+  "effect": "No início de cada rodada, o portador rola 1d20. Com um resultado de 17 ou mais, ele age primeiro nessa rodada.",
   "price": 2000,
   "priceText": "₽2.000"
  },
@@ -3235,7 +3223,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "Quando o portador sofre dano de um ataque corpo a corpo, o atacante recebe dano sem tipo igual ao bônus de proficiência do portador. Se uma criatura agarrar o portador por um agarrão que não tenha sido causado por um Move,",
+  "effect": "Quando o portador sofre dano de um ataque corpo a corpo, o atacante recebe dano sem tipo igual ao bônus de proficiência do portador. Se uma criatura agarrar o portador por um agarrão que não tenha sido causado por um Move, ela também recebe esse dano ao final de cada turno do portador enquanto mantiver o agarrão.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -3247,7 +3235,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "ela também recebe esse dano ao final de cada turno do portador enquanto mantiver o agarrão. O portador é imune a Moves que contenham “Powder” ou “Spore” em seus nomes, bem como ao dano causado por",
+  "effect": "O portador é imune a Moves que contenham “Powder” ou “Spore” em seus nomes, bem como ao dano causado por granizo ou tempestade de areia. Além disso, ele não pode ser afetado pela habilidade Effect Spore.",
   "price": 2500,
   "priceText": "₽2.500"
  },
@@ -3259,7 +3247,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "granizo ou tempestade de areia. Além disso, ele não pode ser afetado pela habilidade Effect Spore. A margem de crítico dos Moves do portador é aumentada em +3.",
+  "effect": "A margem de crítico dos Moves do portador é aumentada em +3.",
   "price": 4000,
   "priceText": "₽4.000"
  },
@@ -3295,7 +3283,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "Restaura uma quantidade de PV igual à metade de seu nível (arredondado para cima, mínimo de 2) ao causar dano a",
+  "effect": "Restaura uma quantidade de PV igual à metade de seu nível (arredondado para cima, mínimo de 2) ao causar dano a pelo menos uma criatura com um Move danoso. Essa cura pode ocorrer apenas uma vez por rodada.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -3307,7 +3295,7 @@
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
   "category": "held",
-  "effect": "pelo menos uma criatura com um Move danoso. Essa cura pode ocorrer apenas uma vez por rodada. O portador rola os dados de dano de seus Moves do tipo Normal duas vezes, mantendo a rolagem de maior resultado.",
+  "effect": "O portador rola os dados de dano de seus Moves do tipo Normal duas vezes, mantendo a rolagem de maior resultado.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -3384,9 +3372,9 @@
   "priceText": "₽4.400"
  },
  {
-  "id": "terrain",
+  "id": "terrain-extender",
   "num": 52,
-  "name": "Terrain",
+  "name": "Terrain Extender",
   "book": "regras",
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
@@ -3396,9 +3384,9 @@
   "priceText": "₽2.500"
  },
  {
-  "id": "extender-toxic-orb",
+  "id": "toxic-orb",
   "num": 53,
-  "name": "Extender Toxic Orb",
+  "name": "Toxic Orb",
   "book": "regras",
   "page": 86,
   "section": "Itens Seguráveis não consumíveis",
@@ -3477,7 +3465,7 @@
   "category": "held",
   "effect": "Aumenta o Ataque Especial em 1 estágio. Ativado quando o Pokémon receber dano do tipo Água.",
   "price": 250,
-  "priceText": "Preço ₽250"
+  "priceText": "₽250"
  },
  {
   "id": "air-balloon",
@@ -3487,7 +3475,7 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "Pokémon que seguram isso se tornam “Elevados”. Estoura quando o portador é atingido por um ataque. Pokémon elevados não são afetados por Moves do tipo Terra, Spikes, Toxic Spikes, Sticky Web, a",
+  "effect": "Pokémon que seguram isso se tornam “Elevados”. Estoura quando o portador é atingido por um ataque. Pokémon elevados não são afetados por Moves do tipo Terra, Spikes, Toxic Spikes, Sticky Web, a habilidade Arena Trap e qualquer forma de terreno difícil que se limite ao chão.",
   "price": 500,
   "priceText": "₽500"
  },
@@ -3499,7 +3487,7 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "habilidade Arena Trap e qualquer forma de terreno difícil que se limite ao chão. Aumenta o Ataque em 1 estágio. Ativado quando o Pokémon receber dano do tipo Elétrico.",
+  "effect": "Aumenta o Ataque em 1 estágio. Ativado quando o Pokémon receber dano do tipo Elétrico.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -3511,7 +3499,7 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "Se o portador estiver com seus PV totalmente cheios e o primeiro dano recebido for maior que metade de sua vida máxima, esse dano é reduzido pela metade. Se, mesmo reduzido pela metade, o golpe ainda for",
+  "effect": "Se o portador estiver com seus PV totalmente cheios e o primeiro dano recebido for maior que metade de sua vida máxima, esse dano é reduzido pela metade. Se, mesmo reduzido pela metade, o golpe ainda for capaz de desmaiá-lo, o portador fica com 1 PV.",
   "price": 2000,
   "priceText": "₽2.000"
  },
@@ -3523,7 +3511,7 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "capaz de desmaiá-lo, o portador fica com 1 PV. Aumenta a Defesa Especial em 1 estágio. Ativado quando o Pokémon receber dano do tipo Água.",
+  "effect": "Aumenta a Defesa Especial em 1 estágio. Ativado quando o Pokémon receber dano do tipo Água.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -3535,7 +3523,7 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "Se o portador estiver Encantado ou afetado por Taunt, Encore, Torment, Heal Block, Disable ou Cursed",
+  "effect": "Se o portador estiver Encantado ou afetado por Taunt, Encore, Torment, Heal Block, Disable ou Cursed Body, ele pode usar uma ação livre em seu turno para ser curado de todos esses efeitos.",
   "price": 500,
   "priceText": "₽500"
  },
@@ -3547,7 +3535,7 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "Body, ele pode usar uma ação livre em seu turno para ser curado de todos esses efeitos. Aumenta o Ataque em 1 estágio. Ativado quando o Pokémon receber dano do tipo Gelo.",
+  "effect": "Aumenta o Ataque em 1 estágio. Ativado quando o Pokémon receber dano do tipo Gelo.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -3571,7 +3559,7 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "Se o portador usar um Move que possua turno de preparação (exceto Sky Drop), o portador pode usar sua ação livre para consumir este item e executar o Move no mesmo turno. Quaisquer aumentos de Mudanças de Status que ocorreriam nesse turno de preparação ainda são",
+  "effect": "Se o portador usar um Move que possua turno de preparação (exceto Sky Drop), o portador pode usar sua ação livre para consumir este item e executar o Move no mesmo turno. Quaisquer aumentos de Mudanças de Status que ocorreriam nesse turno de preparação ainda são aplicados.",
   "price": 500,
   "priceText": "₽500"
  },
@@ -3583,7 +3571,7 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "aplicados. Aumenta o Ataque e Ataque Especial em 2 estágios. Ativado quando o Pokémon receber dano de um Move",
+  "effect": "Aumenta o Ataque e Ataque Especial em 2 estágios. Ativado quando o Pokémon receber dano de um Move super efetivo.",
   "price": 1000,
   "priceText": "₽1.000"
  },
@@ -3595,7 +3583,7 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "super efetivo. O portador tem sua Defesa aumentada em 1 estágio ao entrar em uma área afetada por Electric Terrain.",
+  "effect": "O portador tem sua Defesa aumentada em 1 estágio ao entrar em uma área afetada por Electric Terrain.",
   "price": 500,
   "priceText": "₽500"
  },
@@ -3643,9 +3631,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "water-gem",
@@ -3655,9 +3643,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "grass-gem",
@@ -3667,9 +3655,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "electric-gem",
@@ -3679,9 +3667,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "ice-gem",
@@ -3691,9 +3679,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "fighting-gem",
@@ -3703,9 +3691,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "poison-gem",
@@ -3715,9 +3703,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "ground-gem",
@@ -3727,9 +3715,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "flying-gem",
@@ -3739,9 +3727,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "os dados de dano duas vezes e escolher o maior resultado.",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "psychic-gem",
@@ -3751,7 +3739,7 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
   "price": 200,
   "priceText": "₽200"
  },
@@ -3763,9 +3751,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "rock-gem",
@@ -3775,9 +3763,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "ghost-gem",
@@ -3787,9 +3775,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "dragon-gem",
@@ -3799,9 +3787,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "dark-gem",
@@ -3811,9 +3799,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "steel-gem",
@@ -3823,9 +3811,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "normal-gem",
@@ -3835,9 +3823,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "fairy-gem",
@@ -3847,9 +3835,9 @@
   "page": 87,
   "section": "Itens Seguráveis consumíveis",
   "category": "held",
-  "effect": "",
-  "price": 0,
-  "priceText": ""
+  "effect": "Ao usar um Move danoso do mesmo tipo da gema, você pode consumi-la com uma ação livre para rolar os dados de dano duas vezes e escolher o maior resultado. Caso o tipo do Move seja alterado por algum efeito, como Pixilate ou Normalize, o tipo considerado será sempre o resultado após a modificação.",
+  "price": 200,
+  "priceText": "₽200"
  },
  {
   "id": "arceus-plate",
@@ -3931,7 +3919,7 @@
   "page": 88,
   "section": "Itens Seguráveis Específicos",
   "category": "held",
-  "effect": "Permite que Pikachu adicione o dobro do seu bônus de proficiência ao dano de seus ataques corpo a corpo",
+  "effect": "Permite que Pikachu adicione o dobro do seu bônus de proficiência ao dano de seus ataques corpo a corpo e à distância.",
   "price": 1400,
   "priceText": "₽1.400"
  },
@@ -3943,7 +3931,7 @@
   "page": 88,
   "section": "Itens Seguráveis Específicos",
   "category": "held",
-  "effect": "e à distância. Aumenta a Margem de Crítico da Chansey em 2 estágios ao entrar em batalha.",
+  "effect": "Aumenta a Margem de Crítico da Chansey em 2 estágios ao entrar em batalha.",
   "price": 1200,
   "priceText": "₽1.200"
  },
@@ -3967,7 +3955,7 @@
   "page": 88,
   "section": "Itens Seguráveis Específicos",
   "category": "held",
-  "effect": "Quando segurado por Ditto, todo dano recebido de ataques corpo a corpo é reduzido pela metade. Esse",
+  "effect": "Quando segurado por Ditto, todo dano recebido de ataques corpo a corpo é reduzido pela metade. Esse efeito não funciona enquanto Ditto estiver transformado.",
   "price": 1200,
   "priceText": "₽1.200"
  },
@@ -3979,7 +3967,7 @@
   "page": 88,
   "section": "Itens Seguráveis Específicos",
   "category": "held",
-  "effect": "efeito não funciona enquanto Ditto estiver transformado. Aumenta a Margem de Crítico do Farfetch'd em 2 estágios ao entrar em batalha.",
+  "effect": "Aumenta a Margem de Crítico do Farfetch'd em 2 estágios ao entrar em batalha.",
   "price": 1200,
   "priceText": "₽1.200"
  },
@@ -4161,7 +4149,7 @@
   "category": "vitamin",
   "effect": "Recebe imediatamente 2 Pontos de EV em FOR.",
   "price": 4900,
-  "priceText": "Preço ₽4.900"
+  "priceText": "₽4.900"
  },
  {
   "id": "carbos",
@@ -4219,7 +4207,7 @@
   "page": 89,
   "section": "Vitaminas",
   "category": "vitamin",
-  "effect": "Aumenta o PV máximo em um valor igual ao resultado máximo do seu dado de vida. Caso o Pokémon evolua, passe a",
+  "effect": "Aumenta o PV máximo em um valor igual ao resultado máximo do seu dado de vida. Caso o Pokémon evolua, passe a considerar o novo dado de vida para esse cálculo. Pode ser usado até 3x em um único Pokémon.",
   "price": 8800,
   "priceText": "₽8.800"
  },
@@ -4231,21 +4219,21 @@
   "page": 89,
   "section": "Vitaminas",
   "category": "vitamin",
-  "effect": "considerar o novo dado de vida para esse cálculo. Pode ser usado até 3x em um único Pokémon. Aumenta o máximo de PP de um Move em 2. Pode ser usado até 3x em um único Move.",
+  "effect": "Aumenta o máximo de PP de um Move em 2. Pode ser usado até 3x em um único Move.",
   "price": 8800,
   "priceText": "₽8.800"
  },
  {
-  "id": "adquirida-cada-erva-hortela-da-apatia",
+  "id": "hortela-da-apatia",
   "num": 1,
-  "name": "adquirida. Cada Erva Hortelã da Apatia",
+  "name": "Hortelã da Apatia",
   "book": "regras",
   "page": 89,
   "section": "Hortelãs de Natureza",
   "category": "mint",
-  "effect": "tipo de erva corresponde a uma Natureza específica, definindo quais atributos serão favorecidos e quais Descrição Altera sua Natureza para Apático, garantindo +2 em Constituição e -2 em Carisma.",
+  "effect": "Altera sua Natureza para Apático, garantindo +2 em Constituição e -2 em Carisma.",
   "price": 5000,
-  "priceText": "serão Preço ₽5.000"
+  "priceText": "₽5.000"
  },
  {
   "id": "hortela-da-determinacao",
@@ -4485,7 +4473,7 @@
   "category": "misc",
   "effect": "Usado para registrar Pokémon (veja abaixo).",
   "price": 10000,
-  "priceText": "Preço ₽10.000"
+  "priceText": "₽10.000"
  },
  {
   "id": "rotom-dex",
@@ -4506,8 +4494,8 @@
   "book": "regras",
   "page": 90,
   "section": "Diversos",
-  "category": "misc",
-  "effect": "Usado para pescar Pokémon (veja a página seguinte).",
+  "category": "fishing",
+  "effect": "Usado para pescar Pokémon (veja a página seguinte). Aguenta Pokémon de SR até 5. Reduz a CD de captura do Pokémon pescado em 5.",
   "price": 1000,
   "priceText": "₽1.000"
  },
@@ -4518,8 +4506,8 @@
   "book": "regras",
   "page": 90,
   "section": "Diversos",
-  "category": "misc",
-  "effect": "Usado para pescar Pokémon (veja a página seguinte).",
+  "category": "fishing",
+  "effect": "Usado para pescar Pokémon (veja a página seguinte). Aguenta Pokémon de SR até 10 e dá +1 nos testes de Força para puxar. Reduz a CD de captura do Pokémon pescado em 10.",
   "price": 5000,
   "priceText": "₽5.000"
  },
@@ -4530,8 +4518,8 @@
   "book": "regras",
   "page": 90,
   "section": "Diversos",
-  "category": "misc",
-  "effect": "Usado para pescar Pokémon (veja a página seguinte).",
+  "category": "fishing",
+  "effect": "Usado para pescar Pokémon (veja a página seguinte). Aguenta qualquer Pokémon e dá +2 nos testes de Força para puxar. Reduz a CD de captura do Pokémon pescado em 15.",
   "price": 15000,
   "priceText": "₽15.000"
  },
@@ -4567,7 +4555,7 @@
   "page": 90,
   "section": "Diversos",
   "category": "misc",
-  "effect": "Uma pequena corda especial que, ao ser amarrada em um nó, passa a exercer uma leve força na direção da saída de uma caverna, indicando o caminho por onde o usuário entrou. Ao alcançar o ar livre após ser ativada, ela se rompe e se",
+  "effect": "Uma pequena corda especial que, ao ser amarrada em um nó, passa a exercer uma leve força na direção da saída de uma caverna, indicando o caminho por onde o usuário entrou. Ao alcançar o ar livre após ser ativada, ela se rompe e se desfaz por completo, perdendo seu efeito. Pode ser usada como uma pulseira ou colar.",
   "price": 200,
   "priceText": "₽200"
  },
@@ -4579,7 +4567,7 @@
   "page": 90,
   "section": "Diversos",
   "category": "misc",
-  "effect": "desfaz por completo, perdendo seu efeito. Pode ser usada como uma pulseira ou colar. Um brinquedo que distrai Pokémon. Pode ser usado como sucesso automático para escapar do combate.",
+  "effect": "Um brinquedo que distrai Pokémon. Pode ser usado como sucesso automático para escapar do combate.",
   "price": 150,
   "priceText": "₽150"
  },
@@ -4639,7 +4627,7 @@
   "page": 90,
   "section": "Diversos",
   "category": "misc",
-  "effect": "Um pingente brilhante que traz sorte para encontrar Pokémon Brilhantes. Com isso, o resultado necessário em um d100 para encontrar Pokémon Brilhantes aumenta em 5, seja em encontros selvagens ou na reprodução. Este item",
+  "effect": "Um pingente brilhante que traz sorte para encontrar Pokémon Brilhantes. Com isso, o resultado necessário em um d100 para encontrar Pokémon Brilhantes aumenta em 5, seja em encontros selvagens ou na reprodução. Este item normalmente é dado como prêmio por realizar grandes feitos.",
   "price": 50000,
   "priceText": "₽50.000"
  },
@@ -4651,7 +4639,7 @@
   "page": 90,
   "section": "Diversos",
   "category": "misc",
-  "effect": "normalmente é dado como prêmio por realizar grandes feitos. Um bracelete capaz de portar uma Pedra-Chave, necessária para realizar a Mega Evolução. O bracelete em si não é",
+  "effect": "Um bracelete capaz de portar uma Pedra-Chave, necessária para realizar a Mega Evolução. O bracelete em si não é obrigatório, apenas auxilia a portar a Pedra-Chave.",
   "price": 0,
   "priceText": "N/A"
  },
@@ -4663,7 +4651,7 @@
   "page": 90,
   "section": "Diversos",
   "category": "misc",
-  "effect": "obrigatório, apenas auxilia a portar a Pedra-Chave. Um bracelete capaz de portar um Cristal-Z. Ambos são necessários para realizar um Z-Move.",
+  "effect": "Um bracelete capaz de portar um Cristal-Z. Ambos são necessários para realizar um Z-Move.",
   "price": 0,
   "priceText": "N/A"
  },
@@ -4747,7 +4735,7 @@
   "page": 17,
   "section": "Itens",
   "category": "misc",
-  "effect": "Quando usado em um Pokémon, aumenta seu Nível de Dynamax em um, até o máximo de 5, e cada nível eleva os PV do Pokémon em Dynamax em 10% de seus PV base máximos. (Usado apenas na Opção 3 da aba Nível de Dynamax e PV) Efeito fora de batalha:",
+  "effect": "Quando usado em um Pokémon, aumenta seu Nível de Dynamax em um, até o máximo de 5, e cada nível eleva os PV do Pokémon em Dynamax em 10% de seus PV base máximos. (Usado apenas na Opção 3 da aba Nível de Dynamax e PV)",
   "price": 0,
   "priceText": "N/A"
  },
@@ -4759,7 +4747,7 @@
   "page": 17,
   "section": "Itens",
   "category": "misc",
-  "effect": "Três Max Mushrooms podem ser cozinhados ou trocados por uma tigela de Max Soup, permitindo que um Pokémon ganhe ou perca um Fator Gigantamax. Efeito em batalha:",
+  "effect": "Efeito fora de batalha: Três Max Mushrooms podem ser cozinhados ou trocados por uma tigela de Max Soup, permitindo que um Pokémon ganhe ou perca um Fator Gigantamax. Efeito em batalha: Quando usado em um Pokémon durante a batalha, aumenta o Ataque, Ataque Especial, Defesa, Defesa Especial e Velocidade dele um estágio cada, podendo ser acumulado em até 6 estágios cada.",
   "price": 0,
   "priceText": "N/A"
  },
@@ -4771,7 +4759,7 @@
   "page": 17,
   "section": "Itens",
   "category": "misc",
-  "effect": "Quando usado em um Pokémon durante a batalha, aumenta o Ataque, Ataque Especial, Defesa, Defesa Especial e Velocidade dele um estágio cada, podendo ser acumulado em até 6 estágios cada. Esta sopa pode ser dada a qualquer Pokémon compatível com uma forma Gigantamax, adicionando ou removendo o Fator Gigantamax, dependendo se ele já o possui ou não.",
+  "effect": "Esta sopa pode ser dada a qualquer Pokémon compatível com uma forma Gigantamax, adicionando ou removendo o Fator Gigantamax, dependendo se ele já o possui ou não.",
   "price": 0,
   "priceText": "N/A"
  },
@@ -4784,7 +4772,7 @@
   "section": "Itens Evolutivos",
   "category": "evolution",
   "effect": "Faz com que Antique Form Sinistea evolua para Antique Form Polteageist ao ser usado.",
-  "price": 4,
+  "price": 4000,
   "priceText": "₽4,000"
  },
  {
@@ -4796,7 +4784,7 @@
   "section": "Itens Evolutivos",
   "category": "evolution",
   "effect": "Faz com que Phony Form Sinistea evolua para Phony Form Polteageist ao ser usado.",
-  "price": 4,
+  "price": 4000,
   "priceText": "₽4,000"
  },
  {
@@ -4807,8 +4795,8 @@
   "page": 17,
   "section": "Itens Evolutivos",
   "category": "evolution",
-  "effect": "Um galho de uma espécie de árvore chamada Galarica, que cresce em certas áreas da região de Galar. Esse material é",
-  "price": 4,
+  "effect": "Um galho de uma espécie de árvore chamada Galarica, que cresce em certas áreas da região de Galar. Esse material é essencial para confeccionar os acessórios Galarica Cuff, que requer 8 galhos, e Galarica Wreath, que exige 15 galhos.",
+  "price": 4000,
   "priceText": "₽4,000"
  },
  {
@@ -4819,8 +4807,8 @@
   "page": 17,
   "section": "Itens Evolutivos",
   "category": "evolution",
-  "effect": "essencial para confeccionar os acessórios Galarica Cuff, que requer 8 galhos, e Galarica Wreath, que exige 15 galhos. Faz com que Slowpoke de Galar evolua para Slowbro de Galar ao ser usado.",
-  "price": 4,
+  "effect": "Faz com que Slowpoke de Galar evolua para Slowbro de Galar ao ser usado.",
+  "price": 4000,
   "priceText": "₽4,000"
  },
  {
@@ -4832,7 +4820,7 @@
   "section": "Itens Evolutivos",
   "category": "evolution",
   "effect": "Faz com que Slowpoke de Galar evolua para Slowking de Galar ao ser usado.",
-  "price": 4,
+  "price": 4000,
   "priceText": "₽4,000"
  },
  {
@@ -4844,7 +4832,7 @@
   "section": "Itens Evolutivos",
   "category": "evolution",
   "effect": "Faz com que Applin evolua para Appletun ao ser usado.",
-  "price": 4,
+  "price": 4000,
   "priceText": "₽4,000"
  },
  {
@@ -4856,20 +4844,20 @@
   "section": "Itens Evolutivos",
   "category": "evolution",
   "effect": "Faz com que Applin evolua para Flapple ao ser usado.",
-  "price": 4,
+  "price": 4000,
   "priceText": "₽4,000"
  },
  {
-  "id": "restaurados-e-trazem-na-natureza-embora-em-especifico-necessitam-item-fossilized-bird",
+  "id": "fossilized-bird",
   "num": 1,
-  "name": "restaurados e trazem na natureza, embora em específico necessitam Item Fossilized Bird",
+  "name": "Fossilized Bird",
   "book": "gen8",
   "page": 17,
   "section": "Fósseis",
   "category": "fossil",
-  "effect": "de volta os Pokémon há muito desaparecidos. Dificilmente são encontrados para compra, sendo normalmente possam ser vendidos. ser misturados em duplas para formar um Pokémon único, somando suas partes. Pokémon Preço de Se restaurado junto com um Fossilized Drake ou um Fossilized Dino, pode ser regenerado em Dracozolt ou Arctozolt, respectivamente.",
+  "effect": "Se restaurado junto com um Fossilized Drake ou um Fossilized Dino, pode ser regenerado em Dracozolt ou Arctozolt, respectivamente.",
   "price": 250,
-  "priceText": "apenas venda ₽250"
+  "priceText": "₽250"
  },
  {
   "id": "fossilized-dino",
@@ -4903,7 +4891,7 @@
   "page": 17,
   "section": "Fósseis",
   "category": "fossil",
-  "effect": "Se restaurado junto com um Fossilized Drake ou um Fossilized Dino, pode ser regenerado em Dracovish ou Arctovish, respectivamente. Fossilized Drake Fossilized Dino",
+  "effect": "Se restaurado junto com um Fossilized Drake ou um Fossilized Dino, pode ser regenerado em Dracovish ou Arctovish, respectivamente.",
   "price": 250,
   "priceText": "₽250"
  },
@@ -4917,7 +4905,7 @@
   "category": "held",
   "effect": "Se o portador tiver alguma Mudança de Status reduzida, inclusive por causa do uso de seus próprios Moves, ele pode usar sua ação livre ou reação para automaticamente ser substituído por outro Pokémon do grupo.",
   "price": 4000,
-  "priceText": "Preço ₽4.000"
+  "priceText": "₽4.000"
  },
  {
   "id": "heavy-duty-boots",
@@ -5024,32 +5012,56 @@
   "section": "Diversos",
   "category": "misc",
   "effect": "Um dispositivo que permite acessar o sistema de armazenamento de Pokémon sem precisar ir a um Centro Pokémon, possibilitando trocar Pokémon entre sua equipe e seu PC praticamente em qualquer lugar. Basta colocar uma Pokébola sobre ele, e o Pokémon contido nela será substituído por qualquer outro retirado do PC. O dispositivo deixa de funcionar automaticamente ao entrar em ginásios.",
-  "price": 100,
+  "price": 100000,
   "priceText": "₽100,000"
  },
  {
-  "id": "bicicleta-rotom-carga-de-energia-extra",
+  "id": "bicicleta-rotom",
   "num": 3,
-  "name": "Bicicleta Rotom Carga de energia extra",
+  "name": "Bicicleta Rotom",
   "book": "gen8",
   "page": 18,
   "section": "Diversos",
   "category": "misc",
-  "effect": "Uma bicicleta motorizada equipada com a tecnologia de Rotom. Ao utilizá-la, você se move inicialmente à sua velocidade normal, e a cada turno sua velocidade aumenta em 10 pés (3 metros), até atingir o máximo de 90 pés (27 metros) por turno. Até uma vez por descanso longo, você pode ativar o acelerador turbo como ação padrão, atingindo instantaneamente a velocidade máxima. Não é possível realizar ação de disparada em uma bicicleta. Uma bateria de energia capaz de aprimorar uma Bicicleta Rotom. Com ela, você pode usar o acelerador turbo",
+  "effect": "Uma bicicleta motorizada equipada com a tecnologia de Rotom. Ao utilizá-la, você se move inicialmente à sua velocidade normal, e a cada turno sua velocidade aumenta em 10 pés (3 metros), até atingir o máximo de 90 pés (27 metros) por turno. Até uma vez por descanso longo, você pode ativar o acelerador turbo como ação padrão, atingindo instantaneamente a velocidade máxima. Não é possível realizar ação de disparada em uma bicicleta.",
   "price": 12000,
-  "priceText": "₽12.000 ₽2.500"
+  "priceText": "₽12.000"
  },
  {
-  "id": "para-rotom-bike-modo-aquatico-para-rotom-bike-rotom-catalog",
-  "num": 4,
-  "name": "para Rotom Bike Modo Aquático para Rotom Bike Rotom Catalog",
+  "id": "carga-de-energia-extra-para-rotom-bike",
+  "num": 3,
+  "name": "Carga de energia extra para Rotom Bike",
   "book": "gen8",
   "page": 18,
   "section": "Diversos",
   "category": "misc",
-  "effect": "até duas vezes por descanso longo. Pode ser comprada novamente para um máximo de 3x por descanso longo. Rodas equipadas com sensores de água que acionam boias laterais, permitindo que a Bicicleta Rotom se desloque sobre a água. Um catálogo de dispositivos de que o Rotom gosta. Usando este item, você pode alternar a forma de um Rotom sempre que quiser, sem precisar retornar a um local com aquele objeto.",
+  "effect": "Uma bateria de energia capaz de aprimorar uma Bicicleta Rotom. Com ela, você pode usar o acelerador turbo até duas vezes por descanso longo. Pode ser comprada novamente para um máximo de 3x por descanso longo.",
+  "price": 2500,
+  "priceText": "₽2.500"
+ },
+ {
+  "id": "modo-aquatico-para-rotom-bike",
+  "num": 3,
+  "name": "Modo Aquático para Rotom Bike",
+  "book": "gen8",
+  "page": 18,
+  "section": "Diversos",
+  "category": "misc",
+  "effect": "Rodas equipadas com sensores de água que acionam boias laterais, permitindo que a Bicicleta Rotom se desloque sobre a água.",
   "price": 2750,
-  "priceText": "₽2.750 ₽2.500"
+  "priceText": "₽2.750"
+ },
+ {
+  "id": "rotom-catalog",
+  "num": 4,
+  "name": "Rotom Catalog",
+  "book": "gen8",
+  "page": 18,
+  "section": "Diversos",
+  "category": "misc",
+  "effect": "Um catálogo de dispositivos de que o Rotom gosta. Usando este item, você pode alternar a forma de um Rotom sempre que quiser, sem precisar retornar a um local com aquele objeto.",
+  "price": 2500,
+  "priceText": "₽2.500"
  },
  {
   "id": "auspicious-armor",
@@ -5155,7 +5167,7 @@
   "page": 24,
   "section": "Itens Seguráveis",
   "category": "held",
-  "effect": "Enquanto segurado, a Habilidade Passiva do portador não pode ser alterada, substituída ou suprimida, e seus efeitos não podem ser ignorados por Moves ou Habilidades Passivas. Se um Pokémon com Ability Shield se transformar em outro Pokémon, seja usando o Move Transform ou a Habilidade Passiva Imposter, ele ainda copiará a Habilidade Passiva do oponente. Essa Habilidade Passiva copiada passará, então, a ser",
+  "effect": "Enquanto segurado, a Habilidade Passiva do portador não pode ser alterada, substituída ou suprimida, e seus efeitos não podem ser ignorados por Moves ou Habilidades Passivas. Se um Pokémon com Ability Shield se transformar em outro Pokémon, seja usando o Move Transform ou a Habilidade Passiva Imposter, ele ainda copiará a Habilidade Passiva do oponente. Essa Habilidade Passiva copiada passará, então, a ser protegida.",
   "price": 2500,
   "priceText": "₽2.500"
  },
@@ -5167,7 +5179,7 @@
   "page": 24,
   "section": "Itens Seguráveis",
   "category": "held",
-  "effect": "protegida. As Mudanças de Status do portador não podem ser reduzidas por Moves ou Habilidades Passivas de outras criaturas. Este item não o protege contra Haze ou Clear Smog, nem impede outros efeitos de um Move, como a troca causada por Parting Shot.",
+  "effect": "As Mudanças de Status do portador não podem ser reduzidas por Moves ou Habilidades Passivas de outras criaturas. Este item não o protege contra Haze ou Clear Smog, nem impede outros efeitos de um Move, como a troca causada por Parting Shot.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -5179,7 +5191,7 @@
   "page": 24,
   "section": "Itens Seguráveis",
   "category": "held",
-  "effect": "O portador ignora todos os efeitos secundários dos Moves de dano usados por outras criaturas. Este item não protege contra o efeito principal de Moves de Status, não impede efeitos aplicados ao próprio usuário do Move nem evita que Mudanças de Status sejam removidas por Clear Smog. O Covert Cloak também pode",
+  "effect": "O portador ignora todos os efeitos secundários dos Moves de dano usados por outras criaturas. Este item não protege contra o efeito principal de Moves de Status, não impede efeitos aplicados ao próprio usuário do Move nem evita que Mudanças de Status sejam removidas por Clear Smog. O Covert Cloak também pode ser removido normalmente por Knock Off.",
   "price": 4400,
   "priceText": "₽4.400"
  },
@@ -5191,7 +5203,7 @@
   "page": 24,
   "section": "Itens Seguráveis",
   "category": "held",
-  "effect": "ser removido normalmente por Knock Off. Ao acertar um Move de múltiplos golpes, o portador sempre atinge pelo menos quatro vezes. A rolagem para determinar a quantidade de golpes é feita normalmente, mas, se o total indicado for inferior a quatro, considere que o Move realiza quatro golpes.",
+  "effect": "Ao acertar um Move de múltiplos golpes, o portador sempre atinge pelo menos quatro vezes. A rolagem para determinar a quantidade de golpes é feita normalmente, mas, se o total indicado for inferior a quatro, considere que o Move realiza quatro golpes.",
   "price": 5000,
   "priceText": "₽5.000"
  },
@@ -5241,7 +5253,7 @@
   "category": "held",
   "effect": "Permite que Ogerpon assuma sua Forma Máscara Nascente. Enquanto estiver usando esta máscara, Ogerpon rola os dados de dano de seus Moves duas vezes, mantendo a rolagem de maior resultado.",
   "price": 0,
-  "priceText": "Preço Não vendido"
+  "priceText": "Não vendido"
  },
  {
   "id": "mascara-fornalha",
@@ -5515,7 +5527,7 @@
   "page": 25,
   "section": "Diversos",
   "category": "misc",
-  "effect": "Um amuleto cristalino que atrai e estabiliza a energia liberada nas Tera Raid Battles, permitindo recuperar uma quantidade maior de Tera Shards. Ao vencer uma dessas batalhas, o Treinador que possuir este item recebe a quantidade indicada na coluna “Com Glimmering Charm” da tabela de recompensas, em",
+  "effect": "Um amuleto cristalino que atrai e estabiliza a energia liberada nas Tera Raid Battles, permitindo recuperar uma quantidade maior de Tera Shards. Ao vencer uma dessas batalhas, o Treinador que possuir este item recebe a quantidade indicada na coluna “Com Glimmering Charm” da tabela de recompensas, em substituição à quantidade normal.",
   "price": 0,
   "priceText": "Não vendido"
  },
@@ -5527,7 +5539,7 @@
   "page": 25,
   "section": "Diversos",
   "category": "misc",
-  "effect": "substituição à quantidade normal. Enquanto estiver consultando o livro, o personagem possui vantagem em testes relacionados à Área Zero, à energia Terastal e à identificação de Pokémon Paradox do passado.",
+  "effect": "Enquanto estiver consultando o livro, o personagem possui vantagem em testes relacionados à Área Zero, à energia Terastal e à identificação de Pokémon Paradox do passado.",
   "price": 0,
   "priceText": "Não vendido"
  },
@@ -5551,7 +5563,7 @@
   "page": 25,
   "section": "Diversos",
   "category": "misc",
-  "effect": "Enquanto estiver em posse do disco, o Treinador recebe +2 em testes para operar, investigar ou compreender máquinas, terminais e mecanismos encontrados na Área Zero. O disco também pode",
+  "effect": "Enquanto estiver em posse do disco, o Treinador recebe +2 em testes para operar, investigar ou compreender máquinas, terminais e mecanismos encontrados na Área Zero. O disco também pode funcionar como uma chave de acesso para dispositivos ligados à expedição.",
   "price": 0,
   "priceText": "Não vendido"
  },
@@ -5563,7 +5575,7 @@
   "page": 25,
   "section": "Diversos",
   "category": "misc",
-  "effect": "funcionar como uma chave de acesso para dispositivos ligados à expedição. Enquanto estiver consultando o livro, o Treinador possui vantagem em testes relacionados às profundezas da Área Zero, ao Tipo Estelar, a Terapagos e a grandes concentrações de energia Terastal.",
+  "effect": "Enquanto estiver consultando o livro, o Treinador possui vantagem em testes relacionados às profundezas da Área Zero, ao Tipo Estelar, a Terapagos e a grandes concentrações de energia Terastal.",
   "price": 0,
   "priceText": "Não vendido"
  }

@@ -123,7 +123,7 @@ export class SpeciesData extends ItemDataBase {
       stages: int(1, { min: 0 }),
       ac: int(10),
       hp: int(1, { min: 1 }),
-      hitDie: int(6, { min: 2 }),
+      hitDie: int(6, { min: 0 }), // 0 = PV fixo (Shedinja)
       speed: new fields.SchemaField({
         walk: num(0, { min: 0 }), swim: num(0, { min: 0 }), fly: num(0, { min: 0 }),
         climb: num(0, { min: 0 }), burrow: num(0, { min: 0 }), text: str("")

@@ -205,12 +205,18 @@ for (const mg of read("megas.json")) {
   const d = mg.delta ?? {};
   for (const [k, v] of Object.entries(d.abilities ?? {})) sys.abilities[k] = (sys.abilities[k] ?? 10) + v;
   sys.ac += d.ac ?? 0;
-  if (d.speed) sys.speed.walk += d.speed;
+  for (const k of ["walk", "swim", "fly", "climb", "burrow"]) {
+    if (sys.speed[k] > 0 && d.speed) sys.speed[k] = Math.max(0, sys.speed[k] + d.speed);
+    if (d.speedMult && d.speedMult !== 1) sys.speed[k] = Math.floor((sys.speed[k] * d.speedMult) / 1.5) * 1.5;
+  }
+  if (d.fly === "walk") sys.speed.fly = Math.max(sys.speed.fly, sys.speed.walk);
+  else if (Number(d.fly) > 0) sys.speed.fly = Math.max(sys.speed.fly, Number(d.fly));
+  if (d.noSwim) sys.speed.swim = 0;
   if (Array.isArray(d.types) && d.types.length) sys.types = d.types;
   if (d.ability) { sys.passives = [d.ability]; sys.hiddenPassives = []; }
   if (d.size) sys.size = d.size;
   sys.identifier = `mega-${mg.id}`;
-  sys.formChange = mg.stone;
+  sys.formChange = [mg.stone, d.abilityChoice ? `+${d.abilityChoice.value} à escolha: ${d.abilityChoice.options.map(k => k.toUpperCase()).join(" ou ")}` : ""].filter(Boolean).join(" · ");
   sys.description = `${mg.description}${sys.description}`;
   add("megas", itemDoc("megas", mg.id, {
     name: mg.name, type: "species", img: artPath(`mega-${base.id}`) ?? artPath(base.id) ?? "icons/svg/mystery-man.svg", system: sys,
@@ -302,12 +308,26 @@ character.classes.forEach((c, i) => {
   }));
 });
 
+/**
+ * Alvo do talento (no livro é um ícone): de Pokémon quando o texto fala do Pokémon ou de Moves,
+ * de Treinador quando exige Treinador ou Especializações; os genéricos ("Você...") servem a ambos.
+ */
+const FEAT_TARGET = { "adepto-de-terreno": "both", disputador: "both", sentinela: "both" };
+function featTarget(f) {
+  if (FEAT_TARGET[f.id]) return FEAT_TARGET[f.id];
+  const text = `${f.prerequisites ?? ""} ${String(f.description ?? "").replace(/<[^>]+>/g, " ")}`;
+  if (/Pokémon:/.test(text) && /Treinador/.test(text)) return "both";
+  if (/Pré-requisito: Treinador|suas Especializações/.test(text)) return "trainer";
+  if (/\b(?:[Ee]ste|Seu) Pokémon\b|Pré-requisito: Pokémon|\bMoves?\b/.test(text)) return "pokemon";
+  return "both";
+}
+
 character.feats.forEach((f, i) => add("feats", itemDoc("feats", f.id, {
   name: f.name, type: "feat", img: "icons/svg/upgrade.svg", sort: i * 10,
   system: {
     description: f.description, source: "regras", identifier: f.id,
     activation: { type: "", cost: 1 }, uses: { value: 0, max: f.uses ?? "", recovery: RECOVERY.has(f.recovery) ? f.recovery : "" },
-    prerequisites: f.prerequisites ?? "", target: "trainer", levelTaken: 0
+    prerequisites: f.prerequisites ?? "", target: featTarget(f), levelTaken: 0
   }
 })));
 

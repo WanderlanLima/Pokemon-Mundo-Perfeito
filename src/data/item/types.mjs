@@ -70,7 +70,7 @@ export class FeatData extends UsableItemData {
     return {
       ...super.defineSchema(),
       prerequisites: str(""),
-      target: str("trainer", { choices: { trainer: "PMP.Feat.target.trainer", pokemon: "PMP.Feat.target.pokemon" } }),
+      target: str("both", { choices: { both: "PMP.Feat.target.both", trainer: "PMP.Feat.target.trainer", pokemon: "PMP.Feat.target.pokemon" } }),
       levelTaken: int(0, { min: 0, max: 20 })
     };
   }

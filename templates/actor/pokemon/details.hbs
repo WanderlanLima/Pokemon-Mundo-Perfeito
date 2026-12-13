@@ -7,7 +7,7 @@
       <label>{{localize "PMP.Pokemon.teraType"}} <select name="system.types.tera" {{disabled (not editable)}}>{{selectOptions typeOptions selected=source.types.tera}}</select></label>
       <label>{{localize "PMP.Pokemon.minLevel"}} <input type="number" name="system.details.minLevel" value="{{source.details.minLevel}}" min="1" max="20" {{disabled (not editable)}}></label>
       <label>{{localize "PMP.Pokemon.baseHP"}} <input type="number" name="system.attributes.hp.base" value="{{source.attributes.hp.base}}" min="1" {{disabled (not editable)}}></label>
-      <label>{{localize "PMP.Pokemon.hitDie"}} <input type="number" name="system.attributes.hp.hitDie" value="{{source.attributes.hp.hitDie}}" min="2" {{disabled (not editable)}}></label>
+      <label>{{localize "PMP.Pokemon.hitDie"}} <input type="number" name="system.attributes.hp.hitDie" value="{{source.attributes.hp.hitDie}}" min="0" data-tooltip="PMP.Pokemon.hitDieFixed" {{disabled (not editable)}}></label>
       <label>{{localize "PMP.Trainer.ac"}} (base) <input type="number" name="system.attributes.ac.base" value="{{source.attributes.ac.base}}" {{disabled (not editable)}}></label>
       <label>{{localize "PMP.Pokemon.sr"}} <input type="number" name="system.attributes.sr" value="{{source.attributes.sr}}" step="0.125" min="0" {{disabled (not editable)}}></label>
       <label>{{localize "PMP.Pokemon.size"}} <select name="system.attributes.size" {{disabled (not editable)}}>{{selectOptions sizeOptions selected=source.attributes.size}}</select></label>
