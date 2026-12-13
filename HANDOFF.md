@@ -112,6 +112,13 @@ Sistema completo para Foundry VTT **v13 (prioridade) e pronto para v14**, cobrin
 - Talentos: alvo novo "Ambos" (padrão); 11 de Pokémon e 2 de Treinador deduzidos do texto (`featTarget` em build-packs).
 - Arte do Iron Boulder conferida: está certa.
 
+## Itens segurados (13/12/2026, não commitado)
+- Regras puras em `src/rules/held-items.mjs` (testes em `tests/held-items.test.mjs`); ligação ao Foundry em `src/helpers/held-items.mjs`. Configuração `autoHeldItems` desliga tudo.
+- O Pokémon segura: itens "Segurável" do inventário dele + o texto do campo "Item segurado" (comparados pelo identificador, ex.: `choice-band`, `king-s-rock`).
+- Automatizados: itens de tipo e de espécie (1 Ponto de Amplificação), Choice Band/Specs (2 pontos; trava no 1º Move do combate, flag `choiceLock`), Choice Scarf, Life Orb (+1 dado a cada 3, resto 2×; recuo 1× por card), Muscle Band, Wise Glasses, Punching Glove, Light Ball, Thick Club, Deep Sea Tooth/Scale, Metal Powder, Wide Lens, Razor Claw/Scope Lens, King's Rock/Razor Fang, Gems (caixa no diálogo de dano, consome), Assault Vest, Eviolite, Air Balloon, Safety Goggles, Bright Powder, Iron Ball, Rocky Helmet, Focus Sash/Band, Weakness Policy, Absorb Bulb, Cell Battery, Luminous Moss, Snowball, Blunder Policy, Leftovers, Black Sludge, Flame/Toxic Orb, Shell Bell, Lucky Egg, Everstone, Lucky Punch, Stick.
+- Só texto (decisão do Mestre): Eject Button/Pack, Shed Shell, Mental/White/Power/Mirror Herb, Quick Claw, Lagging Tail, durações de clima/terreno (Damp Rock etc.), Big Root, Throat Spray, Loaded Dice, Covert Cloak, Clear Amulet, Ability Shield, Booster Energy, Heavy-Duty Boots, Utility Umbrella, Arceus Plate, Memory Disc, Drives, Soothe Bell, Smoke Ball, Float Stone, seeds de terreno.
+- A trava do Choice só sai no fim do combate (trocar de Pokémon não é modelado).
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
@@ -121,4 +128,4 @@ Sistema completo para Foundry VTT **v13 (prioridade) e pronto para v14**, cobrin
 - `main` = `dcb3ddd` em origin; tag e Release `v0.2.0` publicadas (assets `system.json` e `system.zip`). O usuário já instalou e testou no Foundry.
 
 ## Próximo passo exato
-Usuário já testou a v0.2.0 no Foundry e quer ajustes ("tem coisas que não me agradaram"). Ordem combinada: (1) erros dos dados — FEITO 13/12; (2) automação de itens segurados; (3) ajustes pedidos pelo usuário; depois habilidades passivas e talentos. Commit/push só quando ele pedir.
+Usuário já testou a v0.2.0 no Foundry e quer ajustes ("tem coisas que não me agradaram"). Ordem combinada: (1) erros dos dados — FEITO 13/12 (commit 6dcefb1); (2) automação de itens segurados — FEITA 13/12, falta testar no Foundry; (3) ajustes pedidos pelo usuário; depois habilidades passivas e talentos. Commit/push só quando ele pedir.

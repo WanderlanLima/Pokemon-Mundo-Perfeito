@@ -1,3 +1,5 @@
+import { heldKeys, heldName, consumeHeld, heldChat } from "../helpers/held-items.mjs";
+import { survivalItems } from "../rules/held-items.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { d20Roll } from "../dice/d20.mjs";
 import { hitDiceRecoveredOnLongRest } from "../rules/trainer.mjs";
@@ -254,10 +256,10 @@ export default class PMPActor extends Actor {
    * Dano sofrido a 0 PV conta como falha no teste contra a morte (2 se crítico);
    * dano igual ou maior que o PV máximo de uma vez mata instantaneamente.
    */
-  async applyDamage(amount, { critical = false, moveType = null, typeless = false } = {}) {
+  async applyDamage(amount, { critical = false, moveType = null, typeless = false, fromMove = false } = {}) {
     amount = Math.trunc(Number(amount) || 0);
     if (!amount) return this;
-    if (this.type === "pokemon") return this._applyPokemonDamage(amount, { critical, moveType });
+    if (this.type === "pokemon") return this._applyPokemonDamage(amount, { critical, moveType, fromMove });
     const hp = this.system.attributes.hp;
     const updates = {};
 
@@ -296,7 +298,7 @@ export default class PMPActor extends Actor {
   /*  Pokémon                                     */
   /* -------------------------------------------- */
 
-  async _applyPokemonDamage(amount, { critical = false, moveType = null } = {}) {
+  async _applyPokemonDamage(amount, { critical = false, moveType = null, fromMove = false } = {}) {
     const hp = this.system.attributes.hp;
     if (amount < 0) {
       if (hp.value <= 0) {
@@ -308,6 +310,26 @@ export default class PMPActor extends Actor {
     // Dynamax (opção alternativa): dano recebido pela metade.
     if (this.system.battle?.dynamax?.active && game.settings.get(SYSTEM_ID, "dynamaxHPMode") === "halfDamage") {
       amount = Math.floor(amount / 2);
+    }
+    // Focus Sash / Focus Band (dano de Moves).
+    if (fromMove) {
+      const keys = heldKeys(this);
+      if (keys.has("focus-sash") || keys.has("focus-band")) {
+        const wouldFaint = amount - Math.min(hp.temp, amount) >= hp.value;
+        let bandRoll = null;
+        if (keys.has("focus-band") && wouldFaint && !(keys.has("focus-sash") && hp.value === hp.max && amount > hp.max / 2)) {
+          const r = new foundry.dice.Roll("1d20");
+          await r.evaluate();
+          bandRoll = r.total;
+          await r.toMessage({ speaker: ChatMessage.implementation.getSpeaker({ actor: this }), flavor: heldName(this, "focus-band") });
+        }
+        const res = survivalItems(keys, { amount, hp: hp.value, max: hp.max, bandRoll });
+        if (res.used) {
+          amount = res.amount;
+          const name = res.used === "focus-sash" ? await consumeHeld(this, "focus-sash") : heldName(this, "focus-band");
+          await heldChat(this, res.used, res.used === "focus-sash" ? "PMP.Held.focusSash" : "PMP.Held.focusBand", { item: name });
+        }
+      }
     }
     const fromTemp = Math.min(hp.temp, amount);
     const value = Math.max(0, hp.value - (amount - fromTemp));

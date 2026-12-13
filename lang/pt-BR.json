@@ -448,6 +448,10 @@
       "weatherEffects": {
         "name": "Clima: bônus nos Moves",
         "hint": "Regra opcional: os tipos favorecidos pelo clima atual rolam o dano 2× e ficam com o maior (1 Ponto de Amplificação); Granizo e Tempestade de Areia naturais dão desvantagem em ataques à distância."
+      },
+      "autoHeldItems": {
+        "name": "Automação: itens segurados",
+        "hint": "Aplica os efeitos dos itens segurados pelos Pokémon: dano (Choice Band, Life Orb, itens de tipo, Gems…), defesa (Assault Vest, Eviolite, Air Balloon…), gatilhos (Weakness Policy, Focus Sash, Rocky Helmet…) e fim do turno (Leftovers, Black Sludge, Flame/Toxic Orb)."
       }
     },
     "Effect": {
@@ -872,6 +876,24 @@
       "boosted": "Moves favorecidos: {types}.",
       "ranged": "Ataques à distância com desvantagem (Gelo/Terra/Pedra/Aço ignoram conforme o caso).",
       "boost": "Favorecido pelo clima"
+    },
+    "Held": {
+      "assaultVestBlocks": "{name} está segurando {item}: só pode usar Moves de dano.",
+      "choiceLocked": "{name} está segurando {item}: neste combate só pode usar {move}.",
+      "useGem": "Consumir {item} (dano 2×, maior)",
+      "consumed": "{name} consumiu {item}.",
+      "consumedStages": "{name} consumiu {item}: {stages}.",
+      "stunned": "{item} de {name}: {target} ficou Atordoado.",
+      "balloonPopped": "O {item} de {name} estourou!",
+      "rockyHelmet": "{item} de {name}: {target} sofre {damage} de dano.",
+      "lifeOrb": "{item}: {name} perde {damage} PV.",
+      "healed": "{item}: {name} recupera {amount} PV.",
+      "damaged": "{item}: {name} sofre {amount} de dano.",
+      "condition": "{item}: {name} fica {condition}.",
+      "focusSash": "{item} de {name} segurou o golpe! (consumido)",
+      "focusBand": "{item}: {name} resiste com 1 PV!",
+      "battleStart": "{item}: Margem de Crítico de {name} +2 estágios.",
+      "everstone": "{name} está segurando {item} e não pode evoluir."
     }
   }
 }

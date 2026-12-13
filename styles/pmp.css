@@ -408,6 +408,9 @@
 .pmp-move-attack.fumble { border-color: #d64545; }
 .pmp-move-damage { border-color: var(--type-color, #bcd5f5); }
 .pmp-formula { padding: 0 8px; font-family: monospace; font-size: 0.8em; color: #5b6b84; }
+.pmp-held-notes { padding: 0 8px; font-size: 0.8em; color: #7a5a1e; }
+.pmp-held-item { margin: 0; font-size: 0.9em; }
+.pmp-held-item i, .pmp-target-rows .pmp-held-notes i { color: #b07d1a; }
 .pmp-target-rows { list-style: none; margin: 0; padding: 4px 8px; }
 .pmp-target-rows li { display: flex; align-items: center; gap: 6px; padding: 2px 0; border-bottom: 1px dashed #bcd5f5; }
 .pmp-target-rows li > span:first-child, .pmp-target-rows li .name { flex: 1; }

@@ -2,6 +2,8 @@
  * Assistentes (DialogV2): gerar Pokémon, subir de nível, evoluir, capturar, distribuir XP.
  * Acessíveis em game.pmp.wizards.* (e por botões nas fichas).
  */
+import { heldKeys, heldName } from "../helpers/held-items.mjs";
+import { luckyEggXP } from "../rules/held-items.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import {
   NATURES, isShinyRoll, learnableMoves, evPointsAtLevel, evolutionHPGain, TALENT_LEVELS, pokemonLevelFromXP,
@@ -182,6 +184,9 @@ export async function evolve(actor, toName = null) {
   const target = toName ?? species?.system.evolutions[0]?.to;
   const next = target ? await findCompendiumItem("species", target) : null;
   if (!next) return ui.notifications.warn(T("PMP.Wizard.evolutionNotFound", { name: target ?? "?" }));
+  if (heldKeys(actor).has("everstone")) {
+    return ui.notifications.warn(T("PMP.Held.everstone", { name: actor.name, item: heldName(actor, "everstone") }));
+  }
   const oldName = actor.name;
   const level = actor.system.details.level;
   const hpValue = actor.system.attributes.hp.value;
@@ -308,10 +313,11 @@ export async function distributeXP({ defeated = [], recipients = [], capture = f
   for (const uuid of res.uuids) {
     const a = await fromUuid(uuid);
     if (!a) continue;
-    const xp = a.system.details.xp + each;
+    const gain = luckyEggXP(heldKeys(a), each);
+    const xp = a.system.details.xp + gain;
     await a.update({ "system.details.xp": xp });
     const lv = pokemonLevelFromXP(xp);
-    lines.push(`${esc(a.name)}: +${each} XP${lv > a.system.details.level ? ` — ${T("PMP.Pokemon.canLevelUp", { level: lv })}` : ""}`);
+    lines.push(`${esc(a.name)}: +${gain} XP${gain !== each ? ` (${esc(heldName(a, "lucky-egg"))})` : ""}${lv > a.system.details.level ? ` — ${T("PMP.Pokemon.canLevelUp", { level: lv })}` : ""}`);
   }
   await ChatMessage.implementation.create({ content: `<div class="pmp-chat-card"><div class="pmp-card-description"><p><strong>${T("PMP.XP.title")}</strong></p><p>${lines.join("<br>")}</p></div></div>` });
 }

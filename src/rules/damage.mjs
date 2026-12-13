@@ -66,20 +66,33 @@ export function reductionPlan(points = 0) {
  * @param {number} [o.prof=2]
  * @param {string} [o.stabMode="point"]  "point": STAB vale 1 ponto de amplificação;
  *                                         "separate": STAB rola 2× à parte (ignora acúmulo)
+ * @param {boolean} [o.lifeOrb]   Life Orb: +1 dado a cada 3 e os que sobram rolam 2× (maior);
+ *                                acumulado com outros efeitos, conta como 1 Ponto de Amplificação
+ * @param {boolean} [o.doubleDice] dobra os dados (Deep Sea Tooth), como o crítico
  */
-export function buildDamage({ dice, mod = 0, crit = false, stab = false, ampPoints = 0, redPoints = 0, prof = 2, stabMode = "point" }) {
+export function buildDamage({ dice, mod = 0, crit = false, stab = false, ampPoints = 0, redPoints = 0, prof = 2, stabMode = "point", lifeOrb = false, doubleDice = false }) {
   const base = parseDice(dice);
   if (!base) return null;
   if (crit) base.count *= 2;
+  if (doubleDice) base.count *= 2;
   let points = Number(ampPoints) || 0;
   if (stab && stabMode === "point") points += 1;
+  let bestOfRest = 0;
+  if (lifeOrb) {
+    if (points > 0) points += 1;
+    else {
+      bestOfRest = base.count % 3;
+      base.count += Math.floor(base.count / 3);
+    }
+  }
   const amp = amplify(base, points, prof);
   const red = reductionPlan(redPoints);
   let keepHighest = amp.keepHighest || (stab && stabMode === "separate");
   let keepLowest = red.keepLowest;
   // Rolar 2× maior e 2× menor no mesmo ataque se anulam.
   if (keepHighest && keepLowest) keepHighest = keepLowest = false;
-  return { count: amp.count, faces: amp.faces, flat: amp.flat, mod: Number(mod) || 0, keepHighest, keepLowest, halvings: red.halvings };
+  if (keepHighest || keepLowest) bestOfRest = 0;
+  return { count: amp.count, faces: amp.faces, flat: amp.flat, mod: Number(mod) || 0, keepHighest, keepLowest, halvings: red.halvings, bestOfRest };
 }
 
 /** Fórmula de rolagem do Foundry para o resultado de `buildDamage`. */
@@ -89,6 +102,11 @@ export function damageFormula(d) {
   let dice = pool;
   if (d.keepHighest) dice = `{${pool}, ${pool}}kh`;
   else if (d.keepLowest) dice = `{${pool}, ${pool}}kl`;
+  else if (d.bestOfRest > 0) {
+    const rest = `${d.bestOfRest}d${d.faces}`;
+    const main = d.count - d.bestOfRest;
+    dice = `${main > 0 ? `${main}d${d.faces} + ` : ""}{${rest}, ${rest}}kh`;
+  }
   const bonus = d.flat + d.mod;
   return bonus ? `${dice} ${bonus > 0 ? "+" : "-"} ${Math.abs(bonus)}` : dice;
 }

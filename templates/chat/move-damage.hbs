@@ -2,12 +2,14 @@
   <h4>{{item.name}} — {{#if healing}}{{localize "PMP.Move.healing"}}{{else}}{{localize "PMP.Move.damage"}}{{/if}}: <strong>{{total}}</strong>
     {{#if crit}}<span class="pmp-tag crit">{{localize "PMP.Move.crit"}}</span>{{/if}}{{#if stab}}<span class="pmp-tag">STAB</span>{{/if}}</h4>
   <div class="pmp-formula">{{formula}}{{#if halvings}} · ÷{{halvings}}×2{{/if}}</div>
+  {{#if heldNotes}}<div class="pmp-held-notes"><i class="fa-solid fa-hand-holding"></i> {{heldNotes}}</div>{{/if}}
   {{#if rows.length}}
   <ul class="pmp-target-rows">
     {{#each rows}}
     <li>
       <span class="name">{{this.name}}</span>
       {{#unless this.healing}}<small class="mult" data-tooltip="{{this.multLabel}}">×{{this.mult}}</small>{{/unless}}
+      {{#if this.heldNotes}}<small class="pmp-held-notes" data-tooltip="{{this.heldNotes}}"><i class="fa-solid fa-hand-holding"></i></small>{{/if}}
       <strong>{{this.damage}}</strong>
       <span class="pmp-row-buttons">
         <button type="button" data-pmp-action="applyOne" data-uuid="{{this.uuid}}" data-factor="1" data-tooltip="{{#if this.healing}}{{localize 'PMP.Move.applyHealing'}}{{else}}{{localize 'PMP.Move.applyDamage'}}{{/if}}"><i class="fa-solid fa-{{#if this.healing}}heart{{else}}check{{/if}}"></i></button>

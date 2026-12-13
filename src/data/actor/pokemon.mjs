@@ -1,3 +1,5 @@
+import { heldKeys } from "../../helpers/held-items.mjs";
+import { sheetModifiers } from "../../rules/held-items.mjs";
 import { SYSTEM_ID } from "../../config.mjs";
 import { abilityMod, proficiencyMultiplier } from "../../rules/core.mjs";
 import {
@@ -164,14 +166,23 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     hp.value = Math.min(hp.value, hp.max);
     hp.pct = hp.max ? Math.clamp((hp.value / hp.max) * 100, 0, 100) : 0;
 
+    // Itens segurados: Bright Powder, Choice Scarf, Iron Ball.
+    this.heldItems = heldKeys(actor);
+    const held = sheetModifiers(this.heldItems, { prof });
+    if (held.saves) for (const ability of Object.values(this.abilities)) ability.save += held.saves;
+
     const stages = this.attributes.stages;
     const ac = this.attributes.ac;
-    ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages);
+    ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac;
 
     const spe = speedModifiers(stages, prof);
-    this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative;
+    this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init;
     this.attributes.speed = Object.fromEntries(Object.entries(this.attributes.movement)
-      .map(([k, v]) => [k, v ? Math.max(0, v + spe.meters) : 0]));
+      .map(([k, v]) => {
+        if (!v) return [k, 0];
+        const m = Math.max(0, v + spe.meters + held.speedMeters);
+        return [k, held.speedMult === 1 ? m : Math.floor((m * held.speedMult) / 1.5) * 1.5];
+      }));
 
     const xp = this.details;
     xp.levelFromXP = pokemonLevelFromXP(xp.xp);

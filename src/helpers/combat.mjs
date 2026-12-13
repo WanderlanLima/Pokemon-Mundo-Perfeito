@@ -8,6 +8,8 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { burnDamage, poisonDamage, badPoisonDamage, thawCheck, wakeCheck } from "../rules/conditions.mjs";
 import { tickDynamax, revertMega, endDynamax } from "./battle-forms.mjs";
+import { endOfTurnEffects, battleStartStages } from "../rules/held-items.mjs";
+import { heldKeys, heldChat, applyStageMap } from "./held-items.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -83,12 +85,36 @@ export async function endOfTurn(actor) {
     turns = { ...(actor.system.attributes.statusTurns ?? {}) };
   }
   await actor.setStatusTurns(turns);
+  await heldEndOfTurn(actor);
 
   // Fim do período de carência ("até o final de seu próximo turno").
   const grace = actor.effects.find(e => e.statuses?.has("gracePeriod"));
   if (grace) {
     const until = grace.getFlag(SYSTEM_ID, "graceUntilRound") ?? 0;
     if ((game.combat?.round ?? 0) >= until) await grace.delete();
+  }
+}
+
+/** Itens segurados no fim do turno: Leftovers, Black Sludge, Flame Orb, Toxic Orb. */
+async function heldEndOfTurn(actor) {
+  const keys = heldKeys(actor);
+  if (!keys.size || actor.system.attributes.hp.value <= 0) return;
+  const effects = endOfTurnEffects(keys, {
+    types: actor.system.typeList ?? [], prof: actor.system.attributes.prof, level: actor.system.details.level
+  });
+  for (const e of effects) {
+    if (e.heal) {
+      if (actor.system.attributes.hp.value >= actor.system.attributes.hp.max) continue;
+      await actor.applyDamage(-e.heal);
+      await heldChat(actor, e.key, "PMP.Held.healed", { amount: e.heal });
+    } else if (e.damage) {
+      await actor.applyDamage(e.damage, { typeless: true });
+      await heldChat(actor, e.key, "PMP.Held.damaged", { amount: e.damage });
+    } else if (e.condition && !actor.statuses.has(e.condition)) {
+      if (await actor.applyCondition(e.condition)) {
+        await heldChat(actor, e.key, "PMP.Held.condition", { condition: T(CONFIG.PMP.conditions[e.condition]?.label ?? e.condition) });
+      }
+    }
   }
 }
 
@@ -129,6 +155,16 @@ export function registerCombatHooks() {
       options.pmpPrevious = { combatantId: combat.combatant?.id ?? null };
     }
   });
+  // Entrada em batalha: Lucky Punch (Chansey) e Stick (Farfetch'd).
+  Hooks.on("createCombatant", async combatant => {
+    if (!game.users.activeGM?.isSelf) return;
+    const a = combatant.actor;
+    if (a?.type !== "pokemon") return;
+    const res = battleStartStages(heldKeys(a), a.system.species?.identifier ?? "");
+    if (!res) return;
+    await applyStageMap(a, res.stages);
+    await heldChat(a, res.key, "PMP.Held.battleStart");
+  });
   // Fim de combate: status voláteis terminam; Gravemente Envenenado vira Envenenado; estágios zeram.
   Hooks.on("deleteCombat", async combat => {
     if (!game.users.activeGM?.isSelf) return;
@@ -144,6 +180,7 @@ export function registerCombatHooks() {
       if (a.system.battle.mega) await revertMega(a);
       if (a.system.battle.dynamax.active) await endDynamax(a);
       if (a.system.battle.terastal) await a.update({ "system.battle.terastal": false });
+      if (a.getFlag(SYSTEM_ID, "choiceLock")) await a.unsetFlag(SYSTEM_ID, "choiceLock");
     }
   });
 }
