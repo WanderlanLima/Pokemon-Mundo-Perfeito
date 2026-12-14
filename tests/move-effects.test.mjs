@@ -96,3 +96,16 @@ test("dados extraídos do livro (moves.json)", async () => {
   assert.deepEqual(cd("baneful-bunker"), ["poisoned", "target", "manual", 0]);
   assert.equal(by["dream-eater"].conditions.length, 0);
 });
+
+test("efeitos por tabela (Tri Attack, Diamond Storm)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const moves = JSON.parse(await readFile(new URL("../tools/extract/output/moves.json", import.meta.url), "utf8"));
+  const tri = moves.find(m => m.id === "tri-attack").effects.conditions;
+  const pick = n => tri.filter(c => E.rollPasses(c, n)).map(c => c.status);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(n => pick(n)[0]), ["burned", "burned", "frozen", "frozen", "paralyzed", "paralyzed"]);
+  assert.ok(tri.every(c => c.trigger.kind === "attackNatural" && c.trigger.min === 17));
+  const ds = moves.find(m => m.id === "diamond-storm").effects.stages[0];
+  assert.deepEqual([1, 2, 3, 4].map(n => E.rollPasses(ds, n)), [false, false, true, true]);
+  assert.ok(E.rollPasses({ stat: "atk", value: 1 }, 1));
+  assert.ok(!E.needsRoll({ roll: { die: 0 } }));
+});

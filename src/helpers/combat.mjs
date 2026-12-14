@@ -16,6 +16,7 @@ import { abilityKeys, abilityEndOfTurnCures, clearBattleFlags, abilityChat } fro
 import { poisonHealAmount } from "../rules/abilities.mjs";
 import { abilityCuresBeforeStatus, abilityEndOfTurn, weatherStartOfTurn, abilitiesOnCombatEnd } from "./ability-battle.mjs";
 import { formsStartOfTurn, formsEndOfTurn, formsOnCombatEnd } from "./forms.mjs";
+import { harvestEndOfTurn, berriesOnCombatEnd } from "./berries.mjs";
 import { clearBattleField } from "./battlefield.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -114,8 +115,9 @@ export async function endOfTurn(actor) {
   await heldEndOfTurn(actor);
   // Rain Dish, Ice Body, Dry Skin, Solar Power, Speed Boost, Grassy Terrain, contador do Slow Start.
   await abilityEndOfTurn(actor);
-  // Hunger Switch, Power Construct.
+  // Hunger Switch, Power Construct, Harvest.
   await formsEndOfTurn(actor);
+  await harvestEndOfTurn(actor);
 
   // Fim do período de carência ("até o final de seu próximo turno").
   const grace = actor.effects.find(e => e.statuses?.has("gracePeriod"));
@@ -237,6 +239,7 @@ export function registerCombatHooks() {
       if (a.getFlag(SYSTEM_ID, "abilityOnce")) await a.unsetFlag(SYSTEM_ID, "abilityOnce");
       await abilitiesOnCombatEnd(a);
       await formsOnCombatEnd(a);
+      await berriesOnCombatEnd(a);
     }
     // O clima e o terreno de batalha acabam com o combate.
     await clearBattleField();

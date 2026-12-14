@@ -1,8 +1,8 @@
 import { heldKeys } from "../../helpers/held-items.mjs";
 import { abilityKeys, battleFlags } from "../../helpers/abilities.mjs";
 import { storedWeather, battleTerrain } from "../../helpers/battlefield.mjs";
-import { applyFormAbilities, battleTypes, FORM_ABILITY } from "../../rules/forms.mjs";
-import { fieldStatMods } from "../../rules/abilities.mjs";
+import { applyFormAbilities, battleTypes, FORM_ABILITY, highestAbility } from "../../rules/forms.mjs";
+import { fieldStatMods, weatherGroup } from "../../rules/abilities.mjs";
 import { pokemonEffects } from "../../helpers/trainer-classes.mjs";
 import { trainerOptionEffects } from "../../helpers/trainer-options.mjs";
 import { controlLoyalty } from "../../rules/trainer-classes.mjs";
@@ -183,6 +183,17 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
           weather: storedWeather(), terrain: battleTerrain()
         });
         if (types.join() !== base.join()) this.battleTypes = types;
+      }
+    } catch (err) { /* configurações ainda não registradas */ }
+    // Protosynthesis (sol) / Quark Drive (Electric Terrain) / Booster Energy: +2 no atributo mais alto.
+    this.paradoxBoost = null;
+    try {
+      const keys = abilityKeys(actor, { ignoreGas: true });
+      const boost = (keys.has("protosynthesis") && weatherGroup(storedWeather()) === "sun") || (keys.has("quark-drive") && battleTerrain() === "electric")
+        || ((keys.has("protosynthesis") || keys.has("quark-drive")) && battleFlags(actor).boosterEnergy);
+      if (boost) {
+        const best = highestAbility(this.abilities);
+        if (best) { this.abilities[best].total += 2; this.paradoxBoost = best; }
       }
     } catch (err) { /* configurações ainda não registradas */ }
     for (const [key, ability] of Object.entries(this.abilities)) {

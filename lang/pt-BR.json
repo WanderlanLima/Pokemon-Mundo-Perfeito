@@ -140,7 +140,8 @@
         "stall": "{name} age sempre por último: iniciativa = menor do combate − 1.",
         "quick-draw": "no início de cada rodada, {name} rola 1d20: com 15 ou mais, age primeiro.",
         "tera-shift": "{name} assume a Forma Terastal até o fim do combate (pode adiar e ativar com ação livre; troque a ficha à mão)."
-      }
+      },
+      "boosterEnergy": "{name} consumiu {item}: +2 no atributo mais alto e dano rolado 2× (fica o maior) até sair de campo."
     },
     "Skill": {
       "acr": "Acrobacia",
@@ -1569,6 +1570,20 @@
       "truant": "{name} está com preguiça neste turno e não pode usar Moves.",
       "power-construct": "{name} está abaixo da metade dos PV: no fim do turno, Zygarde assume a Forma Completa (troque a ficha à mão).",
       "battle-bond": "{name} derrubou um oponente: se a batalha continuar, vira Ash-Greninja (troque a ficha à mão)."
+    },
+    "Berry": {
+      "eaten": "{name} comeu {item}: {effect}.",
+      "heal": "recuperou {amount} PV",
+      "confused": "o sabor não agradou e ficou confuso",
+      "cured": "curou {condition}",
+      "resist": "o dano caiu {amount}",
+      "pp": "{move} recuperou {amount} PP",
+      "custap": "age primeiro na próxima rodada",
+      "ripen": "{item} amadureceu: efeito dobrado.",
+      "unnerved": "{target} está nervoso e não consegue comer {item}.",
+      "harvestYes": "Harvest (d4 = {roll}): {name} recuperou {item}.",
+      "harvestNo": "Harvest (d4 = {roll}): {name} não recuperou {item} desta vez.",
+      "cudChew": "no fim do próximo turno de {name}, o efeito de {item} se repete sem gastar outra berry (aplique à mão)."
     }
   }
 }

@@ -9,7 +9,7 @@
  */
 
 /** Versão dos dados de efeitos dos compêndios; itens mais antigos usam os efeitos do compêndio. */
-export const EFFECTS_VERSION = 2;
+export const EFFECTS_VERSION = 3;
 
 /**
  * Serene Grace: dobra a faixa de naturais (19–20 → 17–20; natural ≤ 2 → ≤ 4).
@@ -94,4 +94,16 @@ export function mergeDue(a, b) {
 /** Efeito que fica só no botão (a automação não aplica). */
 export function isManual(e) {
   return !e?.trigger || e.trigger.kind === "manual";
+}
+
+/** O efeito depende de uma rolagem (tabela)? */
+export function needsRoll(effect) {
+  return (effect?.roll?.die ?? 0) > 0;
+}
+
+/** A rolagem cai na faixa do efeito? (sem rolagem: sempre) */
+export function rollPasses(effect, result) {
+  if (!needsRoll(effect)) return true;
+  const { min = 1, max = effect.roll.die } = effect.roll;
+  return result >= (min || 1) && result <= (max || effect.roll.die);
 }

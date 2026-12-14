@@ -7,6 +7,8 @@
  * Shed Shell, Mental Herb, durações de clima/terreno...) ficam só no texto.
  */
 
+import { AUTOMATED_BERRIES } from "./berries.mjs";
+
 /** "Choice Band" / "Life Orb" → "choice-band" / "life-orb" (mesmo formato dos compêndios). */
 export function itemKey(name) {
   return String(name ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
@@ -74,7 +76,8 @@ export const AUTOMATED = new Set([
   "light-ball", "thick-club", "deep-sea-tooth", "deep-sea-scale", "metal-powder", "wide-lens", "razor-claw",
   "scope-lens", "king-s-rock", "razor-fang", "assault-vest", "eviolite", "air-balloon", "safety-goggles",
   "bright-powder", "iron-ball", "rocky-helmet", "focus-sash", "focus-band", "leftovers", "black-sludge",
-  "flame-orb", "toxic-orb", "shell-bell", "blunder-policy", "lucky-egg", "everstone", "lucky-punch", "stick"
+  "flame-orb", "toxic-orb", "shell-bell", "blunder-policy", "lucky-egg", "everstone", "lucky-punch", "stick",
+  ...AUTOMATED_BERRIES, "booster-energy"
 ]);
 
 /**

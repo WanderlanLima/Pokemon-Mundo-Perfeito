@@ -316,6 +316,20 @@ Ordem aprovada para a ficha do Pokémon: (1) correções de dados + recolher/lib
 - Não automático (troca de ficha à mão): Power Construct, Battle Bond, Gulp Missile, Tera Shift, Multitype/RKS System (já são fichas por tipo), Flower Gift/Cherrim (só visual).
 - 145 testes passam; `npm run check` ok.
 
+## Pendências das Passivas: berries, Opportunist, Booster Energy, tabelas e clima (14/12/2026, v0.3.11)
+- **Berries seguradas** (`src/rules/berries.mjs`, `src/helpers/berries.mjs`; dentro da configuração dos itens segurados; Klutz barra). No Pokémon, item `gear` de categoria `berry` no inventário conta como segurado (`heldDocs`).
+  - Cura ao cair abaixo do limite (Oran/Sitrus 50%; Figy/Wiki/Mago/Aguav/Iapapa 25%, confundem pela Natureza); estágios a 25% (Liechi, Petaya, Ganlon, Apicot, Salac, Micle +2 Precisão, Lansat +2 Crítico, Starf d6 com 6 = rola de novo); Custap avisa.
+  - Status: Cheri, Chesto, Pecha, Rawst, Aspear, Persim, Lum (no fim de `applyCondition`).
+  - Resistência (Occa… Roseli, Chilan): metade do dano de Move do tipo, antes da Focus Sash.
+  - Ao receber dano: Enigma (super efetivo), Kee (ataque corpo a corpo), Maranga (ataque à distância). Leppa: 10 PP quando o Move zera.
+  - Passivas: Ripen dobra cura, resistência (¼ do dano) e estágios (não Lansat/Micle/Custap nem as de status); Cheek Pouch cura 2× nível; Harvest rola d4 no fim do turno (3–4 devolve a berry, cópia guardada em `flags.lastBerry`, some no fim do combate); Unnerve/As One de oponente em campo impede; Gluttony come as de 25% com 50%; Cud Chew avisa.
+- **Opportunist**: no `changeStage` com `by`, aumento real de estágio faz oponentes com Opportunist a até 12 m (`nearbyPokemon`) aumentarem o mesmo (`opportunist: true` impede cadeia).
+- **Booster Energy**: ao entrar em batalha, Protosynthesis sem sol / Quark Drive fora do Electric Terrain consome o item e marca `boosterEnergy` (em `BATTLE_FLAGS`, some ao recolher). Protosynthesis/Quark Drive ativas dão +2 no atributo mais alto (`highestAbility`, empate = o primeiro) no cálculo da ficha.
+- **Tabelas nos efeitos dos Moves**: campo `roll {die,min,max}` em condições e estágios (`EFFECTS_VERSION` 3). Tri Attack (natural 17+, d6: 1–2 queimado, 3–4 congelado, 5–6 paralisado) e Diamond Storm (d4 3–4: +2 Defesa; antes saía sempre). Um dado por tamanho para cada criatura em `applyEffectsDue`; o card mostra "(d6: 1–2)".
+- **Clima de batalha** (regras que já existiam em `rules/battlefield.mjs` e não estavam ligadas): `fieldNoSave` (Blizzard em Hail = dano total, o natural ainda congela) em `rollMoveSaves`; `fieldSaveAdvantage` (Pedra na tempestade de areia: vantagem) em `rollSavingThrow`.
+- Ficam de fora: Acupressure (a tabela do d8 não veio na extração), Secret Power, berries de EV/Lealdade (Pomeg…), Razz, Berry Juice (sem gatilho), o Harvest fora de combate.
+- 152 testes passam; `npm run check` ok.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

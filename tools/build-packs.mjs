@@ -39,6 +39,9 @@ const para = s => (s ? (String(s).trim().startsWith("<") ? String(s) : String(s)
 
 const stats = () => ({ coreVersion: "13.351", systemId: SYSTEM_ID, systemVersion: readSystemVersion(), createdTime: 0, modifiedTime: 0, lastModifiedBy: null, compendiumSource: null, duplicateSource: null, exportSource: null });
 let _sysVersion;
+/** Rolagem que decide o efeito (Tri Attack d6, Diamond Storm d4); die 0 = sem rolagem. */
+const effectRoll = r => ({ die: r?.die ?? 0, min: r?.min ?? 0, max: r?.max ?? 0 });
+
 function readSystemVersion() {
   return (_sysVersion ??= JSON.parse(fs.readFileSync(path.join(ROOT, "system.json"), "utf8")).version);
 }
@@ -106,10 +109,10 @@ function moveSystem(m, category = "standard") {
     save: { ability: m.save?.ability ?? "", statedBase: m.save?.statedBase ?? null, dcMod: m.save?.dcMod ?? 0, half: !!m.save?.half },
     damage: { tiers: m.damage?.tiers ?? {}, addMod: m.damage?.addMod ?? true, healing: !!m.damage?.healing },
     effects: {
-      conditions: (m.effects?.conditions ?? []).map(c => ({ status: c.status, target: c.target ?? "target", trigger: { kind: c.trigger?.kind ?? "hit", min: c.trigger?.min ?? 0, max: c.trigger?.max ?? 0 } })),
-      stages: (m.effects?.stages ?? []).map(s => ({ stat: s.stat, value: s.value, target: s.target ?? "target", trigger: { kind: s.trigger?.kind ?? "manual", min: s.trigger?.min ?? 0, max: s.trigger?.max ?? 0 } })),
+      conditions: (m.effects?.conditions ?? []).map(c => ({ status: c.status, target: c.target ?? "target", trigger: { kind: c.trigger?.kind ?? "hit", min: c.trigger?.min ?? 0, max: c.trigger?.max ?? 0 }, roll: effectRoll(c.roll) })),
+      stages: (m.effects?.stages ?? []).map(s => ({ stat: s.stat, value: s.value, target: s.target ?? "target", trigger: { kind: s.trigger?.kind ?? "manual", min: s.trigger?.min ?? 0, max: s.trigger?.max ?? 0 }, roll: effectRoll(s.roll) })),
       crit19: !!m.effects?.crit19,
-      version: 2
+      version: 3
     },
     ignoresSubstitute: !!m.ignoresSubstitute,
     ignoresProtect: !!m.ignoresProtect,

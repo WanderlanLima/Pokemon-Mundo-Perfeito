@@ -154,3 +154,13 @@ export function stanceForMove(keys, { identifier = "", damaging = false, form = 
   if (damaging) return "blade";
   return form;
 }
+
+/** Atributo mais alto (empate: o primeiro na ordem FOR, DES, CON, INT, SAB, CAR). Protosynthesis/Quark Drive. */
+export function highestAbility(abilities = {}) {
+  let best = null;
+  for (const k of ["str", "dex", "con", "int", "wis", "cha"]) {
+    if (!abilities[k]) continue;
+    if (!best || abilities[k].total > abilities[best].total) best = k;
+  }
+  return best;
+}

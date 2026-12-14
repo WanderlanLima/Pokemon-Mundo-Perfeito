@@ -15,9 +15,9 @@ export function heldItemsEnabled() {
   return game.settings.get(SYSTEM_ID, "autoHeldItems");
 }
 
-/** Itens segurados (documentos) e o texto do campo. */
+/** Itens segurados (documentos) e o texto do campo. No Pokémon, berry no inventário = berry segurada. */
 function heldDocs(actor) {
-  return actor?.items?.filter(i => i.type === "gear" && i.system.category === "held" && (i.system.quantity ?? 1) > 0) ?? [];
+  return actor?.items?.filter(i => i.type === "gear" && (i.system.category === "held" || i.system.category === "berry") && (i.system.quantity ?? 1) > 0) ?? [];
 }
 
 /** Chaves dos itens que o ator segura (vazio se a automação estiver desligada ou não for Pokémon). */

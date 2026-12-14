@@ -2,7 +2,7 @@ import { heldKeys, heldName, consumeHeld, heldChat } from "../helpers/held-items
 import { survivalItems } from "../rules/held-items.mjs";
 import { incomingDamage, effectiveDefenderKeys, stageChangeMods } from "../rules/abilities.mjs";
 import { abilityKeys, abilityName, abilityChat, abilityBlocksStatus, battleFlags } from "../helpers/abilities.mjs";
-import { fieldBlocksStatus } from "../rules/battlefield.mjs";
+import { fieldBlocksStatus, fieldSaveAdvantage } from "../rules/battlefield.mjs";
 import { ownerCall } from "../helpers/socket.mjs";
 import { battleWeather, battleTerrain, grounded, fieldEnabled } from "../helpers/battlefield.mjs";
 import { SYSTEM_ID } from "../config.mjs";
@@ -18,6 +18,8 @@ import { terrainSkillBonus, graceExtraRounds } from "../helpers/pokemon-feats.mj
 import { hitDieHealing } from "../rules/pokemon-feats.mjs";
 import { onTrainerRest, onPokemonRest, trainerOptionEffects } from "../helpers/trainer-options.mjs";
 import { iceFaceOnHit, colorChangeOnHit, formsOnRest } from "../helpers/forms.mjs";
+import { resistBerryDamage, berriesAfterHPDrop, berryOnStatus } from "../helpers/berries.mjs";
+import { opportunistReact } from "../helpers/ability-battle.mjs";
 import { nextEvolutionLevel } from "../rules/trainer-options.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -84,8 +86,13 @@ export default class PMPActor extends Actor {
   async rollSavingThrow(key, { event, mode, bonus = 0 } = {}) {
     const ability = this.system.abilities[key];
     const label = T(CONFIG.PMP.abilities[key].label);
+    mode = mode ?? (this.conditionDisadvantage("save", key) ? -1 : undefined);
+    // Tempestade de areia de batalha: tipo Pedra resiste com vantagem.
+    if (this.type === "pokemon" && fieldEnabled() && fieldSaveAdvantage({ weather: battleWeather(), types: this.system.typeList ?? [] })) {
+      mode = mode === -1 ? 0 : 1;
+    }
     return d20Roll({
-      actor: this, event, mode: mode ?? (this.conditionDisadvantage("save", key) ? -1 : undefined),
+      actor: this, event, mode,
       parts: ["@save", bonus ? String(bonus) : ""], reroll: this.system.attributes?.rerollLow ?? 0,
       data: { ...this.getRollData(), save: ability.save ?? ability.mod },
       title: T("PMP.Roll.savingThrow", { ability: label }),
@@ -364,6 +371,8 @@ export default class PMPActor extends Actor {
         await abilityChat(this, res.used, `PMP.Ability.incoming.${res.used}`);
       }
     }
+    // Berries de resistência (Occa, Passho…): metade do dano de um Move do tipo.
+    if (fromMove && moveType) amount = await resistBerryDamage(this, amount, moveType);
     // Focus Sash / Focus Band (dano de Moves).
     if (fromMove) {
       const keys = heldKeys(this);
@@ -384,6 +393,7 @@ export default class PMPActor extends Actor {
         }
       }
     }
+    const hpBefore = hp.value;
     const fromTemp = Math.min(hp.temp, amount);
     const value = Math.max(0, hp.value - (amount - fromTemp));
     await this.update({ "system.attributes.hp.temp": hp.temp - fromTemp, "system.attributes.hp.value": value });
@@ -395,6 +405,8 @@ export default class PMPActor extends Actor {
       if (moveType === "fire" && this.statuses.has("frozen")) await this.removeCondition("frozen");
     }
     if (value === 0 && auto("autoFaint")) await this.faint();
+    // Berries de PV baixo (Oran, Sitrus, Figy…, Liechi, Salac, Starf…).
+    else if (value < hpBefore) await berriesAfterHPDrop(this, hpBefore);
     // Color Change: vira do tipo do Move que o atingiu.
     if (fromMove && moveType && amount > 0) await colorChangeOnHit(this, { moveType });
     return this;
@@ -430,7 +442,7 @@ export default class PMPActor extends Actor {
    * Muda um estágio (−6..+6). Com `by` (uuid de quem causou), valem as Passivas: Contrary, Simple, Clear Body e afins,
    * Mirror Armor (devolve a redução) e Defiant/Competitive. Sem `by` (botões da ficha), a mudança é a pedida.
    */
-  async changeStage(stat, delta, { by = null, reflected = false } = {}) {
+  async changeStage(stat, delta, { by = null, reflected = false, opportunist = false } = {}) {
     const current = this.system.attributes.stages?.[stat];
     if (current === undefined) return this;
     if (by && this.type === "pokemon") {
@@ -453,6 +465,9 @@ export default class PMPActor extends Actor {
       if (m.delta !== delta) await abilityChat(this, m.sources.at(-1), "PMP.Ability.stageChanged", { stat: label, value: m.delta > 0 ? `+${m.delta}` : m.delta });
       delta = m.delta;
       await this.#setStage(stat, current, delta);
+      // Opportunist: oponentes a até 12 m copiam o aumento (não em cadeia).
+      const gained = (this.system.attributes.stages?.[stat] ?? current) - current;
+      if (gained > 0 && !opportunist) await opportunistReact(this, stat, gained);
       for (const t of m.triggers) {
         await abilityChat(this, t.key, "PMP.Ability.stagesSelf", { stages: Object.entries(t.stages).map(([k, v]) => `+${v} ${T(CONFIG.PMP.stages[k])}`).join(", ") });
         for (const [k, v] of Object.entries(t.stages)) await this.changeStage(k, v, { by: this.uuid });
@@ -520,7 +535,11 @@ export default class PMPActor extends Actor {
       await r.evaluate();
       turns.confusedDuration = r.total;
     }
-    if (this.type === "pokemon") await this.setStatusTurns(turns);
+    if (this.type === "pokemon") {
+      await this.setStatusTurns(turns);
+      // Berries que curam o status (Cheri, Rawst, Lum…).
+      await berryOnStatus(this, target);
+    }
     return true;
   }
 

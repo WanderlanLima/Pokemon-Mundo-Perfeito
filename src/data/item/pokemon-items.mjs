@@ -48,12 +48,15 @@ export class MoveData extends ItemDataBase {
         conditions: new fields.ArrayField(new fields.SchemaField({
           status: str(""),
           target: str("target", { choices: { self: "PMP.Move.target.self", target: "PMP.Move.target.target" } }),
-          trigger: new fields.SchemaField({ kind: str("hit"), min: int(0), max: int(0) })
+          trigger: new fields.SchemaField({ kind: str("hit"), min: int(0), max: int(0) }),
+          // Tabela: o alvo rola 1d{die} e o efeito vale com min–max (Tri Attack).
+          roll: new fields.SchemaField({ die: int(0), min: int(0), max: int(0) })
         })),
         stages: new fields.ArrayField(new fields.SchemaField({
           stat: str(""), value: int(0), target: str("target", { choices: { self: "PMP.Move.target.self", target: "PMP.Move.target.target" } }),
           // Sem gatilho (itens antigos): só pelo botão.
-          trigger: new fields.SchemaField({ kind: str("manual"), min: int(0), max: int(0) })
+          trigger: new fields.SchemaField({ kind: str("manual"), min: int(0), max: int(0) }),
+          roll: new fields.SchemaField({ die: int(0), min: int(0), max: int(0) })
         })),
         crit19: bool(false),
         // Versão dos dados de efeitos (rules/move-effects.mjs EFFECTS_VERSION); mais antigos usam os do compêndio.

@@ -82,3 +82,7 @@ test("lembretes, Hunger Switch e Shields Down", async () => {
   assert.ok(A.abilityStatusImmunities(K("shields-down"), { hp: 80, max: 100 }).has("burned"));
   assert.ok(!A.abilityStatusImmunities(K("shields-down"), { hp: 80, max: 100, form: "core" }).has("burned"));
 });
+
+test("Protosynthesis: atributo mais alto", () => {
+  assert.equal(F.highestAbility(abil({ str: 15, dex: 18, con: 18, int: 6, wis: 10, cha: 10 })), "dex");
+});

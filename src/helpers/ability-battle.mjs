@@ -8,7 +8,7 @@ import { formsOnRecall } from "./forms.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import {
   hitReactions, koReactions, intimidateDC, downloadStat, moodyStages, ONCE_PER_COMBAT, ENTRY_NOTES, OHKO_MOVES,
-  fieldStatMods, regeneratorHeal, endTurnAbilityEffects
+  fieldStatMods, regeneratorHeal, endTurnAbilityEffects, weatherGroup
 } from "../rules/abilities.mjs";
 import { FIELD_ABILITIES, weatherTurnDamage, terrainTurnHeal } from "../rules/battlefield.mjs";
 import { NON_VOLATILE } from "../rules/conditions.mjs";
@@ -16,7 +16,7 @@ import { effectiveness } from "../rules/types.mjs";
 import { maxOf } from "../rules/damage.mjs";
 import { emptyStages } from "../rules/stages.mjs";
 import { abilitiesEnabled, abilityKeys, abilityName, abilityChat, nearbyPokemon, battleFlags } from "./abilities.mjs";
-import { heldKeys, heldName } from "./held-items.mjs";
+import { heldKeys, heldName, consumeHeld } from "./held-items.mjs";
 import { ownerCall } from "./socket.mjs";
 import { setBattleField, battleWeather, battleTerrain, abilityWeather, grounded, expireBattleField, fieldEnabled } from "./battlefield.mjs";
 
@@ -196,6 +196,16 @@ export async function onEnterBattle(actor, combat) {
         .map(i => ({ i, max: maxOf(i.system.diceAt?.(lvl) ?? "") }))
         .sort((x, y) => y.max - x.max)[0];
       await abilityCard(actor, "forewarn", [T("PMP.Ability.forewarn", { target: esc(n.actor.name), move: esc(best?.i.name ?? T("PMP.Ability.nothing")) })]);
+    }
+  }
+  // Booster Energy: ativa Protosynthesis sem sol / Quark Drive fora do Electric Terrain (até sair de campo).
+  const paradox = keys.has("protosynthesis") ? "protosynthesis" : keys.has("quark-drive") ? "quark-drive" : null;
+  if (paradox && heldKeys(actor).has("booster-energy") && !actor.getFlag(SYSTEM_ID, "boosterEnergy")) {
+    const natural = paradox === "protosynthesis" ? weatherGroup(abilityWeather()) === "sun" : battleTerrain() === "electric";
+    if (!natural) {
+      const item = await consumeHeld(actor, "booster-energy");
+      await actor.setFlag(SYSTEM_ID, "boosterEnergy", true);
+      await abilityChat(actor, paradox, "PMP.Ability.boosterEnergy", { item });
     }
   }
   // Slow Start: 5 turnos com metade do deslocamento, da iniciativa e do dano corpo a corpo.
@@ -418,4 +428,20 @@ export function registerAbilityBattle() {
 /** Fim do combate: Natural Cure. */
 export async function abilitiesOnCombatEnd(actor) {
   if (abilitiesEnabled() && actor?.type === "pokemon" && abilityKeys(actor, { ignoreGas: true }).has("natural-cure")) await naturalCure(actor);
+}
+
+/* -------------------------------------------- */
+/*  Opportunist                                 */
+/* -------------------------------------------- */
+
+/** Um Pokémon aumentou um estágio: oponentes com Opportunist a até 12 m aumentam o mesmo. */
+export async function opportunistReact(actor, stat, gained) {
+  if (!abilitiesEnabled() || actor?.type !== "pokemon" || !(gained > 0)) return;
+  for (const p of nearbyPokemon(actor)) {
+    if (p.ally || p.self || !p.keys.has("opportunist") || p.distance === null || p.distance > 12) continue;
+    await abilityChat(p.actor, "opportunist", "PMP.Ability.stagesSelf", { stages: `+${gained} ${T(CONFIG.PMP.stages[stat])}` });
+    const opts = { by: p.actor.uuid, opportunist: true };
+    if (p.actor.isOwner) await p.actor.changeStage(stat, gained, opts);
+    else await ownerCall(p.actor, "changeStage", stat, gained, opts);
+  }
 }

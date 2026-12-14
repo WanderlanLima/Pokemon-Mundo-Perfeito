@@ -40,6 +40,17 @@ STAGE_OVERRIDES = {
               {"stat": "def", "value": 1, "target": "self", "trigger": {"kind": "auto", "min": 0, "max": 0}},
               {"stat": "spe", "value": -1, "target": "self", "trigger": {"kind": "auto", "min": 0, "max": 0}}],
     "secret-power": [],  # efeito depende do ambiente (tabela)
+    # "role um d4. Em um resultado de 3 ou 4, sua Defesa é aumentada em 2 estágios"
+    "diamond-storm": [{"stat": "def", "value": 2, "target": "self", "trigger": {"kind": "auto", "min": 0, "max": 0},
+                       "roll": {"die": 4, "min": 3, "max": 4}}],
+}
+
+# Condições sorteadas por tabela (o alvo rola o dado uma vez).
+_TRI = {"kind": "attackNatural", "min": 17, "max": 0}
+CONDITION_OVERRIDES = {
+    "tri-attack": [{"status": "burned", "target": "target", "trigger": _TRI, "roll": {"die": 6, "min": 1, "max": 2}},
+                   {"status": "frozen", "target": "target", "trigger": _TRI, "roll": {"die": 6, "min": 3, "max": 4}},
+                   {"status": "paralyzed", "target": "target", "trigger": _TRI, "roll": {"die": 6, "min": 5, "max": 6}}],
 }
 
 
@@ -317,6 +328,8 @@ def main():
                         x["trigger"] = {"kind": "manual", "min": 0, "max": 0}
             if mv["id"] in STAGE_OVERRIDES:
                 mv["effects"]["stages"] = STAGE_OVERRIDES[mv["id"]]
+            if mv["id"] in CONDITION_OVERRIDES:
+                mv["effects"]["conditions"] = CONDITION_OVERRIDES[mv["id"]]
             if mv["id"] in seen:  # suplementos substituem o livro base (versões atualizadas)
                 moves[seen[mv["id"]]] = mv
             else:

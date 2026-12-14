@@ -32,12 +32,13 @@ import {
   stenchOnAttack, toxicChainOnSave
 } from "../helpers/abilities.mjs";
 import { evasionBonus } from "../rules/stages.mjs";
-import { fieldDamageMods, fieldTargetReduction, windsEffectiveness, fieldAutoHit, BATTLE_TERRAINS } from "../rules/battlefield.mjs";
-import { battleWeather, battleTerrain, abilityWeather, naturalWeather, grounded, fieldFromMove } from "../helpers/battlefield.mjs";
+import { fieldDamageMods, fieldTargetReduction, windsEffectiveness, fieldAutoHit, BATTLE_TERRAINS, fieldNoSave } from "../rules/battlefield.mjs";
+import { battleWeather, battleTerrain, abilityWeather, naturalWeather, grounded, fieldFromMove, fieldEnabled } from "../helpers/battlefield.mjs";
 import { stageReactionsAfterHit, stagesTo } from "../helpers/ability-battle.mjs";
-import { dueEffects, hasDue, mergeDue, isManual } from "../rules/move-effects.mjs";
+import { dueEffects, hasDue, mergeDue, isManual, needsRoll, rollPasses } from "../rules/move-effects.mjs";
 import { moveEffects, moveEffectsEnabled, moveEffectsSync } from "../helpers/move-effects.mjs";
 import { formsBeforeMove, moveReminderText } from "../helpers/forms.mjs";
+import { berriesOnHit, leppaOnEmpty } from "../helpers/berries.mjs";
 import { ownerCall } from "../helpers/socket.mjs";
 import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
 import {
@@ -308,7 +309,11 @@ export async function useMove(item, { event } = {}) {
   if (!(await preMoveChecks(actor, item))) return null;
   // Pressure: Move com alvo direto (sem área) num Pokémon com Pressure gasta 2 PP.
   const pressure = !sys.area.shape && currentTargets().some(({ actor: t }) => abilityKeys(t).has("pressure") && !areAllies(actor, t));
-  if (setting("autoPP") && sys.pp.max > 0) await item.update({ "system.pp.value": Math.max(0, sys.pp.value - (pressure ? 2 : 1)) });
+  if (setting("autoPP") && sys.pp.max > 0) {
+    await item.update({ "system.pp.value": Math.max(0, sys.pp.value - (pressure ? 2 : 1)) });
+    // Leppa Berry: o Move ficou sem PP.
+    if (item.system.pp.value <= 0 && actor.type === "pokemon") await leppaOnEmpty(actor, item);
+  }
   if (sys.category === "z" && actor.type === "pokemon") {
     await actor.update({ "system.battle.zUsed": (actor.system.battle.zUsed ?? 0) + 1 });
     if (game.combat?.started) await actor.setFlag(SYSTEM_ID, "zCombat", game.combat.id);
@@ -323,8 +328,8 @@ export async function useMove(item, { event } = {}) {
   const shownConditions = effects.conditions.map((c, i) => ({ ...c, index: i })).filter(c => !autoEffects || isManual(c));
   const shownStages = effects.stages.filter(st => !autoEffects || isManual(st));
   const autoEffectsText = autoEffects ? [
-    ...effects.conditions.filter(c => !isManual(c)).map(c => `${T(CONFIG.PMP.conditions[c.status]?.label ?? c.status)}${c.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""} — ${triggerLabel(c.trigger)}`),
-    ...effects.stages.filter(st => !isManual(st)).map(st => `${T(CONFIG.PMP.stages[st.stat] ?? st.stat)} ${st.value > 0 ? "+" : ""}${st.value}${st.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""} — ${triggerLabel(st.trigger)}`)
+    ...effects.conditions.filter(c => !isManual(c)).map(c => `${T(CONFIG.PMP.conditions[c.status]?.label ?? c.status)}${c.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""} — ${triggerLabel(c.trigger)}${rollLabel(c)}`),
+    ...effects.stages.filter(st => !isManual(st)).map(st => `${T(CONFIG.PMP.stages[st.stat] ?? st.stat)} ${st.value > 0 ? "+" : ""}${st.value}${st.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""} — ${triggerLabel(st.trigger)}${rollLabel(st)}`)
   ].join(" · ") : "";
   const targets = currentTargets().map(({ token, actor: a }) => ({
     uuid: a.uuid, tokenUuid: token.document?.uuid ?? null, name: token.name ?? a.name, img: a.img
@@ -337,7 +342,7 @@ export async function useMove(item, { event } = {}) {
     reminders: moveReminderText(actor, item),
     activation: sys.activation.text || T(CONFIG.PMP.activationTypes[sys.activation.type] ?? ""),
     saveLabel: sys.save.ability ? T(CONFIG.PMP.abilities[sys.save.ability].label) : null,
-    conditions: shownConditions.map(c => ({ ...c, label: T(CONFIG.PMP.conditions[c.status]?.label ?? c.status) + (c.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""), trigger: triggerLabel(c.trigger) })),
+    conditions: shownConditions.map(c => ({ ...c, label: T(CONFIG.PMP.conditions[c.status]?.label ?? c.status) + (c.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""), trigger: triggerLabel(c.trigger) + rollLabel(c) })),
     stages: shownStages.map(st => ({ ...st, label: T(CONFIG.PMP.stages[st.stat] ?? st.stat), signed: st.value > 0 ? `+${st.value}` : `${st.value}` })),
     autoEffectsText,
     hasArea: !!sys.area.shape && setting("autoAreaTemplate"),
@@ -376,6 +381,13 @@ function abilityNotesFor(actor, ctx) {
   const names = [...new Set([...(ctx.abil?.sources ?? []).map(k => abilityName(actor, k)), ...(ctx.aura?.sources ?? []).map(k => T(`PMP.Ability.aura.${k}`))])];
   const out = names.join(", ");
   return ctx.abil?.suppressSecondary ? `${out} · ${T("PMP.Ability.sheerForceNote")}` : out;
+}
+
+/** " (d6: 1–2)" quando o efeito depende de uma tabela. */
+export function rollLabel(effect) {
+  if (!needsRoll(effect)) return "";
+  const { die, min, max } = effect.roll;
+  return ` (d${die}: ${min === max ? min : `${min}–${max}`})`;
 }
 
 export function triggerLabel(trigger = {}) {
@@ -517,6 +529,7 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
   if (power) ctx.dc -= POWER.penalty;
   const ability = item.system.save.ability;
   const rows = [];
+  const hailBlizzard = fieldEnabled() && fieldNoSave({ weather: battleWeather(), moveName: item.name });
   for (const t of await targetActors(data)) {
     if (!t.isOwner) continue;
     // Somos Uma Equipe (Comandante 15): alvos dos Moves danosos resistem com desvantagem.
@@ -536,7 +549,8 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
     const fumbleMax = ctx.saveFumbleMax ?? 1;
     // 20 natural sempre passa; 1 natural (ou faixa da Margem de Crítico do atacante) sempre falha.
     // No Guard (de quem usa ou do alvo): Moves de dano com teste causam dano total, como se o alvo falhasse.
-    const noGuard = item.system.hasDamage && (tk.has("no-guard") || (ctx.abilKeys ?? []).includes("no-guard"));
+    // Hail: Blizzard causa o dano total (o natural ainda decide o congelamento).
+    const noGuard = item.system.hasDamage && (tk.has("no-guard") || (ctx.abilKeys ?? []).includes("no-guard") || hailBlizzard);
     const success = !noGuard && (natural === 20 || (natural > fumbleMax && r.total >= ctx.dc));
     rows.push({ uuid: t.uuid, name: t.name, total: r.total, natural, success, critFail: natural <= fumbleMax });
     if (item.system.hasDamage) await toxicChainOnSave(actor, t, natural);
@@ -839,6 +853,8 @@ export async function applyDamageRows(rows, {
     if (!healing && amount > 0) {
       dealt = true;
       await heldOnDamaged(a, attacker, { moveType, mult: r.mult ?? 1, damage: amount, melee });
+      // Enigma (super efetivo), Kee (corpo a corpo), Maranga (ataque à distância).
+      await berriesOnHit(a, { melee: fromAttack && melee, ranged: fromAttack && !melee, mult: r.mult ?? 1 });
       const fainted = hpBefore > 0 && (a.system.attributes?.hp?.value ?? 0) <= 0;
       await afterDamageReactions(a, attacker, {
         melee, fainted, hpBefore, charge: !!r.charge && !fainted, fromAttack,
@@ -988,8 +1004,22 @@ export async function applyEffectsDue(actor, item, effects, due) {
   // Sheer Force: Moves de dano não provocam os efeitos adicionais (condição/estágio negativo no alvo, estágio positivo no usuário).
   const sheer = item.system.hasDamage && abilityKeys(actor).has("sheer-force") && hasSecondaryEffect(effects, item.name);
   const condLabel = c => T(CONFIG.PMP.conditions[c.status]?.label ?? c.status);
+  const rolls = [];
   const apply = async (who, idx, isSelf) => {
     const parts = [];
+    // Tabelas (Tri Attack d6, Diamond Storm d4): um dado por tamanho para cada criatura.
+    const results = {};
+    const passes = async e => {
+      if (!needsRoll(e)) return true;
+      const die = e.roll.die;
+      if (results[die] === undefined) {
+        const r = await new foundry.dice.Roll(`1d${die}`).evaluate();
+        results[die] = r.total;
+        rolls.push(r);
+        parts.push(`d${die} = ${r.total}`);
+      }
+      return rollPasses(e, results[die]);
+    };
     const block = isSelf ? null : abilityBlocksEffect(actor, item, who);
     if (block) {
       await abilityChat(who, block, "PMP.Ability.blocksEffect", { move: item.name });
@@ -998,7 +1028,7 @@ export async function applyEffectsDue(actor, item, effects, due) {
     if (useConditions) {
       for (const i of idx.conditions) {
         const c = effects.conditions[i];
-        if (!c || (sheer && !isSelf)) continue;
+        if (!c || (sheer && !isSelf) || !(await passes(c))) continue;
         if (await giveCondition(who, c.status)) parts.push(condLabel(c));
       }
     }
@@ -1006,7 +1036,7 @@ export async function applyEffectsDue(actor, item, effects, due) {
       const map = {};
       for (const i of idx.stages) {
         const s = effects.stages[i];
-        if (!s || (sheer && (isSelf ? s.value > 0 : s.value < 0))) continue;
+        if (!s || (sheer && (isSelf ? s.value > 0 : s.value < 0)) || !(await passes(s))) continue;
         map[s.stat] = (map[s.stat] ?? 0) + s.value;
       }
       if (Object.keys(map).length) {
@@ -1025,7 +1055,8 @@ export async function applyEffectsDue(actor, item, effects, due) {
   if (!lines.length) return;
   await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }),
-    content: `<div class="pmp-chat-card pmp-move-effects"><p><i class="fa-solid fa-wand-magic-sparkles"></i> ${T("PMP.Move.effectsApplied", { move: foundry.utils.escapeHTML(item.name) })}</p><p>${lines.join("<br>")}</p></div>`
+    content: `<div class="pmp-chat-card pmp-move-effects"><p><i class="fa-solid fa-wand-magic-sparkles"></i> ${T("PMP.Move.effectsApplied", { move: foundry.utils.escapeHTML(item.name) })}</p><p>${lines.join("<br>")}</p></div>`,
+    rolls
   });
 }
 

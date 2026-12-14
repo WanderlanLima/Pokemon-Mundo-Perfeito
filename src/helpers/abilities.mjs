@@ -127,13 +127,13 @@ export function faintedTeammates(actor) {
 /* -------------------------------------------- */
 
 // typeOverride/proteanUsed/hangry/truant (formas): valem enquanto o Pokémon está em campo.
-const BATTLE_FLAGS = ["flashFire", "charged", "disguiseBroken", "slowStart", "typeOverride", "proteanUsed", "hangry", "truant"];
+const BATTLE_FLAGS = ["flashFire", "charged", "disguiseBroken", "slowStart", "typeOverride", "proteanUsed", "hangry", "truant", "boosterEnergy"];
 
 export function battleFlags(actor) {
   const f = actor?.flags?.[SYSTEM_ID] ?? {};
   const slow = f.slowStart;
   return {
-    flashFire: !!f.flashFire, charged: !!f.charged, disguiseBroken: !!f.disguiseBroken,
+    flashFire: !!f.flashFire, charged: !!f.charged, disguiseBroken: !!f.disguiseBroken, boosterEnergy: !!f.boosterEnergy,
     slowStart: !!slow && slow.turns < 5 && (!globalThis.game?.combat || slow.combat === game.combat.id)
   };
 }
