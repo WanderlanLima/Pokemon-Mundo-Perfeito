@@ -21,12 +21,14 @@ import * as gmTools from "./applications/gm-tools.mjs";
 import * as battleForms from "./helpers/battle-forms.mjs";
 import PMPItemSheet from "./applications/sheets/item-sheet.mjs";
 import * as rules from "./rules/index.mjs";
+import { onPokemonChanged, backfillPokedex } from "./helpers/trainer-progress.mjs";
+import { levelUpTrainer } from "./applications/trainer-level-up.mjs";
 
 Hooks.once("init", () => {
   console.log(`${SYSTEM_ID} | Inicializando Pokémon Mundo Perfeito`);
 
   CONFIG.PMP = PMP;
-  globalThis.pmp = game.pmp = { config: PMP, rules, documents: { PMPActor, PMPItem }, moves: moveWorkflow, wizards, tools: gmTools, forms: battleForms, levelUp: wizards.levelUp };
+  globalThis.pmp = game.pmp = { config: PMP, rules, documents: { PMPActor, PMPItem }, moves: moveWorkflow, wizards, tools: gmTools, forms: battleForms, levelUp: wizards.levelUp, levelUpTrainer };
 
   // Documentos
   CONFIG.Actor.documentClass = PMPActor;
@@ -108,6 +110,9 @@ Hooks.once("init", () => {
     const trainer = game.actors.get(actor.system.details.trainer);
     if (trainer?.sheet?.rendered) trainer.sheet.render();
   });
+  // Pokédex do Treinador e aviso de nível disponível.
+  Hooks.on("createActor", (actor, options, userId) => onPokemonChanged(actor, null, userId));
+  Hooks.on("updateActor", (actor, changed, options, userId) => onPokemonChanged(actor, changed, userId));
   // Soltar uma espécie do compêndio na cena gera um Pokémon selvagem e cria o token.
   Hooks.on("dropCanvasData", (canvas, data) => {
     if (data.type !== "Item" || !game.user.isGM) return;
@@ -126,9 +131,23 @@ Hooks.once("init", () => {
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
 });
 
-Hooks.once("ready", () => {
+Hooks.once("ready", async () => {
   console.log(`${SYSTEM_ID} | Pronto`);
+  await migrateWorld();
 });
+
+/** Migrações do mundo (só o Mestre ativo), guiadas pela configuração schemaVersion. */
+async function migrateWorld() {
+  if (!game.user.isActiveGM) return;
+  const current = game.settings.get(SYSTEM_ID, "schemaVersion") || "0.0.0";
+  const isNewer = foundry.utils.isNewerVersion;
+  try {
+    if (isNewer("0.3.1", current)) await backfillPokedex();
+    await game.settings.set(SYSTEM_ID, "schemaVersion", game.system.version);
+  } catch (err) {
+    console.error(`${SYSTEM_ID} | Falha na migração`, err);
+  }
+}
 
 function registerHandlebarsHelpers() {
   Handlebars.registerHelper("pmpSigned", n => signed(n));

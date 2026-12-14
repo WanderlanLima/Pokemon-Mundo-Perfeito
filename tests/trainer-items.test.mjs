@@ -167,3 +167,33 @@ test("Sincronizações simultâneas não duplicam nem apagam duas vezes", async 
   await Promise.all([syncClassFeatures(actor), syncClassFeatures(actor), syncClassFeatures(actor)]);
   assert.equal(actor.items.filter(i => i.type === "feature").length, 3);
 });
+
+test("Habilidades gerais de Treinador entram e saem com o nível", async () => {
+  const general = [
+    { _id: "g10", name: "Rastreador Pokémon", system: { levelRequirement: 10 } },
+    { _id: "g11", name: "Aura de Treinador", system: { levelRequirement: 11 } }
+  ];
+  const pack = {
+    getIndex: async () => general,
+    getDocument: async id => {
+      const e = general.find(g => g._id === id);
+      const doc = new FakeDoc();
+      return Object.assign(doc, { toObject: () => ({ name: e.name, type: "feature", system: { ...e.system }, flags: {} }) });
+    }
+  };
+  const old = game.packs.get;
+  game.packs.get = name => (name.endsWith("trainer-features") ? pack : null);
+  try {
+    const actor = makeActor({ level: 10 });
+    await syncClassFeatures(actor, { chat: false });
+    assert.deepEqual(names(actor, "feature"), ["Rastreador Pokémon"]);
+    actor.system.details.level = 11;
+    await syncClassFeatures(actor, { chat: false });
+    assert.deepEqual(names(actor, "feature"), ["Aura de Treinador", "Rastreador Pokémon"]);
+    actor.system.details.level = 9;
+    await syncClassFeatures(actor, { chat: false });
+    assert.deepEqual(names(actor, "feature"), []);
+  } finally {
+    game.packs.get = old;
+  }
+});

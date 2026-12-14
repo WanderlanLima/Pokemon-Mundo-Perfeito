@@ -311,6 +311,36 @@ character.classes.forEach((c, i) => {
   }));
 });
 
+/** Reservas de pontos cujo máximo depende do nível (o texto diz "igual ao seu nível"). */
+const POOL_USES = {
+  "capanga:capanga": { max: "@level", recovery: "lr" },
+  "tatico:tatico": { max: "@level", recovery: "lr" },
+  "enfermeiro:coracao-puro": { max: "@level * 5", recovery: "lr" }
+};
+for (const doc of PACKS["class-features"] ?? []) {
+  const pool = POOL_USES[doc.flags[SYSTEM_ID].sourceId];
+  if (pool) Object.assign(doc.system.uses, pool);
+}
+
+/** Habilidades gerais de Treinador (Livro de Regras, p. 21): concedidas pelo nível. */
+const GENERAL_FEATURES = [
+  { id: "rastreador-pokemon", name: "Rastreador Pokémon", level: 10, uses: "1", recovery: "lr", text: "No nível 10, você já passou inúmeras horas na selva, procurando Pokémon altos e baixos. Uma vez por descanso longo, você pode fazer um teste de SAB CD 15 para procurar Pokémon nas proximidades. Se obtiver sucesso, seu Mestre deve lhe dizer quais Pokémon selvagens podem ser encontrados nesse local. Com um sucesso crítico, um Pokémon de sua escolha da lista do Mestre aparece no próximo encontro." },
+  { id: "aura-de-treinador", name: "Aura de Treinador", level: 11, text: "Ao atingir o 11º nível, a presença do seu Pokémon se torna mais impactante quando ele está próximo de você. Escolha um de seus Pokémon para receber vantagem em testes de Atuação, Intimidação ou Persuasão enquanto estiver ao seu lado. Para isso, ele precisa estar a até 6 metros de você. O Pokémon escolhido pode ser trocado a cada descanso longo." },
+  { id: "determinacao-do-treinador", name: "Determinação do Treinador", level: 13, text: "Quando você atinge o 13º nível, você já obteve bastante experiência em batalhas difíceis e saiu vitorioso e forte. Você agora possui vantagem em testes de resistência contra medo e pode escolher um teste de resistência para se tornar proficiente." },
+  { id: "foco-de-treinador", name: "Foco de Treinador", level: 14, text: "Ao atingir o 14º nível, você aprofundou seu domínio em um campo de treinamento. Escolha uma perícia na qual já seja proficiente; você agora é especialista nela." },
+  { id: "atencao-agucada", name: "Atenção Aguçada", level: 17, text: "Ao atingir o 17º nível, sua experiência aguçou sua percepção, tornando-o extremamente atento ao ambiente ao seu redor. Enquanto estiver consciente, você não pode ser surpreendido, e inimigos escondidos não recebem vantagem nas jogadas de ataque contra você." },
+  { id: "treinador-mestre", name: "Treinador Mestre", level: 20, uses: "2", recovery: "lr", text: "No nível 20, você e seus Pokémon atingem o ápice de seu desempenho em combate. Quando você ou um de seus Pokémon for alvo de um Move que cause dano ou exija um teste de resistência, você pode evitar completamente o ataque ou obter sucesso automático no teste, anulando todo o dano e quaisquer efeitos do Move. Você deve declarar o uso deste recurso antes da rolagem de dano. Você pode usar este recurso duas vezes por descanso longo." }
+];
+GENERAL_FEATURES.forEach((f, i) => add("trainer-features", itemDoc("trainer-features", f.id, {
+  name: f.name, type: "feature", img: "icons/svg/aura.svg", sort: i * 10,
+  system: {
+    description: `<p>${esc(f.text)}</p>`, source: "regras", identifier: f.id,
+    activation: { type: "", cost: 1 },
+    uses: { value: 0, max: f.uses ?? "", recovery: f.recovery ?? "" },
+    featureSource: "general", origin: "", levelRequirement: f.level
+  }
+})));
+
 /**
  * Alvo do talento (no livro é um ícone): de Pokémon quando o texto fala do Pokémon ou de Moves,
  * de Treinador quando exige Treinador ou Especializações; os genéricos ("Você...") servem a ambos.
@@ -417,6 +447,7 @@ const META = {
   tms: { label: "TMs", type: "Item" },
   classes: { label: "Classes de Treinador", type: "Item" },
   "class-features": { label: "Habilidades de Classe", type: "Item" },
+  "trainer-features": { label: "Habilidades Gerais de Treinador", type: "Item" },
   specializations: { label: "Especializações", type: "Item" },
   regions: { label: "Regiões de Origem", type: "Item" },
   origins: { label: "Origens de Jornada", type: "Item" },
@@ -428,7 +459,7 @@ const META = {
 export function packManifest() {
   const folders = {
     "Pokémon": ["species", "megas", "moves", "special-moves", "abilities"],
-    "Treinador": ["classes", "class-features", "specializations", "regions", "origins", "feats"],
+    "Treinador": ["classes", "class-features", "trainer-features", "specializations", "regions", "origins", "feats"],
     "Itens": ["items", "tms"],
     "Regras": ["rules", "tables"]
   };

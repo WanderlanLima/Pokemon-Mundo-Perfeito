@@ -1,6 +1,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { enrichHTML, renderTemplate } from "../helpers/compat.mjs";
 import { useMove } from "./move-workflow.mjs";
+import { evaluateFormula } from "../data/fields.mjs";
 import { syncClassFeatures } from "../helpers/trainer-items.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -73,10 +74,11 @@ export default class PMPItem extends Item {
   /** Ao criar um item com usos, começa cheio. */
   async _preCreate(data, options, user) {
     if ((await super._preCreate(data, options, user)) === false) return false;
-    const max = this.system.uses?.max;
-    if (max && Number.isFinite(Number(max)) && !foundry.utils.hasProperty(data, "system.uses.value")) {
-      this.updateSource({ "system.uses.value": Number(max) });
-    }
+    const formula = this.system.uses?.max;
+    if (!formula || foundry.utils.getProperty(data, "system.uses.value")) return;
+    // Fórmulas como "@level" ou "1 + @abilities.wis.mod" usam os dados do ator dono.
+    const max = evaluateFormula(formula, this.parent?.getRollData?.() ?? {});
+    if (max > 0) this.updateSource({ "system.uses.value": max });
   }
 
   /** Apagar a Classe do Treinador remove as Habilidades que ela concedeu. */

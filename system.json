@@ -210,6 +210,18 @@
       "flags": {}
     },
     {
+      "name": "trainer-features",
+      "label": "Habilidades Gerais de Treinador",
+      "type": "Item",
+      "path": "packs/trainer-features",
+      "system": "pokemon-mundo-perfeito",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
       "name": "specializations",
       "label": "Especializações",
       "type": "Item",
@@ -315,6 +327,7 @@
       "packs": [
         "classes",
         "class-features",
+        "trainer-features",
         "specializations",
         "regions",
         "origins",

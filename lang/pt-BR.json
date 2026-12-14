@@ -455,8 +455,8 @@
         "hint": "Aplica os efeitos dos itens segurados pelos Pokémon: dano (Choice Band, Life Orb, itens de tipo, Gems…), defesa (Assault Vest, Eviolite, Air Balloon…), gatilhos (Weakness Policy, Focus Sash, Rocky Helmet…) e fim do turno (Leftovers, Black Sludge, Flame/Toxic Orb)."
       },
       "autoClassFeatures": {
-        "name": "Automação: Habilidades de Classe",
-        "hint": "Ao adicionar a Classe de Treinador ou mudar de nível, adiciona as Habilidades de Classe do nível (e remove as que ficaram acima do nível). Habilidades adicionadas à mão não são mexidas."
+        "name": "Automação: Habilidades de Classe e gerais",
+        "hint": "Ao adicionar a Classe de Treinador ou mudar de nível, adiciona as Habilidades de Classe e as Habilidades gerais de Treinador do nível (e remove as que ficaram acima do nível). Habilidades adicionadas à mão não são mexidas."
       }
     },
     "Effect": {
@@ -915,6 +915,53 @@
       "specRank": "{name} subiu para o rank {rank}.",
       "featuresGained": "{name} recebeu as Habilidades de Classe:",
       "noDescription": "Sem descrição."
+    },
+    "LevelUp": {
+      "title": "Subir de nível",
+      "heading": "{name} → {level}º nível",
+      "confirm": "Subir de nível",
+      "reached": "Chegou ao {level}º nível",
+      "max": "{name} já está no nível máximo.",
+      "available": "{name} pode subir para o {level}º nível.",
+      "nextAt": "Próximo nível ({level}º) com {value}.",
+      "maxProgress": "Progressão no máximo.",
+      "method": {
+        "teamLevels": "Equipe",
+        "pokedex": "Pokédex"
+      },
+      "gain": {
+        "prof": "Bônus de proficiência +{value}",
+        "hp": "PV máximos +{value}",
+        "slots": "Pokéslots: {value}",
+        "sr": "Atualização de Controle: SR máximo {value}"
+      },
+      "asi": "Incremento no Valor de Atributo",
+      "asiDouble": "+2 em um atributo",
+      "asiSplit": "+1 em dois atributos diferentes",
+      "asiFeat": "Abrir mão para receber um Talento",
+      "asiFirst": "Atributo",
+      "asiSecond": "Segundo atributo (+1/+1)",
+      "asiHint": "Nenhum atributo pode passar de 20 por este aumento. Escolhendo Talento, a lista do compêndio abre em seguida.",
+      "asiError": {
+        "missing": "Escolha o(s) atributo(s).",
+        "same": "Para +1/+1, escolha dois atributos diferentes.",
+        "cap": "{ability} passaria de 20.",
+        "mode": "Escolha uma opção de aumento."
+      },
+      "saveProficiency": "Proficiência no teste de resistência de",
+      "noSaveLeft": "Você já é proficiente em todos os testes de resistência.",
+      "expertise": "Especialista em",
+      "noSkillLeft": "Nenhuma perícia proficiente disponível para virar especialista.",
+      "nextClass": "Em seguida, escolha sua Classe de Treinador; as Habilidades de Classe entram sozinhas.",
+      "nextSpec": "Em seguida, escolha uma nova Especialização (repetir uma sobe o rank).",
+      "doneSave": "Proficiente na resistência de {ability}",
+      "doneFocus": "Especialista em {skill}"
+    },
+    "Pokedex": {
+      "title": "Pokédex",
+      "extra": "Ajuste do Mestre",
+      "hint": "Espécies capturadas, chocadas ou vinculadas a este Treinador são registradas sozinhas. Use o ajuste para registros por livros, professores etc.",
+      "remove": "Remover registro"
     }
   }
 }

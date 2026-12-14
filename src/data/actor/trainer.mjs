@@ -64,6 +64,11 @@ export default class TrainerData extends foundry.abstract.TypeDataModel {
       details: new fields.SchemaField({
         level: int(1, { min: 1, max: TRAINER_MAX_LEVEL }),
         xp: int(0, { min: 0 }),
+        // Pokédex: espécies registradas (captura/ovo registram sozinhos) + ajuste do Mestre.
+        pokedex: new fields.SchemaField({
+          species: new fields.SetField(new fields.StringField({ blank: false })),
+          extra: int(0)
+        }),
         lifestyle: str("modest", { choices: () => CONFIG.PMP.lifestyles }),
         age: str(""),
         height: str(""),
@@ -104,6 +109,8 @@ export default class TrainerData extends foundry.abstract.TypeDataModel {
 
   prepareDerivedData() {
     const actor = this.parent;
+    const dex = this.details.pokedex;
+    dex.count = Math.max(0, dex.species.size + dex.extra);
     const auto = key => game.settings.get(SYSTEM_ID, key);
     const prof = this.attributes.prof;
 

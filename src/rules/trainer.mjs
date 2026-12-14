@@ -121,3 +121,58 @@ export function hitDiceRecoveredOnLongRest(maxHitDice, lifestyle = "modest") {
   if (rule === "all") return maxHitDice;
   return clamp(Math.max(1, Math.floor(maxHitDice / 2)) + rule, 0, maxHitDice);
 }
+
+/**
+ * Situação da progressão pelo método escolhido (Opção 1 = teamLevels, Opção 2 = pokedex).
+ * - value: soma dos níveis dos Pokémon de maior nível (até os Pokéslots) ou nº de registros;
+ * - suggested: nível que o valor alcança;
+ * - next: valor necessário para o nível seguinte ao sugerido (null no 20º).
+ * O Pokémon de maior nível não precisa estar na equipe: contam todos os do Treinador.
+ * @returns {{method: string, value: number, suggested: number, next: number|null}|null}
+ */
+export function trainerLevelProgress(method, { pokemonLevels = [], pokedex = 0 } = {}) {
+  const table = TRAINER_LEVEL_TABLES[method];
+  if (!table) return null;
+  let suggested, value;
+  if (method === "teamLevels") {
+    suggested = trainerLevelFromTeam(pokemonLevels);
+    const slots = trainerProgression(suggested).slots;
+    value = [...pokemonLevels].map(Number).filter(n => n > 0).sort((a, b) => b - a)
+      .slice(0, slots).reduce((a, b) => a + b, 0);
+  } else {
+    value = Math.max(0, Math.floor(Number(pokedex) || 0));
+    suggested = trainerLevelFromTable(method, value);
+  }
+  const next = suggested >= TRAINER_MAX_LEVEL ? null : table[suggested - 1];
+  return { method, value, suggested, next };
+}
+
+/** Níveis em que o Treinador escolhe uma nova Especialização (além do 1º). */
+export const SPECIALIZATION_LEVELS = Object.freeze([7, 18]);
+/** Nível da escolha da Classe de Treinador. */
+export const CLASS_LEVEL = 2;
+/** Limite de atributo pelo Incremento no Valor de Atributo. */
+export const ASI_CAP = 20;
+
+/**
+ * Valida o Incremento no Valor de Atributo: +2 em um atributo, ou +1 em dois diferentes,
+ * sem passar de 20. `scores` = valores atuais (com bônus). Devolve as mudanças ou um erro.
+ * @returns {{changes?: Record<string, number>, error?: string}}
+ */
+export function applyASI(scores, { mode, first, second } = {}) {
+  if (mode === "feat") return { changes: {} };
+  const changes = {};
+  if (mode === "double") {
+    if (!first) return { error: "missing" };
+    changes[first] = 2;
+  } else if (mode === "split") {
+    if (!first || !second) return { error: "missing" };
+    if (first === second) return { error: "same" };
+    changes[first] = 1;
+    changes[second] = 1;
+  } else return { error: "mode" };
+  for (const [k, v] of Object.entries(changes)) {
+    if ((Number(scores[k]) || 0) + v > ASI_CAP) return { error: "cap", ability: k };
+  }
+  return { changes };
+}

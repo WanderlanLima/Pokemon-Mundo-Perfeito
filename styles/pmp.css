@@ -455,3 +455,21 @@
 .pmp-type-check { display: flex; align-items: center; gap: 4px; }
 .pmp-gm-tools { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
 .pmp-gm-tools button { flex: 1 1 45%; font-size: 0.8em; }
+
+/* ---------- Subir de nível e Pokédex ---------- */
+.pmp .pmp-level-row { display: flex; align-items: center; gap: 4px; }
+.pmp.sheet .pmp-level-up {
+  width: 28px; height: 28px; padding: 0; line-height: 1; flex: none;
+  color: #fff; background: rgb(0 0 0 / 0.15); border: 1px solid rgb(255 255 255 / 0.3); border-radius: 6px;
+}
+.pmp.sheet .pmp-level-up.ready { background: #f2b705; color: #1d2a3a; border-color: #f2b705; animation: pmp-pulse 1.6s ease-in-out infinite; }
+@keyframes pmp-pulse { 50% { box-shadow: 0 0 0 4px rgb(242 183 5 / 0.35); } }
+.pmp .pmp-level-progress { display: block; font-size: 0.75em; opacity: 0.85; white-space: nowrap; }
+.pmp .pmp-level-progress.ready { color: #ffd34d; font-weight: 700; opacity: 1; }
+.pmp-level-up h3 { margin: 0 0 6px; }
+.pmp-level-up .pmp-level-gains { margin: 0 0 8px; padding-left: 18px; }
+.pmp-level-up fieldset { margin: 6px 0; }
+.pmp .pmp-pokedex-extra { display: flex; align-items: center; gap: 8px; }
+.pmp.sheet .pmp-pokedex-extra input { width: 70px; }
+.pmp .pmp-pokedex-list { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; margin: 6px 0; }
+.pmp .pmp-pokedex-list li { background: var(--pmp-blue-50); border: 1px solid var(--pmp-blue-200); border-radius: 12px; padding: 1px 8px; font-size: 0.85em; }

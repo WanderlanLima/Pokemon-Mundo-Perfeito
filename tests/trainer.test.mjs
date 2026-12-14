@@ -86,3 +86,24 @@ test("Dados de Vida no descanso longo conforme estilo de vida", () => {
   assert.equal(hitDiceRecoveredOnLongRest(1, "modest"), 1);
   assert.equal(hitDiceRecoveredOnLongRest(2, "wealthy"), 2); // nunca acima do máximo
 });
+
+test("progressão: situação pela equipe e pela Pokédex", async () => {
+  const { trainerLevelProgress } = await import("../src/rules/trainer.mjs");
+  // Exemplo do Ash: 5, 4, 3, 2 → nível 5 e passa a somar 4 Pokémon (14).
+  assert.deepEqual(trainerLevelProgress("teamLevels", { pokemonLevels: [5, 4, 3, 2] }), { method: "teamLevels", value: 14, suggested: 5, next: 20 });
+  assert.deepEqual(trainerLevelProgress("teamLevels", { pokemonLevels: [] }), { method: "teamLevels", value: 0, suggested: 1, next: 3 });
+  assert.deepEqual(trainerLevelProgress("pokedex", { pokedex: 25 }), { method: "pokedex", value: 25, suggested: 4, next: 35 });
+  assert.equal(trainerLevelProgress("pokedex", { pokedex: 250 }).next, null);
+  assert.equal(trainerLevelProgress("gm", {}), null);
+});
+
+test("Incremento no Valor de Atributo: +2, +1/+1, limite 20", async () => {
+  const { applyASI } = await import("../src/rules/trainer.mjs");
+  const scores = { str: 18, dex: 19, con: 20 };
+  assert.deepEqual(applyASI(scores, { mode: "double", first: "str" }), { changes: { str: 2 } });
+  assert.deepEqual(applyASI(scores, { mode: "double", first: "dex" }), { error: "cap", ability: "dex" });
+  assert.deepEqual(applyASI(scores, { mode: "split", first: "str", second: "dex" }), { changes: { str: 1, dex: 1 } });
+  assert.deepEqual(applyASI(scores, { mode: "split", first: "str", second: "str" }), { error: "same" });
+  assert.deepEqual(applyASI(scores, { mode: "split", first: "str", second: "con" }), { error: "cap", ability: "con" });
+  assert.deepEqual(applyASI(scores, { mode: "feat" }), { changes: {} });
+});

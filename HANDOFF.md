@@ -119,7 +119,7 @@ Sistema completo para Foundry VTT **v13 (prioridade) e pronto para v14**, cobrin
 - Só texto (decisão do Mestre): Eject Button/Pack, Shed Shell, Mental/White/Power/Mirror Herb, Quick Claw, Lagging Tail, durações de clima/terreno (Damp Rock etc.), Big Root, Throat Spray, Loaded Dice, Covert Cloak, Clear Amulet, Ability Shield, Booster Energy, Heavy-Duty Boots, Utility Umbrella, Arceus Plate, Memory Disc, Drives, Soothe Bell, Smoke Ball, Float Stone, seeds de terreno.
 - A trava do Choice só sai no fim do combate (trocar de Pokémon não é modelado).
 
-## Polimento da ficha do Treinador (14/12/2026, não commitado)
+## Polimento da ficha do Treinador (14/12/2026, commit 10d9e8e, tag v0.3.0 local)
 Queixas do usuário na v0.2.0: as descrições não aparecem e Região/Origem/Classe/Talentos tinham de ser feitos à mão.
 - `src/helpers/trainer-items.mjs`:
   - `addTrainerItems`: Região/Origem/Classe únicas (substituir pede confirmação); Especialização repetida sobe o rank (máx. 3); Talento/Habilidade repetidos são ignorados; o Talento guarda `levelTaken`.
@@ -137,6 +137,19 @@ Queixas do usuário na v0.2.0: as descrições não aparecem e Região/Origem/Cl
 - Ainda não testado no Foundry: `DialogV2.wait` com `render` (v13), `_onDropItem(event, item)` do ActorSheetV2.
 - Ficha do Pokémon: o "+" de Talento/Habilidade Passiva ainda cria em branco (estender o seletor depois).
 
+## Assistente de subir de nível do Treinador (14/12/2026, não commitado)
+- `src/applications/trainer-level-up.mjs` (`levelUpTrainer`, também em `game.pmp.levelUpTrainer`). Sobe um nível por vez; se a progressão sugerir mais de um, faz em sequência. Para cada nível:
+  - mostra os ganhos: prof, PV, Pokéslots, SR, características e Habilidades de Classe do nível;
+  - Incremento no Valor de Atributo: +2, +1/+1 (máx. 20, `applyASI`) ou Talento pelo seletor;
+  - Classe no nível 2 (se não tiver) e Especialização nos níveis 7 e 18, pelo seletor;
+  - Determinação (13): proficiência numa resistência. Foco (14): perícia proficiente vira especialista;
+  - card no chat com o resumo. As Habilidades de Classe e as gerais entram pelo `syncClassFeatures`.
+- Compêndio novo `trainer-features` (6 Habilidades gerais: Rastreador 1/descanso longo, Treinador Mestre 2/descanso longo…), concedidas pelo nível com `grantedBy: "general"`.
+- Reservas de pontos: Capanga e Tático = `@level`, Coração Puro = `@level * 5`. `PMPItem._preCreate` agora avalia a fórmula de usos com os dados do ator; antes, itens do compêndio entravam com 0 usos.
+- Progressão: `trainerLevelProgress` (rules) e `levelProgress` (helpers/trainer-progress), conforme a configuração `trainerLevelMethod`. A ficha mostra "Equipe: 11 / 12" ou "Pokédex: x / y" e o botão ↑ pisca quando dá para subir; também há um aviso quando um Pokémon muda.
+- Pokédex: `details.pokedex.species` (Set, preenchido sozinho na criação/atualização de Pokémon com Treinador) + `details.pokedex.extra` (ajuste do Mestre); `details.pokedex.count` é derivado. A lista fica na aba Equipe. Migração `backfillPokedex` no `ready` (schemaVersion < 0.3.1).
+- Testes: `tests/trainer.test.mjs` (progressão, `applyASI`) e `tests/trainer-items.test.mjs` (Habilidades gerais).
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
@@ -147,11 +160,11 @@ Queixas do usuário na v0.2.0: as descrições não aparecem e Região/Origem/Cl
 
 ## Próximo passo exato (14/12)
 Ordem aprovada para polir a ficha do Treinador:
-1. Assistente de subir de nível do Treinador: mostrar os ganhos (aumento de atributo, Classe no 2, Especialização no 7 e no 18), recursos gerais e método de progressão. A parte de escolher do compêndio, ver as descrições e receber as Habilidades de Classe já foi feita.
-2. Recursos gerais como itens com usos; reservas de pontos (Pontos Sombrios e Táticos = @level, Coração Puro = @level×5); "proficiente vira especialista".
+1. FEITO (não commitado): assistente de subir de nível, Habilidades gerais, reservas de pontos, Pokédex e progressão.
+2. "Se já é proficiente, vira especialista" (Enfermeiro, Pesquisador, Patrulheiro, Guru); escolhas da Versátil (Especialização extra + 2 perícias).
 3. Efeitos passivos das classes nos Pokémon.
 4. Botões de dados de bônus; 1d4 da Especialização (vantagem no rank 2, mínimo 10 no rank 3).
 Também: Especializações com "+1 em FOR, DES ou CON" (escolha) ainda são manuais.
 
 ## Próximo passo anterior (13/12)
-Usuário já testou a v0.2.0 no Foundry e quer ajustes ("tem coisas que não me agradaram"). Ordem combinada: (1) erros dos dados — FEITO 13/12 (commit 6dcefb1); (2) automação de itens segurados — FEITA 13/12, falta testar no Foundry; (3) ajustes pedidos pelo usuário; depois habilidades passivas e talentos. Commit/push só quando ele pedir.
+Usuário já testou a v0.2.0 no Foundry e quer ajustes ("tem coisas que não me agradaram"). Ordem combinada: (1) erros dos dados — FEITO 13/12 (commit 6dcefb1); (2) automação de itens segurados — FEITA 13/12, falta testar no Foundry; (3) ajustes pedidos pelo usuário; depois habilidades passivas e talentos. Commit/push só quando ele pedir. 14/12: commit 10d9e8e + tag v0.3.0 criados; o push falhou porque esta máquina não tem credencial do GitHub nem `gh`. O usuário vai fazer o push e publicar a Release.

@@ -42,4 +42,17 @@
     </li>
     {{else}}<li class="hint">—</li>{{/each}}
   </ol>
+
+  <h3 class="pmp-section-title">{{localize "PMP.Pokedex.title"}} <small>{{system.details.pokedex.count}}</small></h3>
+  <div class="pmp-pokedex">
+    <label class="pmp-pokedex-extra">{{localize "PMP.Pokedex.extra"}}
+      <input type="number" name="system.details.pokedex.extra" value="{{source.details.pokedex.extra}}" step="1" {{disabled (not editable)}}>
+    </label>
+    <p class="hint">{{localize "PMP.Pokedex.hint"}}</p>
+    {{#if pokedexSpecies.length}}
+    <ul class="pmp-pokedex-list">
+      {{#each pokedexSpecies as |name|}}<li>{{name}}{{#if @root.editable}} <a data-action="unregisterSpecies" data-species="{{name}}" data-tooltip="PMP.Pokedex.remove"><i class="fa-solid fa-xmark"></i></a>{{/if}}</li>{{/each}}
+    </ul>
+    {{/if}}
+  </div>
 </section>

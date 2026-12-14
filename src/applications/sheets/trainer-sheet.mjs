@@ -1,6 +1,8 @@
 import { SYSTEM_ID } from "../../config.mjs";
 import { enrichHTML } from "../../helpers/compat.mjs";
 import { TRAINER_PROGRESSION } from "../../rules/trainer.mjs";
+import { levelProgress } from "../../helpers/trainer-progress.mjs";
+import { levelUpTrainer } from "../trainer-level-up.mjs";
 import { PICKER_PACKS, addTrainerItems, pickCompendiumItem, enrichSummaries } from "../../helpers/trainer-items.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -30,6 +32,8 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       createItem: TrainerSheet.#onCreateItem,
       editItem: TrainerSheet.#onEditItem,
       toggleSummary: TrainerSheet.#onToggleSummary,
+      levelUp: TrainerSheet.#onLevelUp,
+      unregisterSpecies: TrainerSheet.#onUnregisterSpecies,
       deleteItem: TrainerSheet.#onDeleteItem,
       useItem: TrainerSheet.#onUseItem,
       changeUses: TrainerSheet.#onChangeUses,
@@ -102,6 +106,8 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       deathPips: this._preparePips(system.attributes.death),
       team: this._prepareTeam(),
       summaries: await enrichSummaries(actor, this._expanded),
+      levelProgress: this._prepareLevelProgress(),
+      pokedexSpecies: [...system.details.pokedex.species].sort((a, b) => a.localeCompare(b, game.i18n.lang)),
       expanded: Object.fromEntries([...this._expanded].map(id => [id, true]))
     });
     return context;
@@ -185,6 +191,18 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
     return { team, box, overflow: team.length > slots, empty: Math.max(0, slots - team.length) };
   }
 
+  /** Situação da progressão (Opção 1 ou 2); null quando o nível é do Mestre. */
+  _prepareLevelProgress() {
+    const p = levelProgress(this.document);
+    if (!p) return null;
+    const method = T(`PMP.LevelUp.method.${p.method}`);
+    const label = p.next === null ? `${method}: ${p.value}` : `${method}: ${p.value} / ${p.next}`;
+    const tooltip = p.canLevel
+      ? T("PMP.LevelUp.available", { name: this.document.name, level: p.suggested })
+      : (p.next === null ? T("PMP.LevelUp.maxProgress") : T("PMP.LevelUp.nextAt", { value: p.next, level: p.suggested + 1 }));
+    return { ...p, label, tooltip };
+  }
+
   _preparePips(death) {
     const pips = (n) => [1, 2, 3].map(i => ({ filled: i <= n }));
     return { success: pips(death.success), failure: pips(death.failure) };
@@ -262,6 +280,16 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
     if (target.dataset.category) data.system = { category: target.dataset.category };
     const [item] = await this.document.createEmbeddedDocuments("Item", [data]);
     return item?.sheet.render(true);
+  }
+
+  static async #onLevelUp() {
+    return levelUpTrainer(this.document);
+  }
+
+  static async #onUnregisterSpecies(event, target) {
+    if (!this.isEditable) return;
+    const species = [...this.document.system.details.pokedex.species].filter(n => n !== target.dataset.species);
+    return this.document.update({ "system.details.pokedex.species": species });
   }
 
   /** Clique no nome: abre/fecha a descrição dentro da ficha. */

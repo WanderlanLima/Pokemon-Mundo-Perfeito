@@ -12,7 +12,11 @@
     <div class="pmp-header-stats">
       <label class="pmp-stat">
         <span>{{localize "PMP.Trainer.level"}}</span>
-        <input type="number" name="system.details.level" value="{{source.details.level}}" min="1" max="20" {{disabled (not editable)}}>
+        <span class="pmp-level-row">
+          <input type="number" name="system.details.level" value="{{source.details.level}}" min="1" max="20" {{disabled (not editable)}}>
+          {{#if editable}}<button type="button" class="pmp-level-up {{#if levelProgress.canLevel}}ready{{/if}}" data-action="levelUp" data-tooltip="PMP.LevelUp.title"><i class="fa-solid fa-arrow-up"></i></button>{{/if}}
+        </span>
+        {{#if levelProgress}}<small class="pmp-level-progress {{#if levelProgress.canLevel}}ready{{/if}}" data-tooltip="{{levelProgress.tooltip}}">{{levelProgress.label}}</small>{{/if}}
       </label>
       <label class="pmp-stat">
         <span>{{localize "PMP.Trainer.xp"}}</span>

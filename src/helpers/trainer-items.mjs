@@ -24,6 +24,9 @@ export const PICKER_PACKS = Object.freeze({
 /** Tipos que o Treinador só pode ter um. */
 export const UNIQUE_TYPES = Object.freeze(["region", "origin", "trainerClass"]);
 const MAX_SPEC_RANK = 3;
+/** Compêndio e marca das Habilidades gerais concedidas pelo nível. */
+const GENERAL_PACK = "trainer-features";
+const GENERAL = "general";
 
 const isTrainer = actor => actor?.type === "trainer" || actor?.type === "npc";
 const flag = (item, key) => item?.flags?.[SYSTEM_ID]?.[key];
@@ -117,7 +120,7 @@ async function addOne(actor, data, { confirm }) {
 /* -------------------------------------------- */
 
 /**
- * Deixa as Habilidades de Classe de acordo com o nível: cria as que faltam (nível ≤ atual)
+ * Deixa as Habilidades de Classe e as gerais de Treinador de acordo com o nível: cria as que faltam (nível ≤ atual)
  * e remove as concedidas automaticamente que ficaram acima do nível.
  * Habilidades adicionadas à mão nunca são removidas.
  * @returns {Promise<{added: Item[], removed: string[]}>}
@@ -152,11 +155,27 @@ async function _syncClassFeatures(actor, { chat = true } = {}) {
     }
   }
 
+  // Habilidades gerais de Treinador (Rastreador Pokémon, Aura de Treinador…).
+  const generalPack = game.packs?.get(`${SYSTEM_ID}.${GENERAL_PACK}`);
+  if (generalPack) {
+    const ownedNames = new Set(owned.map(i => i.name.toLowerCase()));
+    const index = await generalPack.getIndex({ fields: ["system.levelRequirement"] });
+    for (const e of [...index].sort((a, b) => (a.system?.levelRequirement ?? 0) - (b.system?.levelRequirement ?? 0))) {
+      if ((e.system?.levelRequirement ?? 0) > level || ownedNames.has(e.name.toLowerCase())) continue;
+      const doc = await generalPack.getDocument(e._id);
+      if (!doc) continue;
+      const data = creationData(doc);
+      foundry.utils.setProperty(data, `flags.${SYSTEM_ID}.grantedBy`, GENERAL);
+      toCreate.push(data);
+    }
+  }
+
   const classIds = new Set(actor.items.filter(i => i.type === "trainerClass").map(i => i.id));
   const stale = owned.filter(i => {
     const by = flag(i, "grantedBy");
     if (!by) return false;
-    return !classIds.has(by) || (i.system.levelRequirement || 0) > level;
+    if (by !== GENERAL && !classIds.has(by)) return true;
+    return (i.system.levelRequirement || 0) > level;
   });
 
   if (stale.length) {
