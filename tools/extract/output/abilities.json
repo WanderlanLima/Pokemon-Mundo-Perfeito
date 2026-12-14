@@ -576,12 +576,6 @@
   "description": "Enquanto este Pokémon estiver com uma Condição de Status não volátil (queimado, paralisado, envenenado, congelado, sonolento ou dormindo), ele aumenta o dano de seus ataques corpo a corpo. Para cada 2 dados de dano, adicione +1 dado do mesmo tipo. Se restar 1 dado, adicione um bônus fixo igual a 1/4 do valor máximo desse dado, arredondado para cima. Além disso, um Pokémon com esta Habilidade não reduz seu dano devido a queimadura."
  },
  {
-  "id": "habilidades-passivas",
-  "name": "Habilidades Passivas",
-  "book": "mega",
-  "description": "As muitas Habilidades Passivas dos Pokémon Mega Evoluídos estão listadas aqui, em ordem alfabética, para sua conveniência, já que não estão listadas no bloco de estatísticas de cada Pokémon."
- },
- {
   "id": "hadron-engine",
   "name": "Hadron Engine",
   "book": "gen9",
@@ -639,7 +633,7 @@
   "id": "hunger-switch",
   "name": "Hunger Switch",
   "book": "gen8",
-  "description": "Ao final de cada turno, Hunger Switch alterna um Morpeko com esta habilidade entre seu Full Belly Mode e Hangry Mode. No Full Belly Mode, Aura Wheel é um Move do tipo Elétrico; no Hangry Mode, é um Move do tipo Sombrio. Observações:"
+  "description": "Ao final de cada turno, Hunger Switch alterna um Morpeko com esta habilidade entre seu Full Belly Mode e Hangry Mode. No Full Belly Mode, Aura Wheel é um Move do tipo Elétrico; no Hangry Mode, é um Move do tipo Sombrio."
  },
  {
   "id": "hustle",
@@ -1815,7 +1809,7 @@
   "id": "unseen-fist",
   "name": "Unseen Fist",
   "book": "mega",
-  "description": "Zero, Tera Ao realizar um Move corpo a corpo, este Pokémon ignora os Moves de proteção (como Protect ou Detect) ativos em seus alvos, exceto Max Guard. Tabela de Consulta Rápida"
+  "description": "Ao realizar um Move corpo a corpo, este Pokémon ignora os Moves de proteção (como Protect ou Detect) ativos em seus alvos, exceto Max Guard."
  },
  {
   "id": "vessel-of-ruin",

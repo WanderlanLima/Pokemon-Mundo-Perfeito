@@ -241,6 +241,19 @@ Auditoria item por item das opções do Treinador; o que era só texto ou contad
 - Disputador: usar o talento com um alvo marca o agarrão (condição Agarrado + flag `grappledBy`), imobiliza (os dois Impedidos) ou solta. Ataques de Move contra quem você agarra têm vantagem, exceto se você estiver Impedido (`grapplerAdvantage`).
 - 106 testes passam; `npm run check` ok.
 
+## Ficha do Pokémon, etapa 1: dados + recolher/liberar (14/12/2026, v0.3.6)
+Ordem aprovada para a ficha do Pokémon: (1) correções de dados + recolher/liberar; (2) Passivas de combate direto (dano, imunidades, redução, reações ao corpo a corpo, crítico); (3) Passivas de estágios, clima, terreno, cura, entrada/saída; (4) efeitos secundários dos Moves aplicados sozinhos (com opção de voltar aos botões); (5) formas e lembretes das Passivas narrativas. Nenhuma das 321 Passivas tem automação ainda.
+- Dados: `parse_abilities.py` agora ignora o título "Habilidades Passivas" (`NOT_ABILITIES`) e as linhas de diagramação do livro Mega (`JUNK_LINES`: "Zero, Tera", "Tabela de Consulta Rápida"), e tira o "Observações:" solto no fim. Corrigidos: Unseen Fist e Hunger Switch. 321 Habilidades. "Pressure + Transformer" (Deoxys) NÃO é erro: ele tem as duas, e o código já trata " + ".
+- Recolher/liberar: regras puras em `src/rules/switching.mjs` (`recallWarnings` 18 m e primeiro turno completo, `switchPlan`, `freeCellNear` a até 4,5 m, `toMeters`), testes em `tests/switching.test.mjs`. Foundry em `src/helpers/switching.mjs`, configuração `autoSwitching`.
+  - "Em campo" = token ligado ao ator na cena aberta (sem campo novo nos dados).
+  - Botões: "Liberar/Recolher" no cabeçalho da ficha do Pokémon (só com Treinador) e ícone em cada espaço da aba Equipe (o espaço em campo ganha contorno dourado).
+  - Liberar pergunta se é troca (no lugar de quem está em campo) e oferece a Troca Rápida (gasta 1 uso = ação bônus). Troca normal: o novo assume a iniciativa de quem saiu (flag `rerollRound` no combatente) e rola a própria no início da próxima rodada. Depois de desmaio: ação livre e o novo só vira combatente no início da próxima rodada (flag `pendingEntries` no combate). Liberar sem trocar em combate: rola iniciativa na hora.
+  - Recolher: zera estágios, solta `choiceLock`, encerra Dynamax (a Mega continua, pelo livro), dispara `Hooks.callAll("pmp.pokemonRecalled", actor)` para as Passivas. Status ficam; a contagem pausa porque o Pokémon deixa de ter turnos.
+  - Flag `entered {combat, done}` no Pokémon: avisa ao recolher antes do fim do primeiro turno completo.
+  - Criar/apagar token e combatente roda no Mestre: `gmRun("switch", …)` + `registerGMHandler` em `socket.mjs` (confere se quem pediu é dono do ator).
+  - Limitação conhecida: no início da rodada, os efeitos de início de turno (Congelado) rodam antes de reordenar as iniciativas roladas de novo; depois da reordenação o turno volta a 0 com `pmpSkipTurnEffects` (sem repetir efeitos).
+- 111 testes passam; `npm run check` ok.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

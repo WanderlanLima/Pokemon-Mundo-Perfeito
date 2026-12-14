@@ -139,7 +139,7 @@ export async function startOfTurn(actor) {
 /** Hook updateCombat: detecta troca de turno e chama fim/início. */
 export function registerCombatHooks() {
   Hooks.on("updateCombat", async (combat, changed, options) => {
-    if (!game.users.activeGM?.isSelf) return;
+    if (!game.users.activeGM?.isSelf || options?.pmpSkipTurnEffects) return;
     if (!("turn" in changed) && !("round" in changed)) return;
     // Efeitos "até o seu próximo turno" do Treinador (Mentor, Espírito…) terminam agora.
     const starting = combat.combatant?.actor;

@@ -489,3 +489,8 @@
 /* ---------- Talentos: Treinador / Pokémon ---------- */
 .pmp .pmp-feat-target { margin-left: 6px; font-size: 0.75em; opacity: 0.7; white-space: nowrap; }
 .pmp .pmp-feat-target i + i { margin-left: 2px; }
+
+/* Liberar / recolher */
+.pmp .pmp-field-toggle { margin-left: 0.4rem; padding: 0 0.5rem; line-height: 1.6; font-size: 0.85em; width: auto; }
+.pmp .pmp-field-toggle.out { background: var(--pmp-gold); color: var(--pmp-ink); border: none; }
+.pmp .pmp-team-slot.on-field { outline: 2px solid var(--pmp-gold); }

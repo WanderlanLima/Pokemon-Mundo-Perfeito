@@ -484,6 +484,10 @@
       "autoTrainerOptions": {
         "name": "Automação: opções do Treinador",
         "hint": "Aplica as Regiões, Origens, Especializações, Talentos e Habilidades gerais do Treinador: opções na janela de rolagem (1d4 das Especializações e vantagens situacionais), Sortudo, rerrolagens de Johto e do Artista Marcial, Bonne Chance de Kalos, Treinador Mestre, reduções de dano (Sinnoh, Piromaníaco, Esquiador, Metalúrgico), Curandeiro, Análise Estratégica, Rastreador, Alquimista, Aura de Treinador, Brilho Terastal, Jogador de Equipe, Mestre do Tipo, Pequeno Grande e o teste de Alola na captura."
+      },
+      "autoSwitching": {
+        "name": "Automação: recolher e liberar Pokémon",
+        "hint": "Ao recolher, zera os estágios, solta a trava das Choice e encerra o Dynamax (a Mega continua). Na troca, o Pokémon que entra assume a iniciativa de quem saiu e rola a própria no início da próxima rodada; depois de um desmaio, ele só entra na próxima rodada. Desligado, os botões só criam/apagam o token e o combatente."
       }
     },
     "Effect": {
@@ -1358,6 +1362,31 @@
       "reduce": "{source}: reduzir o dano em {name} ({formula})",
       "metal": "Proteção do Metalúrgico",
       "reduceNote": "{source}: o dano em {name} cai {amount}."
+    },
+    "Switch": {
+      "release": "Liberar",
+      "recall": "Recolher",
+      "releaseTitle": "Liberar {name}",
+      "noReplace": "Liberar junto (sem trocar)",
+      "replace": "No lugar de {name}",
+      "quickHint": "ação bônus · {uses} uso(s)",
+      "notOnField": "{name} não está em campo nesta cena.",
+      "alreadyOut": "{name} já está em campo.",
+      "noScene": "Abra uma cena primeiro.",
+      "continue": "Continuar mesmo assim?",
+      "warn": {
+        "tooFar": "O Treinador está a mais de {range} m de {name}.",
+        "tooEarly": "{name} ainda não terminou o primeiro turno completo em combate."
+      },
+      "msgRecall": "{name}, volte!",
+      "msgRelease": "Vai, {name}!",
+      "action": {
+        "action": "Custa uma ação.",
+        "bonus": "Ação bônus (Troca Rápida).",
+        "free": "Ação livre (o anterior desmaiou)."
+      },
+      "entryNextRound": "{name} entra no início da próxima rodada.",
+      "entryKeep": "{name} fica na posição de iniciativa de quem saiu e rola a própria no início da próxima rodada."
     }
   }
 }

@@ -3,6 +3,7 @@ import { enrichHTML } from "../../helpers/compat.mjs";
 import { TRAINER_PROGRESSION } from "../../rules/trainer.mjs";
 import { levelProgress } from "../../helpers/trainer-progress.mjs";
 import { nurseTempHP, teamBuff, clearTeamBuff } from "../../helpers/trainer-classes.mjs";
+import { onField, recallPokemon, releasePokemon } from "../../helpers/switching.mjs";
 import { levelUpTrainer } from "../trainer-level-up.mjs";
 import { PICKER_PACKS, addTrainerItems, pickCompendiumItem, enrichSummaries } from "../../helpers/trainer-items.mjs";
 
@@ -44,6 +45,7 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       openPokemon: TrainerSheet.#onOpenPokemon,
       togglePokemonLocation: TrainerSheet.#onTogglePokemonLocation,
       releasePokemon: TrainerSheet.#onReleasePokemon,
+      fieldPokemon: TrainerSheet.#onFieldPokemon,
       healTeam: TrainerSheet.#onHealTeam,
       throwPokeball: TrainerSheet.#onThrowPokeball,
       fishing: TrainerSheet.#onFishing,
@@ -186,7 +188,7 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       id: a.id, name: a.name, img: a.img, level: a.system.details.level,
       hp: a.system.attributes.hp, fainted: a.system.attributes.hp.value <= 0,
       types: a.system.typeList.map(t => ({ label: T(CONFIG.PMP.types[t]?.label ?? t), color: CONFIG.PMP.types[t]?.color })),
-      shiny: a.system.details.shiny, sr: a.system.attributes.sr,
+      shiny: a.system.details.shiny, sr: a.system.attributes.sr, onField: onField(a),
       overSR: a.system.attributes.sr > (Number(this.document.system.progression.maxSR) || Infinity)
     });
     const team = mine.filter(a => a.system.details.location === "team").map(row);
@@ -362,6 +364,13 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
     const badges = this.document.system.toObject().badges;
     badges.splice(index, 1);
     return this.document.update({ "system.badges": badges });
+  }
+
+  /** Liberar / recolher um Pokémon da equipe. */
+  static async #onFieldPokemon(event, target) {
+    const a = game.actors.get(target.closest("[data-pokemon-id]")?.dataset.pokemonId);
+    if (!a?.isOwner) return;
+    return onField(a) ? recallPokemon(a) : releasePokemon(a);
   }
 
   static async #onOpenPokemon(event, target) {

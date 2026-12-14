@@ -24,6 +24,7 @@ import * as rules from "./rules/index.mjs";
 import { onPokemonChanged, backfillPokedex, migrateFeatTargets } from "./helpers/trainer-progress.mjs";
 import { levelUpTrainer } from "./applications/trainer-level-up.mjs";
 import { registerSocket } from "./helpers/socket.mjs";
+import { registerSwitching } from "./helpers/switching.mjs";
 import { addReactionButtons } from "./helpers/class-reactions.mjs";
 import { onRenderSceneConfig } from "./helpers/pokemon-feats.mjs";
 import { migrateTrainerOptions } from "./helpers/trainer-options.mjs";
@@ -83,6 +84,7 @@ Hooks.once("init", () => {
   ]);
 
   registerCombatHooks();
+  registerSwitching();
   // Botões do Mestre no diretório de Atores.
   Hooks.on("renderActorDirectory", (app, html) => {
     if (!game.user.isGM) return;

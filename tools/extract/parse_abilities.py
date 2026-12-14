@@ -15,6 +15,12 @@ from common import join_lines, slugify, strip_art_credits, normalize_name
 NAME_RE = re.compile(r"^[A-Z][A-Za-z'’\-]*(?: [A-Z][A-Za-z'’\-]*| of| the| to| as){0,4}$")
 
 
+# Linhas que não são texto de Habilidade: resto de diagramação no fim do capítulo do livro Mega.
+JUNK_LINES = {"Zero, Tera", "Tabela de Consulta Rápida"}
+# Títulos de seção que o parser confunde com nomes de Habilidade.
+NOT_ABILITIES = {"Habilidades Passivas"}
+
+
 def main():
     dst, species_path = sys.argv[1], sys.argv[2]
     species = json.load(open(species_path, encoding="utf-8"))
@@ -25,12 +31,13 @@ def main():
         book = os.path.basename(path).split(".")[0]
         lines = open(path, encoding="utf-8").read().splitlines()
         lines = lines[int(start):(None if end == "end" else int(end))]
-        lines = [l for l in strip_art_credits(lines) if not l.startswith("=== PAGE") and not re.fullmatch(r"\s*\d{1,3}\s*", l)]
+        lines = [l for l in strip_art_credits(lines) if not l.startswith("=== PAGE") and not re.fullmatch(r"\s*\d{1,3}\s*", l)
+                 and l.strip() not in JUNK_LINES]
         cur, buf = None, []
 
         def flush():
-            if cur and buf:
-                text = join_lines(buf)
+            if cur and buf and cur not in NOT_ABILITIES:
+                text = re.sub(r"\s*Observações:\s*$", "", join_lines(buf))
                 if slugify(cur) in abilities and len(abilities[slugify(cur)]["description"]) > len(text):
                     return
                 abilities[slugify(cur)] = {"id": slugify(cur), "name": cur, "book": book, "description": text}

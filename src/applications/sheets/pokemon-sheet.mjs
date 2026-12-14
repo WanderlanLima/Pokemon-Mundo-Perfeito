@@ -8,6 +8,7 @@ import { enrichHTML } from "../../helpers/compat.mjs";
 import { moveContext } from "../../documents/move-workflow.mjs";
 import { learnableMoves, loyaltyInfo } from "../../rules/pokemon.mjs";
 import { megaEvolve, toggleDynamax, toggleTerastal } from "../../helpers/battle-forms.mjs";
+import { canSwitch, onField, recallPokemon, releasePokemon } from "../../helpers/switching.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -24,6 +25,7 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
     form: { submitOnChange: true },
     actions: {
       littleBigFinal: PokemonSheet.#onLittleBigFinal,
+      fieldToggle: PokemonSheet.#onFieldToggle,
       rollAbility: PokemonSheet.#onRollAbility,
       rollSave: PokemonSheet.#onRollSave,
       rollSkill: PokemonSheet.#onRollSkill,
@@ -125,6 +127,7 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
       autoHP: game.settings.get(SYSTEM_ID, "autoPokemonHP"),
       evWarning: system.ev.spent > system.ev.available,
       canLevelUp: system.details.canLevelUp,
+      field: canSwitch(actor) ? { out: onField(actor) } : null,
       nextLevel: system.details.level + 1,
       xpPct: system.details.nextXP ? Math.clamp((system.details.xp / system.details.nextXP) * 100, 0, 100) : 100
     });
@@ -237,6 +240,11 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
   }
 
   static async #onRollSkill(event, target) { return this.document.rollSkill(target.dataset.skill, { event }); }
+  /** Liberar / recolher (Pokémon com Treinador). */
+  static async #onFieldToggle() {
+    return onField(this.document) ? recallPokemon(this.document) : releasePokemon(this.document);
+  }
+
   static async #onRollInitiative() { return this.document.rollInitiative({ createCombatants: true, rerollInitiative: true }); }
 
   static async #onCycleSkill(event, target) {
