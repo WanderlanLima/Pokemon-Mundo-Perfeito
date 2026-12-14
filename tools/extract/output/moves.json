@@ -132,7 +132,12 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveNatural",
+      "min": 0,
+      "max": 2
+     }
     }
    ],
    "crit19": false
@@ -184,7 +189,12 @@
     {
      "stat": "def",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -239,7 +249,12 @@
     {
      "stat": "spd",
      "value": -2,
-     "target": "self"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -479,7 +494,12 @@
     {
      "stat": "spe",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -643,7 +663,12 @@
     {
      "stat": "spd",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -696,8 +721,11 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "hit",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -749,27 +777,52 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -1004,7 +1057,12 @@
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -1211,8 +1269,11 @@
    "conditions": [
     {
      "status": "infatuated",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -1308,7 +1369,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -1378,7 +1444,12 @@
     {
      "stat": "spe",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -1474,7 +1545,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -1510,8 +1586,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
-      "kind": "auto"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -1594,7 +1673,12 @@
     {
      "stat": "def",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -1682,8 +1766,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -1806,7 +1893,12 @@
     {
      "stat": "atk",
      "value": 6,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -1921,8 +2013,11 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -2068,9 +2163,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -2125,8 +2222,10 @@
    "conditions": [
     {
      "status": "frozen",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 2
      }
     }
@@ -2217,8 +2316,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -2360,9 +2462,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -2546,9 +2650,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -2789,7 +2895,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveNatural",
+      "min": 0,
+      "max": 2
+     }
     }
    ],
    "crit19": false
@@ -2839,7 +2950,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -2938,7 +3054,12 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveNatural",
+      "min": 0,
+      "max": 2
+     }
     }
    ],
    "crit19": false
@@ -2976,12 +3097,22 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3038,7 +3169,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3215,12 +3351,22 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3298,7 +3444,12 @@
     {
      "stat": "spa",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3336,7 +3487,12 @@
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3386,7 +3542,12 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3432,7 +3593,12 @@
     {
      "stat": "atk",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3480,8 +3646,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
-      "kind": "hit"
+      "kind": "hit",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -3622,8 +3791,11 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -3683,7 +3855,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3776,12 +3953,22 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3819,17 +4006,32 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "acc",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3919,7 +4121,12 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -3963,8 +4170,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -4014,9 +4224,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -4065,7 +4277,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -4251,12 +4468,22 @@
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -4294,7 +4521,12 @@
     {
      "stat": "def",
      "value": 3,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -4338,8 +4570,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -4347,7 +4582,12 @@
     {
      "stat": "spe",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -4591,9 +4831,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 18
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -4645,7 +4887,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 17,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -4694,7 +4941,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 11,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -4746,8 +4998,11 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -4795,17 +5050,32 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": -1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -4938,15 +5208,21 @@
   "effects": {
    "conditions": [
     {
-     "status": "drowsy",
+     "status": "asleep",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     },
     {
-     "status": "asleep",
+     "status": "drowsy",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -5082,12 +5358,22 @@
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -5125,7 +5411,12 @@
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -5174,7 +5465,12 @@
     {
      "stat": "eva",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -5296,7 +5592,12 @@
     {
      "stat": "def",
      "value": 2,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -5481,8 +5782,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -5575,9 +5879,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 17
+      "min": 17,
+      "max": 0
      }
     }
    ],
@@ -5713,9 +6019,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -5843,7 +6151,12 @@
     {
      "stat": "eva",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -5944,7 +6257,12 @@
     {
      "stat": "spa",
      "value": -2,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -5999,12 +6317,22 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -6060,8 +6388,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -6144,12 +6475,22 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -6321,9 +6662,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 17
+      "min": 17,
+      "max": 0
      }
     }
    ],
@@ -6500,14 +6843,7 @@
    "healing": false
   },
   "effects": {
-   "conditions": [
-    {
-     "status": "asleep",
-     "trigger": {
-      "kind": "auto"
-     }
-    }
-   ],
+   "conditions": [],
    "stages": [],
    "crit19": false
   },
@@ -6686,8 +7022,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
-      "kind": "hit"
+      "kind": "hit",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -6738,7 +7077,12 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -6879,7 +7223,12 @@
     {
      "stat": "spa",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -7093,8 +7442,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -7102,7 +7454,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -7189,9 +7546,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -7354,7 +7713,12 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -7541,9 +7905,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -7759,8 +8125,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
-      "kind": "hit"
+      "kind": "hit",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -7808,7 +8177,12 @@
     {
      "stat": "spd",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -7898,7 +8272,12 @@
     {
      "stat": "atk",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -8036,7 +8415,12 @@
     {
      "stat": "atk",
      "value": 3,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -8086,7 +8470,12 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 11,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -8173,9 +8562,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -8222,7 +8613,26 @@
    "healing": false
   },
   "effects": {
-   "conditions": [],
+   "conditions": [
+    {
+     "status": "burned",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
+    },
+    {
+     "status": "stunned",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
+    }
+   ],
    "stages": [],
    "crit19": false
   },
@@ -8276,7 +8686,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -8364,7 +8779,17 @@
    "healing": false
   },
   "effects": {
-   "conditions": [],
+   "conditions": [
+    {
+     "status": "burned",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
+    }
+   ],
    "stages": [],
    "crit19": false
   },
@@ -8632,7 +9057,12 @@
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -8680,9 +9110,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -8740,8 +9172,10 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 2
      }
     }
@@ -8789,7 +9223,17 @@
    "healing": false
   },
   "effects": {
-   "conditions": [],
+   "conditions": [
+    {
+     "status": "burned",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
+    }
+   ],
    "stages": [],
    "crit19": false
   },
@@ -8836,7 +9280,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -8886,7 +9335,12 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -8930,8 +9384,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -8939,7 +9396,12 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -8997,7 +9459,12 @@
     {
      "stat": "spa",
      "value": -2,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -9113,7 +9580,12 @@
     {
      "stat": "def",
      "value": 1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "manual",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -9251,7 +9723,12 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -9289,7 +9766,12 @@
     {
      "stat": "crit",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -9420,9 +9902,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -9595,9 +10079,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -9647,9 +10133,11 @@
    "conditions": [
     {
      "status": "frozen",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -10174,12 +10662,22 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -10217,17 +10715,32 @@
     {
      "stat": "spa",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spd",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -10369,8 +10882,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -10378,7 +10894,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -10422,8 +10943,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -10472,9 +10996,11 @@
    "conditions": [
     {
      "status": "prone",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -10563,8 +11089,11 @@
    "conditions": [
     {
      "status": "drowsy",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -10682,7 +11211,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -10720,12 +11254,22 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -10923,7 +11467,17 @@
    "healing": false
   },
   "effects": {
-   "conditions": [],
+   "conditions": [
+    {
+     "status": "poisoned",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     }
+    }
+   ],
    "stages": [],
    "crit19": false
   },
@@ -11045,14 +11599,7 @@
   "save": null,
   "damage": null,
   "effects": {
-   "conditions": [
-    {
-     "status": "frozen",
-     "trigger": {
-      "kind": "saveFail"
-     }
-    }
-   ],
+   "conditions": [],
    "stages": [],
    "crit19": false
   },
@@ -11100,7 +11647,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -11170,7 +11722,12 @@
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -11338,9 +11895,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -11587,9 +12146,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -11678,9 +12239,11 @@
    "conditions": [
     {
      "status": "prone",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -11738,8 +12301,10 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 2
      }
     }
@@ -11789,9 +12354,11 @@
    "conditions": [
     {
      "status": "prone",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -12109,12 +12676,22 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "acc",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -12278,7 +12855,12 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -12326,9 +12908,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -12386,8 +12970,11 @@
    "conditions": [
     {
      "status": "prone",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -12541,9 +13128,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -12647,7 +13236,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -12735,8 +13329,11 @@
    "conditions": [
     {
      "status": "drowsy",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -12835,8 +13432,10 @@
    "conditions": [
     {
      "status": "frozen",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 2
      }
     }
@@ -12895,8 +13494,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -12946,16 +13548,20 @@
    "conditions": [
     {
      "status": "frozen",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     },
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -13006,7 +13612,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -13054,9 +13665,11 @@
    "conditions": [
     {
      "status": "frozen",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -13242,8 +13855,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -13251,7 +13867,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -13344,7 +13965,17 @@
    "healing": false
   },
   "effects": {
-   "conditions": [],
+   "conditions": [
+    {
+     "status": "burned",
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
+    }
+   ],
    "stages": [],
    "crit19": false
   },
@@ -13586,7 +14217,12 @@
     {
      "stat": "def",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -13633,9 +14269,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -13686,7 +14324,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -13871,7 +14514,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -13909,7 +14557,12 @@
     {
      "stat": "atk",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "manual",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -14131,8 +14784,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -14235,7 +14891,12 @@
     {
      "stat": "spa",
      "value": -2,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -14285,7 +14946,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 11,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -14459,7 +15125,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -14507,9 +15178,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -14645,7 +15318,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 17,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -14721,8 +15399,11 @@
    "conditions": [
     {
      "status": "drowsy",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -14772,9 +15453,11 @@
    "conditions": [
     {
      "status": "prone",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -14829,8 +15512,11 @@
    "conditions": [
     {
      "status": "prone",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -14838,7 +15524,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -14956,7 +15647,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -15004,9 +15700,11 @@
    "conditions": [
     {
      "status": "blinded",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 11
+      "min": 11,
+      "max": 0
      }
     }
    ],
@@ -15014,7 +15712,12 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 11,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -15328,12 +16031,22 @@
     {
      "stat": "spd",
      "value": 1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -15514,7 +16227,12 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -15739,12 +16457,22 @@
     {
      "stat": "spa",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -15828,7 +16556,12 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -15874,7 +16607,12 @@
     {
      "stat": "spd",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -15924,7 +16662,12 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 17,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -16150,7 +16893,12 @@
     {
      "stat": "eva",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -16307,7 +17055,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -16389,7 +17142,12 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 11,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -16471,7 +17229,12 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -16641,9 +17404,11 @@
    "conditions": [
     {
      "status": "blinded",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -16651,7 +17416,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -16703,8 +17473,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -16712,7 +17485,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -16799,7 +17577,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -16857,7 +17640,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -16955,7 +17743,12 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -16993,7 +17786,12 @@
     {
      "stat": "spa",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -17154,9 +17952,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -17208,7 +18008,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 13,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -17373,12 +18178,22 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -17430,8 +18245,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -17525,9 +18343,11 @@
    "conditions": [
     {
      "status": "blinded",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 11
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -17535,7 +18355,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 11,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -17625,27 +18450,52 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -17736,8 +18586,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "self",
      "trigger": {
-      "kind": "hit"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -17789,7 +18642,12 @@
     {
      "stat": "spa",
      "value": -2,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -17926,12 +18784,22 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -18195,8 +19063,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "self",
      "trigger": {
-      "kind": "hit"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -18416,7 +19287,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -18467,7 +19343,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -18560,7 +19441,17 @@
    "healing": false
   },
   "effects": {
-   "conditions": [],
+   "conditions": [
+    {
+     "status": "badlyPoisoned",
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
+    }
+   ],
    "stages": [],
    "crit19": false
   },
@@ -18646,7 +19537,17 @@
    "healing": false
   },
   "effects": {
-   "conditions": [],
+   "conditions": [
+    {
+     "status": "poisoned",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     }
+    }
+   ],
    "stages": [],
    "crit19": false
   },
@@ -18688,8 +19589,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -18735,7 +19639,17 @@
    "healing": false
   },
   "effects": {
-   "conditions": [],
+   "conditions": [
+    {
+     "status": "poisoned",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     }
+    }
+   ],
    "stages": [],
    "crit19": false
   },
@@ -18779,7 +19693,17 @@
    "healing": false
   },
   "effects": {
-   "conditions": [],
+   "conditions": [
+    {
+     "status": "poisoned",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
+    }
+   ],
    "stages": [],
    "crit19": false
   },
@@ -18953,8 +19877,10 @@
    "conditions": [
     {
      "status": "frozen",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 2
      }
     }
@@ -19250,7 +20176,12 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -19461,9 +20392,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -19552,7 +20485,12 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveNatural",
+      "min": 0,
+      "max": 2
+     }
     }
    ],
    "crit19": false
@@ -19681,7 +20619,12 @@
     {
      "stat": "spa",
      "value": -2,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -20172,17 +21115,32 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -20229,8 +21187,11 @@
    "conditions": [
     {
      "status": "asleep",
+     "target": "self",
      "trigger": {
-      "kind": "hit"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -20238,7 +21199,12 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "manual",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -20368,7 +21334,12 @@
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -20470,7 +21441,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 11,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -20750,8 +21726,10 @@
    "conditions": [
     {
      "status": "drowsy",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 2
      }
     }
@@ -20802,8 +21780,11 @@
    "conditions": [
     {
      "status": "asleep",
+     "target": "self",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "auto",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -21068,8 +22049,11 @@
    "conditions": [
     {
      "status": "frightened",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -21210,9 +22194,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 17
+      "min": 17,
+      "max": 0
      }
     }
    ],
@@ -21252,7 +22238,12 @@
     {
      "stat": "spe",
      "value": 2,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -21307,8 +22298,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -21359,7 +22353,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 11,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -21455,8 +22454,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -21464,7 +22466,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -21594,9 +22601,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -21722,12 +22731,22 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -21824,9 +22843,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 11
+      "min": 11,
+      "max": 0
      }
     }
    ],
@@ -21948,8 +22969,11 @@
    "conditions": [
     {
      "status": "blinded",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -21957,7 +22981,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -22086,9 +23115,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -22134,8 +23165,11 @@
    "conditions": [
     {
      "status": "frightened",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -22143,7 +23177,12 @@
     {
      "stat": "spe",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -22233,7 +23272,12 @@
     {
      "stat": "def",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -22288,8 +23332,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -22477,7 +23524,12 @@
     {
      "stat": "spd",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -22612,7 +23664,12 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 17,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -22662,7 +23719,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 17,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -22876,7 +23938,12 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -22949,27 +24016,52 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": -1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spa",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -23059,7 +24151,12 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -23192,9 +24289,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -23245,27 +24344,52 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "spd",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -23351,8 +24475,11 @@
    "conditions": [
     {
      "status": "drowsy",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -23479,7 +24606,12 @@
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -23527,9 +24659,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -23584,14 +24718,20 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "hit",
+      "min": 0,
+      "max": 0
      }
     },
     {
      "status": "prone",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -23810,8 +24950,11 @@
    "conditions": [
     {
      "status": "drowsy",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -23893,9 +25036,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -23953,8 +25098,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -24012,8 +25160,10 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 2
      }
     }
@@ -24063,8 +25213,11 @@
    "conditions": [
     {
      "status": "prone",
+     "target": "target",
      "trigger": {
-      "kind": "hit"
+      "kind": "hit",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -24208,8 +25361,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -24256,7 +25412,12 @@
     {
      "stat": "acc",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -24314,7 +25475,12 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -24406,8 +25572,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -24718,9 +25887,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -25212,8 +26383,11 @@
    "conditions": [
     {
      "status": "drowsy",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -25338,9 +26512,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -25389,9 +26565,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -25443,7 +26621,12 @@
     {
      "stat": "def",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 19,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -25484,7 +26667,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "manual",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -25522,12 +26710,22 @@
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -25840,7 +27038,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -25886,8 +27089,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -25895,7 +27101,12 @@
     {
      "stat": "spe",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -25997,7 +27208,12 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -26040,8 +27256,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -26324,12 +27543,22 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -26373,8 +27602,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -26432,8 +27664,11 @@
    "conditions": [
     {
      "status": "prone",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -26479,8 +27714,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -26488,7 +27726,12 @@
     {
      "stat": "atk",
      "value": 2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -26575,8 +27818,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -26627,7 +27873,12 @@
     {
      "stat": "eva",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -26748,7 +27999,12 @@
     {
      "stat": "atk",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -26916,7 +28172,12 @@
     {
      "stat": "spa",
      "value": 3,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -27006,7 +28267,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -27170,12 +28436,22 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -27271,8 +28547,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -27318,8 +28597,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -27552,8 +28834,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "self",
      "trigger": {
-      "kind": "hit"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -27647,9 +28932,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -27699,16 +28986,20 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     },
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -27758,9 +29049,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -27810,9 +29103,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -27858,8 +29153,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -27909,9 +29207,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -27958,12 +29258,22 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -28085,8 +29395,11 @@
    "conditions": [
     {
      "status": "badlyPoisoned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -28127,8 +29440,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
-      "kind": "auto"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -28173,14 +29489,20 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     },
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -28188,7 +29510,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -28467,7 +29794,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -28550,9 +29882,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 17
+      "min": 17,
+      "max": 0
      }
     }
    ],
@@ -28602,9 +29936,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 17
+      "min": 17,
+      "max": 0
      }
     }
    ],
@@ -28705,8 +30041,11 @@
    "conditions": [
     {
      "status": "asleep",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -28758,17 +30097,32 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -28858,8 +30212,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -28867,17 +30224,32 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "self"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": -1,
-     "target": "self"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": -1,
-     "target": "self"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -29147,9 +30519,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -29328,9 +30702,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 17
+      "min": 17,
+      "max": 0
      }
     }
    ],
@@ -29506,9 +30882,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 17
+      "min": 17,
+      "max": 0
      }
     }
    ],
@@ -29758,8 +31136,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -29887,7 +31268,12 @@
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -30003,12 +31389,22 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -30052,14 +31448,20 @@
    "conditions": [
     {
      "status": "drowsy",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     },
     {
      "status": "asleep",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -30113,8 +31515,11 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -30168,8 +31573,11 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -30251,8 +31659,11 @@
    "conditions": [
     {
      "status": "drowsy",
+     "target": "target",
      "trigger": {
-      "kind": "auto"
+      "kind": "auto",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -30346,9 +31757,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 17
+      "min": 17,
+      "max": 0
      }
     }
    ],
@@ -30397,9 +31810,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -30448,9 +31863,14 @@
    "conditions": [],
    "stages": [
     {
-     "stat": "def",
+     "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -30549,7 +31969,12 @@
     {
      "stat": "spe",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -30597,9 +32022,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 11
+      "min": 11,
+      "max": 0
      }
     }
    ],
@@ -30739,7 +32166,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -30796,7 +32228,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveNatural",
+      "min": 0,
+      "max": 6
+     }
     }
    ],
    "crit19": false
@@ -30976,7 +32413,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -31032,8 +32474,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -31172,27 +32617,52 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -31230,12 +32700,22 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -31345,12 +32825,22 @@
     {
      "stat": "spa",
      "value": 2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -31541,8 +33031,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -31550,7 +33043,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -31744,7 +33242,12 @@
     {
      "stat": "spe",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -31948,8 +33451,10 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 4
      }
     }
@@ -32088,9 +33593,11 @@
    "conditions": [
     {
      "status": "frozen",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -32234,7 +33741,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -32283,12 +33795,22 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -32336,9 +33858,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -32387,8 +33911,11 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "hit",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -32709,8 +34236,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -32718,7 +34248,12 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -32815,9 +34350,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -32870,7 +34407,12 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -32908,27 +34450,52 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -32966,7 +34533,12 @@
     {
      "stat": "def",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "manual",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -33009,8 +34581,11 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -33018,12 +34593,22 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -33201,7 +34786,12 @@
     {
      "stat": "def",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -33249,9 +34839,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],
@@ -33300,8 +34892,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "self",
      "trigger": {
-      "kind": "hit"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -33402,8 +34997,10 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 6
      }
     }
@@ -33455,12 +35052,22 @@
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": -1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -33508,9 +35115,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -33562,9 +35171,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 17
+      "min": 17,
+      "max": 0
      }
     }
    ],
@@ -33604,7 +35215,12 @@
     {
      "stat": "def",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -33653,7 +35269,12 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -33700,8 +35321,11 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "hit",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -33796,7 +35420,12 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -33854,7 +35483,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveNatural",
+      "min": 0,
+      "max": 6
+     }
     }
    ],
    "crit19": false
@@ -34044,9 +35678,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 17
+      "min": 17,
+      "max": 0
      }
     }
    ],
@@ -34086,7 +35722,12 @@
     {
      "stat": "def",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -34168,12 +35809,22 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spd",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -34218,7 +35869,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -34358,8 +36014,11 @@
    "conditions": [
     {
      "status": "restrained",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "hit",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -34411,7 +36070,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -34459,9 +36123,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 18
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -34469,7 +36135,12 @@
     {
      "stat": "def",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -34556,17 +36227,32 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -34709,8 +36395,10 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 6
      }
     }
@@ -34761,8 +36449,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
-      "kind": "hit"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -34859,7 +36550,12 @@
     {
      "stat": "spe",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -34909,12 +36605,22 @@
     {
      "stat": "spd",
      "value": -1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": -1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -34962,9 +36668,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -35057,9 +36765,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -35141,8 +36851,11 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
-      "kind": "auto"
+      "kind": "manual",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -35193,7 +36906,12 @@
     {
      "stat": "atk",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -35319,9 +37037,11 @@
    "conditions": [
     {
      "status": "paralyzed",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -35482,7 +37202,12 @@
     {
      "stat": "crit",
      "value": 1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -35581,7 +37306,12 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -35662,17 +37392,32 @@
     {
      "stat": "spa",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 2,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -35853,8 +37598,11 @@
    "conditions": [
     {
      "status": "grappled",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -36218,7 +37966,12 @@
     {
      "stat": "spd",
      "value": -2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -36266,9 +38019,11 @@
    "conditions": [
     {
      "status": "confused",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -36327,7 +38082,12 @@
     {
      "stat": "spa",
      "value": -1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -36380,8 +38140,10 @@
    "conditions": [
     {
      "status": "badlyPoisoned",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 10
      }
     }
@@ -36439,8 +38201,10 @@
    "conditions": [
     {
      "status": "burned",
+     "target": "target",
      "trigger": {
       "kind": "saveNatural",
+      "min": 0,
       "max": 4
      }
     }
@@ -36542,8 +38306,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
-      "kind": "saveFail"
+      "kind": "saveFail",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -36592,9 +38359,11 @@
    "conditions": [
     {
      "status": "poisoned",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 15
+      "min": 15,
+      "max": 0
      }
     }
    ],
@@ -36645,17 +38414,32 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "def",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -36748,7 +38532,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -37104,7 +38893,12 @@
     {
      "stat": "spe",
      "value": -1,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "manual",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -37175,14 +38969,24 @@
    "conditions": [],
    "stages": [
     {
-     "stat": "def",
-     "value": 2,
-     "target": "target"
-    },
-    {
      "stat": "atk",
      "value": 2,
-     "target": "target"
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
+    },
+    {
+     "stat": "def",
+     "value": -2,
+     "target": "target",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -37232,7 +39036,12 @@
     {
      "stat": "spe",
      "value": -2,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -37458,13 +39267,23 @@
    "stages": [
     {
      "stat": "spa",
-     "value": 1,
-     "target": "self"
+     "value": -1,
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "atk",
-     "value": 1,
-     "target": "self"
+     "value": -1,
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -37600,12 +39419,22 @@
     {
      "stat": "atk",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     },
     {
      "stat": "spe",
      "value": 1,
-     "target": "self"
+     "target": "self",
+     "trigger": {
+      "kind": "auto",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -37655,7 +39484,12 @@
     {
      "stat": "spa",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -37705,7 +39539,12 @@
     {
      "stat": "spe",
      "value": 1,
-     "target": "target"
+     "target": "self",
+     "trigger": {
+      "kind": "hit",
+      "min": 0,
+      "max": 0
+     }
     }
    ],
    "crit19": false
@@ -37841,8 +39680,11 @@
    "conditions": [
     {
      "status": "stunned",
+     "target": "target",
      "trigger": {
-      "kind": "hit"
+      "kind": "hit",
+      "min": 0,
+      "max": 0
      }
     }
    ],
@@ -37891,9 +39733,11 @@
    "conditions": [
     {
      "status": "drowsy",
+     "target": "target",
      "trigger": {
       "kind": "attackNatural",
-      "min": 19
+      "min": 19,
+      "max": 0
      }
     }
    ],

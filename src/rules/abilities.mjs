@@ -590,7 +590,8 @@ export function victoryStar(keys, alliesHave) {
 /** Sheer Force: o Move tem efeito secundário que a Passiva suprime (não conta recuo nem estágio negativo no próprio usuário). */
 export function hasSecondaryEffect(effects = {}, moveName = "") {
   if (moveTags(moveName).recoil) return false;
-  if ((effects.conditions ?? []).length) return true;
+  // Condição no próprio usuário (confusão do Outrage) é desvantagem, não efeito adicional.
+  if ((effects.conditions ?? []).some(c => c.target !== "self")) return true;
   return (effects.stages ?? []).some(s => (s.target === "self" ? s.value > 0 : s.value < 0));
 }
 

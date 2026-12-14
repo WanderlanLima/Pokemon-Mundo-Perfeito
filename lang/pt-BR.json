@@ -574,6 +574,10 @@
       "autoBattleField": {
         "name": "Automação: Clima e Terreno de Batalha",
         "hint": "Rain Dance, Sunny Day, Sandstorm, Hail, Snowscape, os Terrains e as Passivas que os criam (Drizzle, Drought, Surges, Primal) mudam o campo por 5 rodadas: dano dos Moves, dano/cura no turno, status bloqueados (Misty/Electric Terrain) e as Passivas de clima (Swift Swim, Rain Dish, Dry Skin…). Cloud Nine e Air Lock suprimem o clima. O Mestre também pode definir o campo pelo botão no diretório de Atores."
+      },
+      "autoMoveEffects": {
+        "name": "Automação: Efeitos Secundários dos Moves",
+        "hint": "Condições e mudanças de estágio dos Moves são aplicadas sozinhas no momento certo: ao usar (Swords Dance), ao acertar, com o natural do ataque (Crunch: 17+), na falha do teste (Thunder Wave) ou com o natural do teste (Blizzard: 1–2). Nos Moves de dano, saem depois da rolagem de dano. Serene Grace dobra as faixas. Efeitos que dependem de algo fora do Move (proteções, armadilhas, fim do frenesi) continuam em botões. Desligada: todos os efeitos voltam a ser botões no card."
       }
     },
     "Effect": {
@@ -650,7 +654,8 @@
         "attackNatural": "Com {min}+ natural no ataque",
         "saveNatural": "Se o alvo tirar {max} ou menos no teste",
         "auto": "Automático",
-        "hit": "Ao acertar"
+        "hit": "Ao acertar",
+        "manual": "pelo botão"
       },
       "statedBase": "CD do livro",
       "statedBaseHint": "Base escrita no Move (ex.: 17 em \"17 + MOVE\"). Usada se a configuração \"CD dos Moves\" estiver em \"Valor escrito no Move\".",
@@ -666,7 +671,8 @@
       "saved": "Passou",
       "failed": "Falhou",
       "critFailed": "Falha crítica",
-      "noOwnedTargets": "Nenhum alvo que você controle."
+      "noOwnedTargets": "Nenhum alvo que você controle.",
+      "effectsApplied": "Efeitos de {move}:"
     },
     "Area": {
       "none": "Nenhuma",

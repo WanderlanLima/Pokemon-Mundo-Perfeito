@@ -24,7 +24,7 @@ Sistema completo para Foundry VTT **v13 (prioridade) e pronto para v14**, cobrin
   - `repair.py`: corrige os nomes de Moves nos learnsets (rodar depois dos dois acima).
   - `parse_abilities.py` → `abilities.json` (322). Argumentos: `output/regras.txt:23426:24495 output/gen8.txt:3434:end output/gen9.txt:3490:end output/mega.txt:2095:2441`.
   - `parse_tables.py` → `tms.json` (321), `xp.json` (SR 1/8–15 × nível), `metronome.json` (603), `items.json` (465). Argumentos: layout `/tmp/.../txt/Livro de Regras.txt`, `"<Download>/Livro de Regras - Pokémon Mundo Perfeito.pdf"`, `output`, `76 91`, `"<Download>/Geração 8 - Pokémon Mundo Perfeito.pdf:15:18:gen8"`, `"<Download>/Geração 9 - Pokémon Mundo Perfeito.pdf:12:25:gen9"`. As células são divididas pela centralização vertical (mesmo nº de linhas acima e abaixo da linha numerada); `fix_items()` trata as Gems (célula única) e as varas de pesca.
-  - `parse_moves.py`: `python3 -I parse_moves.py output/moves.json output/regras.txt:regras output/gen8.txt:gen8 output/gen9.txt:gen9 output/mega.txt:mega`, depois `repair.py`. `STAGE_OVERRIDES` para Curse e Secret Power.
+  - `parse_moves.py`: `python3 -I parse_moves.py output/moves.json output/regras.txt:regras output/gen8.txt:gen8 output/gen9.txt:gen9 output/mega.txt:mega`, depois `python3 -I repair.py output/species.json output/moves.json`. `STAGE_OVERRIDES` para Curse e Secret Power; `MANUAL_EFFECTS`/`DROP_CONDITIONS` (ver etapa 4).
   - `parse_character.py` → `character.json` (18 especializações, 7 regiões, 7 origens, 12 classes com recursos em 2/5/9/15 e fórmulas de usos, 33 talentos, HTML das condições).
   - `parse_special.py` → `megas.json` (92, com delta de atributos/CA/tipo/habilidade), `zmoves.json` (35), `maxmoves.json` (19), `journals.json` (21 capítulos do Livro de Regras + regras de Gen8/Gen9/Mega/Z).
   - `extract_art.py`: criado, **ainda não executado** (o usuário interrompeu essa chamada).
@@ -283,6 +283,23 @@ Ordem aprovada para a ficha do Pokémon: (1) correções de dados + recolher/lib
 - Klutz em `heldKeys` não checa mais Neutralizing Gas (evita percorrer tokens no preparo dos dados).
 - Ficam para depois: Opportunist, Harvest, Ripen, Cheek Pouch, Triage, Unnerve bloqueando berries, Booster Energy, Forecast/Mimicry (etapa 5), Trace/Imposter (troca de Passiva à mão).
 - 134 testes passam (`tests/battlefield.test.mjs` novo); `npm run check` ok.
+
+## Ficha do Pokémon, etapa 4: efeitos secundários dos Moves automáticos (14/12/2026, v0.3.9)
+- **Dados** (`tools/extract/parse_moves.py` `parse_effects`, reescrito frase a frase): condições e estágios têm `target` (self/target) e `trigger` `{kind, min, max}`; kinds `auto` (ao usar), `hit`, `attackNatural` (min), `saveFail`, `saveNatural` (max), `manual` (só botão).
+  - Gatilho pela frase (natural → falha/"teste…, ou ter" → acerto); sem gatilho: no alvo, falha (Move com teste) ou acerto (com ataque); no usuário, ao usar. "Além disso…" herda o gatilho da frase anterior.
+  - Alvo do estágio: "do alvo"/"dele" depois do atributo; imperativo/"você… sua" = usuário; senão o sujeito mais próximo antes (alvo/criatura × você/este Move). Atributos só com maiúscula (não confundir "ataque").
+  - `MANUAL_EFFECTS` (Outrage/Thrash/Petal Dance/Raging Fury/Rage, Alluring Voice, Burning Jealousy, proteções que reagem, Sticky Web, Toxic Spikes, Flower Shield) e frases reativas ("direcionar um ataque", "entrar nessa área") → `manual`. `DROP_CONDITIONS` (Dream Eater, Hail).
+  - Revisado à mão: os 69 Moves que mudaram e os grupos alvo+auto / alvo+acerto. Corrigidos, entre outros: Close Combat, Overheat, Draco Meteor, Superpower, V-create, Leaf Storm (no usuário); Acid Spray, Venom Drench (no alvo); Fire Fang, Fire Punch, Poison Jab, Gunk Shot, Incinerate (condições que faltavam); Double Team, Howl, Geomancy (estágios perdidos).
+  - Pipeline: `parse_moves.py` → `repair.py output/species.json output/moves.json` → `node tools/build-packs.mjs`. Teste de regressão em `tests/move-effects.test.mjs` lendo `moves.json`.
+- **Modelo**: `effects.conditions[].target`, `effects.stages[].trigger` (padrão `manual`), `effects.version` (compêndio = 2, `EFFECTS_VERSION`). Itens antigos nos mundos usam os efeitos do compêndio com o mesmo identificador (`moveEffects`/`moveEffectsSync`, cache do índice carregado no `ready`), sem reescrever o item.
+- **Automação** (`src/rules/move-effects.mjs` `dueEffects`/`triggerFires`/`widenTrigger`; configuração `autoMoveEffects`; também respeita `autoMoveConditions` e `autoStages`):
+  - Moves sem dano: aplica ao usar (`auto`), após o ataque (`hit`/`attackNatural`) e após os testes (`saveFail`/`saveNatural`).
+  - Moves de dano: o devido no ataque vai em `attack.effects` da mensagem de ataque; no teste (se o teste decide o dano, sem ataque) em `saves.effects`; os `auto` também. Tudo aplicado no fim de `rollMoveDamage` (`effectsAfterDamage`), uma vez: `useEffectsDone` no card, `effectsDone` na mensagem de origem. Teste depois do acerto (Nuzzle) aplica na hora.
+  - Efeitos no usuário disparam uma vez se algum alvo cumprir. Serene Grace dobra as faixas. Sheer Force, Shield Dust e imunidades (`abilityBlocksEffect`) valem; condição pelo `applyCondition` (liberado no `ownerCall`), estágios por `stagesTo` (com `by`, para Clear Body/Contrary…). Resumo "Efeitos de X" no chat.
+  - Card: com automação, botões só para efeitos `manual`; linha com os automáticos e seus gatilhos. Desligada: todos os botões como antes.
+  - `hasSecondaryEffect` não conta condição no próprio usuário.
+- Não automático: Tri Attack (d6), Secret Power, efeitos fora de condição/estágio (recuo, troca forçada, cura por dano…), Opportunist.
+- 140 testes passam; `npm run check` ok.
 
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).

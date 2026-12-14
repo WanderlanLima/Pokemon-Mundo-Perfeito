@@ -27,6 +27,7 @@ import { registerSocket } from "./helpers/socket.mjs";
 import { registerSwitching } from "./helpers/switching.mjs";
 import { registerBattleField, battleFieldDialog } from "./helpers/battlefield.mjs";
 import { registerAbilityBattle } from "./helpers/ability-battle.mjs";
+import { warmMoveEffects } from "./helpers/move-effects.mjs";
 import { addReactionButtons } from "./helpers/class-reactions.mjs";
 import { onRenderSceneConfig } from "./helpers/pokemon-feats.mjs";
 import { migrateTrainerOptions } from "./helpers/trainer-options.mjs";
@@ -150,6 +151,8 @@ Hooks.once("ready", async () => {
   console.log(`${SYSTEM_ID} | Pronto`);
   registerSocket();
   await migrateWorld();
+  // Efeitos dos Moves dos compêndios (itens antigos usam estes).
+  warmMoveEffects();
 });
 
 /** Migrações do mundo (só o Mestre ativo), guiadas pela configuração schemaVersion. */

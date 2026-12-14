@@ -28,7 +28,7 @@ CONDITIONS = [
 STAT_PT = [("Ataque Especial", "spa"), ("Defesa Especial", "spd"), ("Ataque", "atk"), ("Defesa", "def"),
            ("Velocidade", "spe"), ("Precisão", "acc"), ("Evasão", "eva"), ("Margem de Crítico", "crit")]
 
-NUM_PT = {"um": 1, "uma": 1, "dois": 2, "duas": 2, "três": 3, "quatro": 4, "1": 1, "2": 2, "3": 3, "4": 4, "6": 6}
+NUM_PT = {"um": 1, "uma": 1, "dois": 2, "duas": 2, "três": 3, "quatro": 4, "seis": 6, "1": 1, "2": 2, "3": 3, "4": 4, "6": 6}
 
 
 SECTION_END = re.compile(r"Habilidades Passivas\b.*$")
@@ -36,8 +36,9 @@ SECTION_END = re.compile(r"Habilidades Passivas\b.*$")
 # Estágios que o texto não deixa extrair de forma confiável.
 STAGE_OVERRIDES = {
     # Fantasma: sem estágios; outros tipos: +1 Ataque e Defesa, −1 Velocidade (no usuário)
-    "curse": [{"stat": "atk", "value": 1, "target": "self"}, {"stat": "def", "value": 1, "target": "self"},
-              {"stat": "spe", "value": -1, "target": "self"}],
+    "curse": [{"stat": "atk", "value": 1, "target": "self", "trigger": {"kind": "auto", "min": 0, "max": 0}},
+              {"stat": "def", "value": 1, "target": "self", "trigger": {"kind": "auto", "min": 0, "max": 0}},
+              {"stat": "spe", "value": -1, "target": "self", "trigger": {"kind": "auto", "min": 0, "max": 0}}],
     "secret-power": [],  # efeito depende do ambiente (tabela)
 }
 
@@ -103,77 +104,130 @@ def parse_damage(desc, higher):
     return {"tiers": tiers, "addMod": plus_move, "healing": heal}
 
 
-def parse_effects(desc, notes):
-    text = desc + " " + (notes or "")
+SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Ý•\"(])|\s*•\s*")
+TARGET_WORDS = r"alvo|alvos|criatura|criaturas|aqueles|aquelas|inimig\w*|oponente\w*"
+NEGATED = re.compile(r"imune|não (?:pode|fica|é|será|poderá)|nunca|cura(?:do|da|r)?\b|curad|remov|desfaz|termina|acorda|deixa de", re.I)
+STAGE_NEGATED = re.compile(r"imune|não (?:pode|é|será|poderá)|nunca", re.I)
+# Efeitos que dependem de algo fora do Move (fim do frenesi, quem ataca a proteção, quem entra na armadilha,
+# condição do alvo): ficam no botão ("manual").
+MANUAL_EFFECTS = {"outrage", "thrash", "petal-dance", "raging-fury", "rage", "alluring-voice", "burning-jealousy",
+                  "baneful-bunker", "beak-blast", "burning-bulwark", "king-s-shield", "obstruct", "silk-trap", "spiky-shield",
+                  "sticky-web", "toxic-spikes", "flower-shield"}
+# Condições citadas no texto que o Move não causa.
+DROP_CONDITIONS = {"dream-eater": {"asleep", "drowsy"}, "hail": {"frozen"}}
+REACTIVE = re.compile(r"direcionar um ataque|atingir você|agarrá-lo|entrar nessa área", re.I)
+STAT_ALT = r"(?:Ataque Especial|Defesa Especial|Ataque|Defesa|Velocidades?|Precisão|Evasão|Margem de Crítico)"
+
+
+def sentence_trigger(sent):
+    """Gatilho de um efeito pela frase: natural no ataque/teste, falha no teste, acerto."""
+    m = re.search(r"natura(?:l|is) de (\d+)(?:(?:, | ou | a | e )(\d+))?(?:(?:, | ou | e )(\d+))?(?: ou mais)?([^.]{0,30})", sent)
+    if m:
+        nums = [int(x) for x in m.groups()[:3] if x]
+        tail = m.group(4) or ""
+        if "teste" in tail or "resistência" in tail or (max(nums) <= 10 and "acerto" not in tail and "ataque" not in tail):
+            return {"kind": "saveNatural", "min": 0, "max": max(nums)}
+        return {"kind": "attackNatural", "min": min(nums), "max": 0}
+    # "o alvo deve fazer um teste de FOR…, ou ter sua Velocidade reduzida" = falha no teste.
+    if re.search(r"\bfalh(?:a|ar|arem|ou|ando)\b|não (?:tiver|tiverem|obtiver) sucesso|\bteste de \w+[^.]*?,?\s+ou\s+(?:ter|ficar|fica|sofrer|ser|terá)\b", sent, re.I):
+        return {"kind": "saveFail", "min": 0, "max": 0}
+    if re.search(r"\bacert(?:o|ar|e|ou|ado|ada|arem)\b|\batingi(?:r|do|da|dos|das)\b|cada vez que acertar", sent, re.I):
+        return {"kind": "hit", "min": 0, "max": 0}
+    return None
+
+
+def default_trigger(target, ctx):
+    """Sem gatilho na frase: no alvo, conforme o Move (teste → falha; ataque → acerto); no usuário, ao usar."""
+    if target == "target" and ctx.get("save"):
+        return {"kind": "saveFail", "min": 0, "max": 0}
+    if target == "target" and ctx.get("attack"):
+        return {"kind": "hit", "min": 0, "max": 0}
+    return {"kind": "auto", "min": 0, "max": 0}
+
+
+def stage_target(sent, start, end, ctx):
+    """Quem recebe a mudança: "do alvo"/"dele" depois do atributo; antes dele, o sujeito mais próximo (alvo ou você)."""
+    before = sent[:start]
+    after = sent[end:end + 25]
+    if re.search(r"^\s*(?:\w+\s+){0,2}(?:do alvo|dos alvos|dele|dela|deles|delas|da criatura|das criaturas|do oponente|do inimigo)\b", after, re.I):
+        return "target"
+    # Imperativo ou "você" logo antes: o usuário ("aumente sua Velocidade", "você ganha um aumento em sua Evasão").
+    if re.search(r"(?:\b(?:aumente|reduza|eleve|diminua)\s+(?:a\s+|o\s+)?(?:sua|seu|suas|seus)|\bseus aliados\b|você\s+(?:\w+\s+){0,5}(?:sua|seu|suas|seus))\s*$", before[-70:], re.I):
+        return "self"
+    # Gerúndio com possessivo numa frase cujo sujeito é "você": "Você parece menor…, aumentando sua Evasão".
+    if re.search(r"\b\w+ndo\s+(?:a\s+|o\s+)?(?:sua|seu|suas|seus)\s*$", before, re.I) and re.match(r"\s*(?:\w+\s+){0,3}você\b", before, re.I):
+        return "self"
+    tgt = [m.end() for m in re.finditer(rf"\b(?:{TARGET_WORDS}|ele|ela|eles|elas|dele|dela)\b", before, re.I)]
+    usr = [m.end() for m in re.finditer(r"\bvocê\b|\busuário\b|\bo exaure\b|\beste (?:Move|ataque)\b", before, re.I)]
+    if tgt and (not usr or tgt[-1] > usr[-1]):
+        # "Cada vez que acertar este Move em um inimigo, aumente sua…" já tratado acima.
+        return "target"
+    if usr or re.search(r"\bsua\b|\bseu\b|\bsuas\b|\bseus\b", before[-40:], re.I):
+        return "self"
+    return "self" if ctx.get("self") and not ctx.get("save") and not ctx.get("attack") else "target"
+
+
+def condition_target(sent, start):
+    before = sent[max(0, start - 50):start]
+    if re.search(r"\bvocê\b|usuário|\bo exaure\b", before, re.I) and not re.search(TARGET_WORDS, before, re.I):
+        return "self"
+    return "target"
+
+
+def parse_effects(desc, notes, ctx=None):
+    """Condições e estágios com gatilho e alvo, frase a frase."""
+    ctx = ctx or {}
+    text = re.sub(r"\b(Ataque|Defesa) especial\b", r"\1 Especial", desc + " " + (notes or ""))
     eff = {"conditions": [], "stages": [], "crit19": False}
-    # Condição causada: procura "fica X", "fique X", "torna-se X"
-    for pat, key in CONDITIONS:
-        if re.search(r"(?:fica|fique|ficará|ficam|ficar|torna-se|tornar-se|se torna|se tornam|se tornará|estará|deixando-o|deixa-o|ficando)\s+(?:\w+\s+){0,2}" + pat, text, re.I):
-            m = re.search(r"natura(?:l|is) de (\d+)(?:(?:, | ou | a )(\d+))?(?: ou (\d+))?([^.]{0,25})", text)
-            if m:
-                nums = [int(x) for x in m.groups()[:3] if x]
-                if "teste" in m.group(4) or max(nums) <= 10:
-                    trigger = {"kind": "saveNatural", "max": max(nums)}
+    prev_trigger = None
+    found = set()
+    for sent in SENTENCE_SPLIT.split(text):
+        sent = sent.strip()
+        if not sent:
+            continue
+        trig = sentence_trigger(sent)
+        if trig is None and prev_trigger and re.match(r"(?:Além disso|Também|E |Ele também|Ela também|O alvo também)", sent):
+            trig = prev_trigger
+        prev_trigger = trig or prev_trigger
+        # Condições: "fica X", "é X", "torna-se X"… (uma vez cada por Move)
+        for pat, key in CONDITIONS:
+            for m in re.finditer(r"(?:fica|fique|ficará|ficam|ficar|torna-se|tornar-se|se torna|se tornam|se tornará|estará|deixando-o|deixa-o|ficando|é|são|será|serão)\s+(?:\w+\s+){0,2}?" + pat, sent, re.I):
+                if key in found or NEGATED.search(sent[max(0, m.start() - 25):m.end()]):
+                    continue
+                if key == "poisoned" and "badlyPoisoned" in found:
+                    continue
+                target = condition_target(sent, m.start())
+                found.add(key)
+                eff["conditions"].append({"status": key, "target": target, "trigger": trig or default_trigger(target, ctx)})
+        # Estágios: atributo(s) + verbo + "N estágio(s)", nas duas ordens.
+        # Atributos com maiúscula (não confundir "ataque" com Ataque); verbos em qualquer caixa.
+        verb = r"(?i:aument\w*|reduz\w*|diminu\w*|elev\w*|cai\w*|abaix\w*)"
+        stat_list = rf"{STAT_ALT}(?:(?:,\s*|\s+e\s+)(?:a\s+|o\s+|sua\s+|seu\s+)?{STAT_ALT})*"
+        pats = [
+            # verbo antes: "reduz o Ataque do alvo em 1 estágio", "aumente sua Velocidade em 2 estágios"
+            rf"({verb}|(?i:um\s+aumento|uma\s+redução|aumento|redução))\s+(?:(?:de|em|no|na|do|da)\s+)?(?:o\s+|a\s+|os\s+|as\s+|sua\s+|seu\s+|suas\s+|seus\s+)?({stat_list})([^.]{{0,40}}?)\s+em\s+(\w+)\s+(?i:estágios?)",
+            # atributo antes: "a Defesa do alvo é reduzida em 1 estágio", "sua Velocidade aumenta em 1 estágio"
+            rf"({stat_list})((?:\s+(?:dele|dela|deles|delas|do alvo|dos alvos|da criatura))?)\s+(?:também\s+)?(?:(?:é|são|será|serão|fica|ficam)\s+)?({verb})\s+(?:em\s+|ao máximo\s+\()?(\w+)\s+(?i:estágios?)",
+        ]
+        for i, pt in enumerate(pats):
+            for m in re.finditer(pt, sent):
+                if i == 0:
+                    vb, stats, n = m.group(1), m.group(2), m.group(4)
+                    s0, s1 = m.start(2), m.end(2)
                 else:
-                    trigger = {"kind": "attackNatural", "min": min(nums)}
-            elif re.search(r"teste", text):
-                trigger = {"kind": "saveFail"}
-            elif re.search(r"acert", text):
-                trigger = {"kind": "hit"}
-            else:
-                trigger = {"kind": "auto"}
-            eff["conditions"].append({"status": key, "trigger": trigger})
-            if key == "badlyPoisoned":
-                break  # evita duplicar com "envenenado"
-    # Estágios: "aumenta/reduz o Ataque ... em N estágio(s)"
-    for m in re.finditer(r"(aument\w+|reduz\w*|diminu\w+)\s+([^.]{0,80}?)\s+em\s+(\w+)\s+estágios?", text):
-        sign = 1 if m.group(1).startswith("aument") else -1
-        n = NUM_PT.get(m.group(3).lower(), 1)
-        seg = m.group(2)
-        target = "self" if re.search(r"\bseu\b|\bsua\b|\bseus\b|\bsuas\b|usuário|você", seg) else "target"
-        for pt, key in STAT_PT:
-            if pt in seg:
-                eff["stages"].append({"stat": key, "value": sign * n, "target": target})
-                seg = seg.replace(pt, "")
-    # Ordem alternativa: "o Ataque e a Defesa do alvo são reduzidos em 1 estágio"
-    for m in re.finditer(r"((?:o |a )?(?:Ataque Especial|Defesa Especial|Ataque|Defesa|Velocidade|Precisão|Evasão)[^.]{0,60}?)\s+(?:são|é|será|serão)\s+(aumentad\w+|reduzid\w+)\s+em\s+(\w+)\s+estágios?", text):
-        seg, sign, n = m.group(1), 1 if m.group(2).startswith("aument") else -1, NUM_PT.get(m.group(3).lower(), 1)
-        target = "self" if re.search(r"\bseu\b|\bsua\b|usuário", seg) else "target"
-        for pt, key in STAT_PT:
-            if pt in seg and not any(s["stat"] == key for s in eff["stages"]):
-                eff["stages"].append({"stat": key, "value": sign * n, "target": target})
-                seg = seg.replace(pt, "")
-    # Atributo antes do verbo: "o alvo tem sua Defesa reduzida em 1 estágio",
-    # "Sua Defesa aumenta em 2 estágios", "sua Velocidade aumenta 1 estágio",
-    # "seu Ataque aumenta ao máximo (6 estágios)".
-    stat_alt = r"(?:Ataque Especial|Defesa Especial|Ataque|Defesa|Velocidades?|Precisão|Evasão)"
-    stat_list = rf"{stat_alt}(?:(?:,\s*|\s+e\s+)(?:a\s+|o\s+|sua\s+|seu\s+)?{stat_alt})*"
-    verb = r"aument\w*|reduzid\w*|reduz\w*|diminu\w*|elev\w*|cai\w*"
-    pat = rf"({stat_list})(?:\s+(?:dele|dela|deles|do alvo|dos alvos))?\s+(?:também\s+)?({verb})\s+(?:em\s+|ao máximo\s+\()?(\w+)\s+estágios?"
-    for m in re.finditer(pat, text, re.I):
-        sign = -1 if re.match(r"reduz|diminu|cai", m.group(2), re.I) else 1
-        n = NUM_PT.get(m.group(3).lower(), 1)
-        sent_start = max(text.rfind(". ", 0, m.start()), text.rfind("Descrição", 0, m.start()), 0)
-        sentence = text[sent_start:m.end()]
-        target = "target" if re.search(r"alvo|criatura|aqueles|inimig|oponente|\bela tem\b|\beles\b", sentence, re.I) \
-            else "self" if re.search(r"\bseu\b|\bsua\b|\bseus\b|\bsuas\b|usuário|você", sentence, re.I) else "target"
-        seg = m.group(1)
-        for pt, key in STAT_PT:
-            if pt in seg:
-                seg = seg.replace(pt, "")
-                if not any(x["stat"] == key and x["target"] == target for x in eff["stages"]):
-                    eff["stages"].append({"stat": key, "value": sign * n, "target": target})
-    # Verbo antes, com maiúscula ("Aumente sua Velocidade em 2 estágios") ou "elevando o Ataque ... em dois estágios".
-    for m in re.finditer(r"(Aument\w+|Reduz\w*|Diminu\w+|elevando)\s+([^.]{0,80}?)\s+em\s+(\w+)\s+estágios?", text):
-        sign = 1 if m.group(1).lower().startswith(("aument", "elev")) else -1
-        n = NUM_PT.get(m.group(3).lower(), 1)
-        seg = m.group(2)
-        target = "target" if re.search(r"\bdele\b|\bdela\b|alvo", seg) else "self" if re.search(r"\bseu\b|\bsua\b|\bseus\b|\bsuas\b|você", seg) else "target"
-        for pt, key in STAT_PT:
-            if pt in seg:
-                seg = seg.replace(pt, "")
-                if not any(x["stat"] == key and x["target"] == target for x in eff["stages"]):
-                    eff["stages"].append({"stat": key, "value": sign * n, "target": target})
+                    stats, vb, n = m.group(1), m.group(3), m.group(4)
+                    s0, s1 = m.start(1), m.end(1)
+                if STAGE_NEGATED.search(sent[max(0, m.start() - 20):m.start()]):
+                    continue
+                sign = -1 if re.match(r"reduz|diminu|cai|abaix|uma\s+redução|redução", vb, re.I) else 1
+                val = NUM_PT.get(n.lower(), 1) * sign
+                target = stage_target(sent, s0, s1, ctx)
+                for ptn, key in STAT_PT:
+                    if ptn in stats:
+                        stats = stats.replace(ptn, "")
+                        if any(x["stat"] == key and x["target"] == target for x in eff["stages"]):
+                            continue
+                        eff["stages"].append({"stat": key, "value": val, "target": target, "trigger": trig or default_trigger(target, ctx)})
     return eff
 
 
@@ -228,7 +282,7 @@ def parse_move(name_line, f, book):
         "attack": attack,
         "save": save,
         "damage": damage,
-        "effects": parse_effects(desc, notes),
+        "effects": parse_effects(desc, notes, {"attack": attack, "save": save, "self": rng.lower().startswith(("pessoal", "próprio"))}),
         "ignoresSubstitute": "ignora Substitute" in notes or "ignora Substitute" in desc,
         "ignoresProtect": "ignora Protect" in notes or "ignora reações de proteção" in notes.lower(),
         "description": desc,
@@ -255,6 +309,12 @@ def main():
             elif name_line.strip().startswith("(") and s:  # "Thunderous Kick" / "(Chute Trovejante)"
                 name_line = lines[s - 1].strip() + " " + name_line.strip()
             mv = parse_move(name_line, parse_fields(lines[s + 1:end]), book)
+            eff = mv["effects"]
+            eff["conditions"] = [c for c in eff["conditions"] if c["status"] not in DROP_CONDITIONS.get(mv["id"], set())]
+            if mv["id"] in MANUAL_EFFECTS or REACTIVE.search(mv["description"]):
+                for x in eff["conditions"] + eff["stages"]:
+                    if mv["id"] in MANUAL_EFFECTS or x["target"] == "target":
+                        x["trigger"] = {"kind": "manual", "min": 0, "max": 0}
             if mv["id"] in STAGE_OVERRIDES:
                 mv["effects"]["stages"] = STAGE_OVERRIDES[mv["id"]]
             if mv["id"] in seen:  # suplementos substituem o livro base (versões atualizadas)

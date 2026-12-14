@@ -1,4 +1,5 @@
 import { SYSTEM_ID } from "../../config.mjs";
+import { triggerLabel } from "../../documents/move-workflow.mjs";
 import { enrichHTML } from "../../helpers/compat.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -121,8 +122,8 @@ export default class PMPItemSheet extends HandlebarsApplicationMixin(ItemSheetV2
     const tiers = system.damage.tiers ?? {};
     const levels = [...new Set([1, 5, 10, 17, ...Object.keys(tiers).map(Number)])].sort((a, b) => a - b);
     const effects = [
-      ...system.effects.conditions.map(c => `${T(CONFIG.PMP.conditions[c.status]?.label ?? c.status)} — ${c.trigger.kind}${c.trigger.min ? ` ${c.trigger.min}` : ""}`),
-      ...system.effects.stages.map(s => `${T(CONFIG.PMP.stages[s.stat] ?? s.stat)} ${s.value > 0 ? "+" : ""}${s.value} (${T(`PMP.Move.target.${s.target}`)})`)
+      ...system.effects.conditions.map(c => `${T(CONFIG.PMP.conditions[c.status]?.label ?? c.status)} (${T(`PMP.Move.target.${c.target ?? "target"}`)}) — ${triggerLabel(c.trigger)}`),
+      ...system.effects.stages.map(s => `${T(CONFIG.PMP.stages[s.stat] ?? s.stat)} ${s.value > 0 ? "+" : ""}${s.value} (${T(`PMP.Move.target.${s.target}`)}) — ${triggerLabel(s.trigger)}`)
     ];
     return {
       powerRows: Object.entries(CONFIG.PMP.abilities).map(([key, cfg]) => ({ key, abbr: T(cfg.abbr), checked: system.power.has(key) })),

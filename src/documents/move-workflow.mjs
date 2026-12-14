@@ -35,6 +35,9 @@ import { evasionBonus } from "../rules/stages.mjs";
 import { fieldDamageMods, fieldTargetReduction, windsEffectiveness, fieldAutoHit, BATTLE_TERRAINS } from "../rules/battlefield.mjs";
 import { battleWeather, battleTerrain, abilityWeather, naturalWeather, grounded, fieldFromMove } from "../helpers/battlefield.mjs";
 import { stageReactionsAfterHit, stagesTo } from "../helpers/ability-battle.mjs";
+import { dueEffects, hasDue, mergeDue, isManual } from "../rules/move-effects.mjs";
+import { moveEffects, moveEffectsEnabled, moveEffectsSync } from "../helpers/move-effects.mjs";
+import { ownerCall } from "../helpers/socket.mjs";
 import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
 import {
   trainerOptionEffects, typeMasterDieAvailable, markTypeMasterDie, guidanceOnAttack, guidanceOnSave, grapplerAdvantage
@@ -106,7 +109,7 @@ export function moveContext(actor, item, override = null) {
     stab, teraBoost, diceAt17: override ? null : sys.diceAt(17), dice: override?.dice ?? sys.diceAt(level), weather: weatherNow, terrain: terrainNow,
     flags: battleFlags(actor), lastInInitiative: !!game.combat?.started && game.combat.turns.at(-1)?.actor?.id === actor.id,
     faintedAllies: abilKeys.has("supreme-overlord") ? faintedTeammates(actor) : 0, prof,
-    hasSecondary: hasSecondaryEffect(sys.effects, item.name)
+    hasSecondary: hasSecondaryEffect(moveEffectsSync(item), item.name)
   });
   if (typed.ampPoints) { abil.ampPoints += typed.ampPoints; abil.sources.unshift(typed.source); }
   stab = abil.stab;
@@ -311,6 +314,15 @@ export async function useMove(item, { event } = {}) {
   }
 
   const ctx = moveContext(actor, item, override);
+  // Efeitos secundários: com a automação, os botões ficam só para os efeitos "manuais".
+  const effects = await moveEffects(item);
+  const autoEffects = moveEffectsEnabled();
+  const shownConditions = effects.conditions.map((c, i) => ({ ...c, index: i })).filter(c => !autoEffects || isManual(c));
+  const shownStages = effects.stages.filter(st => !autoEffects || isManual(st));
+  const autoEffectsText = autoEffects ? [
+    ...effects.conditions.filter(c => !isManual(c)).map(c => `${T(CONFIG.PMP.conditions[c.status]?.label ?? c.status)}${c.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""} — ${triggerLabel(c.trigger)}`),
+    ...effects.stages.filter(st => !isManual(st)).map(st => `${T(CONFIG.PMP.stages[st.stat] ?? st.stat)} ${st.value > 0 ? "+" : ""}${st.value}${st.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""} — ${triggerLabel(st.trigger)}`)
+  ].join(" · ") : "";
   const targets = currentTargets().map(({ token, actor: a }) => ({
     uuid: a.uuid, tokenUuid: token.document?.uuid ?? null, name: token.name ?? a.name, img: a.img
   }));
@@ -321,8 +333,9 @@ export async function useMove(item, { event } = {}) {
     abilityNotes: abilityNotesFor(actor, ctx),
     activation: sys.activation.text || T(CONFIG.PMP.activationTypes[sys.activation.type] ?? ""),
     saveLabel: sys.save.ability ? T(CONFIG.PMP.abilities[sys.save.ability].label) : null,
-    conditions: sys.effects.conditions.map((c, i) => ({ ...c, index: i, label: T(CONFIG.PMP.conditions[c.status]?.label ?? c.status), trigger: triggerLabel(c.trigger) })),
-    stages: sys.effects.stages.map(s => ({ ...s, label: T(CONFIG.PMP.stages[s.stat] ?? s.stat), signed: s.value > 0 ? `+${s.value}` : `${s.value}` })),
+    conditions: shownConditions.map(c => ({ ...c, label: T(CONFIG.PMP.conditions[c.status]?.label ?? c.status) + (c.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""), trigger: triggerLabel(c.trigger) })),
+    stages: shownStages.map(st => ({ ...st, label: T(CONFIG.PMP.stages[st.stat] ?? st.stat), signed: st.value > 0 ? `+${st.value}` : `${st.value}` })),
+    autoEffectsText,
     hasArea: !!sys.area.shape && setting("autoAreaTemplate"),
     targets,
     autoConditions: setting("autoMoveConditions"),
@@ -338,6 +351,11 @@ export async function useMove(item, { event } = {}) {
   });
   // Rain Dance, Sunny Day, Terrains…: o campo de batalha muda.
   await fieldFromMove(actor, item);
+  // Efeitos "ao usar" (Swords Dance, Yawn…). Nos Moves de dano, saem depois da rolagem de dano (Overheat, Close Combat).
+  if (autoEffects && !ctx.dice) {
+    const targetActorsNow = currentTargets().map(({ actor: a }) => ({ uuid: a.uuid }));
+    await applyEffectsDue(actor, item, effects, dueEffects(effects, "use", targetActorsNow, dueOptions(actor)));
+  }
   // Move temporário de um uso (Move de Nível Superior, Me First do Capanga): some depois de usar.
   if (item.getFlag(SYSTEM_ID, "tempMove")?.until === "use") {
     await ChatMessage.implementation.create({
@@ -356,12 +374,13 @@ function abilityNotesFor(actor, ctx) {
   return ctx.abil?.suppressSecondary ? `${out} · ${T("PMP.Ability.sheerForceNote")}` : out;
 }
 
-function triggerLabel(trigger = {}) {
+export function triggerLabel(trigger = {}) {
   switch (trigger.kind) {
     case "saveFail": return T("PMP.Move.trigger.saveFail");
     case "attackNatural": return T("PMP.Move.trigger.attackNatural", { min: trigger.min });
     case "saveNatural": return T("PMP.Move.trigger.saveNatural", { max: trigger.max || trigger.min });
     case "auto": return T("PMP.Move.trigger.auto");
+    case "manual": return T("PMP.Move.trigger.manual");
     default: return T("PMP.Move.trigger.hit");
   }
 }
@@ -441,10 +460,17 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
     item, roll: roll.total, natural, crit, fumble, rows, ctx,
     note: [power ? T("PMP.PokeFeat.powerNote", POWER) : "", ...optNotes].filter(Boolean).join(" · ")
   });
+  // Efeitos no acerto / natural do acerto. Nos Moves de dano, saem depois da rolagem de dano.
+  const effects = moveEffectsEnabled() ? await moveEffects(item) : null;
+  const due = effects ? dueEffects(effects, "attack", rows.map(r => ({ uuid: r.uuid, hit: r.hit, natural })), dueOptions(actor)) : null;
   const msg = await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls: [roll],
-    flags: { [SYSTEM_ID]: { move: { ...data, attack: { natural, total: roll.total, crit: crit || rows.some(r => r.crit), fumble, rows, power } } } }
+    flags: { [SYSTEM_ID]: { move: { ...data, cardId: data.cardId ?? message.id, attack: {
+      natural, total: roll.total, crit: crit || rows.some(r => r.crit), fumble, rows, power,
+      effects: due && moveDealsDamage(ctx) ? due : null
+    } } } }
   }, messageOptions());
+  if (due && !moveDealsDamage(ctx)) await applyEffectsDue(actor, item, effects, due);
   await heldAfterAttack(actor, ctx, { natural, rows, targets });
   // Stench: natural 19–20 corpo a corpo atordoa os atingidos.
   if (moveDealsDamage(ctx) && ctx.melee) {
@@ -512,11 +538,16 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
     if (item.system.hasDamage) await toxicChainOnSave(actor, t, natural);
   }
   if (!rows.length) return ui.notifications.warn(T("PMP.Move.noOwnedTargets"));
+  // Efeitos na falha / natural do teste. Se o teste decide o dano (sem ataque), saem depois da rolagem de dano.
+  const effects = moveEffectsEnabled() ? await moveEffects(item) : null;
+  const due = effects ? dueEffects(effects, "save", rows, dueOptions(actor)) : null;
+  const deferSave = !!due && moveDealsDamage(ctx) && !ctx.attackKind;
+  if (due && !deferSave) await applyEffectsDue(actor, item, effects, due);
   const list = rows.map(r => `<li class="${r.success ? "hit" : "miss"}"><span>${r.name}</span> <small>${r.total} (d20 = ${r.natural})</small> <strong>${T(r.success ? "PMP.Move.saved" : (r.critFail ? "PMP.Move.critFailed" : "PMP.Move.failed"))}</strong></li>`).join("");
   return ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }),
     content: `<div class="pmp-chat-card"><h4>${item.name} — ${T("PMP.Move.dc")} ${ctx.dc} ${T(CONFIG.PMP.abilities[ability].abbr)}</h4><ul class="pmp-target-rows">${list}</ul>${power ? `<p class="pmp-react-note">${T("PMP.PokeFeat.powerSaveNote", POWER)}</p>` : ""}</div>`,
-    flags: { [SYSTEM_ID]: { move: { itemUuid: data.itemUuid, actorUuid: data.actorUuid, cardId: message.id, saves: { dc: ctx.dc, ability, rows, power } } } }
+    flags: { [SYSTEM_ID]: { move: { itemUuid: data.itemUuid, actorUuid: data.actorUuid, cardId: message.id, saves: { dc: ctx.dc, ability, rows, power, effects: deferSave ? due : null } } } }
   });
 }
 
@@ -730,7 +761,41 @@ export async function rollMoveDamage(message, { event } = {}) {
     } } } }
   }, messageOptions());
   if (setting("autoApplyDamage")) await applyDamageRows(rows, { healing, crit: opts.crit, moveType: ctx.moveType, attackerUuid: actor.uuid, melee: ctx.melee, lifeOrb: !healing && !!held.lifeOrb, messageId: msg.id, fromAttack: !!data.attack });
+  if (!healing) await effectsAfterDamage(message, data, item, actor, targets);
   return msg;
+}
+
+/**
+ * Depois da rolagem de dano: efeitos guardados do ataque/teste e os "ao usar" dos Moves de dano
+ * (Overheat, Close Combat). Uma vez por mensagem de origem (rolar o dano de novo não repete).
+ */
+async function effectsAfterDamage(message, data, item, actor, targets) {
+  if (!moveEffectsEnabled()) return;
+  const effects = await moveEffects(item);
+  const mark = async (msg, flag) => {
+    if (!msg) return;
+    if (msg.isOwner) await msg.setFlag(SYSTEM_ID, flag, true);
+    else await ownerCall(msg, "setFlag", SYSTEM_ID, flag, true);
+  };
+  let due = null;
+  // "Ao usar": uma vez por card do Move.
+  const card = game.messages.get(data.cardId ?? message.id) ?? message;
+  if (!card.getFlag(SYSTEM_ID, "useEffectsDone")) {
+    due = dueEffects(effects, "use", targets.map(t => ({ uuid: t.uuid })), dueOptions(actor));
+    await mark(card, "useEffectsDone");
+  }
+  // Do ataque (esta mensagem) ou do teste (mensagem de testes deste card): uma vez por mensagem de origem.
+  let source = null, stored = null;
+  if (data.attack) { source = message; stored = data.attack.effects; }
+  else {
+    source = game.messages.contents.findLast(m => m.getFlag(SYSTEM_ID, "move")?.saves && m.getFlag(SYSTEM_ID, "move").cardId === message.id) ?? null;
+    stored = source?.getFlag(SYSTEM_ID, "move").saves.effects ?? null;
+  }
+  if (stored && !source.getFlag(SYSTEM_ID, "effectsDone")) {
+    due = due ? mergeDue(due, stored) : stored;
+    await mark(source, "effectsDone");
+  }
+  if (due) await applyEffectsDue(actor, item, effects, due);
 }
 
 /**
@@ -857,43 +922,112 @@ function abilityBlocksEffect(actor, item, target) {
 
 /** Sheer Force: Moves de dano com efeito adicional não provocam o efeito. */
 async function sheerForceBlocks(actor, item) {
-  if (!item.system.hasDamage || !abilityKeys(actor).has("sheer-force") || !hasSecondaryEffect(item.system.effects, item.name)) return false;
+  if (!item.system.hasDamage || !abilityKeys(actor).has("sheer-force") || !hasSecondaryEffect(moveEffectsSync(item), item.name)) return false;
   await abilityChat(actor, "sheer-force", "PMP.Ability.sheerForceBlocked", { move: item.name });
   return true;
 }
 
-/** Aplica as mudanças de estágio do Move (usuário e/ou alvos). */
+/** Aplica as mudanças de estágio do Move pelo botão (com a automação ligada, só as que ficam no botão). */
 export async function applyMoveStages(message) {
   const { data, item, actor } = await resolveFromMessage(message);
   if (!item) return;
+  const effects = await moveEffects(item);
+  const auto = moveEffectsEnabled();
   const targets = await targetActors(data);
   const sheer = await sheerForceBlocks(actor, item);
-  for (const s of item.system.effects.stages) {
+  for (const s of effects.stages) {
+    if (auto && !isManual(s)) continue;
     // Sheer Force só suprime estágio negativo no alvo ou positivo no usuário.
     if (sheer && (s.target === "self" ? s.value > 0 : s.value < 0)) continue;
     const list = s.target === "self" ? [actor] : targets;
     for (const a of list) {
       if (a?.type !== "pokemon") continue;
-      if (!a.isOwner) { ui.notifications.warn(T("PMP.Chat.notOwner", { name: a.name })); continue; }
       const block = s.target === "self" ? null : abilityBlocksEffect(actor, item, a);
       if (block) { await abilityChat(a, block, "PMP.Ability.blocksEffect", { move: item.name }); continue; }
-      await a.changeStage(s.stat, s.value, { by: actor.uuid });
+      await stagesTo(a, { [s.stat]: s.value }, actor);
     }
   }
 }
 
-/** Aplica uma condição do Move aos alvos. */
+/** Aplica uma condição do Move pelo botão (a quem ela se destina: alvos ou o próprio usuário). */
 export async function applyMoveCondition(message, index) {
   const { data, item, actor } = await resolveFromMessage(message);
-  const cond = item?.system.effects.conditions[index];
+  if (!item) return;
+  const cond = (await moveEffects(item)).conditions[index];
   if (!cond) return;
-  if (actor && await sheerForceBlocks(actor, item)) return;
-  for (const a of await targetActors(data)) {
-    if (!a.isOwner) { ui.notifications.warn(T("PMP.Chat.notOwner", { name: a.name })); continue; }
-    const block = actor ? abilityBlocksEffect(actor, item, a) : null;
+  if (actor && cond.target !== "self" && await sheerForceBlocks(actor, item)) return;
+  const list = cond.target === "self" ? [actor] : await targetActors(data);
+  for (const a of list) {
+    if (!a) continue;
+    const block = actor && cond.target !== "self" ? abilityBlocksEffect(actor, item, a) : null;
     if (block) { await abilityChat(a, block, "PMP.Ability.blocksEffect", { move: item.name }); continue; }
-    await a.applyCondition(cond.status);
+    await giveCondition(a, cond.status);
   }
+}
+
+/** Condição a quem for: dono aplica (com imunidades); senão, pelo Mestre. */
+async function giveCondition(a, status) {
+  if (a.isOwner) return a.applyCondition(status);
+  await ownerCall(a, "applyCondition", status);
+  return true;
+}
+
+/**
+ * Aplica os efeitos que dispararam (automação): condições e estágios nos alvos e no usuário,
+ * respeitando Sheer Force, Shield Dust e as imunidades. Um resumo vai para o chat.
+ * @param {object} due   rules/move-effects.mjs dueEffects
+ */
+export async function applyEffectsDue(actor, item, effects, due) {
+  if (!hasDue(due)) return;
+  const lines = [];
+  const useConditions = setting("autoMoveConditions"), useStages = setting("autoStages");
+  // Sheer Force: Moves de dano não provocam os efeitos adicionais (condição/estágio negativo no alvo, estágio positivo no usuário).
+  const sheer = item.system.hasDamage && abilityKeys(actor).has("sheer-force") && hasSecondaryEffect(effects, item.name);
+  const condLabel = c => T(CONFIG.PMP.conditions[c.status]?.label ?? c.status);
+  const apply = async (who, idx, isSelf) => {
+    const parts = [];
+    const block = isSelf ? null : abilityBlocksEffect(actor, item, who);
+    if (block) {
+      await abilityChat(who, block, "PMP.Ability.blocksEffect", { move: item.name });
+      return;
+    }
+    if (useConditions) {
+      for (const i of idx.conditions) {
+        const c = effects.conditions[i];
+        if (!c || (sheer && !isSelf)) continue;
+        if (await giveCondition(who, c.status)) parts.push(condLabel(c));
+      }
+    }
+    if (useStages && who.type === "pokemon") {
+      const map = {};
+      for (const i of idx.stages) {
+        const s = effects.stages[i];
+        if (!s || (sheer && (isSelf ? s.value > 0 : s.value < 0))) continue;
+        map[s.stat] = (map[s.stat] ?? 0) + s.value;
+      }
+      if (Object.keys(map).length) {
+        await stagesTo(who, map, actor);
+        parts.push(stageText(map));
+      }
+    }
+    if (parts.length) lines.push(`<strong>${foundry.utils.escapeHTML(who.name)}</strong>: ${parts.join(", ")}`);
+  };
+  if (due.self.conditions.length || due.self.stages.length) await apply(actor, due.self, true);
+  for (const t of due.targets) {
+    const a = await fromUuid(t.uuid);
+    if (a && a !== actor) await apply(a, t, false);
+  }
+  if (sheer) lines.push(T("PMP.Ability.sheerForceBlocked", { move: foundry.utils.escapeHTML(item.name) }));
+  if (!lines.length) return;
+  await ChatMessage.implementation.create({
+    speaker: ChatMessage.implementation.getSpeaker({ actor }),
+    content: `<div class="pmp-chat-card pmp-move-effects"><p><i class="fa-solid fa-wand-magic-sparkles"></i> ${T("PMP.Move.effectsApplied", { move: foundry.utils.escapeHTML(item.name) })}</p><p>${lines.join("<br>")}</p></div>`
+  });
+}
+
+/** Serene Grace dobra as faixas de natural. */
+function dueOptions(actor) {
+  return { sereneGrace: abilityKeys(actor).has("serene-grace") };
 }
 
 /** Posiciona o template de área do Move. */
