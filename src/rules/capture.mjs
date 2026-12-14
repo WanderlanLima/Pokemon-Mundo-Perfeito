@@ -13,8 +13,9 @@ export function captureDC({ sr = 0, level = 1, hp = 0 }) {
   return 10 + Math.floor(Number(sr) || 0) + (Number(level) || 0) + Math.floor(Math.max(0, Number(hp) || 0) / 10);
 }
 
-export function captureBonus({ prof = 2, ballBonus = 0, misc = 0 }) {
-  return 2 * prof + (Number(ballBonus) || 0) + (Number(misc) || 0);
+export function captureBonus({ prof = 2, ballBonus = 0, misc = 0, profMult = 2 }) {
+  // Colecionador Pokémon: Prof ×3 em vez de ×2.
+  return profMult * prof + (Number(ballBonus) || 0) + (Number(misc) || 0);
 }
 
 export function captureHasAdvantage(statuses = []) {

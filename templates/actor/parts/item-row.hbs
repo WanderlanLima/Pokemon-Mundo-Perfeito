@@ -3,6 +3,7 @@
   <div class="pmp-item-name">
     <a data-action="{{#if @root.summaries}}toggleSummary{{else}}editItem{{/if}}" data-tooltip="{{#if @root.summaries}}PMP.Item.toggleSummary{{/if}}">{{item.name}}</a>
     {{#if subtitle}}<small>{{subtitle}}</small>{{/if}}
+    {{#if (eq item.type "feat")}}<span class="pmp-feat-target" data-tooltip="PMP.Feat.target.{{item.system.target}}">{{#if (eq item.system.target "trainer")}}<i class="fa-solid fa-user"></i>{{else if (eq item.system.target "pokemon")}}<i class="fa-solid fa-paw"></i>{{else}}<i class="fa-solid fa-user"></i><i class="fa-solid fa-paw"></i>{{/if}}</span>{{/if}}
   </div>
   {{#if item.system.uses.hasUses}}
   <div class="pmp-item-uses">

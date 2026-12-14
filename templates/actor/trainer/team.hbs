@@ -10,6 +10,12 @@
       <button type="button" data-action="incubate"><i class="fa-solid fa-temperature-arrow-up"></i> {{localize "PMP.Breeding.incubate"}}</button>
     </div>
   </div>
+  {{#if activeBuff}}
+  <div class="pmp-active-buff">
+    <i class="fa-solid fa-bolt"></i> <span>{{activeBuff.label}}</span>
+    {{#if editable}}<a data-action="clearBuff" data-tooltip="PMP.ClassFx.clearBuff"><i class="fa-solid fa-xmark"></i></a>{{/if}}
+  </div>
+  {{/if}}
   <div class="pmp-team-slots">
     {{#each team.team as |p|}}
     <div class="pmp-team-slot filled {{#if p.fainted}}fainted{{/if}}" data-pokemon-id="{{p.id}}">

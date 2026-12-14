@@ -14,6 +14,8 @@ import { d20Term } from "../rules/core.mjs";
 import { XP_BY_SR, xpForDefeat } from "../rules/xp.mjs";
 import { messageOptions } from "../helpers/compat.mjs";
 import { addTrainerItems } from "../helpers/trainer-items.mjs";
+import { effectsFor } from "../helpers/trainer-classes.mjs";
+import { styledBy, feature } from "../helpers/class-actions.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const { DialogV2 } = foundry.applications.api;
@@ -157,6 +159,10 @@ export async function levelUp(actor) {
   const notes = [`${T("PMP.Trainer.hp")} +${hpGain}`];
   if (evPointsAtLevel(to) > evPointsAtLevel(from)) notes.push(T("PMP.Wizard.evPoint"));
   if (TALENT_LEVELS.includes(to)) notes.push(T("PMP.Wizard.talent"));
+  // Especialista em Aprendizado (Pesquisador 9): Talento extra no nível 10.
+  if (to === 10 && effectsFor(actor.system.trainerActor).extraTalentAt10) notes.push(T("PMP.ClassFx.extraTalent"));
+  // Corpo (Guru 9): todos os Pokémon podem aprender o talento Incansável no nível 10.
+  if (to === 10 && game.settings.get(SYSTEM_ID, "autoClassEffects") && feature(actor.system.trainerActor, "corpo")) notes.push(T("PMP.ClassFx.tirelessTalent"));
   if ([5, 10, 17].includes(to)) notes.push(T("PMP.Wizard.damageUp"));
   if ([5, 9, 13, 17].includes(to)) notes.push(T("PMP.Wizard.profUp"));
 
@@ -228,6 +234,9 @@ export async function throwPokeball(trainer, { target = null } = {}) {
   target ??= [...game.user.targets][0]?.actor;
   if (!trainer) return ui.notifications.warn(T("PMP.Capture.noTrainer"));
   if (target?.type !== "pokemon") return ui.notifications.warn(T("PMP.Capture.noTarget"));
+  // Capture Styler (Patrulheiro): o Pokémon ligado não pode ser capturado.
+  const styler = game.settings.get(SYSTEM_ID, "autoClassEffects") ? styledBy(target) : null;
+  if (styler) return ui.notifications.warn(T("PMP.ClassFx.styledNoCapture", { name: target.name, trainer: styler.name }));
   const balls = trainer.items.filter(i => i.type === "gear" && i.system.category === "pokeball" && i.system.quantity > 0);
   if (!balls.length) return ui.notifications.warn(T("PMP.Capture.noBalls"));
   const ballOpts = balls.map(b => {
@@ -236,10 +245,17 @@ export async function throwPokeball(trainer, { target = null } = {}) {
   }).join("");
   const statuses = [...target.statuses];
   const adv = captureHasAdvantage(statuses);
+  const fx = effectsFor(trainer);
+  // Tenho que Pegar Todos (Colecionador 5): vantagem 1×/descanso longo, mesmo sem status.
+  const gottaCatch = fx.captureAdvantageUse
+    ? trainer.items.find(i => i.type === "feature" && i.system.identifier === "tenho-que-pegar-todos" && i.system.uses?.value > 0)
+    : null;
   const content = `<div class="pmp-wizard">
     <div class="form-group"><label>${T("PMP.Capture.ball")}</label><select name="ball">${ballOpts}</select></div>
     <div class="form-group"><label>${T("PMP.Capture.extraBonus")}</label><input type="number" name="extra" value="0"></div>
     <div class="form-group"><label>${T("PMP.Capture.advantage")}</label><input type="checkbox" name="adv" ${adv ? "checked" : ""}></div>
+    ${gottaCatch && !adv ? `<div class="form-group"><label>${esc(gottaCatch.name)} (${gottaCatch.system.uses.value})</label><input type="checkbox" name="gotta"></div>` : ""}
+    ${fx.captureProfMult !== 2 || fx.captureAbility ? `<p class="hint">${T("PMP.ClassFx.captureHint", { mult: fx.captureProfMult, cha: fx.captureAbility })}</p>` : ""}
     <p class="hint">${T("PMP.Capture.hint")}</p></div>`;
   const choice = await DialogV2.prompt({
     window: { title: T("PMP.Capture.throw") }, content, rejectClose: false,
@@ -248,7 +264,7 @@ export async function throwPokeball(trainer, { target = null } = {}) {
       callback: (ev, button) => {
         const f = button.form.elements;
         const opt = f.ball.selectedOptions[0];
-        return { ballId: f.ball.value, bonus: Number(opt.dataset.bonus) || 0, extra: Number(f.extra.value) || 0, adv: f.adv.checked };
+        return { ballId: f.ball.value, bonus: Number(opt.dataset.bonus) || 0, extra: Number(f.extra.value) || 0, adv: f.adv.checked || !!f.gotta?.checked, gotta: !!f.gotta?.checked };
       }
     }
   });
@@ -256,8 +272,9 @@ export async function throwPokeball(trainer, { target = null } = {}) {
   const ball = trainer.items.get(choice.ballId);
   await ball.update({ "system.quantity": ball.system.quantity - 1 });
 
+  if (choice.gotta && gottaCatch) await gottaCatch.update({ "system.uses.value": gottaCatch.system.uses.value - 1 });
   const prof = trainer.system.attributes.prof;
-  const bonus = captureBonus({ prof, ballBonus: choice.bonus, misc: choice.extra });
+  const bonus = captureBonus({ prof, ballBonus: choice.bonus, misc: choice.extra + fx.captureAbility, profMult: fx.captureProfMult });
   const r = new foundry.dice.Roll(`${d20Term(choice.adv ? 1 : 0)} + ${bonus}`);
   await r.evaluate();
   // Pokémon pescado: CD reduzida em 5/10/15 conforme a vara.
@@ -278,13 +295,47 @@ export async function throwPokeball(trainer, { target = null } = {}) {
     });
   }
   if (success && (game.user.isGM || target.isOwner)) {
-    await target.update({
+    const update = {
       "system.details.trainer": trainer.id, "system.details.wild": false, "system.details.pokeball": ball.name,
       "system.details.location": "team", "prototypeToken.actorLink": true,
       ownership: { ...target.ownership, ...Object.fromEntries(Object.entries(trainer.ownership).filter(([k]) => k !== "default")) }
-    });
+    };
+    // Comandante (2): +1 de Lealdade nos Pokémon capturados.
+    if (fx.captureLoyalty) update["system.details.loyalty"] = Math.min(3, (target.system.details.loyalty ?? 0) + fx.captureLoyalty);
+    await target.update(update);
+    // Especialista em Captura (Colecionador 9): curado de status e com saúde plena.
+    if (fx.captureHeal) await target.pokemonCenter();
+    // Ataques Disciplinados (Colecionador 15): rola a Natureza de novo e escolhe.
+    if (game.settings.get(SYSTEM_ID, "autoClassEffects") && feature(trainer, "ataques-disciplinados")) await rerollNature(target);
+    const notes = [];
+    if (fx.captureLoyalty) notes.push(T("PMP.ClassFx.loyaltyUp"));
+    if (fx.captureHeal) notes.push(T("PMP.ClassFx.healed"));
+    if (notes.length) await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor: trainer }), content: `<p>${esc(target.name)}: ${notes.join(" · ")}</p>` });
+  } else if (!success && fx.ballRecovery) {
+    // Tenho que Pegar Todos (Colecionador 5): d4 = 4 recupera a Pokébola.
+    const d4 = await roll("1d4");
+    const back = d4.total === 4;
+    if (back) await ball.update({ "system.quantity": ball.system.quantity + 1 });
+    await d4.toMessage({ speaker: ChatMessage.implementation.getSpeaker({ actor: trainer }), flavor: T(back ? "PMP.ClassFx.ballBack" : "PMP.ClassFx.ballLost", { ball: esc(ball.name) }) });
   }
   return { success, total: r.total, dc };
+}
+
+/** Nova Natureza no d20; o jogador escolhe entre a atual e a nova. */
+async function rerollNature(pokemon) {
+  const r = await roll("1d20");
+  const next = NATURES[r.total - 1];
+  const current = NATURES.find(n => n.key === pokemon.system.details.nature);
+  if (!next || next.key === current?.key) return;
+  const keep = await DialogV2.wait({
+    window: { title: T("PMP.ClassFx.natureReroll") }, rejectClose: false,
+    content: `<p>${T("PMP.ClassFx.natureRerollAsk", { name: esc(pokemon.name), roll: r.total })}</p>`,
+    buttons: [
+      { action: "current", label: current?.name ?? "—", icon: "fa-solid fa-rotate-left" },
+      { action: "new", label: next.name, icon: "fa-solid fa-dice-d20", default: true }
+    ]
+  });
+  if (keep === "new") await pokemon.update({ "system.details.nature": next.key });
 }
 
 /* ---------------------------------------------------------------- XP */
@@ -389,7 +440,7 @@ export async function createTrainer(actor = null) {
   if (res.starter && speciesPack) {
     const species = await speciesPack.getDocument(res.starter);
     const starter = await generatePokemon({ species, level: 1, trainer: actor });
-    if (starter) await starter.update({ ownership: actor.ownership, "system.details.loyalty": 1 });
+    if (starter) await starter.update({ ownership: actor.ownership, "system.details.loyalty": 1, [`flags.${SYSTEM_ID}.starter`]: true });
   }
   actor.sheet.render(true);
   return actor;

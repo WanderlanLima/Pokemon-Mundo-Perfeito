@@ -1,4 +1,6 @@
 import { heldKeys } from "../../helpers/held-items.mjs";
+import { pokemonEffects } from "../../helpers/trainer-classes.mjs";
+import { controlLoyalty } from "../../rules/trainer-classes.mjs";
 import { sheetModifiers } from "../../rules/held-items.mjs";
 import { SYSTEM_ID } from "../../config.mjs";
 import { abilityMod, proficiencyMultiplier } from "../../rules/core.mjs";
@@ -131,12 +133,22 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const auto = key => game.settings.get(SYSTEM_ID, key);
     const prof = this.attributes.prof;
     const nature = natureModifiers(this.details.nature);
+    // Atualização de Controle: acima do SR controlável o Pokémon fica "Desleal" (Guru: "Indiferente").
+    this.details.effectiveLoyalty = this.details.loyalty;
+    const owner = this.trainerActor;
+    if (owner && auto("autoLoyaltyCheck")) {
+      const guru = auto("autoClassEffects") && owner.items?.some(i => i.type === "feature" && i.system.identifier === "guru");
+      this.details.effectiveLoyalty = controlLoyalty(this.details.loyalty, {
+        sr: this.attributes.sr, maxSR: owner.system?.progression?.maxSR ?? Infinity, guru
+      });
+    }
+    this.details.uncontrolled = this.details.effectiveLoyalty !== this.details.loyalty;
 
     for (const [key, ability] of Object.entries(this.abilities)) {
       ability.nature = nature.abilities[key] ?? 0;
       ability.total = ability.value + ability.ev + ability.nature;
       ability.mod = abilityMod(ability.total);
-      ability.save = ability.mod + (ability.proficient ? prof : 0) + loyaltySaveBonus(this.details.loyalty);
+      ability.save = ability.mod + (ability.proficient ? prof : 0) + loyaltySaveBonus(this.details.effectiveLoyalty);
     }
     this.ev = {
       spent: Object.values(this.abilities).reduce((a, b) => a + b.ev, 0),
@@ -171,16 +183,21 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const held = sheetModifiers(this.heldItems, { prof });
     if (held.saves) for (const ability of Object.values(this.abilities)) ability.save += held.saves;
 
+    // Habilidades de Classe do Treinador (Mente do Guru, Ritmo de Combate, Mentor na CA…).
+    const fx = pokemonEffects(actor);
+    this.trainerEffects = fx;
+    if (fx.wisSave) this.abilities.wis.save += fx.wisSave;
+
     const stages = this.attributes.stages;
     const ac = this.attributes.ac;
-    ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac;
+    ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac + fx.ac;
 
     const spe = speedModifiers(stages, prof);
     this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init;
     this.attributes.speed = Object.fromEntries(Object.entries(this.attributes.movement)
       .map(([k, v]) => {
         if (!v) return [k, 0];
-        const m = Math.max(0, v + spe.meters + held.speedMeters);
+        const m = Math.max(0, v + spe.meters + held.speedMeters + (k === "walk" ? fx.speed : 0));
         return [k, held.speedMult === 1 ? m : Math.floor((m * held.speedMult) / 1.5) * 1.5];
       }));
 

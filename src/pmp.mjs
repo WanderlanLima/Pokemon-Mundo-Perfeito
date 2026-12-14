@@ -21,8 +21,10 @@ import * as gmTools from "./applications/gm-tools.mjs";
 import * as battleForms from "./helpers/battle-forms.mjs";
 import PMPItemSheet from "./applications/sheets/item-sheet.mjs";
 import * as rules from "./rules/index.mjs";
-import { onPokemonChanged, backfillPokedex } from "./helpers/trainer-progress.mjs";
+import { onPokemonChanged, backfillPokedex, migrateFeatTargets } from "./helpers/trainer-progress.mjs";
 import { levelUpTrainer } from "./applications/trainer-level-up.mjs";
+import { registerSocket } from "./helpers/socket.mjs";
+import { addReactionButtons } from "./helpers/class-reactions.mjs";
 
 Hooks.once("init", () => {
   console.log(`${SYSTEM_ID} | Inicializando Pokémon Mundo Perfeito`);
@@ -129,10 +131,13 @@ Hooks.once("init", () => {
     return false;
   });
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
+  // Reações das Habilidades de Classe (Mestre de Batalha, Sabotagem, Apoiador…).
+  Hooks.on("renderChatMessageHTML", addReactionButtons);
 });
 
 Hooks.once("ready", async () => {
   console.log(`${SYSTEM_ID} | Pronto`);
+  registerSocket();
   await migrateWorld();
 });
 
@@ -143,6 +148,7 @@ async function migrateWorld() {
   const isNewer = foundry.utils.isNewerVersion;
   try {
     if (isNewer("0.3.1", current)) await backfillPokedex();
+    if (isNewer("0.3.2", current)) await migrateFeatTargets();
     await game.settings.set(SYSTEM_ID, "schemaVersion", game.system.version);
   } catch (err) {
     console.error(`${SYSTEM_ID} | Falha na migração`, err);

@@ -21,6 +21,7 @@
   <div class="pmp-card-description">{{{system.description}}}</div>
   <div class="pmp-card-buttons">
     {{#if ctx.attackKind}}<button type="button" data-pmp-action="attack"><i class="fa-solid fa-dice-d20"></i> {{localize "PMP.Move.attackRoll"}}</button>{{/if}}
+    {{#if darkAdvantage}}<button type="button" data-pmp-action="attackDark" data-tooltip="{{localize 'PMP.React.darkAdvantageHint'}}"><i class="fa-solid fa-mask"></i> {{localize "PMP.React.darkAdvantage"}}</button>{{/if}}
     {{#if ctx.dc}}<button type="button" data-pmp-action="save"><i class="fa-solid fa-shield-halved"></i> {{localize "PMP.Move.rollSaves"}}</button>{{/if}}
     {{#if ctx.dice}}<button type="button" data-pmp-action="damage"><i class="fa-solid fa-burst"></i> {{#if system.damage.healing}}{{localize "PMP.Move.healing"}}{{else}}{{localize "PMP.Move.damageRoll"}}{{/if}}</button>{{/if}}
     {{#if hasArea}}<button type="button" data-pmp-action="area"><i class="fa-solid fa-ruler-combined"></i> {{localize "PMP.Move.placeArea"}}</button>{{/if}}

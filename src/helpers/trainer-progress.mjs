@@ -4,6 +4,8 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { trainerLevelProgress } from "../rules/trainer.mjs";
+import { onPokemonJoined, pokedexReward } from "./class-actions.mjs";
+import { featAllowed } from "../rules/trainer-classes.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -32,7 +34,10 @@ export async function registerSpecies(pokemon) {
   if (!trainer?.isOwner || !name) return false;
   const species = trainer.system.details.pokedex?.species;
   if (!species || species.has(name)) return false;
+  const before = species.size;
   await trainer.update({ "system.details.pokedex.species": [...species, name] });
+  // Especialista em Captura: brindes a cada 40 espécies.
+  await pokedexReward(trainer, before, before + 1);
   return true;
 }
 
@@ -48,6 +53,7 @@ export async function onPokemonChanged(actor, changed, userId) {
     || foundry.utils.hasProperty(changed, "system.species");
   if (!relevant) return;
   await registerSpecies(actor);
+  if (!changed || foundry.utils.hasProperty(changed, "system.details.trainer")) await onPokemonJoined(actor);
   const trainer = actor.system.trainerActor;
   const progress = levelProgress(trainer);
   if (progress?.canLevel && trainer.isOwner) {
@@ -69,5 +75,37 @@ export async function backfillPokedex() {
     if (species.size !== (trainer.system.details.pokedex?.species?.size ?? 0)) {
       await trainer.update({ "system.details.pokedex.species": [...species] });
     }
+  }
+}
+
+/**
+ * Migração 0.3.2: o alvo dos talentos (Treinador/Pokémon/os dois) agora segue os ícones do livro.
+ * Atualiza os talentos já nas fichas pelo compêndio e avisa o Mestre dos que ficaram no ator errado.
+ */
+export async function migrateFeatTargets() {
+  const pack = game.packs.get(`${SYSTEM_ID}.feats`);
+  if (!pack) return;
+  const index = await pack.getIndex({ fields: ["system.identifier", "system.target"] });
+  const byKey = new Map();
+  for (const e of index) {
+    if (e.system?.identifier) byKey.set(e.system.identifier, e.system.target);
+    byKey.set(e.name.toLowerCase(), e.system?.target);
+  }
+  const wrong = [];
+  for (const actor of game.actors) {
+    const updates = [];
+    for (const feat of actor.items.filter(i => i.type === "feat")) {
+      const target = byKey.get(feat.system.identifier) ?? byKey.get(feat.name.toLowerCase());
+      if (!target) continue;
+      if (target !== feat.system.target) updates.push({ _id: feat.id, "system.target": target });
+      if (!featAllowed(target, actor.type)) wrong.push(`${actor.name}: ${feat.name}`);
+    }
+    if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  }
+  if (wrong.length) {
+    await ChatMessage.implementation.create({
+      content: `<div class="pmp-chat-card"><p>${T("PMP.Feat.migrated", { list: "" })}</p><ul>${wrong.map(w => `<li>${foundry.utils.escapeHTML(w)}</li>`).join("")}</ul></div>`,
+      whisper: game.users.filter(u => u.isGM).map(u => u.id)
+    });
   }
 }

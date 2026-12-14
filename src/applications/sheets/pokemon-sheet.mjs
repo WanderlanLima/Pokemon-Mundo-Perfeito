@@ -1,4 +1,6 @@
 import { SYSTEM_ID } from "../../config.mjs";
+import { isTM, teachTM } from "../../helpers/tm.mjs";
+import { pickCompendiumItem } from "../../helpers/trainer-items.mjs";
 import { enrichHTML } from "../../helpers/compat.mjs";
 import { moveContext } from "../../documents/move-workflow.mjs";
 import { learnableMoves, loyaltyInfo } from "../../rules/pokemon.mjs";
@@ -197,6 +199,8 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
     if (item?.type === "species" && game.settings.get(SYSTEM_ID, "autoApplySpecies")) {
       return this.document.applySpecies(item);
     }
+    // TM: ensina o Move e gasta a TM.
+    if (isTM(item)) return teachTM(this.document, item);
     return super._onDropItem(event, item);
   }
 
@@ -223,7 +227,24 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
   static async #onCreateItem(event, target) {
     if (!this.isEditable) return;
     const type = target.dataset.type;
+    // Talentos: escolher do compêndio (só os de Pokémon e os que servem aos dois).
+    if (type === "feat") {
+      const uuid = await pickCompendiumItem("feat", this.document);
+      if (!uuid) return;
+      if (uuid !== "blank") {
+        const doc = await fromUuid(uuid);
+        if (!doc) return;
+        if (this.document.items.some(i => i.type === "feat" && i.name === doc.name)) {
+          return ui.notifications.info(T("PMP.Pick.alreadyHas", { name: doc.name }));
+        }
+        const data = doc.toObject();
+        delete data._id;
+        data.system.levelTaken = this.document.system.details.level;
+        return this.document.createEmbeddedDocuments("Item", [data]);
+      }
+    }
     const data = { name: T("PMP.Item.newName", { type: T(CONFIG.Item.typeLabels[type]) }), type };
+    if (type === "feat") data.system = { target: "pokemon" };
     if (target.dataset.category) data.system = { category: target.dataset.category };
     const [item] = await this.document.createEmbeddedDocuments("Item", [data]);
     return item?.sheet.render(true);

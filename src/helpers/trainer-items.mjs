@@ -8,6 +8,8 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { enrichHTML } from "./compat.mjs";
 import { resolveGrants, grantedFeatureData } from "./grants.mjs";
+import { onFeatureCreated } from "./class-actions.mjs";
+import { featAllowed } from "../rules/trainer-classes.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML?.(String(s ?? "")) ?? String(s ?? "");
@@ -130,6 +132,8 @@ async function addOne(actor, data, { confirm }) {
 async function afterCreate(actor, item, post = []) {
   const features = grantedFeatureData(item);
   if (features.length) await actor.createEmbeddedDocuments("Item", features);
+  // Efeitos ao ganhar a Habilidade (Comandante, Pesquisador, Muitas Faces, Corpo).
+  await onFeatureCreated(actor, item);
   for (const step of post) {
     const type = step.type === "feat" ? "feat" : "specialization";
     ui.notifications.info(T(`PMP.Grants.post.${type}`, { name: item.name }));
@@ -251,16 +255,14 @@ export async function pickCompendiumItem(type, actor = null) {
   if (!pack) return "blank";
   const index = await pack.getIndex({ fields: INDEX_FIELDS });
   let entries = [...index];
-  if (type === "feat" && actor) {
-    const target = actor.type === "pokemon" ? "trainer" : "pokemon";
-    entries = entries.filter(e => e.system?.target !== target);
-  }
+  if (type === "feat" && actor) entries = entries.filter(e => featAllowed(e.system?.target, actor.type));
   const owned = new Set((actor?.items ?? []).filter(i => i.type === type).map(sameKey));
   const uuidOf = e => e.uuid ?? `Compendium.${pack.collection}.Item.${e._id}`;
   const byUuid = new Map(entries.map(e => [uuidOf(e), e]));
 
   const option = e => {
-    const lvl = e.system?.levelRequirement ? ` (${e.system.levelRequirement}º)` : "";
+    const lvl = e.system?.levelRequirement ? ` (${e.system.levelRequirement}º)`
+      : type === "feat" ? ` — ${T(`PMP.Feat.short.${e.system?.target || "both"}`)}` : "";
     const has = owned.has(sameKey({ name: e.name, system: e.system })) ? ` ✓` : "";
     return `<option value="${uuidOf(e)}">${esc(e.name)}${lvl}${has}</option>`;
   };

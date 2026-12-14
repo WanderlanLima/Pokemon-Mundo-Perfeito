@@ -3,6 +3,9 @@ import { enrichHTML, renderTemplate, messageOptions } from "../helpers/compat.mj
 import { useMove } from "./move-workflow.mjs";
 import { evaluateFormula } from "../data/fields.mjs";
 import { syncClassFeatures } from "../helpers/trainer-items.mjs";
+import { onFeatureUse, applyTempHP } from "../helpers/trainer-classes.mjs";
+import { useMedicine } from "../helpers/medicine.mjs";
+import { featAllowed } from "../rules/trainer-classes.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -34,6 +37,19 @@ export default class PMPItem extends Item {
     if (this.type === "move") return useMove(this, { event });
     const sys = this.system;
     const updates = {};
+    if (consume && sys.uses?.hasUses && sys.uses.value <= 0) {
+      ui.notifications.warn(T("PMP.Item.noUses", { name: this.name }));
+      return null;
+    }
+    // Habilidades de Classe com efeito (Mentor, Espírito, Somos Uma Equipe, Pokéchef…).
+    const classUse = await onFeatureUse(this);
+    if (classUse?.cancelled) return null;
+    if (classUse?.handled) return null;
+    // Remédios: cura, revive, status, PV temporários e PP no Pokémon escolhido.
+    if (this.type === "gear" && game.settings.get(SYSTEM_ID, "autoMedicine")) {
+      const med = await useMedicine(this, { consume });
+      if (med) return med === "cancelled" ? null : med;
+    }
 
     if (consume && sys.uses?.hasUses) {
       if (sys.uses.value <= 0) {
@@ -50,13 +66,22 @@ export default class PMPItem extends Item {
     }
     if (!foundry.utils.isEmpty(updates)) await this.update(updates);
     const message = await this.toChat();
-    if (sys.formula) {
-      const roll = new foundry.dice.Roll(sys.formula, this.actor?.getRollData() ?? {});
+    const formula = classUse?.formula ?? sys.formula;
+    if (formula) {
+      const roll = new foundry.dice.Roll(formula, this.actor?.getRollData() ?? {});
       await roll.evaluate();
       await roll.toMessage({
         speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
         flavor: `<div class="pmp-roll-flavor"><strong>${this.name}</strong></div>`
       }, messageOptions());
+      // Pokéchef: PV temporários nos alvos selecionados.
+      if (classUse?.tempHP) {
+        const targets = [...(game.user.targets ?? [])].map(t => t.actor).filter(Boolean);
+        if (targets.length) {
+          const names = await applyTempHP(targets, roll.total, { treatBonus: classUse.treatBonus });
+          if (names.length) ui.notifications.info(T("PMP.ClassFx.tempHPApplied", { amount: roll.total, names: names.join(", ") }));
+        } else ui.notifications.info(T("PMP.ClassFx.targetForTempHP"));
+      }
     }
     return message;
   }
@@ -83,6 +108,13 @@ export default class PMPItem extends Item {
   /** Ao criar um item com usos, começa cheio. */
   async _preCreate(data, options, user) {
     if ((await super._preCreate(data, options, user)) === false) return false;
+    // Talentos só de Treinador ou só de Pokémon (ícones do livro).
+    if (this.type === "feat" && this.parent && !featAllowed(this.system.target, this.parent.type)) {
+      if (user?.id === game.user.id) {
+        ui.notifications.warn(T("PMP.Feat.notAllowed", { name: this.name, target: T(`PMP.Feat.target.${this.system.target}`), actor: this.parent.name }));
+      }
+      return false;
+    }
     const formula = this.system.uses?.max;
     if (!formula || foundry.utils.getProperty(data, "system.uses.value")) return;
     // Fórmulas como "@level" ou "1 + @abilities.wis.mod" usam os dados do ator dono.

@@ -169,6 +169,47 @@ Queixas do usuário na v0.2.0: as descrições não aparecem e Região/Origem/Cl
 - Itens já colocados em atores antes disto não têm `benefits`: remover e adicionar de novo (ex.: Kanto antigo com bônus errado).
 - Ainda só texto: efeitos sobre os Pokémon (Treinador Ás, Ritmo, Colecionador, Comandante, Guru Mente, Paldea…), o 1d4 das Especializações, talentos de Pokémon, e vantagens situacionais (Alola, Galar, Hoenn Deserto/Floresta).
 
+## Efeitos das Classes nos Pokémon (14/12/2026, não commitado)
+- `src/rules/trainer-classes.mjs` (puro): `classEffects(ids, {wisMod, chaMod, level})`, `buffOptions(id)`, `ivFromD20`, `shinyEggThreshold` (96/91; Boa Genética −5), `TEMP_HP_FEATURES` (pokechef, lider-inspirador).
+- `src/helpers/trainer-classes.mjs`: `effectsFor(trainer)`, `pokemonEffects(pokemon)` (passivos + flag `teamBuff` do Treinador), `onFeatureUse(item)`, `setTeamBuff`/`clearTeamBuff`, `applyTempHP`, `nurseTempHP`. Configuração `autoClassEffects`.
+- Onde se aplica:
+  - Ficha do Pokémon (`data/actor/pokemon.mjs`): CA + buff; deslocamento +3 (Ritmo de Combate); resistência de SAB + SAB do Treinador (Mente); `system.trainerEffects`.
+  - Moves (`move-workflow.mjs`): ataque e dano +1 (Treinador Ás) + buff; vantagem (Somos Uma Equipe); alvos com desvantagem em Moves danosos; cura +1 Ponto de Amplificação (Espírito de Cura); confusão `2d6kl` (Mente). `rollSavingThrow` aceita `mode`.
+  - Captura (`wizards.mjs`): Prof ×3 (Colecionador); + CAR (Especialista em Captura) e Centro Pokémon ao capturar; Tenho que Pegar Todos (caixa de vantagem que gasta o uso; d4 = 4 devolve a bola); +1 de Lealdade (Comandante).
+  - Enfermeiro: PV temporários = nível em até 6 Pokémon da equipe, no descanso longo e no Centro Pokémon da ficha.
+  - Uso de Habilidade (`item.mjs`):
+    - Mentor, Espírito, Melhores Amigos e Somos Uma Equipe: escolha → `teamBuff`, que acaba no início do próximo turno do Treinador ou no fim do combate (`combat.mjs`).
+    - Pokéchef (2d4+2 → 2d8+4 → 4d6+6) e Líder Inspirador: PV temporários nos alvos marcados.
+    - Bloqueia o uso sem usos restantes.
+  - Criador (`gm-tools.mjs`): +2 para reproduzir, incubação `2d100kh`, IVs por 1d20 ao chocar, limiar de Brilhante.
+  - Pesquisador: aviso de Talento extra no nível 10 do Pokémon.
+  - Compêndio: fórmula 1d6 em Mestre de Batalha, Ritmo de Combate e Apoiador; Líder Inspirador `@level + @abilities.cha.mod`.
+- Segunda leva (14/12, não commitada): tudo o que era manual virou automático.
+  - Novos arquivos:
+    - `src/helpers/class-actions.mjs`: uso pela ficha (`USE_HANDLERS`), ganho de Habilidade (`onFeatureCreated`), `pool`/`spend` (reservas de pontos, tabela `POOLS` em rules), Corpo (`syncBody`), Troca de Habilidade, Pokédex (`pokedexReward`), Capture Styler (`styledBy`).
+    - `src/helpers/class-reactions.mjs`: botões de reação nos cards (hook `renderChatMessageHTML`). Cada reação cria um card novo; se o dano já tinha sido aplicado sozinho (`damage.applied`), aplica só a diferença.
+    - `src/helpers/class-combat.mjs`: Analista/Preparação (flags `analyzed`/`studied` no Treinador, limpas no fim do combate), lições (`lessons` no Pokémon), Encrenca em Dobro (`exposed`), opções da janela de dano, Ataques Disciplinados.
+    - `src/helpers/medicine.mjs` + `src/rules/medicine.mjs`: usar remédio/berry num Pokémon (configuração `autoMedicine`).
+    - `src/helpers/hatch.mjs`: choque do ovo com herança (Moves Iniciais, Passiva d20) e Criador (IVs em `flags.ivs`, Cuidado e Carinho, Boa Genética, Mestre dos Traços). O ovo guarda `parents`.
+    - `src/helpers/tm.mjs`: soltar TM na ficha do Pokémon ensina o Move; Tutor Capacitado (`tmUsed`).
+    - `src/helpers/socket.mjs`: `ownerCall` (o Mestre executa update/applyDamage/flags/status em fichas alheias). `system.json` agora tem `"socket": true`.
+  - Moves temporários: `flags.tempMove.until` "use" (some depois de usar) ou "longRest" (some no Centro Pokémon). Move aprimorado: `flags.enhanced`.
+  - Lealdade efetiva (`details.effectiveLoyalty`): acima do SR controlável = −3 (Guru: −2); usada na obediência e nas resistências, com aviso no cabeçalho.
+  - Inspiração/1d6 do Tutor Mestre: flags `inspiration` e `bonusDie` no Pokémon (opção na janela de rolagem e botão no chat).
+  - Compêndio: usos de Conexão Profunda, Ligação Forte e Preparação Estratégica.
+- Continua só texto (sem mecânica no sistema): Troca Rápida (só conta usos), autonomia do Espírito, ações do Melhores Amigos, vantagem situacional da Conexão Profunda, saber onde a espécie "vista" está (Pesquisador), o assobio da Ligação Forte.
+- Testes: `tests/trainer-classes.test.mjs`, `tests/trainer-classes-helpers.test.mjs` e `tests/class-actions.test.mjs`. 87 passam; `npm run check` ok.
+
+## Talentos: Treinador / Pokémon / os dois (14/12/2026, não commitado)
+- O livro marca cada talento com ícones (boné = Treinador, Pikachu = Pokémon), páginas 74–80. Conferidos renderizando as páginas. A tabela fica em `FEAT_TARGET` (`tools/build-packs.mjs`).
+  - Só Treinador: Curandeiro, Mestre do Tipo, Pequeno Grande, Sortudo.
+  - Só Pokémon: Adepto de Terreno, Alerta, Controlador de Área, Corpo Apto, Escultor de Poder, Exploradores (Céus/Mares/Profundezas), Incansável, Investida Poderosa, Mestres de Combate (Distância/Corpo a Corpo), Move Extra, Sentinela.
+  - Os demais (18) servem aos dois.
+  - Antes, a dedução pelo texto errava Adepto de Terreno, Alerta e Sentinela (estavam como os dois) e Curandeiro e Sortudo (idem).
+- `featAllowed(target, actorType)` em `rules/trainer-classes.mjs`. `PMPItem._preCreate` recusa o talento no ator errado, com aviso; isso cobre arrastar, seletor, Troca de Habilidade e o Talento da Boa Genética.
+- Seletor: filtra pelo ator e mostra "— Treinador/Pokémon/Treinador e Pokémon". O "+" de talentos na ficha do Pokémon agora usa o seletor. A linha do item mostra ícone (usuário/pata).
+- Migração 0.3.2 (`migrateFeatTargets`): corrige o alvo dos talentos já nas fichas e sussurra ao Mestre os que ficaram no ator errado (não apaga).
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
@@ -181,7 +222,7 @@ Queixas do usuário na v0.2.0: as descrições não aparecem e Região/Origem/Cl
 Ordem aprovada para polir a ficha do Treinador:
 1. FEITO (não commitado): assistente de subir de nível, Habilidades gerais, reservas de pontos, Pokédex e progressão.
 2. "Se já é proficiente, vira especialista" (Enfermeiro, Pesquisador, Patrulheiro, Guru); escolhas da Versátil (Especialização extra + 2 perícias).
-3. Efeitos passivos das classes nos Pokémon.
+3. FEITO (não commitado): efeitos das classes nos Pokémon.
 4. Botões de dados de bônus; 1d4 da Especialização (vantagem no rank 2, mínimo 10 no rank 3).
 Também: Especializações com "+1 em FOR, DES ou CON" (escolha) ainda são manuais.
 

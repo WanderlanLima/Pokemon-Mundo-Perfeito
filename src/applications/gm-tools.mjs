@@ -6,7 +6,9 @@ import { SYSTEM_ID } from "../config.mjs";
 import { generatePokemon } from "./wizards.mjs";
 import { canBreed, hatchTime, fishingDC, RODS, reelSucceeded, FISHING_TIME } from "../rules/breeding.mjs";
 import { d20Term } from "../rules/core.mjs";
-import { isShinyRoll } from "../rules/pokemon.mjs";
+import { effectsFor } from "../helpers/trainer-classes.mjs";
+import { shinyEggThreshold } from "../rules/trainer-classes.mjs";
+import { hatchPokemon, parentData } from "../helpers/hatch.mjs";
 import { messageOptions } from "../helpers/compat.mjs";
 import { WEATHER, weatherFromRoll } from "../rules/weather.mjs";
 
@@ -208,7 +210,9 @@ export async function breed(trainer) {
   });
   const check = canBreed(info(A), info(B));
   if (!check.ok) return ui.notifications.warn(T(`PMP.Breeding.blocked.${check.reason}`));
-  const r = await roll("1d20");
+  // Cuidado e Carinho (Criador 5): +2 para convencer Pokémon a se reproduzirem.
+  const breedBonus = effectsFor(trainer).breedBonus;
+  const r = await roll(breedBonus ? `1d20 + ${breedBonus}` : "1d20");
   const success = r.total >= check.dc;
   const speaker = ChatMessage.implementation.getSpeaker({ actor: trainer });
   if (!success) {
@@ -219,12 +223,14 @@ export async function breed(trainer) {
   const baby = await lowestForm(mother.system.species.name);
   if (!baby) return ui.notifications.warn(T("PMP.Wizard.evolutionNotFound", { name: mother.system.species.name }));
   const counter = hatchTime(baby.system?.sr ?? 1);
-  const parentShiny = A.system.details.shiny || B.system.details.shiny;
+  const shinyParents = [A, B].filter(p => p.system.details.shiny).length;
+  const parentShiny = shinyParents > 0;
   const everstone = [A, B].find(p => /everstone/i.test(p.system.details.heldItem) || p.items.some(i => /everstone/i.test(i.name)));
   const [egg] = await trainer.createEmbeddedDocuments("Item", [{
     name: T("PMP.Breeding.eggName"), type: "gear", img: "icons/commodities/biological/egg-white.webp",
     system: { category: "egg", quantity: 1, description: `<p>${T("PMP.Breeding.eggDesc")}</p>` },
-    flags: { [SYSTEM_ID]: { egg: { speciesUuid: `Compendium.${SYSTEM_ID}.species.Item.${baby._id}`, speciesName: baby.name, counter, total: counter, parentShiny, nature: everstone?.system.details.nature ?? null } } }
+    flags: { [SYSTEM_ID]: { egg: { speciesUuid: `Compendium.${SYSTEM_ID}.species.Item.${baby._id}`, speciesName: baby.name, counter, total: counter, parentShiny, shinyParents,
+      parents: { mother: parentData(mother), father: parentData(mother === A ? B : A) }, nature: everstone?.system.details.nature ?? null } } }
   }]);
   await ChatMessage.implementation.create({ speaker, rolls: [r], content: `<p class="pmp-capture-success">${T("PMP.Breeding.success", { roll: r.total, dc: check.dc, counter })}</p>` }, messageOptions());
   return egg;
@@ -235,9 +241,11 @@ export async function incubate(trainer) {
   const eggs = trainer.items.filter(i => i.getFlag(SYSTEM_ID, "egg"));
   if (!eggs.length) return ui.notifications.info(T("PMP.Breeding.noEggs"));
   const lines = [];
+  const fx = effectsFor(trainer);
   for (const egg of eggs) {
     const data = egg.getFlag(SYSTEM_ID, "egg");
-    const r = await roll("1d100");
+    // Cuidado e Carinho (Criador 5): rola 2× e fica com o maior.
+    const r = await roll(fx.incubateBestOf2 ? "2d100kh" : "1d100");
     const counter = data.counter - r.total;
     if (counter > 0) {
       await egg.setFlag(SYSTEM_ID, "egg", { ...data, counter });
@@ -248,10 +256,15 @@ export async function incubate(trainer) {
     const shinyRoll = await roll("1d100");
     const actor = await generatePokemon({ species, trainer, silent: true });
     if (actor) {
-      const upd = { "system.details.shiny": isShinyRoll(shinyRoll.total, { parentShiny: data.parentShiny }), "system.details.loyalty": 1 };
+      // Hereditariedade Brilhante: 96+ (um dos pais), 91+ (ambos); Boa Genética (Criador 9): −5.
+      const shinyParents = data.shinyParents ?? (data.parentShiny ? 1 : 0);
+      const threshold = shinyEggThreshold(shinyParents, fx.goodGenetics);
+      const upd = { "system.details.shiny": shinyRoll.total >= threshold, "system.details.loyalty": 1 };
       if (data.nature) upd["system.details.nature"] = data.nature;
       await actor.update(upd);
       lines.push(T("PMP.Breeding.hatched", { name: `@UUID[${actor.uuid}]{${esc(actor.name)}}` }));
+      // Herança (Moves Iniciais, Passiva) e Habilidades do Criador (IVs, Natureza, Mestre dos Traços).
+      lines.push(...await hatchPokemon(actor, trainer, data));
     }
     await egg.delete();
   }

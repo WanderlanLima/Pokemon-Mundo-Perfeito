@@ -6,5 +6,6 @@
     {{#each rows}}<li class="{{#if this.hit}}hit{{else}}miss{{/if}}"><span>{{this.name}}</span> <small>{{localize "PMP.Trainer.ac"}} {{this.ac}}</small> <strong>{{#if this.hit}}{{localize "PMP.Move.hit"}}{{else}}{{localize "PMP.Move.miss"}}{{/if}}</strong></li>{{/each}}
   </ul>
   {{/if}}
+  {{#if note}}<p class="pmp-react-note">{{{note}}}</p>{{/if}}
   {{#if ctx.dice}}<div class="pmp-card-buttons"><button type="button" data-pmp-action="damage"><i class="fa-solid fa-burst"></i> {{localize "PMP.Move.damageRoll"}}</button></div>{{/if}}
 </div>

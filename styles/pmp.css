@@ -473,3 +473,19 @@
 .pmp.sheet .pmp-pokedex-extra input { width: 70px; }
 .pmp .pmp-pokedex-list { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; margin: 6px 0; }
 .pmp .pmp-pokedex-list li { background: var(--pmp-blue-50); border: 1px solid var(--pmp-blue-200); border-radius: 12px; padding: 1px 8px; font-size: 0.85em; }
+
+/* ---------- Efeito temporário do Treinador ---------- */
+.pmp .pmp-active-buff { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 4px 10px; border-radius: 8px; background: #fff4cc; border: 1px solid #f2b705; color: #5a4300; }
+.pmp .pmp-active-buff span { flex: 1; }
+.pmp-grants .pmp-choice, .pmp-wizard .pmp-choice { display: block; margin: 2px 0; }
+.pmp-grants .pmp-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+
+/* ---------- Reações das Habilidades de Classe no chat ---------- */
+.pmp-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(0, 0, 0, 0.25); }
+.pmp-reactions button { flex: 1 1 auto; width: auto; font-size: 0.85em; line-height: 1.6; padding: 0 6px; }
+.pmp-react-note { margin: 4px 0; font-style: italic; color: #5a4300; }
+.pmp-wizard.pmp-scroll { max-height: 480px; overflow-y: auto; }
+
+/* ---------- Talentos: Treinador / Pokémon ---------- */
+.pmp .pmp-feat-target { margin-left: 6px; font-size: 0.75em; opacity: 0.7; white-space: nowrap; }
+.pmp .pmp-feat-target i + i { margin-left: 2px; }

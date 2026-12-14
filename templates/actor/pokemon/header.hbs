@@ -23,7 +23,7 @@
       </label>
       <div class="pmp-stat derived"><span>{{localize "PMP.Trainer.proficiency"}}</span><strong>{{pmpSigned system.attributes.prof}}</strong></div>
       <div class="pmp-stat derived"><span>{{localize "PMP.Pokemon.sr"}}</span><strong>{{system.attributes.sr}}</strong></div>
-      <div class="pmp-stat derived"><span>{{localize "PMP.Pokemon.loyalty"}}</span><strong class="loyalty-{{loyaltyKey}}">{{pmpSigned system.details.loyalty}}</strong></div>
+      <div class="pmp-stat derived"><span>{{localize "PMP.Pokemon.loyalty"}}</span><strong class="loyalty-{{loyaltyKey}}">{{pmpSigned system.details.loyalty}}{{#if system.details.uncontrolled}} <i class="fa-solid fa-triangle-exclamation" data-tooltip="{{localize 'PMP.ClassFx.uncontrolled'}} ({{pmpSigned system.details.effectiveLoyalty}})"></i>{{/if}}</strong></div>
     </div>
     <div class="pmp-header-origins">
       <div><span>{{localize "PMP.Pokemon.species"}}:</span> {{#if system.species.name}}<a data-action="openSpecies">#{{system.species.number}} {{system.species.name}}</a>{{else}}<em>{{localize "PMP.Pokemon.dropSpecies"}}</em>{{/if}}</div>

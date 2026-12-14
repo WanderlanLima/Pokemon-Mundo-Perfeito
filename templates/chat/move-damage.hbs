@@ -2,6 +2,7 @@
   <h4>{{item.name}} — {{#if healing}}{{localize "PMP.Move.healing"}}{{else}}{{localize "PMP.Move.damage"}}{{/if}}: <strong>{{total}}</strong>
     {{#if crit}}<span class="pmp-tag crit">{{localize "PMP.Move.crit"}}</span>{{/if}}{{#if stab}}<span class="pmp-tag">STAB</span>{{/if}}</h4>
   <div class="pmp-formula">{{formula}}{{#if halvings}} · ÷{{halvings}}×2{{/if}}</div>
+  {{#if note}}<p class="pmp-react-note">{{{note}}}</p>{{/if}}
   {{#if heldNotes}}<div class="pmp-held-notes"><i class="fa-solid fa-hand-holding"></i> {{heldNotes}}</div>{{/if}}
   {{#if rows.length}}
   <ul class="pmp-target-rows">

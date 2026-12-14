@@ -5,6 +5,8 @@
  *    Confuso (duração), fim do período de carência.
  * Só o GM ativo executa, para não duplicar.
  */
+import { clearTeamBuff } from "./trainer-classes.mjs";
+import { clearCombatMarks } from "./class-combat.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { burnDamage, poisonDamage, badPoisonDamage, thawCheck, wakeCheck } from "../rules/conditions.mjs";
 import { tickDynamax, revertMega, endDynamax } from "./battle-forms.mjs";
@@ -138,8 +140,20 @@ export async function startOfTurn(actor) {
 export function registerCombatHooks() {
   Hooks.on("updateCombat", async (combat, changed, options) => {
     if (!game.users.activeGM?.isSelf) return;
-    if (!game.settings.get(SYSTEM_ID, "autoStatusTurnEffects")) return;
     if (!("turn" in changed) && !("round" in changed)) return;
+    // Efeitos "até o seu próximo turno" do Treinador (Mentor, Espírito…) terminam agora.
+    const starting = combat.combatant?.actor;
+    if (starting && starting.type !== "pokemon") {
+      const buff = starting.getFlag(SYSTEM_ID, "teamBuff");
+      const sameMoment = buff?.combatId === combat.id && buff?.round === combat.round && buff?.turn === combat.turn;
+      if (buff && !sameMoment) await clearTeamBuff(starting);
+    }
+    // Encrenca em Dobro: "atacado com vantagem" acaba no início do próximo turno do exposto.
+    if (starting?.getFlag(SYSTEM_ID, "exposed")) {
+      const e = starting.getFlag(SYSTEM_ID, "exposed");
+      if (!(e.round === combat.round && e.turn === combat.turn)) await starting.unsetFlag(SYSTEM_ID, "exposed");
+    }
+    if (!game.settings.get(SYSTEM_ID, "autoStatusTurnEffects")) return;
     // Combatente que terminou o turno: pelas opções (mesmo cliente) ou por combat.previous.
     const prevId = options?.pmpPrevious?.combatantId ?? combat.previous?.combatantId;
     if (prevId && (prevId !== combat.combatant?.id || "round" in changed)) {
@@ -170,6 +184,10 @@ export function registerCombatHooks() {
     if (!game.users.activeGM?.isSelf) return;
     for (const c of combat.combatants) {
       const a = c.actor;
+      if (a && a.type !== "pokemon") await clearTeamBuff(a);
+      // Analista, Preparação Estratégica e Encrenca em Dobro valem até o fim do combate.
+      await clearCombatMarks(a);
+      if (a?.type === "pokemon") await clearCombatMarks(a.system.trainerActor);
       if (a?.type !== "pokemon") continue;
       for (const s of ["confused", "stunned", "charmed", "gracePeriod"]) if (a.statuses.has(s)) await a.toggleStatusEffect(s, { active: false });
       if (a.statuses.has("badlyPoisoned")) {

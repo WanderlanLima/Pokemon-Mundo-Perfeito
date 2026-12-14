@@ -287,6 +287,7 @@ function withGrants(doc, g) {
   sys.grantedSkills = g?.skills ?? [];
   sys.benefits = benefitsData(g?.benefits);
   if (g?.uses) sys.uses = { value: 0, ...g.uses };
+  if (sys.uses) sys.formula = g?.formula ?? sys.formula ?? "";
   const flags = {};
   for (const k of ["choose", "features", "ifRegion", "startingMoney"]) if (g?.[k]) flags[k] = g[k];
   if (Object.keys(flags).length) doc.flags[SYSTEM_ID].grants = flags;
@@ -364,17 +365,23 @@ GENERAL_FEATURES.forEach((f, i) => add("trainer-features", withGrants(itemDoc("t
 }), null)));
 
 /**
- * Alvo do talento (no livro é um ícone): de Pokémon quando o texto fala do Pokémon ou de Moves,
- * de Treinador quando exige Treinador ou Especializações; os genéricos ("Você...") servem a ambos.
+ * Alvo do talento: no livro é um ícone ao lado do título (boné = Treinador, Pikachu = Pokémon).
+ * Tabela lida das páginas 74–80 do Livro de Regras; o que não estiver aqui serve aos dois.
  */
-const FEAT_TARGET = { "adepto-de-terreno": "both", disputador: "both", sentinela: "both" };
+const FEAT_TARGET = {
+  // Só Treinador
+  curandeiro: "trainer", "mestre-do-tipo": "trainer", "pequeno-grande": "trainer", sortudo: "trainer",
+  // Só Pokémon
+  "adepto-de-terreno": "pokemon", alerta: "pokemon", "controlador-de-area": "pokemon", "corpo-apto": "pokemon",
+  "escultor-de-poder": "pokemon", "explorador-das-profundezas": "pokemon", "explorador-dos-ceus": "pokemon",
+  "explorador-dos-mares": "pokemon", incansavel: "pokemon", "investida-poderosa": "pokemon",
+  "mestre-de-combate-a-distancia": "pokemon", "mestre-de-combate-corpo-a-corpo": "pokemon", "move-extra": "pokemon",
+  sentinela: "pokemon"
+  // Os dois: Acrobata, Atleta, Ator, Aumento de CA, Dedos Rápidos, Disputador, Esquivo, Explorador de Cavernas,
+  // Mente Afiada, Mobilidade, Musculoso, Observador, Perceptivo, Perito, Resiliente, Resistente, Robusto, Sorrateiro.
+};
 function featTarget(f) {
-  if (FEAT_TARGET[f.id]) return FEAT_TARGET[f.id];
-  const text = `${f.prerequisites ?? ""} ${String(f.description ?? "").replace(/<[^>]+>/g, " ")}`;
-  if (/Pokémon:/.test(text) && /Treinador/.test(text)) return "both";
-  if (/Pré-requisito: Treinador|suas Especializações/.test(text)) return "trainer";
-  if (/\b(?:[Ee]ste|Seu) Pokémon\b|Pré-requisito: Pokémon|\bMoves?\b/.test(text)) return "pokemon";
-  return "both";
+  return FEAT_TARGET[f.id] ?? "both";
 }
 
 character.feats.forEach((f, i) => add("feats", withGrants(itemDoc("feats", f.id, {

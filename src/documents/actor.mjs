@@ -8,6 +8,7 @@ import { canApplyStatus, NON_VOLATILE, VOLATILE, CRIT_REMOVES, CONFUSION_DURATIO
 import { pokemonMaxHP } from "../rules/pokemon.mjs";
 import { messageOptions, renderTemplate } from "../helpers/compat.mjs";
 import { syncClassFeatures } from "../helpers/trainer-items.mjs";
+import { nurseTempHP } from "../helpers/trainer-classes.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -70,12 +71,12 @@ export default class PMPActor extends Actor {
   }
 
   /** Teste de resistência. */
-  async rollSavingThrow(key, { event } = {}) {
+  async rollSavingThrow(key, { event, mode, bonus = 0 } = {}) {
     const ability = this.system.abilities[key];
     const label = T(CONFIG.PMP.abilities[key].label);
     return d20Roll({
-      actor: this, event, mode: this.conditionDisadvantage("save", key) ? -1 : undefined,
-      parts: ["@save"], reroll: this.system.attributes?.rerollLow ?? 0,
+      actor: this, event, mode: mode ?? (this.conditionDisadvantage("save", key) ? -1 : undefined),
+      parts: ["@save", bonus ? String(bonus) : ""], reroll: this.system.attributes?.rerollLow ?? 0,
       data: { ...this.getRollData(), save: ability.save ?? ability.mod },
       title: T("PMP.Roll.savingThrow", { ability: label }),
       flags: { type: "save", key }
@@ -247,6 +248,10 @@ export default class PMPActor extends Actor {
     if (itemUpdates.length) await this.updateEmbeddedDocuments("Item", itemUpdates);
 
     await this._restMessage("PMP.Rest.longDone", { hp: hpGained, dice: recovered, features: itemUpdates.length });
+    // Enfermeiro (2): PV temporários = nível para até 6 Pokémon da equipe.
+    await nurseTempHP(this);
+    // Mostre-Me o Que Você Tem: Dano Dobrado volta a ficar disponível.
+    for (const i of this.items.filter(i => i.getFlag(SYSTEM_ID, "doubleUsed"))) await i.unsetFlag(SYSTEM_ID, "doubleUsed");
   }
 
   async _restMessage(key, data) {
@@ -511,6 +516,11 @@ export default class PMPActor extends Actor {
   /** Centro Pokémon / descanso longo do Pokémon: PV e PP cheios, sem condições nem estágios. */
   async pokemonCenter() {
     if (this.type !== "pokemon") return this.longRest();
+    // Fim dos efeitos "até o próximo descanso longo": Move ensinado/aprimorado pelo Tutor Mestre.
+    const temp = this.items.filter(i => i.getFlag(SYSTEM_ID, "tempMove")?.until === "longRest").map(i => i.id);
+    if (temp.length) await this.deleteEmbeddedDocuments("Item", temp);
+    const enhanced = this.items.filter(i => i.getFlag(SYSTEM_ID, "enhanced")).map(i => ({ _id: i.id, [`flags.${SYSTEM_ID}.-=enhanced`]: null }));
+    if (enhanced.length) await this.updateEmbeddedDocuments("Item", enhanced);
     const remove = this.effects.filter(e => [...(e.statuses ?? [])].some(s => s in CONFIG.PMP.conditions));
     if (remove.length) await this.deleteEmbeddedDocuments("ActiveEffect", remove.map(e => e.id));
     await this.update({

@@ -17,6 +17,7 @@
  * - ifRegion: { regiao: { benefits } }   benefício extra se o Treinador for dessa Região
  * - features: Habilidades com usos criadas junto (somem ao remover o item)
  * - uses: usos do próprio item (talentos)
+ * - formula: rolada no chat ao usar o item
  * - startingMoney: ₽ inicial fixo (Origem Nobre)
  */
 const SR = "sr";
@@ -130,7 +131,16 @@ export const CLASS_FEATURE_GRANTS = {
   "enfermeiro:enfermeiro": { benefits: { expertise: ["med"] } },
   "pesquisador:pesquisador": { choose: [{ type: "skill", options: ["arc", "his", "inv", "nat", "rel"], count: 1, expertise: true }] },
   "guru:guru": { benefits: { expertise: ["per"] } },
-  "versatil:versatil": { choose: [{ type: "skill", options: "any", count: 2 }, { type: "specialization" }] }
+  "versatil:versatil": { choose: [{ type: "skill", options: "any", count: 2 }, { type: "specialization" }] },
+  // Dados de bônus: rolados no chat ao usar (o jogador soma onde o livro manda).
+  "treinador-as:mestre-de-batalha": { formula: "1d6" },
+  "treinador-as:ritmo-de-combate": { formula: "1d6" },
+  "versatil:apoiador": { formula: "1d6" },
+  "comandante:lider-inspirador": { formula: "@level + @abilities.cha.mod" },
+  // Usos que o texto do livro dá e a extração não pegou.
+  "patrulheiro:conexao-profunda": { uses: { max: "max(1, @abilities.wis.mod)", recovery: "lr" } },
+  "patrulheiro:ligacao-forte": { uses: { max: "2", recovery: "lr" } },
+  "pesquisador:preparacao-estrategica": { uses: { max: "1", recovery: "sr" } }
 };
 
 export const FEAT_GRANTS = {

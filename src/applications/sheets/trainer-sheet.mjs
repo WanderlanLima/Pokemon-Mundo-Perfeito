@@ -2,6 +2,7 @@ import { SYSTEM_ID } from "../../config.mjs";
 import { enrichHTML } from "../../helpers/compat.mjs";
 import { TRAINER_PROGRESSION } from "../../rules/trainer.mjs";
 import { levelProgress } from "../../helpers/trainer-progress.mjs";
+import { nurseTempHP, teamBuff, clearTeamBuff } from "../../helpers/trainer-classes.mjs";
 import { levelUpTrainer } from "../trainer-level-up.mjs";
 import { PICKER_PACKS, addTrainerItems, pickCompendiumItem, enrichSummaries } from "../../helpers/trainer-items.mjs";
 
@@ -33,6 +34,7 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       editItem: TrainerSheet.#onEditItem,
       toggleSummary: TrainerSheet.#onToggleSummary,
       levelUp: TrainerSheet.#onLevelUp,
+      clearBuff: TrainerSheet.#onClearBuff,
       unregisterSpecies: TrainerSheet.#onUnregisterSpecies,
       deleteItem: TrainerSheet.#onDeleteItem,
       useItem: TrainerSheet.#onUseItem,
@@ -108,6 +110,7 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       summaries: await enrichSummaries(actor, this._expanded),
       levelProgress: this._prepareLevelProgress(),
       speedNotes: this._prepareSpeedNotes(),
+      activeBuff: teamBuff(actor),
       pokedexSpecies: [...system.details.pokedex.species].sort((a, b) => a.localeCompare(b, game.i18n.lang)),
       expanded: Object.fromEntries([...this._expanded].map(id => [id, true]))
     });
@@ -294,6 +297,10 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
     return item?.sheet.render(true);
   }
 
+  static async #onClearBuff() {
+    return clearTeamBuff(this.document);
+  }
+
   static async #onLevelUp() {
     return levelUpTrainer(this.document);
   }
@@ -379,6 +386,7 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
   static async #onHealTeam() {
     const team = (game.actors ?? []).filter(a => a.type === "pokemon" && a.system.details.trainer === this.document.id && a.isOwner);
     for (const a of team) await a.pokemonCenter();
+    await nurseTempHP(this.document);
   }
 
   static async #onFishing() { return game.pmp.tools.fishing(this.document); }

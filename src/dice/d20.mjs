@@ -1,6 +1,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { d20Term } from "../rules/core.mjs";
 import { messageOptions } from "../helpers/compat.mjs";
+import { pool, spend } from "../helpers/class-actions.mjs";
 
 const ADV = { advantage: 1, normal: 0, disadvantage: -1 };
 
@@ -14,15 +15,20 @@ function modeFromEvent(event) {
 }
 
 /** Diálogo de rolagem: bônus situacional + vantagem/normal/desvantagem. */
-async function rollDialog(title) {
+async function rollDialog(title, extras = []) {
+  const extraRows = extras.map(e => `<div class="form-group"><label>${e.label}</label><input type="checkbox" name="${e.name}"></div>`).join("");
   const content = `
     <div class="pmp-roll-dialog">
       <div class="form-group">
         <label>${game.i18n.localize("PMP.Roll.situationalBonus")}</label>
         <input type="text" name="bonus" placeholder="${game.i18n.localize("PMP.Roll.bonusPlaceholder")}">
       </div>
+      ${extraRows}
     </div>`;
-  const choice = (action) => (event, button) => ({ mode: ADV[action], bonus: button.form.elements.bonus.value.trim() });
+  const choice = (action) => (event, button) => ({
+    mode: ADV[action], bonus: button.form.elements.bonus.value.trim(),
+    extras: Object.fromEntries(extras.map(e => [e.name, !!button.form.elements[e.name]?.checked]))
+  });
   return foundry.applications.api.DialogV2.wait({
     window: { title },
     content,
@@ -55,10 +61,13 @@ export async function d20Roll({ actor, parts = [], data = {}, title, event, mode
 
   const showDialog = game.settings.get(SYSTEM_ID, "showRollDialog") && !fromEvent.fastForward && mode === undefined;
   if (showDialog) {
-    const result = await rollDialog(title);
+    const extras = classRollExtras(actor);
+    const result = await rollDialog(title, extras);
     if (!result) return null;
     rollMode = result.mode;
     bonus = result.bonus;
+    // Vantagem Sombria (Capanga 5) e Inspiração do Pokémon (Tutor Mestre) dão vantagem.
+    if (await payRollExtras(actor, result.extras)) rollMode = rollMode < 0 ? 0 : 1;
   }
 
   const terms = [d20Term(rollMode, reroll), ...parts.filter(p => p !== "" && p !== null && p !== undefined)];
@@ -86,6 +95,35 @@ export async function d20Roll({ actor, parts = [], data = {}, title, event, mode
     }, messageOptions());
   }
   return roll;
+}
+
+/** Opções das Habilidades de Classe na janela de rolagem. */
+function classRollExtras(actor) {
+  if (!actor || !game.settings.get(SYSTEM_ID, "autoClassEffects")) return [];
+  const out = [];
+  const trainer = actor.type === "pokemon" ? actor.system.trainerActor : actor;
+  const dark = pool(trainer, "darkAdvantage");
+  if (dark && dark.value >= dark.cost && trainer?.isOwner) {
+    out.push({ name: "darkAdvantage", label: game.i18n.format("PMP.React.darkAdvantageRoll", { left: dark.value }) });
+  }
+  if (actor.type === "pokemon" && actor.getFlag(SYSTEM_ID, "inspiration")) {
+    out.push({ name: "inspiration", label: game.i18n.localize("PMP.React.useInspiration") });
+  }
+  return out;
+}
+
+async function payRollExtras(actor, extras = {}) {
+  let adv = false;
+  if (extras.darkAdvantage) {
+    const trainer = actor.type === "pokemon" ? actor.system.trainerActor : actor;
+    const dark = pool(trainer, "darkAdvantage");
+    if (dark && await spend(dark.item, dark.cost)) adv = true;
+  }
+  if (extras.inspiration) {
+    await actor.unsetFlag(SYSTEM_ID, "inspiration");
+    adv = true;
+  }
+  return adv;
 }
 
 /** Rolagem simples (dano, cura, dados de vida) enviada ao chat. */

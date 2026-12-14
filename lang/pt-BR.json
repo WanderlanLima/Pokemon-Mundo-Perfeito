@@ -316,7 +316,14 @@
         "both": "Treinador ou Pokémon"
       },
       "prerequisites": "Pré-requisitos",
-      "levelTaken": "Nível em que foi escolhido"
+      "levelTaken": "Nível em que foi escolhido",
+      "notAllowed": "{name} é um talento de {target}: não pode ser dado a {actor}.",
+      "short": {
+        "trainer": "Treinador",
+        "pokemon": "Pokémon",
+        "both": "Treinador e Pokémon"
+      },
+      "migrated": "Talentos revisados pelos ícones do livro. Estes não servem mais a quem os tem (remova ou troque):{list}"
     },
     "Settings": {
       "trainerLevelMethod": {
@@ -461,6 +468,14 @@
       "autoClassFeatures": {
         "name": "Automação: Habilidades de Classe e gerais",
         "hint": "Ao adicionar a Classe de Treinador ou mudar de nível, adiciona as Habilidades de Classe e as Habilidades gerais de Treinador do nível (e remove as que ficaram acima do nível). Habilidades adicionadas à mão não são mexidas."
+      },
+      "autoClassEffects": {
+        "name": "Automação: efeitos das Classes nos Pokémon",
+        "hint": "Aplica as Habilidades de Classe do Treinador aos seus Pokémon: Treinador Ás (+1 ataque/dano), Ritmo de Combate, Mente do Guru, captura do Colecionador e do Comandante, Enfermeiro, Pokéchef, Criador de Pokémon e os efeitos ativados (Mentor, Espírito, Melhores Amigos, Somos Uma Equipe)."
+      },
+      "autoMedicine": {
+        "name": "Automação: remédios e berries",
+        "hint": "Usar Poção, Revive, Antidote, Ether, berries de cura… num Pokémon aplica a cura, o revive, a remoção de status, os PV temporários e os PP lidos do texto do item."
       }
     },
     "Effect": {
@@ -736,7 +751,8 @@
       "gmDC": "CD de captura de {name}: {dc} (resultado {total})."
     },
     "Chat": {
-      "notOwner": "Você não controla {name}."
+      "notOwner": "Você não controla {name}.",
+      "needGM": "É preciso um Mestre conectado para aplicar isso numa ficha que não é sua."
     },
     "Status": {
       "burnTick": "{name} sofre {damage} de dano da queimadura.",
@@ -995,6 +1011,163 @@
       "acClassAbility": "CA soma o atributo da Classe",
       "hpPerLevel": "PV +{value} por nível",
       "none": "Nenhum benefício automático."
+    },
+    "ClassFx": {
+      "attackBonus": "+{value} no ataque",
+      "damageBonus": "+{value} no dano",
+      "acBonus": "+{value} na CA",
+      "advantage": "vantagem nos ataques",
+      "saveDisadvantage": "alvos com desvantagem nas resistências",
+      "chooseBuff": "Escolha o efeito para os seus Pokémon até o seu próximo turno:",
+      "buffOn": "{name} ativou: {effect}. Vale para os seus Pokémon até o início do próximo turno dele.",
+      "clearBuff": "Encerrar o efeito",
+      "nurse": "Enfermeiro: {names} recebem {amount} PV temporários.",
+      "tempHPApplied": "{amount} PV temporários para {names}.",
+      "targetForTempHP": "Nenhum alvo selecionado: aplique os PV temporários à mão (marque os Pokémon como alvo antes de usar).",
+      "captureHint": "Classe: Proficiência ×{mult} e +{cha} (Carisma) no teste de captura.",
+      "loyaltyUp": "+1 de Lealdade (Comandante)",
+      "healed": "curado de status e com PV cheios (Especialista em Captura)",
+      "ballBack": "Tenho que Pegar Todos: d4 = 4, a {ball} foi recuperada!",
+      "ballLost": "Tenho que Pegar Todos: a {ball} não foi recuperada.",
+      "extraTalent": "Especialista em Aprendizado: ganha um Talento extra no nível 10.",
+      "ivs": "IVs (Criador de Pokémon)",
+      "tirelessTalent": "Corpo (Guru): pode aprender o talento Incansável.",
+      "styledNoCapture": "{name} está ligado ao Capture Styler de {trainer} e não pode ser capturado agora.",
+      "natureReroll": "Ataques Disciplinados: nova Natureza",
+      "natureRerollAsk": "Nova Natureza para {name} (d20 = {roll}). Qual fica?",
+      "notEnough": "{name}: só restam {value}.",
+      "noPokemon": "Nenhum Pokémon disponível.",
+      "tooMany": "Escolha no máximo {max}.",
+      "moveNotFound": "Move \"{name}\" não encontrado no compêndio.",
+      "target": "Quem",
+      "amount": "Quantidade (restam {left})",
+      "heal": "Curar",
+      "pureHeart": "{name} recupera {amount} PV ({source}).",
+      "outOfCombat": "Espírito de Cura só pode ser usado fora de combate.",
+      "revived": "{name} volta com 1 PV (Espírito de Cura).",
+      "joy": "Alegria: {names} totalmente curados e sem condições.",
+      "needTarget": "Marque um alvo (Pokémon) antes de usar.",
+      "analystFail": "Analista: {name} não foi analisado (Investigação {total} contra CD 12).",
+      "analystOk": "Analista: {name} analisado. Os Pokémon aliados têm +2 na CA e nas resistências contra ele até o fim do combate.",
+      "passives": "Habilidade Passiva",
+      "strategic": {
+        "0": "Nada de útil descoberto.",
+        "10": "CD 10: alguns Pokémon que o adversário já usou (sem certeza do time atual).",
+        "15": "CD 15: até 2 Pokémon do time atual do adversário.",
+        "20": "CD 20: todo o time atual e o Move mais perigoso de cada um (o Mestre informa).",
+        "25": "CD 25: todo o time atual e todos os Moves conhecidos (o Mestre informa)."
+      },
+      "studied": "Pokémon aliados recebem +2 no acerto, no dano e na margem de crítico contra {name} até o fim do combate.",
+      "studiedNoTarget": "Marque o adversário como alvo e use de novo para aplicar o +2 em combate.",
+      "attitude": {
+        "friendly": "Amistoso",
+        "neutral": "Neutro",
+        "upset": "Incomodado"
+      },
+      "stylerHint": "Capture Styler: teste de Adestrar Animais. Pokémon enfurecidos precisam ser acalmados antes.",
+      "stylerFail": "Capture Styler: {name} não aceitou a conexão.",
+      "stylerOk": "Capture Styler: {name} coopera por {hours} hora(s) e não pode ser capturado nesse período.",
+      "bondHint": "Ligação Forte: role Adestrar Animais com proficiência dobrada para acalmar ou fazer amizade, ou crie um vínculo (2 por descanso longo).",
+      "bondCalm": "Acalmar / fazer amizade",
+      "bondCreate": "Criar vínculo",
+      "doubleProf": "proficiência dobrada",
+      "bonded": "Vínculo criado com {name}.",
+      "showMeHint": "Move de Nível Superior: escolha o Pokémon.",
+      "higherMove": "Move do próximo nível (some depois de usar).",
+      "tempMove": "{name} pode usar {move} uma vez.",
+      "tutorHint": "Tutor Mestre: ensinar um Move da lista de TMs ou aprimorar um Move de dano até o próximo descanso longo.",
+      "tutorTeach": "Ensinar Move",
+      "tutorEnhance": "Aprimorar Move",
+      "taught": "{name} aprendeu {move} até o próximo descanso longo.",
+      "enhanced": "{move} de {name} está aprimorado até o próximo descanso longo: dano rolado 2× (fica o maior) e +2 no acerto ou na CD.",
+      "sharedTalent": "Troca de Habilidade: todos os Pokémon conhecem {feat} até a próxima troca.",
+      "initiative": "iniciativa de {name} agora é {value}",
+      "whichStarter": "Qual é o seu Pokémon inicial?",
+      "commander": "Comandante",
+      "starterLoyal": "Comandante: {name} agora é Leal (+3).",
+      "researcher": "Pesquisador",
+      "researcherHint": "{name} aprende um Move do próximo nível em que aprenderia Moves.",
+      "learned": "{name} aprendeu {move}.",
+      "manyFacesDone": "Muitas Faces já concedeu: {names}. Para trocar, apague essas Habilidades e use de novo.",
+      "manyFacesHint": "Escolha duas Habilidades de nível 2 ou uma de nível 5 ou 9 de outras Classes.",
+      "manyFacesInvalid": "Escolha exatamente duas de nível 2, ou uma de nível 5 ou 9.",
+      "manyFacesGot": "Muitas Faces: {names}.",
+      "pokedexReward": "Especialista em Captura: {count} espécies na Pokédex! Brindes:",
+      "uncontrolled": "SR acima do que o Treinador controla: obedece e resiste como"
+    },
+    "React": {
+      "battleDie": "Mestre de Batalha +1d6 ({left})",
+      "battleDieNote": "Mestre de Batalha de {trainer}: +{roll}.",
+      "sabotage": "Sabotagem em {name} ({cost} pts)",
+      "sabotageNote": "Sabotagem de {trainer}: o ataque contra {name} erra ({cost} Pontos Sombrios).",
+      "raiseDefenses": "Aumente Suas Defesas: {name} ({cost} pts)",
+      "raiseDefensesNote": "Aumente Suas Defesas de {trainer}: +{cost} na CA de {name}, o ataque erra.",
+      "raiseDefensesSave": "Aumente Suas Defesas: {name} ({cost} pts)",
+      "raiseDefensesSaveNote": "Aumente Suas Defesas de {trainer}: {name} soma {cost} ({total}) e passa no teste.",
+      "notThisTime": "Não Dessa Vez: {name} ({cost} pts)",
+      "notThisTimeNote": "Não Dessa Vez de {trainer}: a CD sobe para {dc} e {name} falha.",
+      "sinisterEvasion": "Evasão Sinistra: {name} ({cost} pts)",
+      "sinisterEvasionNote": "Evasão Sinistra de {trainer}: {name} resiste um nível a mais.",
+      "lesson": "Orientar {name}",
+      "supportDie": "Apoiador +1d6 em {name} ({left})",
+      "supportDieRoll": "Apoiador +1d6 ({left})",
+      "bonusDie": "{die} do Tutor em {name}",
+      "bonusDieRoll": "Somar {die} do Tutor",
+      "tutorDie": "Guloseima do Tutor Mestre",
+      "saveNow": "{name}: {total} contra CD {dc} —",
+      "newTotal": "novo total {total}",
+      "doubleTrouble": "Encrenca em Dobro: 1 natural de {name}! O Capanga recupera 1 Ponto Sombrio e {name} é atacado com vantagem até o seu próximo turno.",
+      "tacticalHeal": "Pontos Táticos (+1d6 cada; restam {left})",
+      "aimedStrike": "Golpe Direcionado (2 Pontos Táticos; restam {left})",
+      "doubleDamage": "Mostre-Me: Dano Dobrado (1/descanso longo)",
+      "enhancedHint": "Move aprimorado (Tutor Mestre): o dano é rolado 2× e fica o maior.",
+      "aimedNote": "Golpe Direcionado: rolado 2×, ficou o maior.",
+      "enhancedNote": "Move aprimorado: rolado 2×, ficou o maior.",
+      "doubleNote": "Dano Dobrado.",
+      "disciplined": "Ataques Disciplinados",
+      "disciplinedAsk": "Este golpe faria {name} desmaiar. Deixar com 1 PV?",
+      "darkAdvantage": "Vantagem Sombria",
+      "darkAdvantageHint": "Ataca com vantagem gastando 3 Pontos Sombrios.",
+      "darkAdvantageRoll": "Vantagem Sombria (3 Pontos Sombrios; restam {left})",
+      "useInspiration": "Usar Inspiração (vantagem)",
+      "tempMoveGone": "{move} era temporário e saiu da ficha.",
+      "lessonAttack": "Especialista em Aprendizado: o próximo ataque de {move} contra {name} terá desvantagem.",
+      "lessonSave": "Especialista em Aprendizado: {name} terá vantagem no próximo teste contra {move}."
+    },
+    "Hatch": {
+      "title": "Choque do ovo: {name}",
+      "passive": "Habilidade Passiva herdada: {name} (d20 = {roll}).",
+      "moves": "Moves Iniciais herdados: {list}.",
+      "talent": "Boa Genética: talento {name}.",
+      "bothParents": "dos dois pais",
+      "startingMoves": "Moves Iniciais conhecidos (até {max})",
+      "natureChoice": "Natureza (Cuidado e Carinho: rolada 2×)",
+      "rolled": "rolado",
+      "careInherit": "Cuidado e Carinho: IV de {ability}",
+      "maxIV": "IV máximo em {ability}",
+      "giveTalent": "Dar um Talento",
+      "goodGenetics": "Boa Genética",
+      "tooManyMoves": "Só {max} Moves podem ser conhecidos; os excedentes ficaram de fora."
+    },
+    "Medicine": {
+      "move": "Move",
+      "use": "Usar",
+      "notFainted": "{name} não está desmaiado.",
+      "healingSpirit": "Espírito de Cura: rolado 2×, ficou o maior.",
+      "tactical": "Tático: +{points}d6.",
+      "revived": "{name} volta com {amount} PV.",
+      "healed": "{name} recupera {amount} PV.",
+      "temp": "{amount} PV temporários.",
+      "cured": "Condições removidas: {list}.",
+      "pp": "+{amount} PP: {moves}."
+    },
+    "TM": {
+      "alreadyKnows": "{name} já tem {move}.",
+      "notInList": "{move} não está na lista de TMs de {name}. Ensinar mesmo assim?",
+      "oneLeft": "Tutor Capacitado: a TM ainda pode ser usada mais uma vez.",
+      "broken": "A TM foi gasta.",
+      "learned": "{name} aprendeu {move}.",
+      "notKnown": "(já conhece 4 Moves: ficou na lista para trocar)"
     }
   }
 }
