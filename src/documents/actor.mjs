@@ -1,7 +1,10 @@
 import { heldKeys, heldName, consumeHeld, heldChat } from "../helpers/held-items.mjs";
 import { survivalItems } from "../rules/held-items.mjs";
-import { incomingDamage, effectiveDefenderKeys } from "../rules/abilities.mjs";
+import { incomingDamage, effectiveDefenderKeys, stageChangeMods } from "../rules/abilities.mjs";
 import { abilityKeys, abilityName, abilityChat, abilityBlocksStatus, battleFlags } from "../helpers/abilities.mjs";
+import { fieldBlocksStatus } from "../rules/battlefield.mjs";
+import { ownerCall } from "../helpers/socket.mjs";
+import { battleWeather, battleTerrain, grounded, fieldEnabled } from "../helpers/battlefield.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { d20Roll } from "../dice/d20.mjs";
 import { hitDiceRecoveredOnLongRest } from "../rules/trainer.mjs";
@@ -414,10 +417,43 @@ export default class PMPActor extends Actor {
     return this.update(update);
   }
 
-  /** Muda um estágio (−6..+6). */
-  async changeStage(stat, delta) {
+  /**
+   * Muda um estágio (−6..+6). Com `by` (uuid de quem causou), valem as Passivas: Contrary, Simple, Clear Body e afins,
+   * Mirror Armor (devolve a redução) e Defiant/Competitive. Sem `by` (botões da ficha), a mudança é a pedida.
+   */
+  async changeStage(stat, delta, { by = null, reflected = false } = {}) {
     const current = this.system.attributes.stages?.[stat];
     if (current === undefined) return this;
+    if (by && this.type === "pokemon") {
+      const source = typeof by === "string" ? fromUuidSync(by) : by;
+      const byOther = !!source && source.uuid !== this.uuid;
+      let keys = byOther ? effectiveDefenderKeys(abilityKeys(this), abilityKeys(source)) : abilityKeys(this);
+      if (reflected && keys.has("mirror-armor")) { keys = new Set(keys); keys.delete("mirror-armor"); }
+      const m = stageChangeMods(keys, { stat, delta, byOther });
+      const label = T(CONFIG.PMP.stages[stat]);
+      if (m.blocked) {
+        await abilityChat(this, m.blocked, "PMP.Ability.stageBlocked", { stat: label });
+        return this;
+      }
+      if (m.reflect) {
+        await abilityChat(this, m.reflect, "PMP.Ability.mirrorArmor", { target: source.name, stat: label });
+        if (source.isOwner) await source.changeStage(stat, delta, { by: this.uuid, reflected: true });
+        else await ownerCall(source, "changeStage", stat, delta, { by: this.uuid, reflected: true });
+        return this;
+      }
+      if (m.delta !== delta) await abilityChat(this, m.sources.at(-1), "PMP.Ability.stageChanged", { stat: label, value: m.delta > 0 ? `+${m.delta}` : m.delta });
+      delta = m.delta;
+      await this.#setStage(stat, current, delta);
+      for (const t of m.triggers) {
+        await abilityChat(this, t.key, "PMP.Ability.stagesSelf", { stages: Object.entries(t.stages).map(([k, v]) => `+${v} ${T(CONFIG.PMP.stages[k])}`).join(", ") });
+        for (const [k, v] of Object.entries(t.stages)) await this.changeStage(k, v, { by: this.uuid });
+      }
+      return this;
+    }
+    return this.#setStage(stat, current, delta);
+  }
+
+  async #setStage(stat, current, delta) {
     const next = addStage(stat, current, delta);
     await this.update({ [`system.attributes.stages.${stat}`]: next });
     const label = T(CONFIG.PMP.stages[stat]);
@@ -454,6 +490,13 @@ export default class PMPActor extends Actor {
       const ab = abilityBlocksStatus(this, check.becomes ?? status);
       if (ab) {
         ui.notifications.info(T("PMP.Ability.blockedStatus", { name: this.name, ability: abilityName(ab.holder, ab.key), condition: T(CONFIG.PMP.conditions[status].label) }));
+        return false;
+      }
+      // Campo de batalha: Misty Terrain, Electric Terrain (sono) e luz solar intensa (congelado).
+      const field = fieldEnabled() ? fieldBlocksStatus(check.becomes ?? status, { weather: battleWeather(), terrain: battleTerrain(), grounded: grounded(this) }) : null;
+      if (field) {
+        const label = ["sun"].includes(field) ? T(`PMP.Field.weather.${battleWeather()}`) : T(`PMP.Field.terrain.${field}`);
+        ui.notifications.info(T("PMP.Field.blockedStatus", { name: this.name, field: label, condition: T(CONFIG.PMP.conditions[status].label) }));
         return false;
       }
       if (check.becomes) {

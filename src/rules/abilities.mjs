@@ -88,7 +88,9 @@ const WEATHER_GROUP = {
   sunCalm: "sun", sunWindy: "sun",
   drizzle: "rain", heavyRain: "rain", storm: "rain",
   sandstorm: "sand",
-  hail: "snow", lightSnow: "snow", blizzard: "snow", snowstorm: "snow"
+  hail: "snow", lightSnow: "snow", blizzard: "snow", snowstorm: "snow",
+  // Clima de batalha (rules/battlefield.mjs).
+  rain: "rain", sun: "sun", sand: "sand", snow: "snow", primalRain: "rain", primalSun: "sun"
 };
 /** "sun" | "rain" | "sand" | "snow" | "" */
 export function weatherGroup(weather) {
@@ -162,7 +164,7 @@ export function attackerAbilityMods(keys, c = {}) {
   const out = {
     ampPoints: 0, redPoints: 0, flat: 0, extraDice: 0, doubleDice: false, halvings: 0, attackBonus: 0, dcBonus: 0, critBonus: 0,
     critMult: 2, stab: !!c.stab, teraBoost: !!c.teraBoost, noBurnPenalty: false, choiceLike: false, consumeCharge: false,
-    suppressSecondary: false, sources: []
+    suppressSecondary: false, advantage: false, sources: []
   };
   if (!keys?.size) return out;
   const st = new Set(c.statuses ?? []);
@@ -211,6 +213,14 @@ export function attackerAbilityMods(keys, c = {}) {
     if (melee) add("tough-claws", () => { out.ampPoints += 1; });
     if (wg === "sand" && ["ground", "rock", "steel"].includes(type)) add("sand-force", () => { out.ampPoints += 1; });
     if (wg === "sun" && ranged) add("solar-power", () => { out.ampPoints += 2; });
+    // Protosynthesis (sol) / Quark Drive (Electric Terrain): dano rola 2×, fica com o maior.
+    if (wg === "sun" || c.flags?.boosterEnergy) add("protosynthesis", () => { out.ampPoints += 1; });
+    if (c.terrain === "electric" || c.flags?.boosterEnergy) add("quark-drive", () => { out.ampPoints += 1; });
+    // Orichalcum Pulse (sol, corpo a corpo) / Hadron Engine (Electric Terrain, à distância): ataque com vantagem.
+    if (wg === "sun" && melee) add("orichalcum-pulse", () => { out.advantage = true; });
+    if (c.terrain === "electric" && ranged) add("hadron-engine", () => { out.advantage = true; });
+    // Slow Start: nos 5 primeiros turnos, o dano corpo a corpo cai pela metade.
+    if (melee && c.flags?.slowStart) add("slow-start", () => { out.halvings += 1; });
     if (c.hasSecondary) add("sheer-force", () => { out.ampPoints += 1; out.suppressSecondary = true; });
     if (c.lastInInitiative) add("analytic", () => { out.ampPoints += 1; });
     if (type === "water") add("water-bubble", () => { out.doubleDice = true; });
@@ -514,7 +524,7 @@ export function attackerOnHit(keys, { melee = false, natural = null, damaging = 
  * @param {object} c       {moveType, melee}
  * @returns {{ampPoints:number, redPoints:number, sources:string[]}}
  */
-export function auraAttackMods(near, { moveType, melee = false } = {}) {
+export function auraAttackMods(near, { moveType, melee = false, weather = "" } = {}) {
   const out = { ampPoints: 0, redPoints: 0, sources: [] };
   const ranged = !melee;
   const anyHas = k => near.some(n => n.keys.has(k));
@@ -527,6 +537,10 @@ export function auraAttackMods(near, { moveType, melee = false } = {}) {
     if (ally && ranged && within(9) && (n.keys.has("plus") || n.keys.has("minus"))) out.plusMinusPartner = true;
     if (!n.self && within(15) && melee && n.keys.has("tablets-of-ruin")) out.tablets = true;
     if (!n.self && within(15) && ranged && n.keys.has("vessel-of-ruin")) out.vessel = true;
+  }
+  // Flower Gift: sob luz solar intensa, ele e aliados a até 6 m têm o corpo a corpo amplificado.
+  if (melee && weatherGroup(weather) === "sun" && near.some(n => (n.self || (n.ally && n.distance !== null && n.distance <= 6)) && n.keys.has("flower-gift"))) {
+    out.ampPoints += 2; out.sources.push("flower-gift");
   }
   if (out.tablets) { out.redPoints += 1; out.sources.push("tablets-of-ruin"); }
   if (out.vessel) { out.redPoints += 1; out.sources.push("vessel-of-ruin"); }
@@ -544,7 +558,7 @@ export function auraAttackMods(near, { moveType, melee = false } = {}) {
  * (aliados a até 4,5 m do portador: 1 Ponto de Redução por portador), Victory Star não entra aqui (acerto).
  * @param {object[]} nearTarget  {keys, distance (m até o alvo), ally (do alvo), self}
  */
-export function auraTargetMods(nearTarget, { melee = false, targetKeys = new Set() } = {}) {
+export function auraTargetMods(nearTarget, { melee = false, targetKeys = new Set(), weather = "" } = {}) {
   const out = { ampPoints: 0, redPoints: 0, sources: [] };
   const ruin = (k, cond) => {
     if (cond && !targetKeys.has(k) && nearTarget.some(n => n.keys.has(k) && n.distance !== null && n.distance <= 15)) {
@@ -555,6 +569,10 @@ export function auraTargetMods(nearTarget, { melee = false, targetKeys = new Set
   ruin("sword-of-ruin", melee);
   for (const n of nearTarget) {
     if (n.ally && !n.self && n.distance !== null && n.distance <= 4.5 && n.keys.has("friend-guard")) { out.redPoints += 1; out.sources.push("friend-guard"); }
+  }
+  // Flower Gift: ataques à distância contra ele e aliados a até 6 m rolam 2× e ficam com o menor.
+  if (!melee && weatherGroup(weather) === "sun" && nearTarget.some(n => (n.self || (n.ally && n.distance !== null && n.distance <= 6)) && n.keys.has("flower-gift"))) {
+    out.redPoints += 1; out.sources.push("flower-gift");
   }
   return out;
 }
@@ -575,3 +593,165 @@ export function hasSecondaryEffect(effects = {}, moveName = "") {
   if ((effects.conditions ?? []).length) return true;
   return (effects.stages ?? []).some(s => (s.target === "self" ? s.value > 0 : s.value < 0));
 }
+
+
+/* -------------------------------------------- */
+/*  Estágios                                    */
+/* -------------------------------------------- */
+
+/** Passivas que impedem reduções impostas por outros: todas ou só um atributo. */
+const STAGE_GUARDS = Object.freeze({
+  "clear-body": null, "white-smoke": null, "full-metal-body": null,
+  "hyper-cutter": "atk", "big-pecks": "def", "keen-eye": "acc"
+});
+
+/**
+ * Mudança de estágio recebida (Contrary, Simple, Clear Body e afins, Mirror Armor, Defiant/Competitive).
+ * @param {Set<string>} keys Passivas de quem recebe
+ * @param {object} c {stat, delta, byOther: imposta por outro Pokémon}
+ * @returns {{delta:number, blocked:string|null, reflect:string|null, triggers:{key:string, stages:object}[], sources:string[]}}
+ */
+export function stageChangeMods(keys, { stat, delta, byOther = false } = {}) {
+  const out = { delta: num(delta), blocked: null, reflect: null, triggers: [], sources: [] };
+  if (!keys?.size || !out.delta) return out;
+  if (keys.has("contrary")) { out.delta = -out.delta; out.sources.push("contrary"); }
+  if (keys.has("simple")) { out.delta *= 2; out.sources.push("simple"); }
+  if (!byOther || out.delta >= 0) return out;
+  if (keys.has("mirror-armor")) { out.reflect = "mirror-armor"; return out; }
+  for (const [k, only] of Object.entries(STAGE_GUARDS)) {
+    if (keys.has(k) && (only === null || only === stat)) { out.blocked = k; return out; }
+  }
+  if (keys.has("defiant")) out.triggers.push({ key: "defiant", stages: { atk: 2 } });
+  if (keys.has("competitive")) out.triggers.push({ key: "competitive", stages: { spa: 2 } });
+  return out;
+}
+
+/**
+ * Passivas que mudam estágios ao ser atingido por um Move de dano.
+ * @param {object} c {moveType, crit, hpBefore, hpAfter, max, fainted, terrain, weather}
+ * @returns {{key:string, kind:"stages"|"field"|"cottonDown"|"note", stages?:object, weather?:string, terrain?:string}[]}
+ */
+export function hitReactions(keys, c = {}) {
+  const out = [];
+  if (!keys?.size || c.fainted) return out;
+  const t = c.moveType;
+  const max = num(c.max, 1) || 1;
+  const before = num(c.hpBefore), after = num(c.hpAfter);
+  const st = (key, stages) => { if (keys.has(key)) out.push({ key, kind: "stages", stages }); };
+  if (t === "dark") st("justified", { atk: 1 });
+  if (["dark", "bug", "ghost"].includes(t)) st("rattled", { spe: 1 });
+  st("stamina", { def: 1 });
+  if (t === "fire" || t === "water") st("steam-engine", { spe: 6 });
+  if (t === "water") st("water-compaction", { def: 2 });
+  if (t === "fire") st("thermal-exchange", { atk: 1 });
+  if (c.crit) st("anger-point", { atk: 6 });
+  if (before >= max / 2 && after < max / 2) st("berserk", { spa: 1 });
+  if (before > max / 2 && after <= max / 2) st("anger-shell", { atk: 1, spa: 1, spe: 1, def: -1, spd: -1 });
+  if (keys.has("seed-sower") && c.terrain !== "grassy") out.push({ key: "seed-sower", kind: "field", terrain: "grassy" });
+  if (keys.has("sand-spit") && c.weather !== "sand") out.push({ key: "sand-spit", kind: "field", weather: "sand" });
+  if (keys.has("cotton-down")) out.push({ key: "cotton-down", kind: "cottonDown" });
+  return out;
+}
+
+/** Passivas de quem fez um Pokémon desmaiar com um Move de dano (Moxie, Chilling/Grim Neigh, Beast Boost). */
+export function koReactions(keys) {
+  const out = [];
+  if (!keys?.size) return out;
+  if (keys.has("moxie")) out.push({ key: "moxie", kind: "stages", stages: { atk: 1 } });
+  if (keys.has("chilling-neigh")) out.push({ key: "chilling-neigh", kind: "stages", stages: { atk: 1 } });
+  if (keys.has("grim-neigh")) out.push({ key: "grim-neigh", kind: "stages", stages: { spa: 1 } });
+  if (keys.has("beast-boost")) out.push({ key: "beast-boost", kind: "note" });
+  return out;
+}
+
+/* -------------------------------------------- */
+/*  Entrada                                     */
+/* -------------------------------------------- */
+
+/** CD de Intimidate: 8 + Prof + FOR ou CAR (o maior). */
+export function intimidateDC({ prof = 2, str = 0, cha = 0 } = {}) {
+  return 8 + num(prof, 2) + Math.max(num(str), num(cha));
+}
+
+/** Download: FOR+CON do alvo maior que DES+SAB → At. Especial; senão Ataque. */
+export function downloadStat({ str = 0, con = 0, dex = 0, wis = 0 } = {}) {
+  return num(str) + num(con) > num(dex) + num(wis) ? "spa" : "atk";
+}
+
+export const MOODY_STATS = Object.freeze(["atk", "spa", "def", "spd", "spe"]);
+
+/** Moody: +2 num atributo e −1 noutro, sorteados (r1 em 0..4, r2 em 0..3). */
+export function moodyStages(r1, r2) {
+  const up = MOODY_STATS[Math.abs(num(r1)) % 5];
+  const rest = MOODY_STATS.filter(s => s !== up);
+  return { [up]: 2, [rest[Math.abs(num(r2)) % 4]]: -1 };
+}
+
+/** Passivas que agem só uma vez por combate. */
+export const ONCE_PER_COMBAT = new Set(["intrepid-sword", "dauntless-shield", "supersweet-syrup"]);
+
+/** Passivas de entrada que viram aviso no chat. */
+export const ENTRY_NOTES = Object.freeze(["unnerve", "trace", "imposter", "screen-cleaner", "pressure", "slow-start"]);
+
+/** Moves de nocaute instantâneo (Anticipation). */
+export const OHKO_MOVES = new Set(["fissure", "horn drill", "guillotine", "sheer cold"]);
+
+/* -------------------------------------------- */
+/*  Turno, velocidade, cura                     */
+/* -------------------------------------------- */
+
+const halfLevel = level => Math.max(2, Math.ceil(num(level, 1) / 2));
+
+/**
+ * Passivas de velocidade, CA e resistência que dependem do clima/terreno.
+ * @returns {{moveMult:number, initDouble:boolean, initBonus:number, ac:number, saves:number, sources:string[]}}
+ */
+export function fieldStatMods(keys, { weather = "", terrain = "", prof = 2, slowStart = false } = {}) {
+  const out = { moveMult: 1, initDouble: false, initHalf: false, initBonus: 0, ac: 0, saves: 0, sources: [] };
+  if (!keys?.size) return out;
+  const wg = weatherGroup(weather);
+  const rush = { "swift-swim": "rain", chlorophyll: "sun", "sand-rush": "sand", "slush-rush": "snow" };
+  for (const [k, g] of Object.entries(rush)) {
+    if (keys.has(k) && wg === g) { out.moveMult *= 2; out.initBonus += 2 * num(prof, 2); out.sources.push(k); }
+  }
+  if (keys.has("surge-surfer") && terrain === "electric") { out.moveMult *= 2; out.initDouble = true; out.sources.push("surge-surfer"); }
+  if ((keys.has("sand-veil") && wg === "sand") || (keys.has("snow-cloak") && wg === "snow")) {
+    out.ac += 2; out.saves += 2; out.sources.push(keys.has("sand-veil") ? "sand-veil" : "snow-cloak");
+  }
+  if (keys.has("slow-start") && slowStart) { out.moveMult /= 2; out.initHalf = true; out.sources.push("slow-start"); }
+  return out;
+}
+
+/** Regenerator: 1,5 × nível (mín. 3) ao voltar para a Pokébola. */
+export function regeneratorHeal(level) {
+  return Math.max(3, Math.floor(num(level, 1) * 1.5));
+}
+
+/**
+ * Fim do turno do portador: cura de status (Hydration, Shed Skin), PV (Rain Dish, Ice Body, Dry Skin, Poison Heal),
+ * dano (Dry Skin, Solar Power) e Speed Boost.
+ * @param {object} c {weather, statuses, level, prof, justEntered}
+ */
+export function endTurnAbilityEffects(keys, { weather = "", statuses = [], level = 1, prof = 2, justEntered = false } = {}) {
+  const out = [];
+  if (!keys?.size) return out;
+  const wg = weatherGroup(weather);
+  const st = new Set(statuses);
+  const nv = NON_VOLATILE.filter(s => st.has(s));
+  if (keys.has("hydration") && wg === "rain" && nv.length) out.push({ key: "hydration", kind: "cure", statuses: nv });
+  else if (keys.has("shed-skin") && nv.length) out.push({ key: "shed-skin", kind: "cureRoll", min: 15, statuses: nv });
+  if (keys.has("rain-dish") && wg === "rain") out.push({ key: "rain-dish", kind: "heal", amount: num(prof, 2) });
+  if (keys.has("ice-body") && wg === "snow") out.push({ key: "ice-body", kind: "heal", amount: num(prof, 2) });
+  if (keys.has("dry-skin") && wg === "rain") out.push({ key: "dry-skin", kind: "heal", amount: halfLevel(level) });
+  if (keys.has("dry-skin") && wg === "sun") out.push({ key: "dry-skin", kind: "damage", amount: halfLevel(level) });
+  if (keys.has("solar-power") && wg === "sun") out.push({ key: "solar-power", kind: "damage", amount: halfLevel(level) });
+  if (keys.has("speed-boost") && !justEntered) out.push({ key: "speed-boost", kind: "stages", stages: { spe: 1 } });
+  return out;
+}
+
+/** Poison Heal: envenenado cura ½ nível (mín. 2) em vez de sofrer dano. */
+export function poisonHealAmount(keys, { statuses = [], level = 1 } = {}) {
+  const st = new Set(statuses);
+  return keys?.has("poison-heal") && (st.has("poisoned") || st.has("badlyPoisoned")) ? halfLevel(level) : 0;
+}
+

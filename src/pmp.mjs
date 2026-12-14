@@ -25,6 +25,8 @@ import { onPokemonChanged, backfillPokedex, migrateFeatTargets } from "./helpers
 import { levelUpTrainer } from "./applications/trainer-level-up.mjs";
 import { registerSocket } from "./helpers/socket.mjs";
 import { registerSwitching } from "./helpers/switching.mjs";
+import { registerBattleField, battleFieldDialog } from "./helpers/battlefield.mjs";
+import { registerAbilityBattle } from "./helpers/ability-battle.mjs";
 import { addReactionButtons } from "./helpers/class-reactions.mjs";
 import { onRenderSceneConfig } from "./helpers/pokemon-feats.mjs";
 import { migrateTrainerOptions } from "./helpers/trainer-options.mjs";
@@ -85,6 +87,8 @@ Hooks.once("init", () => {
 
   registerCombatHooks();
   registerSwitching();
+  registerBattleField();
+  registerAbilityBattle();
   // Botões do Mestre no diretório de Atores.
   Hooks.on("renderActorDirectory", (app, html) => {
     if (!game.user.isGM) return;
@@ -98,7 +102,8 @@ Hooks.once("init", () => {
       ["fa-dice", "PMP.Encounter.title", () => gmTools.encounter()],
       ["fa-star", "PMP.XP.title", () => wizards.distributeXP()],
       ["fa-fish", "PMP.Fishing.title", () => gmTools.fishing()],
-      ["fa-cloud-sun", "PMP.Weather.title", () => gmTools.weather()]
+      ["fa-cloud-sun", "PMP.Weather.title", () => gmTools.weather()],
+      ["fa-cloud-bolt", "PMP.Field.title", () => battleFieldDialog()]
     ];
     for (const [icon, label, fn] of buttons) {
       const b = document.createElement("button");

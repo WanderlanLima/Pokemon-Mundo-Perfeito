@@ -254,7 +254,7 @@ async function gmSwitch({ sceneId, actorId, recallTokenId = null, release = null
     initiative: keep ? initiative : null,
     flags: keep ? { [SYSTEM_ID]: { rerollRound: combat.round + 1 } } : {}
   }]);
-  await actor.setFlag(SYSTEM_ID, "entered", { combat: combat.id, done: false });
+  await actor.setFlag(SYSTEM_ID, "entered", { combat: combat.id, round: combat.round, done: false });
   if (c && !keep) await combat.rollInitiative([c.id], { updateTurn: true });
 }
 
@@ -269,7 +269,7 @@ async function onNewRound(combat) {
       const td = game.scenes.get(p.sceneId)?.tokens.get(p.tokenId);
       if (!td?.actor) continue;
       data.push({ tokenId: td.id, sceneId: p.sceneId, actorId: td.actorId });
-      await td.actor.setFlag(SYSTEM_ID, "entered", { combat: combat.id, done: false });
+      await td.actor.setFlag(SYSTEM_ID, "entered", { combat: combat.id, round: combat.round, done: false });
     }
     const created = data.length ? await combat.createEmbeddedDocuments("Combatant", data) : [];
     toRoll.push(...created.map(c => c.id));

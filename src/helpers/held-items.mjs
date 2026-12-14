@@ -25,7 +25,8 @@ export function heldKeys(actor, { force = false } = {}) {
   const keys = new Set();
   if (actor?.type !== "pokemon" || (!force && !heldItemsEnabled())) return keys;
   // Klutz: o Pokémon não é afetado pelo item que segura.
-  if (!force && abilityKeys(actor).has("klutz")) return keys;
+  // Sem checar Neutralizing Gas: heldKeys roda no preparo dos dados e não deve percorrer os tokens da cena.
+  if (!force && abilityKeys(actor, { ignoreGas: true }).has("klutz")) return keys;
   for (const i of heldDocs(actor)) keys.add(i.system.identifier || itemKey(i.name));
   const text = actor.system.details?.heldItem;
   if (text) keys.add(itemKey(text));
@@ -63,8 +64,8 @@ export async function heldChat(actor, key, i18nKey, data = {}) {
 }
 
 /** Aplica estágios (objeto {stat: n}) em um Pokémon. */
-export async function applyStageMap(actor, stages) {
-  for (const [stat, value] of Object.entries(stages)) await actor.changeStage(stat, value);
+export async function applyStageMap(actor, stages, options = {}) {
+  for (const [stat, value] of Object.entries(stages)) await actor.changeStage(stat, value, options);
 }
 
 export { SYSTEM_ID };

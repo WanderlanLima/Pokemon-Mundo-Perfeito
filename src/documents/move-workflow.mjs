@@ -32,6 +32,9 @@ import {
   stenchOnAttack, toxicChainOnSave
 } from "../helpers/abilities.mjs";
 import { evasionBonus } from "../rules/stages.mjs";
+import { fieldDamageMods, fieldTargetReduction, windsEffectiveness, fieldAutoHit, BATTLE_TERRAINS } from "../rules/battlefield.mjs";
+import { battleWeather, battleTerrain, abilityWeather, naturalWeather, grounded, fieldFromMove } from "../helpers/battlefield.mjs";
+import { stageReactionsAfterHit, stagesTo } from "../helpers/ability-battle.mjs";
 import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
 import {
   trainerOptionEffects, typeMasterDieAvailable, markTypeMasterDie, guidanceOnAttack, guidanceOnSave, grapplerAdvantage
@@ -94,11 +97,13 @@ export function moveContext(actor, item, override = null) {
     prof, damaging: damaging && !sys.damage.healing
   });
   if (dc !== null) dc += held.dcBonus;
-  const weatherNow = setting("weatherEffects") ? game.settings.get(SYSTEM_ID, "currentWeather") : "";
+  // Clima para as Passivas: o de batalha (Rain Dance, Drizzle…), senão o natural. Terreno de batalha.
+  const weatherNow = abilityWeather();
+  const terrainNow = battleTerrain();
   const abil = attackerAbilityMods(abilKeys, {
     moveType, moveName: item.name, melee, damaging: damaging && !sys.damage.healing,
     hp: asys.attributes?.hp?.value, hpMax: asys.attributes?.hp?.max, statuses: actor.statuses,
-    stab, teraBoost, diceAt17: override ? null : sys.diceAt(17), dice: override?.dice ?? sys.diceAt(level), weather: weatherNow,
+    stab, teraBoost, diceAt17: override ? null : sys.diceAt(17), dice: override?.dice ?? sys.diceAt(level), weather: weatherNow, terrain: terrainNow,
     flags: battleFlags(actor), lastInInitiative: !!game.combat?.started && game.combat.turns.at(-1)?.actor?.id === actor.id,
     faintedAllies: abilKeys.has("supreme-overlord") ? faintedTeammates(actor) : 0, prof,
     hasSecondary: hasSecondaryEffect(sys.effects, item.name)
@@ -108,7 +113,11 @@ export function moveContext(actor, item, override = null) {
   teraBoost = abil.teraBoost;
   // Auras de quem está em campo (Battery, Power Spot, Steely Spirit, Plus/Minus, Dark/Fairy Aura, Ruin).
   const near = abilKeys.size || actor.type === "pokemon" ? nearbyPokemon(actor) : [];
-  const aura = damaging && !sys.damage.healing ? auraAttackMods(near, { moveType, melee }) : { ampPoints: 0, redPoints: 0, sources: [] };
+  const aura = damaging && !sys.damage.healing ? auraAttackMods(near, { moveType, melee, weather: weatherNow }) : { ampPoints: 0, redPoints: 0, sources: [] };
+  // Clima e terreno de batalha no dano (Rain Dance, Sunny Day, Terrains…).
+  const field = damaging && !sys.damage.healing
+    ? fieldDamageMods({ weather: battleWeather(), terrain: terrainNow, moveType, moveName: item.name, userGrounded: grounded(actor) })
+    : { ampPoints: 0, halvings: 0, noEffect: false, sources: [] };
   const pm = damaging && !sys.damage.healing ? plusMinus(abilKeys, aura.plusMinusPartner, { melee }) : 0;
   if (pm) { aura.ampPoints += pm; aura.sources.push(abilKeys.has("plus") ? "plus" : "minus"); }
   // Victory Star: +1 no acerto e na CD (dele e dos aliados em batalha).
@@ -121,13 +130,14 @@ export function moveContext(actor, item, override = null) {
   const enhanced = setting("autoClassEffects") && !!item.getFlag?.(SYSTEM_ID, "enhanced");
   const enhancedAttack = enhanced && !!attackKind ? 2 : 0;
   if (enhanced && !attackKind && dc !== null) dc += 2;
-  const weather = setting("weatherEffects") ? game.settings.get(SYSTEM_ID, "currentWeather") : "";
+  // Clima natural (tabela d100): não vale com clima de batalha ou Cloud Nine/Air Lock.
+  const weather = naturalWeather();
   const weatherBoost = !!weather && damaging && weatherBoosts(weather, moveType);
   const weatherDisadvantage = !!weather && !melee && !!attackKind && weatherRangedDisadvantage(weather)
     && !(WEATHER[weather].ignores ?? []).some(t => userTypes.includes(t));
   return {
     level, prof, mod, ability: best?.key ?? null, melee, stab, teraBoost, dc, attackKind, weatherBoost, weatherDisadvantage,
-    moveType, abil, aura, abilKeys: [...abilKeys],
+    moveType, abil, aura, field, abilKeys: [...abilKeys],
     special: sys.category !== "standard", baseName: override?.baseName ?? null,
     attackBonus: mod + prof + acc + held.attackBonus + classFx.attack + enhancedAttack + featAttackBonus(actor) + options.attack
       + abil.attackBonus + star,
@@ -326,6 +336,8 @@ export async function useMove(item, { event } = {}) {
     content,
     flags: { [SYSTEM_ID]: { move: { itemUuid: item.uuid, actorUuid: actor.uuid, targets, ctx, override } } }
   });
+  // Rain Dance, Sunny Day, Terrains…: o campo de batalha muda.
+  await fieldFromMove(actor, item);
   // Move temporário de um uso (Move de Nível Superior, Me First do Capanga): some depois de usar.
   if (item.getFlag(SYSTEM_ID, "tempMove")?.until === "use") {
     await ChatMessage.implementation.create({
@@ -389,7 +401,7 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   const cls = attackMods(actor, item, targets);
   let mode = event?.altKey ? 1 : (event?.ctrlKey || event?.metaKey) ? -1 : 0;
   if (ctx.weatherDisadvantage) mode = mode > 0 ? 0 : -1;
-  if (ctx.classFx.advantage || darkAdvantage || cls.mode > 0) mode = mode < 0 ? 0 : 1;
+  if (ctx.classFx.advantage || darkAdvantage || cls.mode > 0 || ctx.abil?.advantage) mode = mode < 0 ? 0 : 1;
   if (cls.mode < 0) mode = mode > 0 ? 0 : -1;
   // Análise Estratégica (orientar) e Disputador: vantagem contra o alvo analisado / agarrado por você.
   const optNotes = [];
@@ -405,6 +417,9 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   // Passivas por alvo: No Guard (acerto garantido), Merciless (crítico contra envenenado), Unaware, Wonder Skin.
   const attKeys = new Set(ctx.abilKeys ?? []);
   const abilNotes = new Set();
+  // Thunder e Hurricane acertam com garantia na chuva.
+  const rainHit = fieldAutoHit({ weather: battleWeather(), moveName: item.name });
+  if (rainHit) optNotes.push(T(`PMP.Field.weather.${battleWeather()}`));
   const rows = targets.map(t => {
     const m = cls.rows.get(t.uuid) ?? { ac: 0, bonus: 0, crit: 0 };
     const tk = effectiveDefenderKeys(abilityKeys(t), attKeys);
@@ -416,7 +431,7 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
     const ac = (t.system.attributes?.ac?.value ?? 10) + m.ac + ap.ac; // já inclui Evasão no Pokémon
     const total = roll.total + m.bonus + ap.bonus;
     const rowCrit = !fumble && natural >= ctx.critMin - m.crit;
-    const hit = ap.autoHit || (!fumble && (rowCrit || total >= ac));
+    const hit = ap.autoHit || rainHit || (!fumble && (rowCrit || total >= ac));
     return { uuid: t.uuid, name: t.name, ac, hit, total, crit: rowCrit || (hit && ap.crit) };
   });
   if (abilNotes.size) optNotes.push(`${T("PMP.Ability.label")}: ${[...abilNotes].join(", ")}`);
@@ -554,7 +569,8 @@ export async function rollMoveDamage(message, { event } = {}) {
   const useGem = !!gemName && opts.gem && !healing;
   const abil = healing ? {} : (ctx.abil ?? {});
   const aura = healing ? { ampPoints: 0, redPoints: 0, sources: [] } : (ctx.aura ?? { ampPoints: 0, redPoints: 0, sources: [] });
-  const baseAmp = opts.amp + (ctx.teraBoost ? 2 : 0) + (ctx.weatherBoost ? 1 : 0) + (healing ? 0 : (held.ampPoints ?? 0)) + (useGem ? 1 : 0)
+  const field = healing ? { ampPoints: 0, halvings: 0, noEffect: false, sources: [] } : (ctx.field ?? { ampPoints: 0, halvings: 0, noEffect: false, sources: [] });
+  const baseAmp = opts.amp + (ctx.teraBoost ? 2 : 0) + (ctx.weatherBoost ? 1 : 0) + (healing ? 0 : (held.ampPoints ?? 0)) + (useGem ? 1 : 0) + field.ampPoints
     // Espírito de Cura (Enfermeiro 9): cura rola 2× e fica com o maior = 1 Ponto de Amplificação.
     + (healing && ctx.classFx.healBestOf2 ? 1 : 0)
     + (abil.ampPoints ?? 0) + aura.ampPoints;
@@ -622,8 +638,10 @@ export async function rollMoveDamage(message, { event } = {}) {
   const burned = actor.statuses?.has("burned") && ctx.melee && !abil.noBurnPenalty;
   const atkStages = actor.system.attributes?.stages ?? {};
   const attKeys = new Set(ctx.abilKeys ?? []);
-  const weatherNow = setting("weatherEffects") ? game.settings.get(SYSTEM_ID, "currentWeather") : "";
+  const weatherNow = abilityWeather();
+  const fieldWeather = battleWeather(), fieldTerrain = battleTerrain();
   const rows = [];
+  if (field.sources.length) featNotes.push(`${T("PMP.Field.label")}: ${[...new Set(field.sources)].map(k => T(BATTLE_TERRAINS.includes(k) ? `PMP.Field.terrain.${k}` : `PMP.Field.weather.${k}`)).join(", ")}`);
   for (const t of targets.filter(x => !hitSet || hitSet.has(x.uuid))) {
     if (healing) { rows.push({ uuid: t.uuid, name: t.name, damage: roll.total, healing: true }); continue; }
     const defTypes = t.system.defensiveTypes ?? t.system.typeList ?? [];
@@ -646,10 +664,19 @@ export async function rollMoveDamage(message, { event } = {}) {
       mult = e.mult;
       multSources = e.sources;
     }
-    if (def.immune || da.immune) mult = 0;
+    if (def.immune || da.immune || field.noEffect) mult = 0;
+    mult = windsEffectiveness(mult, { weather: fieldWeather, moveType: ctx.moveType, defTypes });
     mult *= da.multFactor ?? 1;
+    // Stakeout: dano dobrado contra quem acabou de entrar na troca (até o fim do primeiro turno dele).
+    const entered = t.getFlag?.(SYSTEM_ID, "entered");
+    const stakeout = attKeys.has("stakeout") && !!entered && entered.combat === game.combat?.id && !entered.done && !areAllies(actor, t);
+    if (stakeout) mult *= 2;
+    // Snowscape (Gelo reduz Prof no corpo a corpo) e Grass Pelt (2×Prof no Grassy Terrain).
+    const tProf = t.system.attributes?.prof ?? 2;
+    const fieldRed = fieldTargetReduction({ weather: fieldWeather, melee: ctx.melee, types: defTypes, prof: tProf })
+      + (tk.has("grass-pelt") && fieldTerrain === "grassy" && ctx.melee ? 2 * tProf : 0);
     const pair = damagePairMods(attKeys, { attackerGender: actor.system.details?.gender ?? "", targetGender: t.system.details?.gender ?? "", mult });
-    const auraT = auraTargetMods(nearbyPokemon(t), { melee: ctx.melee, targetKeys: tk });
+    const auraT = auraTargetMods(nearbyPokemon(t), { melee: ctx.melee, targetKeys: tk, weather: weatherNow });
     const g = await groupFor({
       amp: da.ampPoints + pair.ampPoints + auraT.ampPoints,
       red: da.redPoints + pair.redPoints + auraT.redPoints,
@@ -659,8 +686,8 @@ export async function rollMoveDamage(message, { event } = {}) {
     const args = {
       // Preparação Estratégica: +2 de dano contra o alvo estudado.
       total: g.roll.total + damageBonusAgainst(actor, t) + (powerTargets?.has(t.uuid) ? POWER.damage : 0),
-      halvings: g.built.halvings + def.halvings + da.halvings + (abil.halvings ?? 0),
-      flatReduction: def.flatReduction + da.flatReduction,
+      halvings: g.built.halvings + def.halvings + da.halvings + (abil.halvings ?? 0) + field.halvings,
+      flatReduction: def.flatReduction + da.flatReduction + fieldRed,
       // Unaware: ignora os estágios do outro lado.
       attackerStageBonus: useStages && !tk.has("unaware") ? attackerDamageBonus(atkStages, { melee: ctx.melee, prof: ctx.prof, crit: opts.crit && !da.noCrit }) : 0,
       burnedMelee: setting("autoStatusTurnEffects") && burned,
@@ -673,6 +700,8 @@ export async function rollMoveDamage(message, { event } = {}) {
     const abilityNotes = [...new Set([
       ...[...da.sources, ...multSources].map(k => abilityName(t, k)),
       ...pair.sources.map(k => abilityName(actor, k)),
+      ...(stakeout ? [abilityName(actor, "stakeout")] : []),
+      ...(tk.has("grass-pelt") && fieldTerrain === "grassy" && ctx.melee ? [abilityName(t, "grass-pelt")] : []),
       ...auraT.sources.map(k => T(`PMP.Ability.aura.${k}`))
     ])].join(", ");
     rows.push({
@@ -744,8 +773,10 @@ export async function applyDamageRows(rows, {
       const fainted = hpBefore > 0 && (a.system.attributes?.hp?.value ?? 0) <= 0;
       await afterDamageReactions(a, attacker, {
         melee, fainted, hpBefore, charge: !!r.charge && !fainted, fromAttack,
-        applyStages: (who, stages) => (who.isOwner ? applyStageMap(who, stages) : null)
+        applyStages: (who, stages, by) => stagesTo(who, stages, by)
       });
+      // Stamina, Justified, Anger Point, Seed Sower, Cotton Down… e Moxie de quem derrubou.
+      await stageReactionsAfterHit(a, attacker, { moveType, crit, hpBefore, fainted });
     }
   }
   if (dealt && attacker) await heldOnDealtDamage(attacker, { lifeOrb, messageId });
@@ -758,7 +789,7 @@ async function absorbMove(target, absorb) {
     if (hp.value > 0 && hp.value < hp.max) await target.applyDamage(-absorb.heal);
     await abilityChat(target, absorb.key, "PMP.Ability.absorbHeal", { amount: absorb.heal });
   } else if (absorb.stages) {
-    await applyStageMap(target, absorb.stages);
+    await applyStageMap(target, absorb.stages, { by: target.uuid });
     await abilityChat(target, absorb.key, "PMP.Ability.absorbStages", { stages: stageText(absorb.stages) });
   } else if (absorb.flag) {
     await target.setFlag(SYSTEM_ID, absorb.flag, true);
@@ -846,7 +877,7 @@ export async function applyMoveStages(message) {
       if (!a.isOwner) { ui.notifications.warn(T("PMP.Chat.notOwner", { name: a.name })); continue; }
       const block = s.target === "self" ? null : abilityBlocksEffect(actor, item, a);
       if (block) { await abilityChat(a, block, "PMP.Ability.blocksEffect", { move: item.name }); continue; }
-      await a.changeStage(s.stat, s.value);
+      await a.changeStage(s.stat, s.value, { by: actor.uuid });
     }
   }
 }

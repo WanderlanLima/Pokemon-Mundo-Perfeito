@@ -88,7 +88,8 @@
         "perish-body": "{name} e {target} desmaiam em 3 rodadas, a menos que sejam trocados.",
         "pickpocket": "{name} pode usar a reação para roubar o item de {target}.",
         "toxic-debris": "{name} espalha uma camada de Toxic Spikes ao seu redor.",
-        "cursed-body": "{name} pode rolar um d20: com 15 ou mais, {target} não pode usar este Move por 3 turnos."
+        "cursed-body": "{name} pode rolar um d20: com 15 ou mais, {target} não pode usar este Move por 3 turnos.",
+        "beast-boost": "{name} derrubou um oponente: +2 no atributo mais alto ({ability}) até voltar à Pokébola (aplique à mão)."
       },
       "aura": {
         "battery": "Battery (aliado)",
@@ -104,6 +105,36 @@
         "beads-of-ruin": "Beads of Ruin",
         "sword-of-ruin": "Sword of Ruin",
         "friend-guard": "Friend Guard (aliado)"
+      },
+      "anticipationYes": "{name} estremece: um oponente tem um Move perigoso contra ele.",
+      "anticipationNo": "{name} não pressente perigo entre os oponentes.",
+      "costar": "{name} copia as Mudanças de Status de {target}.",
+      "curiousMedicine": "As Mudanças de Status dos aliados foram desfeitas: {targets}.",
+      "download": "{name} analisa {target}: {stages}.",
+      "forewarn": "o Move mais forte de {target} é {move}.",
+      "frisk": "{target} segura: {items}.",
+      "guardDog": "{target} não se intimida ({ability}): +1 Ataque.",
+      "healed": "{name} recupera {amount} PV.",
+      "mirrorArmor": "{name} devolve a redução de {stat} para {target}.",
+      "noTargets": "Nenhum alvo ao alcance.",
+      "notCured": "d20 = {roll}; {name} continua com {condition}.",
+      "nothing": "nada",
+      "saveDC": "Teste de {ability}, CD {dc}.",
+      "saveFail": "{target}: {roll} — falha ({stages}).",
+      "saveOk": "{target}: {roll} — passa.",
+      "selfDamage": "{name} perde {amount} PV.",
+      "slowStartEnds": "{name} finalmente engrena: Slow Start terminou.",
+      "stageBlocked": "{name} não tem {stat} reduzido.",
+      "stageChanged": "a mudança em {stat} de {name} vira {value}.",
+      "stagesList": "{targets}: {stages}.",
+      "stagesSelf": "{name}: {stages}.",
+      "entry": {
+        "unnerve": "{name} deixa os oponentes nervosos: eles não podem comer berries seguradas.",
+        "trace": "{name} copia a Passiva de um oponente aleatório à vista (troque à mão).",
+        "imposter": "{name} pode usar Transform agora mesmo.",
+        "screen-cleaner": "Light Screen, Reflect e Aurora Veil a até 18 m de {name} terminam.",
+        "pressure": "{name} exerce pressão: Moves contra ele gastam 2 PP.",
+        "slow-start": "{name} começa devagar: por 5 turnos, metade do deslocamento, da iniciativa e do dano corpo a corpo."
       }
     },
     "Skill": {
@@ -539,6 +570,10 @@
       "autoAbilities": {
         "name": "Automação: Habilidades Passivas",
         "hint": "Aplica as Passivas dos Pokémon nos Moves: dano (Blaze, Technician, Huge Power, Pixilate…), imunidades e absorção (Levitate, Volt Absorb, Flash Fire…), redução de dano (Thick Fat, Multiscale, Sturdy, Filter…), crítico (Super Luck, Sniper, Shell Armor), reações ao corpo a corpo (Static, Rough Skin, Flame Body…), imunidade a status (Immunity, Limber, Insomnia…) e auras de quem está em campo (Battery, Friend Guard, Ruin…)."
+      },
+      "autoBattleField": {
+        "name": "Automação: Clima e Terreno de Batalha",
+        "hint": "Rain Dance, Sunny Day, Sandstorm, Hail, Snowscape, os Terrains e as Passivas que os criam (Drizzle, Drought, Surges, Primal) mudam o campo por 5 rodadas: dano dos Moves, dano/cura no turno, status bloqueados (Misty/Electric Terrain) e as Passivas de clima (Swift Swim, Rain Dish, Dry Skin…). Cloud Nine e Air Lock suprimem o clima. O Mestre também pode definir o campo pelo botão no diretório de Atores."
       }
     },
     "Effect": {
@@ -1438,6 +1473,44 @@
       },
       "entryNextRound": "{name} entra no início da próxima rodada.",
       "entryKeep": "{name} fica na posição de iniciativa de quem saiu e rola a própria no início da próxima rodada."
+    },
+    "Field": {
+      "title": "Campo de Batalha",
+      "label": "Campo",
+      "none": "Nenhum",
+      "gm": "Mestre",
+      "weatherLabel": "Clima de batalha",
+      "terrainLabel": "Terreno de batalha",
+      "duration": "Durar 5 rodadas",
+      "hint": "Clima e terreno criados por Moves e Passivas (Rain Dance, Electric Terrain, Drizzle…). Valem para o campo todo e substituem o clima natural enquanto durarem. Sem as 5 rodadas, ficam até você limpar ou o combate acabar.",
+      "clear": "Limpar",
+      "cleared": "O campo de batalha voltou ao normal.",
+      "weatherSet": "{name} usa {source}: <strong>{field}</strong>.",
+      "terrainSet": "{name} usa {source}: <strong>{field}</strong>.",
+      "until": "(até o fim da rodada {round})",
+      "same": "{field} já está ativo; a duração não é reiniciada.",
+      "blocked": "{source} falha: {field} não pode ser substituído.",
+      "ended": "{field} terminou.",
+      "woke": "{name} acorda ({field}).",
+      "blockedStatus": "{field} impede que {name} fique {condition}.",
+      "weatherDamage": "{name} sofre {damage} de dano ({field}).",
+      "terrainHeal": "{name} recupera {amount} PV ({field}).",
+      "weather": {
+        "rain": "Chuva",
+        "sun": "Luz Solar Intensa",
+        "sand": "Tempestade de Areia",
+        "hail": "Tempestade de Granizo",
+        "snow": "Tempestade de Neve",
+        "primalRain": "Chuva Pesada (Primal)",
+        "primalSun": "Sol Extremamente Forte (Primal)",
+        "winds": "Ventos Fortes"
+      },
+      "terrain": {
+        "electric": "Electric Terrain",
+        "grassy": "Grassy Terrain",
+        "misty": "Misty Terrain",
+        "psychic": "Psychic Terrain"
+      }
     }
   }
 }

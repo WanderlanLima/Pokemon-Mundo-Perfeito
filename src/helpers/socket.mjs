@@ -6,7 +6,7 @@ import { SYSTEM_ID } from "../config.mjs";
 
 const CHANNEL = `system.${SYSTEM_ID}`;
 /** Métodos que o Mestre aceita executar a pedido. */
-const ALLOWED = new Set(["update", "applyDamage", "setFlag", "unsetFlag", "toggleStatusEffect", "updateEmbeddedDocuments"]);
+const ALLOWED = new Set(["update", "applyDamage", "changeStage", "setFlag", "unsetFlag", "toggleStatusEffect", "updateEmbeddedDocuments"]);
 
 /** Chama um método do documento como dono; sem permissão, pede ao Mestre ativo. */
 export async function ownerCall(doc, method, ...args) {

@@ -48,6 +48,12 @@ export function registerSettings() {
   world("autoHeldItems", Boolean, true);
   world("autoSwitching", Boolean, true);
   world("autoAbilities", Boolean, true);
+  world("autoBattleField", Boolean, true);
+  game.settings.register(SYSTEM_ID, "battleFieldState", {
+    scope: "world", config: false, type: Object, default: {},
+    // Fichas abertas recalculam deslocamento/CA das Passivas de clima.
+    onChange: () => { for (const a of game.actors ?? []) if (a.type === "pokemon") { a.reset(); if (a.sheet?.rendered) a.sheet.render(); } }
+  });
   world("autoMoveConditions", Boolean, true);
   world("autoApplyDamage", Boolean, false);
   world("autoPP", Boolean, true);
@@ -60,7 +66,10 @@ export function registerSettings() {
   world("showCaptureDC", Boolean, false);
   world("dynamaxHPMode", String, "double", { choices: CONFIG.PMP.dynamaxHPModes });
   world("weatherEffects", Boolean, true);
-  game.settings.register(SYSTEM_ID, "currentWeather", { scope: "world", config: false, type: String, default: "" });
+  game.settings.register(SYSTEM_ID, "currentWeather", {
+    scope: "world", config: false, type: String, default: "",
+    onChange: () => { for (const a of game.actors ?? []) if (a.type === "pokemon") { a.reset(); if (a.sheet?.rendered) a.sheet.render(); } }
+  });
 
   // --- Preferências do usuário
   game.settings.register(SYSTEM_ID, "showRollDialog", {

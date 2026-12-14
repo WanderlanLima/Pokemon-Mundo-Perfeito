@@ -12,7 +12,10 @@ import { burnDamage, poisonDamage, badPoisonDamage, thawCheck, wakeCheck } from 
 import { tickDynamax, revertMega, endDynamax } from "./battle-forms.mjs";
 import { endOfTurnEffects, battleStartStages } from "../rules/held-items.mjs";
 import { heldKeys, heldChat, applyStageMap } from "./held-items.mjs";
-import { abilityKeys, abilityEndOfTurnCures, clearBattleFlags } from "./abilities.mjs";
+import { abilityKeys, abilityEndOfTurnCures, clearBattleFlags, abilityChat } from "./abilities.mjs";
+import { poisonHealAmount } from "../rules/abilities.mjs";
+import { abilityCuresBeforeStatus, abilityEndOfTurn, weatherStartOfTurn, abilitiesOnCombatEnd } from "./ability-battle.mjs";
+import { clearBattleField } from "./battlefield.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -43,6 +46,8 @@ export async function endOfTurn(actor) {
   const prof = actor.system.attributes.prof;
   // Passivas que curam o status de que são imunes (Immunity, Limber, Own Tempo…), antes do dano da condição.
   await abilityEndOfTurnCures(actor);
+  // Hydration (chuva) e Shed Skin (d20 ≥ 15) curam antes do dano de queimadura/veneno.
+  await abilityCuresBeforeStatus(actor);
   const st = actor.statuses;
   let turns = { ...(actor.system.attributes.statusTurns ?? {}) };
   const keys = abilityKeys(actor);
@@ -55,7 +60,16 @@ export async function endOfTurn(actor) {
     await actor.applyDamage(dmg, { typeless: true });
     await say(actor, "PMP.Status.burnTick", { damage: dmg });
   }
-  if (keys.has("magic-guard")) {
+  const poisonHeal = poisonHealAmount(keys, { statuses: [...st], level: actor.system.details.level });
+  if (poisonHeal) {
+    // Poison Heal: cura em vez de sofrer o dano do veneno.
+    const hp = actor.system.attributes.hp;
+    if (hp.value < hp.max) {
+      await actor.applyDamage(-poisonHeal);
+      await abilityChat(actor, "poison-heal", "PMP.Ability.healed", { amount: poisonHeal });
+    }
+    if (st.has("badlyPoisoned")) turns.badlyPoisoned = (turns.badlyPoisoned ?? 0) + 1;
+  } else if (keys.has("magic-guard")) {
     // Magic Guard: sem dano de envenenamento.
   } else if (st.has("badlyPoisoned")) {
     turns.badlyPoisoned = (turns.badlyPoisoned ?? 0) + 1;
@@ -97,6 +111,8 @@ export async function endOfTurn(actor) {
   }
   await actor.setStatusTurns(turns);
   await heldEndOfTurn(actor);
+  // Rain Dish, Ice Body, Dry Skin, Solar Power, Speed Boost, Grassy Terrain, contador do Slow Start.
+  await abilityEndOfTurn(actor);
 
   // Fim do período de carência ("até o final de seu próximo turno").
   const grace = actor.effects.find(e => e.statuses?.has("gracePeriod"));
@@ -132,6 +148,9 @@ async function heldEndOfTurn(actor) {
 /** Início do turno do combatente. */
 export async function startOfTurn(actor) {
   if (actor?.type !== "pokemon" || actor.system.attributes.hp.value <= 0) return;
+  // Tempestade de areia / granizo de batalha: dano igual à Prof no início do turno.
+  await weatherStartOfTurn(actor);
+  if (actor.system.attributes.hp.value <= 0) return;
   if (actor.statuses.has("frozen")) {
     const turns = bump(actor, "frozen");
     await actor.setStatusTurns(turns);
@@ -208,8 +227,12 @@ export function registerCombatHooks() {
       if (a.system.battle.dynamax.active) await endDynamax(a);
       if (a.system.battle.terastal) await a.update({ "system.battle.terastal": false });
       if (a.getFlag(SYSTEM_ID, "choiceLock")) await a.unsetFlag(SYSTEM_ID, "choiceLock");
-      // Passivas: Flash Fire, carga elétrica e Disguise valem por combate.
+      // Passivas: Flash Fire, carga elétrica e Disguise valem por combate. Natural Cure cura ao fim do combate.
       await clearBattleFlags(a);
+      if (a.getFlag(SYSTEM_ID, "abilityOnce")) await a.unsetFlag(SYSTEM_ID, "abilityOnce");
+      await abilitiesOnCombatEnd(a);
     }
+    // O clima e o terreno de batalha acabam com o combate.
+    await clearBattleField();
   });
 }

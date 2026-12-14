@@ -10,6 +10,7 @@ import {
   contactReactions, attackerOnHit, abilityStatusImmunities, CURE_AT_END_OF_TURN, effectiveDefenderKeys
 } from "../rules/abilities.mjs";
 import { ownerCall } from "./socket.mjs";
+import { abilityWeather } from "./battlefield.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -125,11 +126,15 @@ export function faintedTeammates(actor) {
 /*  Marcas de batalha                           */
 /* -------------------------------------------- */
 
-const BATTLE_FLAGS = ["flashFire", "charged", "disguiseBroken"];
+const BATTLE_FLAGS = ["flashFire", "charged", "disguiseBroken", "slowStart"];
 
 export function battleFlags(actor) {
   const f = actor?.flags?.[SYSTEM_ID] ?? {};
-  return { flashFire: !!f.flashFire, charged: !!f.charged, disguiseBroken: !!f.disguiseBroken };
+  const slow = f.slowStart;
+  return {
+    flashFire: !!f.flashFire, charged: !!f.charged, disguiseBroken: !!f.disguiseBroken,
+    slowStart: !!slow && slow.turns < 5 && (!globalThis.game?.combat || slow.combat === game.combat.id)
+  };
 }
 
 /** Fim do combate (e Flash Fire/carga ao recolher). */
@@ -150,8 +155,7 @@ export function abilityBlocksStatus(actor, status) {
   const keys = abilityKeys(actor);
   if (!keys.size) return null;
   const hp = actor.system.attributes.hp;
-  const weather = game.settings.get(SYSTEM_ID, "weatherEffects") ? game.settings.get(SYSTEM_ID, "currentWeather") : "";
-  const map = abilityStatusImmunities(keys, { weather, hp: hp.value, max: hp.max });
+  const map = abilityStatusImmunities(keys, { weather: abilityWeather(), hp: hp.value, max: hp.max });
   // Flower Veil (aliados do tipo Grama a até 6 m, inclusive ele) e Pastel Veil / Sweet Veil de aliados por perto.
   if (!map.has(status)) {
     for (const n of nearbyPokemon(actor)) {
@@ -262,7 +266,7 @@ async function runReaction(holder, other, r, applyStages) {
     case "stages": {
       const who = r.target === "self" ? holder : other;
       if (!who || who.type !== "pokemon") return;
-      if (applyStages) await applyStages(who, r.stages);
+      if (applyStages) await applyStages(who, r.stages, holder);
       return abilityChat(holder, r.key, "PMP.Ability.stagesOn", { target: esc(who.name) });
     }
     case "note":

@@ -1,4 +1,7 @@
 import { heldKeys } from "../../helpers/held-items.mjs";
+import { abilityKeys, battleFlags } from "../../helpers/abilities.mjs";
+import { storedWeather, battleTerrain } from "../../helpers/battlefield.mjs";
+import { fieldStatMods } from "../../rules/abilities.mjs";
 import { pokemonEffects } from "../../helpers/trainer-classes.mjs";
 import { trainerOptionEffects } from "../../helpers/trainer-options.mjs";
 import { controlLoyalty } from "../../rules/trainer-classes.mjs";
@@ -204,6 +207,17 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const held = sheetModifiers(this.heldItems, { prof });
     if (held.saves) for (const ability of Object.values(this.abilities)) ability.save += held.saves;
 
+    // Passivas de clima/terreno: Swift Swim, Chlorophyll, Sand Rush, Slush Rush, Surge Surfer (deslocamento),
+    // Sand Veil/Snow Cloak (+2 CA e resistências), Slow Start (metade do deslocamento).
+    let fieldMods = { moveMult: 1, ac: 0, saves: 0, sources: [] };
+    try {
+      fieldMods = fieldStatMods(abilityKeys(actor, { ignoreGas: true }), {
+        weather: storedWeather(), terrain: battleTerrain(), prof, slowStart: battleFlags(actor).slowStart
+      });
+    } catch (err) { /* configurações ainda não registradas */ }
+    this.fieldAbilities = fieldMods.sources;
+    if (fieldMods.saves) for (const ability of Object.values(this.abilities)) ability.save += fieldMods.saves;
+
     // Habilidades de Classe do Treinador (Mente do Guru, Ritmo de Combate, Mentor na CA…).
     const fx = pokemonEffects(actor);
     this.trainerEffects = fx;
@@ -213,7 +227,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const ac = this.attributes.ac;
     // Aumento de CA no Pokémon: +1 (mantido ao evoluir, por ser calculado).
     ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac + fx.ac + ben.ac + (ben.acClassAbility ? 1 : 0)
-      + this.trainerOptions.ac;
+      + this.trainerOptions.ac + fieldMods.ac;
 
     const spe = speedModifiers(stages, prof);
     this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init + ben.init;
@@ -222,7 +236,8 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
         if (!v) return [k, 0];
         const m = Math.max(0, v + spe.meters + held.speedMeters + (k === "walk" ? fx.speed : 0) + (ben.movement[k] ?? 0)
           + this.trainerOptions.speed);
-        return [k, held.speedMult === 1 ? m : Math.floor((m * held.speedMult) / 1.5) * 1.5];
+        const mult = held.speedMult * fieldMods.moveMult;
+        return [k, mult === 1 ? m : Math.floor((m * mult) / 1.5) * 1.5];
       }));
 
     const xp = this.details;
