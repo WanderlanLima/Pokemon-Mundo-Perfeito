@@ -7,7 +7,7 @@
  * IDs são estáveis (hash do pack + identificador), então recompilar não quebra links/UUIDs.
  */
 import fs from "node:fs";
-import { REGION_GRANTS, ORIGIN_GRANTS, SPECIALIZATION_GRANTS, CLASS_FEATURE_GRANTS, FEAT_GRANTS } from "./grants.mjs";
+import { REGION_GRANTS, ORIGIN_GRANTS, SPECIALIZATION_GRANTS, CLASS_FEATURE_GRANTS, FEAT_GRANTS, FEAT_TARGET } from "./grants.mjs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -368,18 +368,6 @@ GENERAL_FEATURES.forEach((f, i) => add("trainer-features", withGrants(itemDoc("t
  * Alvo do talento: no livro é um ícone ao lado do título (boné = Treinador, Pikachu = Pokémon).
  * Tabela lida das páginas 74–80 do Livro de Regras; o que não estiver aqui serve aos dois.
  */
-const FEAT_TARGET = {
-  // Só Treinador
-  curandeiro: "trainer", "mestre-do-tipo": "trainer", "pequeno-grande": "trainer", sortudo: "trainer",
-  // Só Pokémon
-  "adepto-de-terreno": "pokemon", alerta: "pokemon", "controlador-de-area": "pokemon", "corpo-apto": "pokemon",
-  "escultor-de-poder": "pokemon", "explorador-das-profundezas": "pokemon", "explorador-dos-ceus": "pokemon",
-  "explorador-dos-mares": "pokemon", incansavel: "pokemon", "investida-poderosa": "pokemon",
-  "mestre-de-combate-a-distancia": "pokemon", "mestre-de-combate-corpo-a-corpo": "pokemon", "move-extra": "pokemon",
-  sentinela: "pokemon"
-  // Os dois: Acrobata, Atleta, Ator, Aumento de CA, Dedos Rápidos, Disputador, Esquivo, Explorador de Cavernas,
-  // Mente Afiada, Mobilidade, Musculoso, Observador, Perceptivo, Perito, Resiliente, Resistente, Robusto, Sorrateiro.
-};
 function featTarget(f) {
   return FEAT_TARGET[f.id] ?? "both";
 }

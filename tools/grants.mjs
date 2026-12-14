@@ -162,3 +162,20 @@ export const FEAT_GRANTS = {
   sorrateiro: { abilities: { dex: 1 }, benefits: { expertise: ["ste"] } },
   sortudo: { uses: { max: "3", recovery: LR } }
 };
+
+/**
+ * Alvo do talento: no livro é um ícone ao lado do título (boné = Treinador, Pikachu = Pokémon).
+ * Tabela lida das páginas 74–80 do Livro de Regras; o que não estiver aqui serve aos dois.
+ */
+export const FEAT_TARGET = {
+  // Só Treinador
+  curandeiro: "trainer", "mestre-do-tipo": "trainer", "pequeno-grande": "trainer", sortudo: "trainer",
+  // Só Pokémon
+  "adepto-de-terreno": "pokemon", alerta: "pokemon", "controlador-de-area": "pokemon", "corpo-apto": "pokemon",
+  "escultor-de-poder": "pokemon", "explorador-das-profundezas": "pokemon", "explorador-dos-ceus": "pokemon",
+  "explorador-dos-mares": "pokemon", incansavel: "pokemon", "investida-poderosa": "pokemon",
+  "mestre-de-combate-a-distancia": "pokemon", "mestre-de-combate-corpo-a-corpo": "pokemon", "move-extra": "pokemon",
+  sentinela: "pokemon"
+  // Os dois: Acrobata, Atleta, Ator, Aumento de CA, Dedos Rápidos, Disputador, Esquivo, Explorador de Cavernas,
+  // Mente Afiada, Mobilidade, Musculoso, Observador, Perceptivo, Perito, Resiliente, Resistente, Robusto, Sorrateiro.
+};

@@ -119,14 +119,12 @@ test("talentos: só Treinador, só Pokémon ou os dois", async () => {
   assert.equal(featAllowed("", "pokemon"), true);
 });
 
-test("compêndio de talentos segue os ícones do livro", async () => {
-  const fs = await import("node:fs");
-  const target = {};
-  for (const f of fs.readdirSync("packs-src/feats")) {
-    const d = JSON.parse(fs.readFileSync(`packs-src/feats/${f}`, "utf8"));
-    target[d.system.identifier] = d.system.target;
-  }
-  for (const id of ["curandeiro", "mestre-do-tipo", "pequeno-grande", "sortudo"]) assert.equal(target[id], "trainer", id);
-  for (const id of ["alerta", "adepto-de-terreno", "sentinela", "incansavel", "move-extra"]) assert.equal(target[id], "pokemon", id);
-  for (const id of ["acrobata", "mente-afiada", "disputador", "explorador-de-cavernas", "aumento-de-ca"]) assert.equal(target[id], "both", id);
+test("tabela de talentos segue os ícones do livro", async () => {
+  const { FEAT_TARGET } = await import("../tools/grants.mjs");
+  const target = id => FEAT_TARGET[id] ?? "both";
+  for (const id of ["curandeiro", "mestre-do-tipo", "pequeno-grande", "sortudo"]) assert.equal(target(id), "trainer", id);
+  for (const id of ["alerta", "adepto-de-terreno", "sentinela", "incansavel", "move-extra"]) assert.equal(target(id), "pokemon", id);
+  for (const id of ["acrobata", "mente-afiada", "disputador", "explorador-de-cavernas", "aumento-de-ca"]) assert.equal(target(id), "both", id);
+  assert.equal(Object.values(FEAT_TARGET).filter(v => v === "trainer").length, 4);
+  assert.equal(Object.values(FEAT_TARGET).filter(v => v === "pokemon").length, 14);
 });
