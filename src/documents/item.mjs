@@ -1,6 +1,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { enrichHTML, renderTemplate } from "../helpers/compat.mjs";
 import { useMove } from "./move-workflow.mjs";
+import { syncClassFeatures } from "../helpers/trainer-items.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -76,5 +77,11 @@ export default class PMPItem extends Item {
     if (max && Number.isFinite(Number(max)) && !foundry.utils.hasProperty(data, "system.uses.value")) {
       this.updateSource({ "system.uses.value": Number(max) });
     }
+  }
+
+  /** Apagar a Classe do Treinador remove as Habilidades que ela concedeu. */
+  _onDelete(options, userId) {
+    super._onDelete(options, userId);
+    if (userId === game.user.id && this.type === "trainerClass" && this.actor) syncClassFeatures(this.actor);
   }
 }

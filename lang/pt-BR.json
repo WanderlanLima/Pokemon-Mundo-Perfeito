@@ -270,7 +270,7 @@
       "edit": "Editar",
       "delete": "Excluir",
       "use": "Usar / mostrar no chat",
-      "dropHere": "Arraste do compêndio ou clique em + para criar.",
+      "dropHere": "Clique em + para escolher do compêndio, ou arraste um item para cá.",
       "inventoryEmpty": "Inventário vazio.",
       "noUses": "{name} não tem usos restantes.",
       "noQuantity": "Você não tem mais {name}.",
@@ -285,7 +285,8 @@
       "source": "Fonte",
       "sourcePlaceholder": "ex.: Livro de Regras p. 22",
       "identifier": "Identificador",
-      "newPrefix": "Novo"
+      "newPrefix": "Novo",
+      "toggleSummary": "Mostrar/ocultar descrição"
     },
     "Specialization": {
       "pokemonType": "Tipo Pokémon",
@@ -452,6 +453,10 @@
       "autoHeldItems": {
         "name": "Automação: itens segurados",
         "hint": "Aplica os efeitos dos itens segurados pelos Pokémon: dano (Choice Band, Life Orb, itens de tipo, Gems…), defesa (Assault Vest, Eviolite, Air Balloon…), gatilhos (Weakness Policy, Focus Sash, Rocky Helmet…) e fim do turno (Leftovers, Black Sludge, Flame/Toxic Orb)."
+      },
+      "autoClassFeatures": {
+        "name": "Automação: Habilidades de Classe",
+        "hint": "Ao adicionar a Classe de Treinador ou mudar de nível, adiciona as Habilidades de Classe do nível (e remove as que ficaram acima do nível). Habilidades adicionadas à mão não são mexidas."
       }
     },
     "Effect": {
@@ -894,6 +899,22 @@
       "focusBand": "{item}: {name} resiste com 1 PV!",
       "battleStart": "{item}: Margem de Crítico de {name} +2 estágios.",
       "everstone": "{name} está segurando {item} e não pode evoluir."
+    },
+    "Pick": {
+      "title": "Escolher: {type}",
+      "search": "Buscar…",
+      "selectHint": "Selecione um item na lista para ver a descrição. Duplo clique adiciona.",
+      "ownedMark": "✓ = você já possui.",
+      "add": "Adicionar",
+      "blank": "Criar em branco",
+      "level": "{level}º nível",
+      "alreadyHas": "{name} já está na ficha.",
+      "replaceTitle": "Substituir {type}",
+      "replaceConfirm": "Você já possui <strong>{old}</strong>. Substituir por <strong>{name}</strong>? As Habilidades concedidas pela anterior também serão removidas.",
+      "specMax": "{name} já está no rank máximo (3).",
+      "specRank": "{name} subiu para o rank {rank}.",
+      "featuresGained": "{name} recebeu as Habilidades de Classe:",
+      "noDescription": "Sem descrição."
     }
   }
 }

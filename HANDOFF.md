@@ -119,6 +119,24 @@ Sistema completo para Foundry VTT **v13 (prioridade) e pronto para v14**, cobrin
 - Só texto (decisão do Mestre): Eject Button/Pack, Shed Shell, Mental/White/Power/Mirror Herb, Quick Claw, Lagging Tail, durações de clima/terreno (Damp Rock etc.), Big Root, Throat Spray, Loaded Dice, Covert Cloak, Clear Amulet, Ability Shield, Booster Energy, Heavy-Duty Boots, Utility Umbrella, Arceus Plate, Memory Disc, Drives, Soothe Bell, Smoke Ball, Float Stone, seeds de terreno.
 - A trava do Choice só sai no fim do combate (trocar de Pokémon não é modelado).
 
+## Polimento da ficha do Treinador (14/12/2026, não commitado)
+Queixas do usuário na v0.2.0: as descrições não aparecem e Região/Origem/Classe/Talentos tinham de ser feitos à mão.
+- `src/helpers/trainer-items.mjs`:
+  - `addTrainerItems`: Região/Origem/Classe únicas (substituir pede confirmação); Especialização repetida sobe o rank (máx. 3); Talento/Habilidade repetidos são ignorados; o Talento guarda `levelTaken`.
+  - `syncClassFeatures`: cria as Habilidades de Classe até o nível atual a partir de `flags.pmp.features` da Classe, marcando `flags.pmp.grantedBy`. Remove as concedidas acima do nível ou de Classe apagada. Roda em fila por ator.
+  - `pickCompendiumItem`: janela com busca, lista do compêndio e a descrição ao lado; tem também "Criar em branco".
+  - `enrichSummaries`: monta as descrições para a ficha.
+- Ligações:
+  - O "+" da ficha do Treinador abre a janela de escolha.
+  - `_onDropItem` da ficha do Treinador passa por `addTrainerItems`. O assistente de criar Treinador também.
+  - `PMPActor._onUpdate` (mudança de nível) e `PMPItem._onDelete` (Classe) chamam `syncClassFeatures`.
+  - Configuração nova: `autoClassFeatures`.
+- Clicar no nome do item abre a descrição dentro da ficha (lápis = editar). A ficha de item abre na aba Descrição para Região, Origem, Classe, Especialização, Talento, Habilidade e Habilidade Passiva.
+- Compêndio: o "Habilidade: …" das 18 Especializações virou parágrafo (`fixSpecAbility` em build-packs).
+- Testes: `tests/trainer-items.test.mjs` (Foundry simulado).
+- Ainda não testado no Foundry: `DialogV2.wait` com `render` (v13), `_onDropItem(event, item)` do ActorSheetV2.
+- Ficha do Pokémon: o "+" de Talento/Habilidade Passiva ainda cria em branco (estender o seletor depois).
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
@@ -127,5 +145,13 @@ Sistema completo para Foundry VTT **v13 (prioridade) e pronto para v14**, cobrin
 ## Estado do GitHub (13/12/2026)
 - `main` = `dcb3ddd` em origin; tag e Release `v0.2.0` publicadas (assets `system.json` e `system.zip`). O usuário já instalou e testou no Foundry.
 
-## Próximo passo exato
+## Próximo passo exato (14/12)
+Ordem aprovada para polir a ficha do Treinador:
+1. Assistente de subir de nível do Treinador: mostrar os ganhos (aumento de atributo, Classe no 2, Especialização no 7 e no 18), recursos gerais e método de progressão. A parte de escolher do compêndio, ver as descrições e receber as Habilidades de Classe já foi feita.
+2. Recursos gerais como itens com usos; reservas de pontos (Pontos Sombrios e Táticos = @level, Coração Puro = @level×5); "proficiente vira especialista".
+3. Efeitos passivos das classes nos Pokémon.
+4. Botões de dados de bônus; 1d4 da Especialização (vantagem no rank 2, mínimo 10 no rank 3).
+Também: Especializações com "+1 em FOR, DES ou CON" (escolha) ainda são manuais.
+
+## Próximo passo anterior (13/12)
 Usuário já testou a v0.2.0 no Foundry e quer ajustes ("tem coisas que não me agradaram"). Ordem combinada: (1) erros dos dados — FEITO 13/12 (commit 6dcefb1); (2) automação de itens segurados — FEITA 13/12, falta testar no Foundry; (3) ajustes pedidos pelo usuário; depois habilidades passivas e talentos. Commit/push só quando ele pedir.

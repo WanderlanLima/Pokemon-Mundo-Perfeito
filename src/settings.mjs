@@ -24,6 +24,7 @@ export function registerSettings() {
   world("autoTrainerAC", Boolean, true);
   world("autoAbilityBonuses", Boolean, true);
   world("autoGrantedSkills", Boolean, true);
+  world("autoClassFeatures", Boolean, true);
   world("autoDeathRules", Boolean, true);
   world("lifestyleHitDice", Boolean, true);
 

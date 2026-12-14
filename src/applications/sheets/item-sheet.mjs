@@ -33,9 +33,20 @@ export default class PMPItemSheet extends HandlebarsApplicationMixin(ItemSheetV2
 
   tabGroups = { primary: "details" };
 
+  /** Tipos cujo conteúdo principal é o texto do livro: abrem na Descrição, que vem primeiro. */
+  static TEXT_FIRST = new Set(["region", "origin", "trainerClass", "specialization", "feat", "feature", "pokemonAbility"]);
+
+  get #textFirst() { return PMPItemSheet.TEXT_FIRST.has(this.document.type); }
+
+  constructor(options = {}) {
+    super(options);
+    if (this.#textFirst) this.tabGroups.primary = "description";
+  }
+
   _getTabs() {
     const active = this.tabGroups.primary;
-    return Object.fromEntries(this.constructor.TAB_DEFS.map(t => [t.id, {
+    const defs = this.#textFirst ? [...this.constructor.TAB_DEFS].reverse() : this.constructor.TAB_DEFS;
+    return Object.fromEntries(defs.map(t => [t.id, {
       ...t, group: "primary", active: active === t.id, cssClass: active === t.id ? "active" : ""
     }]));
   }

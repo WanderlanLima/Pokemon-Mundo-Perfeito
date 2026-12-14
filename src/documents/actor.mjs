@@ -7,6 +7,7 @@ import { addStage, emptyStages } from "../rules/stages.mjs";
 import { canApplyStatus, NON_VOLATILE, VOLATILE, CRIT_REMOVES, CONFUSION_DURATION } from "../rules/conditions.mjs";
 import { pokemonMaxHP } from "../rules/pokemon.mjs";
 import { messageOptions, renderTemplate } from "../helpers/compat.mjs";
+import { syncClassFeatures } from "../helpers/trainer-items.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -25,6 +26,13 @@ export default class PMPActor extends Actor {
       token.disposition = CONST.TOKEN_DISPOSITIONS.FRIENDLY;
     }
     if (!foundry.utils.isEmpty(token)) this.updateSource({ prototypeToken: token });
+  }
+
+  /** Mudar o nível do Treinador concede (ou retira) as Habilidades de Classe. */
+  _onUpdate(changed, options, userId) {
+    super._onUpdate(changed, options, userId);
+    if (userId !== game.user.id || !["trainer", "npc"].includes(this.type)) return;
+    if (foundry.utils.hasProperty(changed, "system.details.level")) syncClassFeatures(this);
   }
 
   getRollData() {

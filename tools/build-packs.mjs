@@ -268,9 +268,12 @@ read("tms.json").forEach(tm => {
 const character = read("character.json");
 const RECOVERY = new Set(["", "sr", "lr", "day", "combat"]);
 
+/** "Habilidade: texto que continua…" virou título na extração: junta de volta ao parágrafo seguinte. */
+const fixSpecAbility = html => html.replace(/<h4>Habilidade:\s*(.*?)<\/h4>\s*<p>/g, "<p><strong>Habilidade:</strong> $1 ");
+
 character.specializations.forEach((s, i) => add("specializations", itemDoc("specializations", s.id, {
   name: s.name, type: "specialization", img: typeIconsExist ? MOVE_ICON(s.pokemonType) : "icons/svg/target.svg", sort: i * 10,
-  system: { description: s.description, source: "regras", identifier: s.id, pokemonType: s.pokemonType ?? "", rank: 1, grantedSkills: s.skills ?? [] }
+  system: { description: fixSpecAbility(s.description), source: "regras", identifier: s.id, pokemonType: s.pokemonType ?? "", rank: 1, grantedSkills: s.skills ?? [] }
 })));
 
 character.regions.forEach((r, i) => add("regions", itemDoc("regions", r.id, {

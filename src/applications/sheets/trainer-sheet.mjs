@@ -1,6 +1,7 @@
 import { SYSTEM_ID } from "../../config.mjs";
 import { enrichHTML } from "../../helpers/compat.mjs";
 import { TRAINER_PROGRESSION } from "../../rules/trainer.mjs";
+import { PICKER_PACKS, addTrainerItems, pickCompendiumItem, enrichSummaries } from "../../helpers/trainer-items.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -28,6 +29,7 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       toggleInspiration: TrainerSheet.#onToggleInspiration,
       createItem: TrainerSheet.#onCreateItem,
       editItem: TrainerSheet.#onEditItem,
+      toggleSummary: TrainerSheet.#onToggleSummary,
       deleteItem: TrainerSheet.#onDeleteItem,
       useItem: TrainerSheet.#onUseItem,
       changeUses: TrainerSheet.#onChangeUses,
@@ -65,6 +67,9 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
 
   tabGroups = { primary: "main" };
 
+  /** Itens com a descrição aberta na ficha. */
+  _expanded = new Set();
+
   /* -------------------------------------------- */
 
   _getTabs() {
@@ -95,7 +100,9 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       lifestyleOptions: CONFIG.PMP.lifestyles,
       autoHP: game.settings.get(SYSTEM_ID, "autoTrainerHP"),
       deathPips: this._preparePips(system.attributes.death),
-      team: this._prepareTeam()
+      team: this._prepareTeam(),
+      summaries: await enrichSummaries(actor, this._expanded),
+      expanded: Object.fromEntries([...this._expanded].map(id => [id, true]))
     });
     return context;
   }
@@ -238,13 +245,32 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
     return this.document.update({ "system.attributes.inspiration": !this.document.system.attributes.inspiration });
   }
 
+  /** "+": escolhe do compêndio (com descrição); "Criar em branco" cria um item vazio. */
   static async #onCreateItem(event, target) {
     if (!this.isEditable) return;
     const type = target.dataset.type;
+    if (PICKER_PACKS[type]) {
+      const choice = await pickCompendiumItem(type, this.document);
+      if (!choice) return;
+      if (choice !== "blank") {
+        const doc = await fromUuid(choice);
+        if (doc) await addTrainerItems(this.document, [doc]);
+        return;
+      }
+    }
     const data = { name: T("PMP.Item.newName", { type: T(CONFIG.Item.typeLabels[type]) }), type };
     if (target.dataset.category) data.system = { category: target.dataset.category };
     const [item] = await this.document.createEmbeddedDocuments("Item", [data]);
     return item?.sheet.render(true);
+  }
+
+  /** Clique no nome: abre/fecha a descrição dentro da ficha. */
+  static async #onToggleSummary(event, target) {
+    const id = target.closest("[data-item-id]")?.dataset.itemId;
+    if (!id) return;
+    if (this._expanded.has(id)) this._expanded.delete(id);
+    else this._expanded.add(id);
+    return this.render();
   }
 
   static async #onEditItem(event, target) {
@@ -321,6 +347,14 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
 
   static async #onThrowPokeball() {
     return game.pmp.wizards.throwPokeball(this.document);
+  }
+
+  /** Soltar um item de fora segue as regras do Treinador (Região única, rank de Especialização…). */
+  async _onDropItem(event, item) {
+    if (!this.isEditable || !item) return null;
+    if (item.parent?.uuid === this.document.uuid) return super._onDropItem(event, item);
+    const [created] = await addTrainerItems(this.document, [item]);
+    return created ?? null;
   }
 
   /** Soltar um ator Pokémon na ficha o vincula a este Treinador. */

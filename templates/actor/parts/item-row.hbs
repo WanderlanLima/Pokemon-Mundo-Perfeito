@@ -1,7 +1,7 @@
-<li class="pmp-item-row" data-item-id="{{item.id}}">
+<li class="pmp-item-row {{#if (lookup @root.expanded item.id)}}expanded{{/if}}" data-item-id="{{item.id}}">
   <img class="pmp-item-img" src="{{item.img}}" alt="" data-action="useItem" data-tooltip="PMP.Item.use">
   <div class="pmp-item-name">
-    <a data-action="editItem">{{item.name}}</a>
+    <a data-action="{{#if @root.summaries}}toggleSummary{{else}}editItem{{/if}}" data-tooltip="{{#if @root.summaries}}PMP.Item.toggleSummary{{/if}}">{{item.name}}</a>
     {{#if subtitle}}<small>{{subtitle}}</small>{{/if}}
   </div>
   {{#if item.system.uses.hasUses}}
@@ -24,4 +24,7 @@
     <a data-action="deleteItem" data-tooltip="PMP.Item.delete"><i class="fa-solid fa-trash"></i></a>
   </div>
   {{/if}}
+  {{#with (lookup @root.summaries item.id) as |summary|}}
+  <div class="pmp-item-summary">{{{summary}}}</div>
+  {{/with}}
 </li>

@@ -13,6 +13,7 @@ import { captureDC, captureBonus, captureHasAdvantage, ballBonusFromText, captur
 import { d20Term } from "../rules/core.mjs";
 import { XP_BY_SR, xpForDefeat } from "../rules/xp.mjs";
 import { messageOptions } from "../helpers/compat.mjs";
+import { addTrainerItems } from "../helpers/trainer-items.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const { DialogV2 } = foundry.applications.api;
@@ -364,13 +365,13 @@ export async function createTrainer(actor = null) {
   });
   if (!res) return null;
   actor ??= await Actor.implementation.create({ name: res.name || T("TYPES.Actor.trainer"), type: "trainer" });
-  const items = [];
+  const docs = [];
   for (const uuid of [res.region, res.origin, res.spec]) {
     if (!uuid) continue;
     const doc = await fromUuid(uuid);
-    if (doc) items.push(doc.toObject());
+    if (doc) docs.push(doc);
   }
-  if (items.length) await actor.createEmbeddedDocuments("Item", items);
+  if (docs.length) await addTrainerItems(actor, docs, { confirm: false });
   if (res.money) {
     const r = await roll("4d4");
     const money = 1000 + 100 * r.total;
