@@ -39,7 +39,9 @@ STAGE_OVERRIDES = {
     "curse": [{"stat": "atk", "value": 1, "target": "self", "trigger": {"kind": "auto", "min": 0, "max": 0}},
               {"stat": "def", "value": 1, "target": "self", "trigger": {"kind": "auto", "min": 0, "max": 0}},
               {"stat": "spe", "value": -1, "target": "self", "trigger": {"kind": "auto", "min": 0, "max": 0}}],
-    "secret-power": [],  # efeito depende do ambiente (tabela)
+    # Tabela por ambiente (env); terrenos de batalha entram como ambiente.
+    "secret-power": [{"stat": s, "value": -1, "target": "target", "trigger": {"kind": "attackNatural", "min": 15, "max": 0}, "env": e}
+                     for s, e in [("acc", "sand"), ("atk", "water"), ("spa", "misty"), ("spe", "psychic"), ("def", "ultra")]],
     # "role um d4. Em um resultado de 3 ou 4, sua Defesa é aumentada em 2 estágios"
     "diamond-storm": [{"stat": "def", "value": 2, "target": "self", "trigger": {"kind": "auto", "min": 0, "max": 0},
                        "roll": {"die": 4, "min": 3, "max": 4}}],
@@ -47,7 +49,10 @@ STAGE_OVERRIDES = {
 
 # Condições sorteadas por tabela (o alvo rola o dado uma vez).
 _TRI = {"kind": "attackNatural", "min": 17, "max": 0}
+_SP = {"kind": "attackNatural", "min": 15, "max": 0}
 CONDITION_OVERRIDES = {
+    "secret-power": [{"status": s, "target": "target", "trigger": _SP, "env": e} for s, e in [
+        ("paralyzed", "building,electric"), ("stunned", "cave"), ("frozen", "snow"), ("burned", "volcano"), ("drowsy", "grass,grassy")]],
     "tri-attack": [{"status": "burned", "target": "target", "trigger": _TRI, "roll": {"die": 6, "min": 1, "max": 2}},
                    {"status": "frozen", "target": "target", "trigger": _TRI, "roll": {"die": 6, "min": 3, "max": 4}},
                    {"status": "paralyzed", "target": "target", "trigger": _TRI, "roll": {"die": 6, "min": 5, "max": 6}}],

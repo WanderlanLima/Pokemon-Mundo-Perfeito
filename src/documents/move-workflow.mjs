@@ -35,8 +35,8 @@ import { evasionBonus } from "../rules/stages.mjs";
 import { fieldDamageMods, fieldTargetReduction, windsEffectiveness, fieldAutoHit, BATTLE_TERRAINS, fieldNoSave } from "../rules/battlefield.mjs";
 import { battleWeather, battleTerrain, abilityWeather, naturalWeather, grounded, fieldFromMove, fieldEnabled } from "../helpers/battlefield.mjs";
 import { stageReactionsAfterHit, stagesTo } from "../helpers/ability-battle.mjs";
-import { dueEffects, hasDue, mergeDue, isManual, needsRoll, rollPasses } from "../rules/move-effects.mjs";
-import { moveEffects, moveEffectsEnabled, moveEffectsSync } from "../helpers/move-effects.mjs";
+import { dueEffects, hasDue, mergeDue, isManual, needsRoll, rollPasses, envMatches, acupressurePick, acupressureMaxed } from "../rules/move-effects.mjs";
+import { moveEffects, moveEffectsEnabled, moveEffectsSync, currentEnv } from "../helpers/move-effects.mjs";
 import { formsBeforeMove, moveReminderText } from "../helpers/forms.mjs";
 import { berriesOnHit, leppaOnEmpty } from "../helpers/berries.mjs";
 import { ownerCall } from "../helpers/socket.mjs";
@@ -325,11 +325,17 @@ export async function useMove(item, { event } = {}) {
   // Efeitos secundários: com a automação, os botões ficam só para os efeitos "manuais".
   const effects = await moveEffects(item);
   const autoEffects = moveEffectsEnabled();
-  const shownConditions = effects.conditions.map((c, i) => ({ ...c, index: i })).filter(c => !autoEffects || isManual(c));
-  const shownStages = effects.stages.filter(st => !autoEffects || isManual(st));
+  // Secret Power: só os efeitos do ambiente atual (terreno de batalha ou ambiente da cena).
+  const env = currentEnv();
+  const inEnv = e => envMatches(e, env);
+  const shownConditions = effects.conditions.map((c, i) => ({ ...c, index: i })).filter(c => inEnv(c) && (!autoEffects || isManual(c)));
+  const shownStages = effects.stages.map((st, i) => ({ ...st, index: i })).filter(st => inEnv(st) && (!autoEffects || isManual(st)));
+  const needsEnv = !env && [...effects.conditions, ...effects.stages].some(e => e.env);
   const autoEffectsText = autoEffects ? [
-    ...effects.conditions.filter(c => !isManual(c)).map(c => `${T(CONFIG.PMP.conditions[c.status]?.label ?? c.status)}${c.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""} — ${triggerLabel(c.trigger)}${rollLabel(c)}`),
-    ...effects.stages.filter(st => !isManual(st)).map(st => `${T(CONFIG.PMP.stages[st.stat] ?? st.stat)} ${st.value > 0 ? "+" : ""}${st.value}${st.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""} — ${triggerLabel(st.trigger)}${rollLabel(st)}`)
+    ...(sys.identifier === "acupressure" ? [T("PMP.Move.acupressure")] : []),
+    ...(needsEnv ? [T("PMP.Move.needsEnv")] : []),
+    ...effects.conditions.filter(c => inEnv(c) && !isManual(c)).map(c => `${T(CONFIG.PMP.conditions[c.status]?.label ?? c.status)}${c.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""} — ${triggerLabel(c.trigger)}${rollLabel(c)}`),
+    ...effects.stages.filter(st => inEnv(st) && !isManual(st)).map(st => `${T(CONFIG.PMP.stages[st.stat] ?? st.stat)} ${st.value > 0 ? "+" : ""}${st.value}${st.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""} — ${triggerLabel(st.trigger)}${rollLabel(st)}`)
   ].join(" · ") : "";
   const targets = currentTargets().map(({ token, actor: a }) => ({
     uuid: a.uuid, tokenUuid: token.document?.uuid ?? null, name: token.name ?? a.name, img: a.img
@@ -364,6 +370,7 @@ export async function useMove(item, { event } = {}) {
   if (autoEffects && !ctx.dice) {
     const targetActorsNow = currentTargets().map(({ actor: a }) => ({ uuid: a.uuid }));
     await applyEffectsDue(actor, item, effects, dueEffects(effects, "use", targetActorsNow, dueOptions(actor)));
+    if (sys.identifier === "acupressure") await acupressure(actor);
   }
   // Move temporário de um uso (Move de Nível Superior, Me First do Capanga): some depois de usar.
   if (item.getFlag(SYSTEM_ID, "tempMove")?.until === "use") {
@@ -955,8 +962,9 @@ export async function applyMoveStages(message) {
   const auto = moveEffectsEnabled();
   const targets = await targetActors(data);
   const sheer = await sheerForceBlocks(actor, item);
+  const env = currentEnv();
   for (const s of effects.stages) {
-    if (auto && !isManual(s)) continue;
+    if ((auto && !isManual(s)) || !envMatches(s, env)) continue;
     // Sheer Force só suprime estágio negativo no alvo ou positivo no usuário.
     if (sheer && (s.target === "self" ? s.value > 0 : s.value < 0)) continue;
     const list = s.target === "self" ? [actor] : targets;
@@ -1060,9 +1068,32 @@ export async function applyEffectsDue(actor, item, effects, due) {
   });
 }
 
+/** Acupressure: +2 num estágio sorteado no d8 (8 ou atributo em +6 = rola de novo), em si ou num aliado alvo. */
+async function acupressure(actor) {
+  const ally = currentTargets().map(t => t.actor).find(a => a && a !== actor && areAllies(actor, a));
+  const who = ally ?? actor;
+  const stages = who.system.attributes?.stages ?? {};
+  if (acupressureMaxed(stages)) return;
+  const rolls = [];
+  let stat = null;
+  for (let i = 0; i < 40 && !stat; i++) {
+    const r = await new foundry.dice.Roll("1d8").evaluate();
+    rolls.push(r.total);
+    stat = acupressurePick(r.total, stages);
+  }
+  if (!stat) return;
+  if (who.isOwner) await stagesTo(who, { [stat]: 2 }, actor);
+  else await ownerCall(who, "changeStage", stat, 2, { by: actor.uuid });
+  await ChatMessage.implementation.create({
+    speaker: ChatMessage.implementation.getSpeaker({ actor }),
+    content: `<div class="pmp-chat-card pmp-move-effects"><p><i class="fa-solid fa-hand-dots"></i> ${T("PMP.Move.acupressureDone", {
+      name: foundry.utils.escapeHTML(who.name), rolls: rolls.join(", "), stat: T(CONFIG.PMP.stages[stat] ?? stat) })}</p></div>`
+  });
+}
+
 /** Serene Grace dobra as faixas de natural. */
 function dueOptions(actor) {
-  return { sereneGrace: abilityKeys(actor).has("serene-grace") };
+  return { sereneGrace: abilityKeys(actor).has("serene-grace"), env: currentEnv() };
 }
 
 /** Posiciona o template de área do Move. */

@@ -9,6 +9,7 @@ import {
   BATTLE_WEATHER, BATTLE_TERRAINS, FIELD_MOVES, weatherChange, fieldUntil, fieldExpired, isGrounded
 } from "../rules/battlefield.mjs";
 import { itemKey } from "../rules/held-items.mjs";
+import { SECRET_POWER_ENVS } from "../rules/move-effects.mjs";
 import { registerGMHandler, gmRun } from "./socket.mjs";
 import { abilityKeys } from "./abilities.mjs";
 import { heldKeys } from "./held-items.mjs";
@@ -208,15 +209,22 @@ export async function battleFieldDialog() {
       <div class="form-group"><label>${T("PMP.Field.weatherLabel")}</label><select name="weather">${opt(Object.keys(BATTLE_WEATHER), battleWeather({ raw: true }), weatherLabel)}</select></div>
       <div class="form-group"><label>${T("PMP.Field.terrainLabel")}</label><select name="terrain">${opt(BATTLE_TERRAINS, battleTerrain(), terrainLabel)}</select></div>
       <div class="form-group"><label>${T("PMP.Field.duration")}</label><input type="checkbox" name="timed" ${game.combat?.started ? "checked" : ""}></div>
+      <div class="form-group"><label>${T("PMP.Field.environment")}</label><select name="environment">${opt(SECRET_POWER_ENVS, canvas?.scene?.getFlag(SYSTEM_ID, "environment") ?? "", k => T(`PMP.Field.env.${k}`))}</select></div>
       <p class="hint">${T("PMP.Field.hint")}</p></div>`,
     buttons: [
       { action: "clear", label: T("PMP.Field.clear"), icon: "fa-solid fa-eraser", callback: () => ({ clear: true }) },
       { action: "set", label: T("PMP.Weather.set"), icon: "fa-solid fa-check", default: true,
-        callback: (ev, b) => ({ weather: b.form.elements.weather.value, terrain: b.form.elements.terrain.value, timed: b.form.elements.timed.checked }) }
+        callback: (ev, b) => ({ weather: b.form.elements.weather.value, terrain: b.form.elements.terrain.value, timed: b.form.elements.timed.checked,
+          environment: b.form.elements.environment.value }) }
     ]
   });
   if (!res) return;
   if (res.clear) return clearBattleField();
+  // Ambiente da cena (Secret Power): fica na cena, não acaba com o combate.
+  if (canvas?.scene && (res.environment ?? "") !== (canvas.scene.getFlag(SYSTEM_ID, "environment") ?? "")) {
+    if (res.environment) await canvas.scene.setFlag(SYSTEM_ID, "environment", res.environment);
+    else await canvas.scene.unsetFlag(SYSTEM_ID, "environment");
+  }
   const round = game.combat?.started ? game.combat.round : null;
   const until = res.timed && round !== null ? fieldUntil(round) : null;
   const next = {

@@ -9,7 +9,7 @@
  */
 
 /** Versão dos dados de efeitos dos compêndios; itens mais antigos usam os efeitos do compêndio. */
-export const EFFECTS_VERSION = 3;
+export const EFFECTS_VERSION = 4;
 
 /**
  * Serene Grace: dobra a faixa de naturais (19–20 → 17–20; natural ≤ 2 → ≤ 4).
@@ -51,11 +51,12 @@ export function triggerFires(trigger = {}, phase, row = {}) {
  * @returns {{self:{conditions:number[], stages:number[]}, targets:{uuid:string, conditions:number[], stages:number[]}[]}}
  *   índices em effects.conditions / effects.stages
  */
-export function dueEffects(effects, phase, rows = [], { sereneGrace = false } = {}) {
+export function dueEffects(effects, phase, rows = [], { sereneGrace = false, env = null } = {}) {
   const out = { self: { conditions: [], stages: [] }, targets: [] };
   const lists = [["conditions", effects?.conditions ?? []], ["stages", effects?.stages ?? []]];
   for (const [kind, list] of lists) {
     list.forEach((e, i) => {
+      if (!envMatches(e, env)) return;
       const trig = widenTrigger(e.trigger ?? { kind: "manual" }, sereneGrace);
       if ((e.target ?? "target") === "self") {
         // No usuário: dispara uma vez se algum alvo cumprir (ou ao usar).
@@ -106,4 +107,36 @@ export function rollPasses(effect, result) {
   if (!needsRoll(effect)) return true;
   const { min = 1, max = effect.roll.die } = effect.roll;
   return result >= (min || 1) && result <= (max || effect.roll.die);
+}
+
+/* -------------------------------------------- */
+/*  Secret Power e Acupressure                  */
+/* -------------------------------------------- */
+
+/** Ambientes do Secret Power (tabela do livro). Terrenos de batalha decidem antes do ambiente da cena. */
+export const SECRET_POWER_ENVS = Object.freeze(["building", "cave", "sand", "water", "snow", "volcano", "grass", "ultra"]);
+
+/** Ambiente efetivo: Electric/Grassy/Misty/Psychic Terrain > ambiente escolhido para a cena. */
+export function secretPowerEnv({ terrain = "", scene = "" } = {}) {
+  if (["electric", "grassy", "misty", "psychic"].includes(terrain)) return terrain;
+  return SECRET_POWER_ENVS.includes(scene) ? scene : null;
+}
+
+/** O efeito vale neste ambiente? (efeitos sem `env` valem sempre; com `env`, só no ambiente listado) */
+export function envMatches(effect, env) {
+  const list = String(effect?.env ?? "").split(",").map(s => s.trim()).filter(Boolean);
+  return !list.length || (!!env && list.includes(env));
+}
+
+/** Acupressure: d8 → atributo (+2); 8 ou atributo já em +6 = rolar de novo (null). */
+const ACUPRESSURE = ["atk", "spa", "def", "spd", "spe", "acc", "eva"];
+export function acupressurePick(d8, stages = {}) {
+  const stat = ACUPRESSURE[d8 - 1];
+  if (!stat || (stages[stat] ?? 0) >= 6) return null;
+  return stat;
+}
+
+/** Todos os atributos do Acupressure no máximo? (não há o que rolar) */
+export function acupressureMaxed(stages = {}) {
+  return ACUPRESSURE.every(k => (stages[k] ?? 0) >= 6);
 }

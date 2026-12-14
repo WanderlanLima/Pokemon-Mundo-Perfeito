@@ -682,7 +682,10 @@
       "failed": "Falhou",
       "critFailed": "Falha crítica",
       "noOwnedTargets": "Nenhum alvo que você controle.",
-      "effectsApplied": "Efeitos de {move}:"
+      "effectsApplied": "Efeitos de {move}:",
+      "needsEnv": "Secret Power: defina o ambiente da cena no Campo de Batalha (ou use um terreno)",
+      "acupressure": "+2 num estágio sorteado no d8 (em si ou no aliado alvo)",
+      "acupressureDone": "Acupressure em {name} (d8: {rolls}): {stat} +2."
     },
     "Area": {
       "none": "Nenhuma",
@@ -1560,6 +1563,17 @@
         "grassy": "Grassy Terrain",
         "misty": "Misty Terrain",
         "psychic": "Psychic Terrain"
+      },
+      "environment": "Ambiente da cena (Secret Power)",
+      "env": {
+        "building": "Construção, estrada ou terreno plano",
+        "cave": "Caverna",
+        "sand": "Areia, terra ou pedra",
+        "water": "Água",
+        "snow": "Neve ou gelo",
+        "volcano": "Vulcão",
+        "grass": "Grama, campo ou flores",
+        "ultra": "Ultra Espaço ou outra dimensão"
       }
     },
     "Reminder": {

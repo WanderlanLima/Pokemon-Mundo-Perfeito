@@ -109,3 +109,37 @@ test("efeitos por tabela (Tri Attack, Diamond Storm)", async () => {
   assert.ok(E.rollPasses({ stat: "atk", value: 1 }, 1));
   assert.ok(!E.needsRoll({ roll: { die: 0 } }));
 });
+
+test("Secret Power pelo ambiente", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const moves = JSON.parse(await readFile(new URL("../tools/extract/output/moves.json", import.meta.url), "utf8"));
+  const sp = moves.find(m => m.id === "secret-power").effects;
+  assert.equal(E.secretPowerEnv({ terrain: "grassy", scene: "cave" }), "grassy");
+  assert.equal(E.secretPowerEnv({ scene: "cave" }), "cave");
+  assert.equal(E.secretPowerEnv({ scene: "" }), null);
+  const row = [{ uuid: "a", hit: true, natural: 15 }];
+  const pick = env => {
+    const d = E.dueEffects(sp, "attack", row, { env });
+    const t = d.targets[0] ?? { conditions: [], stages: [] };
+    return [...t.conditions.map(i => sp.conditions[i].status), ...t.stages.map(i => `${sp.stages[i].stat}${sp.stages[i].value}`)];
+  };
+  assert.deepEqual(pick("cave"), ["stunned"]);
+  assert.deepEqual(pick("electric"), ["paralyzed"]);
+  assert.deepEqual(pick("building"), ["paralyzed"]);
+  assert.deepEqual(pick("grassy"), ["drowsy"]);
+  assert.deepEqual(pick("water"), ["atk-1"]);
+  assert.deepEqual(pick("misty"), ["spa-1"]);
+  assert.deepEqual(pick(null), []);
+  assert.deepEqual(E.dueEffects(sp, "attack", [{ uuid: "a", hit: true, natural: 14 }], { env: "cave" }).targets, []);
+  // Efeitos sem ambiente valem sempre.
+  assert.ok(E.envMatches({ stat: "atk" }, null));
+});
+
+test("Acupressure", () => {
+  assert.equal(E.acupressurePick(1, {}), "atk");
+  assert.equal(E.acupressurePick(7, {}), "eva");
+  assert.equal(E.acupressurePick(8, {}), null);
+  assert.equal(E.acupressurePick(1, { atk: 6 }), null);
+  assert.ok(E.acupressureMaxed({ atk: 6, spa: 6, def: 6, spd: 6, spe: 6, acc: 6, eva: 6 }));
+  assert.ok(!E.acupressureMaxed({ atk: 6 }));
+});

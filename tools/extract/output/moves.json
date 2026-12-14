@@ -23388,8 +23388,115 @@
    "healing": false
   },
   "effects": {
-   "conditions": [],
-   "stages": [],
+   "conditions": [
+    {
+     "status": "paralyzed",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     },
+     "env": "building,electric"
+    },
+    {
+     "status": "stunned",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     },
+     "env": "cave"
+    },
+    {
+     "status": "frozen",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     },
+     "env": "snow"
+    },
+    {
+     "status": "burned",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     },
+     "env": "volcano"
+    },
+    {
+     "status": "drowsy",
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     },
+     "env": "grass,grassy"
+    }
+   ],
+   "stages": [
+    {
+     "stat": "acc",
+     "value": -1,
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     },
+     "env": "sand"
+    },
+    {
+     "stat": "atk",
+     "value": -1,
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     },
+     "env": "water"
+    },
+    {
+     "stat": "spa",
+     "value": -1,
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     },
+     "env": "misty"
+    },
+    {
+     "stat": "spe",
+     "value": -1,
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     },
+     "env": "psychic"
+    },
+    {
+     "stat": "def",
+     "value": -1,
+     "target": "target",
+     "trigger": {
+      "kind": "attackNatural",
+      "min": 15,
+      "max": 0
+     },
+     "env": "ultra"
+    }
+   ],
    "crit19": false
   },
   "ignoresSubstitute": false,

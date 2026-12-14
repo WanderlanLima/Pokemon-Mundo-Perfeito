@@ -5,7 +5,8 @@
  * Configuração: autoMoveEffects (desligada = só os botões do card, como antes).
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { EFFECTS_VERSION } from "../rules/move-effects.mjs";
+import { EFFECTS_VERSION, secretPowerEnv } from "../rules/move-effects.mjs";
+import { battleTerrain } from "./battlefield.mjs";
 import { itemKey } from "../rules/held-items.mjs";
 
 let cache = null;
@@ -49,4 +50,16 @@ export function moveEffectsSync(item) {
 /** Carrega o índice dos compêndios uma vez. */
 export async function warmMoveEffects() {
   try { await compendiumEffects(); } catch (err) { console.warn("PMP | efeitos dos Moves:", err); }
+}
+
+/** Ambiente da cena para o Secret Power (escolhido pelo Mestre no Campo de Batalha). */
+export function sceneEnvironment() {
+  return canvas?.scene?.getFlag(SYSTEM_ID, "environment") ?? "";
+}
+
+/** Ambiente efetivo do Secret Power: terreno de batalha > ambiente da cena. */
+export function currentEnv() {
+  let terrain = "";
+  try { terrain = battleTerrain(); } catch { /* sem campo */ }
+  return secretPowerEnv({ terrain, scene: sceneEnvironment() });
 }

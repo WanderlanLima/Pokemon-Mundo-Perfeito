@@ -330,6 +330,13 @@ Ordem aprovada para a ficha do Pokémon: (1) correções de dados + recolher/lib
 - Ficam de fora: Acupressure (a tabela do d8 não veio na extração), Secret Power, berries de EV/Lealdade (Pomeg…), Razz, Berry Juice (sem gatilho), o Harvest fora de combate.
 - 152 testes passam; `npm run check` ok.
 
+## Acupressure e Secret Power (14/12/2026, v0.3.12)
+- **Secret Power**: os efeitos ganharam `env` (ambientes separados por vírgula; vazio = sempre) e `EFFECTS_VERSION` 4. Tabela do livro com natural 15+: construção/plano e Electric Terrain → paralisado; caverna → atordoado; areia/terra/pedra → Precisão −1; água → Ataque −1; neve/gelo → congelado; vulcão → queimado; grama e Grassy Terrain → sonolento; Misty → At. Especial −1; Psychic → Velocidade −1; Ultra Espaço → Defesa −1.
+  - Ambiente efetivo (`secretPowerEnv`/`currentEnv`): terreno de batalha primeiro, senão o ambiente da cena (`scene.flags.pmp.environment`, escolhido pelo Mestre no diálogo Campo de Batalha; não acaba com o combate). Sem ambiente, o card avisa e nada é aplicado.
+  - `dueEffects(..., {env})`, o card e o botão de estágios só consideram os efeitos do ambiente.
+- **Acupressure**: ao usar (com `autoMoveEffects`), rola d8 até cair num estágio que não esteja em +6 (8 = de novo) e dá +2 em si ou no primeiro aliado marcado como alvo (`acupressurePick`). Tabela tirada do texto (os números das linhas não vieram na extração).
+- 154 testes passam; `npm run check` ok.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
