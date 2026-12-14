@@ -7,6 +7,7 @@
  * IDs são estáveis (hash do pack + identificador), então recompilar não quebra links/UUIDs.
  */
 import fs from "node:fs";
+import { REGION_GRANTS, ORIGIN_GRANTS, SPECIALIZATION_GRANTS, CLASS_FEATURE_GRANTS, FEAT_GRANTS } from "./grants.mjs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -64,6 +65,8 @@ const moveLink = name => {
   return id ? `@UUID[${uuid("moves", "Item", id)}]{${esc(name)}}` : esc(name);
 };
 const abilityLink = name => {
+  // "Pressure + Transformer" (Deoxys): o Pokémon tem as duas ao mesmo tempo.
+  if (name.includes(" + ")) return name.split(" + ").map(abilityLink).join(" + ");
   const id = uuidIndex.abilities.get(name.toLowerCase());
   return id ? `@UUID[${uuid("abilities", "Item", id)}]{${esc(name)}}` : esc(name);
 };
@@ -268,32 +271,51 @@ read("tms.json").forEach(tm => {
 const character = read("character.json");
 const RECOVERY = new Set(["", "sr", "lr", "day", "combat"]);
 
+/* ---------------------------------------------------------------- Automação (tools/grants.mjs) */
+const ABILITY_KEYS = ["str", "dex", "con", "int", "wis", "cha"];
+function benefitsData(b = {}) {
+  return {
+    expertise: b.expertise ?? [], saves: b.saves ?? [], ac: b.ac ?? 0, init: b.init ?? 0, hpPerLevel: b.hpPerLevel ?? 0,
+    movement: { walk: 0, swim: 0, climb: 0, fly: 0, ...(b.movement ?? {}) },
+    swimWalk: !!b.swimWalk, climbWalk: !!b.climbWalk, rerollLow: b.rerollLow ?? 0, acClassAbility: !!b.acClassAbility, choices: ""
+  };
+}
+/** Aplica a entrada da tabela: campos fixos no system, escolhas e Habilidades nas flags. */
+function withGrants(doc, g) {
+  const sys = doc.system;
+  sys.abilityBonuses = Object.fromEntries(ABILITY_KEYS.map(k => [k, g?.abilities?.[k] ?? 0]));
+  sys.grantedSkills = g?.skills ?? [];
+  sys.benefits = benefitsData(g?.benefits);
+  if (g?.uses) sys.uses = { value: 0, ...g.uses };
+  const flags = {};
+  for (const k of ["choose", "features", "ifRegion", "startingMoney"]) if (g?.[k]) flags[k] = g[k];
+  if (Object.keys(flags).length) doc.flags[SYSTEM_ID].grants = flags;
+  return doc;
+}
+
 /** "Habilidade: texto que continua…" virou título na extração: junta de volta ao parágrafo seguinte. */
 const fixSpecAbility = html => html.replace(/<h4>Habilidade:\s*(.*?)<\/h4>\s*<p>/g, "<p><strong>Habilidade:</strong> $1 ");
 
-character.specializations.forEach((s, i) => add("specializations", itemDoc("specializations", s.id, {
+character.specializations.forEach((s, i) => add("specializations", withGrants(itemDoc("specializations", s.id, {
   name: s.name, type: "specialization", img: typeIconsExist ? MOVE_ICON(s.pokemonType) : "icons/svg/target.svg", sort: i * 10,
-  system: { description: fixSpecAbility(s.description), source: "regras", identifier: s.id, pokemonType: s.pokemonType ?? "", rank: 1, grantedSkills: s.skills ?? [] }
-})));
+  system: { description: fixSpecAbility(s.description), source: "regras", identifier: s.id, pokemonType: s.pokemonType ?? "", rank: 1 }
+}), SPECIALIZATION_GRANTS[s.id])));
 
-character.regions.forEach((r, i) => add("regions", itemDoc("regions", r.id, {
+character.regions.forEach((r, i) => add("regions", withGrants(itemDoc("regions", r.id, {
   name: r.name, type: "region", img: "icons/svg/village.svg", sort: i * 10,
-  system: {
-    description: r.description, source: "regras", identifier: r.id,
-    abilityBonuses: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0, ...(r.abilityBonuses ?? {}) }, grantedSkills: r.skills ?? []
-  }
-})));
+  system: { description: r.description, source: r.id === "paldea" ? "gen9" : "regras", identifier: r.id }
+}), REGION_GRANTS[r.id])));
 
-character.origins.forEach((o, i) => add("origins", itemDoc("origins", o.id, {
+character.origins.forEach((o, i) => add("origins", withGrants(itemDoc("origins", o.id, {
   name: o.name, type: "origin", img: "icons/svg/book.svg", sort: i * 10,
-  system: { description: o.description, source: "regras", identifier: o.id, grantedSkills: o.skills ?? [], equipment: o.equipment ?? "" }
-})));
+  system: { description: o.description, source: "regras", identifier: o.id, equipment: o.equipment ?? "" }
+}), { skills: o.skills ?? [], ...(ORIGIN_GRANTS[o.id] ?? {}) })));
 
 character.classes.forEach((c, i) => {
   const links = [];
   c.features.forEach((f, j) => {
     const fid = `${c.id}:${slug(f.name)}`;
-    const doc = add("class-features", itemDoc("class-features", fid, {
+    const doc = add("class-features", withGrants(itemDoc("class-features", fid, {
       name: f.name, type: "feature", img: "icons/svg/aura.svg", sort: i * 1000 + j * 10,
       system: {
         description: f.description, source: "regras", identifier: slug(f.name),
@@ -301,12 +323,12 @@ character.classes.forEach((c, i) => {
         uses: { value: 0, max: f.uses ?? "", recovery: RECOVERY.has(f.recovery) ? f.recovery : "" },
         featureSource: "trainerClass", origin: c.name, levelRequirement: f.level ?? 0
       }
-    }));
+    }), CLASS_FEATURE_GRANTS[fid]));
     links.push(`<li><strong>${f.level}º nível</strong> — @UUID[${uuid("class-features", "Item", doc._id)}]{${esc(f.name)}}</li>`);
   });
   add("classes", itemDoc("classes", c.id, {
     name: c.name, type: "trainerClass", img: "icons/svg/statue.svg", sort: i * 10,
-    system: { description: `<h3>Habilidades de classe</h3><ul>${links.join("")}</ul>${c.features[0]?.description ?? ""}`, source: "regras", identifier: c.id, grantedSkills: [] },
+    system: { description: `<h3>Habilidades de classe</h3><ul>${links.join("")}</ul>${c.features[0]?.description ?? ""}`, source: "regras", identifier: c.id, ...withGrants({ system: {}, flags: { [SYSTEM_ID]: {} } }, null).system },
     flags: { features: c.features.map(f => ({ name: f.name, level: f.level, uuid: uuid("class-features", "Item", stableId("class-features", `${c.id}:${slug(f.name)}`)) })) }
   }));
 });
@@ -331,7 +353,7 @@ const GENERAL_FEATURES = [
   { id: "atencao-agucada", name: "Atenção Aguçada", level: 17, text: "Ao atingir o 17º nível, sua experiência aguçou sua percepção, tornando-o extremamente atento ao ambiente ao seu redor. Enquanto estiver consciente, você não pode ser surpreendido, e inimigos escondidos não recebem vantagem nas jogadas de ataque contra você." },
   { id: "treinador-mestre", name: "Treinador Mestre", level: 20, uses: "2", recovery: "lr", text: "No nível 20, você e seus Pokémon atingem o ápice de seu desempenho em combate. Quando você ou um de seus Pokémon for alvo de um Move que cause dano ou exija um teste de resistência, você pode evitar completamente o ataque ou obter sucesso automático no teste, anulando todo o dano e quaisquer efeitos do Move. Você deve declarar o uso deste recurso antes da rolagem de dano. Você pode usar este recurso duas vezes por descanso longo." }
 ];
-GENERAL_FEATURES.forEach((f, i) => add("trainer-features", itemDoc("trainer-features", f.id, {
+GENERAL_FEATURES.forEach((f, i) => add("trainer-features", withGrants(itemDoc("trainer-features", f.id, {
   name: f.name, type: "feature", img: "icons/svg/aura.svg", sort: i * 10,
   system: {
     description: `<p>${esc(f.text)}</p>`, source: "regras", identifier: f.id,
@@ -339,7 +361,7 @@ GENERAL_FEATURES.forEach((f, i) => add("trainer-features", itemDoc("trainer-feat
     uses: { value: 0, max: f.uses ?? "", recovery: f.recovery ?? "" },
     featureSource: "general", origin: "", levelRequirement: f.level
   }
-})));
+}), null)));
 
 /**
  * Alvo do talento (no livro é um ícone): de Pokémon quando o texto fala do Pokémon ou de Moves,
@@ -355,14 +377,14 @@ function featTarget(f) {
   return "both";
 }
 
-character.feats.forEach((f, i) => add("feats", itemDoc("feats", f.id, {
+character.feats.forEach((f, i) => add("feats", withGrants(itemDoc("feats", f.id, {
   name: f.name, type: "feat", img: "icons/svg/upgrade.svg", sort: i * 10,
   system: {
     description: f.description, source: "regras", identifier: f.id,
     activation: { type: "", cost: 1 }, uses: { value: 0, max: f.uses ?? "", recovery: RECOVERY.has(f.recovery) ? f.recovery : "" },
     prerequisites: f.prerequisites ?? "", target: featTarget(f), levelTaken: 0
   }
-})));
+}), FEAT_GRANTS[f.id])));
 
 /* ---------------------------------------------------------------- Regras */
 function journal(pack, key, name, pages, sort = 0) {

@@ -19,7 +19,11 @@
       <ul class="pmp-saves">
         {{#each abilities as |a|}}
         <li>
+          {{#if a.saveGranted}}
+          <input type="checkbox" checked disabled data-tooltip="PMP.Trainer.saveGranted">
+          {{else}}
           <input type="checkbox" name="system.abilities.{{a.key}}.proficient" {{checked a.proficient}} {{disabled (not ../editable)}} data-tooltip="PMP.Proficiency.proficient">
+          {{/if}}
           <a class="rollable" data-action="rollSave" data-ability="{{a.key}}">{{a.label}}</a>
           <span class="pmp-mod">{{pmpSigned a.save}}</span>
         </li>
@@ -62,6 +66,7 @@
           <span>{{localize "PMP.Trainer.speed"}}</span>
           <input type="number" name="system.attributes.movement.walk" value="{{source.attributes.movement.walk}}" {{disabled (not editable)}}>
           <small>m</small>
+          {{#if speedNotes}}<small class="pmp-speed-notes">{{speedNotes}}</small>{{/if}}
         </div>
       </div>
 

@@ -150,6 +150,25 @@ Queixas do usuário na v0.2.0: as descrições não aparecem e Região/Origem/Cl
 - Pokédex: `details.pokedex.species` (Set, preenchido sozinho na criação/atualização de Pokémon com Treinador) + `details.pokedex.extra` (ajuste do Mestre); `details.pokedex.count` é derivado. A lista fica na aba Equipe. Migração `backfillPokedex` no `ready` (schemaVersion < 0.3.1).
 - Testes: `tests/trainer.test.mjs` (progressão, `applyASI`) e `tests/trainer-items.test.mjs` (Habilidades gerais).
 
+## Revisão das opções do Treinador + automação (14/12/2026, não commitado)
+- Contagem conferida com os livros:
+  - Regiões: 9. Sinnoh não era lida (título "SinnoH" no PDF); Paldea vem do livro Gen 9 (`parse_character.py` recebe o `gen9.txt` como 3º argumento).
+  - Talentos: 36. Faltavam Curandeiro, Mente Afiada e Sortudo (título em maiúsculas).
+  - Batem com o livro: Classes 12, Origens 7, Especializações 18, Habilidades Passivas completas.
+  - Deoxys "Pressure + Transformer" agora recebe as duas passivas.
+- Erros corrigidos: Kanto estava com os bônus de Sinnoh (+2 CON/+1 FOR e Atletismo); Galar somava as duas opções (+3/+3); Maníaco por Insetos sem Natureza; Sombrio/Alquimista/Esquiador davam as duas perícias em vez de uma à escolha.
+- `tools/grants.mjs`: tabela escrita à mão com a mecânica de cada Região, Origem, Especialização, Habilidade de Classe (Patrulheiro, Enfermeiro, Pesquisador, Guru, Versátil) e Talento. Ela é a fonte de `abilityBonuses`, `grantedSkills`, `system.benefits` e `flags.pmp.grants` (choose / features / ifRegion / startingMoney) em build-packs.
+- Item: campo novo `system.benefits` (`benefitsField`) em todos os tipos do Treinador, mais `formula` nos itens usáveis (rolada ao usar).
+- `src/helpers/grants.mjs`:
+  - `resolveGrants` abre um diálogo para as escolhas (abilitySet, asi, ability(+save), skill(+expertise), option) e grava o resultado no item; `mergeIntoItem` faz a soma.
+  - `grantedFeatureData` cria as Habilidades com usos, marcadas `grantedBy` = id do item.
+  - Talento/Especialização pendentes abrem o seletor depois.
+- `addTrainerItems` e `syncClassFeatures` chamam `resolveGrants`. A sync remove Habilidades cujo item de origem saiu; `PMPItem._onDelete` dispara a sync.
+- Ficha do Treinador: `aggregateBenefits` + `skillProficiency` (rules/trainer) juntam atributos, perícias com "vira especialista", resistências, CA, iniciativa, PV por nível (Robusto), deslocamentos (`attributes.speeds`), `rerollLow` (Kalos: `d20Term(mode, 2)` = `1d20r<3`) e CA + atributo da Classe (Aumento de CA, `CLASS_AC_ABILITY`).
+- Origem Nobre: ₽2.600 fixos no assistente de criar Treinador.
+- Itens já colocados em atores antes disto não têm `benefits`: remover e adicionar de novo (ex.: Kanto antigo com bônus errado).
+- Ainda só texto: efeitos sobre os Pokémon (Treinador Ás, Ritmo, Colecionador, Comandante, Guru Mente, Paldea…), o 1d4 das Especializações, talentos de Pokémon, e vantagens situacionais (Alola, Galar, Hoenn Deserto/Floresta).
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
@@ -167,4 +186,4 @@ Ordem aprovada para polir a ficha do Treinador:
 Também: Especializações com "+1 em FOR, DES ou CON" (escolha) ainda são manuais.
 
 ## Próximo passo anterior (13/12)
-Usuário já testou a v0.2.0 no Foundry e quer ajustes ("tem coisas que não me agradaram"). Ordem combinada: (1) erros dos dados — FEITO 13/12 (commit 6dcefb1); (2) automação de itens segurados — FEITA 13/12, falta testar no Foundry; (3) ajustes pedidos pelo usuário; depois habilidades passivas e talentos. Commit/push só quando ele pedir. 14/12: commit 10d9e8e + tag v0.3.0 criados; o push falhou porque esta máquina não tem credencial do GitHub nem `gh`. O usuário vai fazer o push e publicar a Release.
+Usuário já testou a v0.2.0 no Foundry e quer ajustes ("tem coisas que não me agradaram"). Ordem combinada: (1) erros dos dados — FEITO 13/12 (commit 6dcefb1); (2) automação de itens segurados — FEITA 13/12, falta testar no Foundry; (3) ajustes pedidos pelo usuário; depois habilidades passivas e talentos. Commit/push só quando ele pedir. 14/12: commit 10d9e8e + tag v0.3.0 criados; o push falhou porque esta máquina não tem credencial do GitHub nem `gh`. Credencial salva em 14/12: token do GitHub exclusivo deste ambiente em `~/.git-credentials` (chmod 600, `credential.helper store` no repo). `git push` funciona direto. Para a API de Releases, ler o token desse arquivo. NUNCA colocar o token neste HANDOFF: ele é versionado e vai para o GitHub.

@@ -1,5 +1,5 @@
-2026/12/14-00:25:27.326284 7d33ffef00 Delete type=3 #1
-2026/12/14-00:25:27.336891 7d32624f00 Level-0 table #5: started
-2026/12/14-00:25:27.339893 7d32624f00 Level-0 table #5: 9374 bytes OK
-2026/12/14-00:25:27.343600 7d32624f00 Delete type=0 #3
-2026/12/14-00:25:27.343994 7d32624f00 Manual compaction at level-0 from '!items!0LE1OsYiFBfEMRP0' @ 72057594037927935 : 1 .. '!items!ys9Bha8nSIKYRWlw' @ 0 : 0; will stop at (end)
+2026/12/14-01:23:18.090664 7a1b7eef00 Delete type=3 #1
+2026/12/14-01:23:18.097355 7a19e14f00 Level-0 table #5: started
+2026/12/14-01:23:18.098459 7a19e14f00 Level-0 table #5: 11824 bytes OK
+2026/12/14-01:23:18.100830 7a19e14f00 Delete type=0 #3
+2026/12/14-01:23:18.101195 7a19e14f00 Manual compaction at level-0 from '!items!0LE1OsYiFBfEMRP0' @ 72057594037927935 : 1 .. '!items!ys9Bha8nSIKYRWlw' @ 0 : 0; will stop at (end)

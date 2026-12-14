@@ -45,9 +45,10 @@ async function rollDialog(title) {
  * @param {Event}  [options.event]   evento do clique (teclas modificadoras)
  * @param {number} [options.mode]    força vantagem (1) / desvantagem (-1)
  * @param {object} [options.flags]   flags extras para a mensagem
+ * @param {number} [options.reroll]  rola de novo d20 de 1 até este valor (uma vez)
  * @returns {Promise<Roll|null>}
  */
-export async function d20Roll({ actor, parts = [], data = {}, title, event, mode, flags = {}, chatMessage = true }) {
+export async function d20Roll({ actor, parts = [], data = {}, title, event, mode, flags = {}, chatMessage = true, reroll = 0 }) {
   const fromEvent = modeFromEvent(event);
   let rollMode = mode ?? fromEvent.mode;
   let bonus = "";
@@ -60,7 +61,7 @@ export async function d20Roll({ actor, parts = [], data = {}, title, event, mode
     bonus = result.bonus;
   }
 
-  const terms = [d20Term(rollMode), ...parts.filter(p => p !== "" && p !== null && p !== undefined)];
+  const terms = [d20Term(rollMode, reroll), ...parts.filter(p => p !== "" && p !== null && p !== undefined)];
   if (bonus) terms.push(bonus);
   const formula = terms.join(" + ").replace(/\+\s*-/g, "- ");
 

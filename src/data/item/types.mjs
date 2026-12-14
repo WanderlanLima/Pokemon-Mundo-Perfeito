@@ -1,4 +1,4 @@
-import { ItemDataBase, UsableItemData, abilityBonusesField, grantedSkillsField } from "./base.mjs";
+import { ItemDataBase, UsableItemData, trainerBenefitFields } from "./base.mjs";
 import { int, num, str, bool } from "../fields.mjs";
 
 /** Classe de Treinador (escolhida no 2º nível). */
@@ -6,7 +6,7 @@ export class TrainerClassData extends ItemDataBase {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      grantedSkills: grantedSkillsField()
+      ...trainerBenefitFields()
     };
   }
 }
@@ -21,7 +21,7 @@ export class SpecializationData extends ItemDataBase {
       ...super.defineSchema(),
       pokemonType: str("", { choices: () => CONFIG.PMP.types }),
       rank: int(1, { min: 1, max: 3 }),
-      grantedSkills: grantedSkillsField()
+      ...trainerBenefitFields()
     };
   }
 
@@ -35,8 +35,7 @@ export class RegionData extends ItemDataBase {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      abilityBonuses: abilityBonusesField(),
-      grantedSkills: grantedSkillsField()
+      ...trainerBenefitFields()
     };
   }
 }
@@ -46,7 +45,7 @@ export class OriginData extends ItemDataBase {
   static defineSchema() {
     return {
       ...super.defineSchema(),
-      grantedSkills: grantedSkillsField(),
+      ...trainerBenefitFields(),
       equipment: str("")
     };
   }
@@ -59,7 +58,8 @@ export class FeatureData extends UsableItemData {
       ...super.defineSchema(),
       featureSource: str("general", { choices: () => CONFIG.PMP.featureSources }),
       origin: str(""),
-      levelRequirement: int(0, { min: 0, max: 20 })
+      levelRequirement: int(0, { min: 0, max: 20 }),
+      ...trainerBenefitFields()
     };
   }
 }
@@ -71,7 +71,8 @@ export class FeatData extends UsableItemData {
       ...super.defineSchema(),
       prerequisites: str(""),
       target: str("both", { choices: { both: "PMP.Feat.target.both", trainer: "PMP.Feat.target.trainer", pokemon: "PMP.Feat.target.pokemon" } }),
-      levelTaken: int(0, { min: 0, max: 20 })
+      levelTaken: int(0, { min: 0, max: 20 }),
+      ...trainerBenefitFields()
     };
   }
 }

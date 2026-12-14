@@ -7,6 +7,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { enrichHTML } from "./compat.mjs";
+import { resolveGrants, grantedFeatureData } from "./grants.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML?.(String(s ?? "")) ?? String(s ?? "");
@@ -110,9 +111,33 @@ async function addOne(actor, data, { confirm }) {
     foundry.utils.setProperty(data, "system.levelTaken", actor.system.details?.level ?? 0);
   }
 
+  // Escolhas do item (atributo, perícias, ambiente…) gravadas nele antes de criar.
+  let post = [];
+  if (trainer) {
+    const resolved = await resolveGrants(actor, data);
+    if (!resolved) return null;
+    post = resolved.post;
+  }
+
   const [item] = await actor.createEmbeddedDocuments("Item", [data]);
-  if (item?.type === "trainerClass") await syncClassFeatures(actor);
-  return item ?? null;
+  if (!item) return null;
+  await afterCreate(actor, item, post);
+  if (item.type === "trainerClass") await syncClassFeatures(actor);
+  return item;
+}
+
+/** Habilidades com usos concedidas pelo item e seletores pendentes (Talento, Especialização). */
+async function afterCreate(actor, item, post = []) {
+  const features = grantedFeatureData(item);
+  if (features.length) await actor.createEmbeddedDocuments("Item", features);
+  for (const step of post) {
+    const type = step.type === "feat" ? "feat" : "specialization";
+    ui.notifications.info(T(`PMP.Grants.post.${type}`, { name: item.name }));
+    const uuid = await pickCompendiumItem(type, actor);
+    if (!uuid || uuid === "blank") continue;
+    const doc = await fromUuid(uuid);
+    if (doc) await addTrainerItems(actor, [doc]);
+  }
 }
 
 /* -------------------------------------------- */
@@ -136,13 +161,15 @@ const _syncQueue = new WeakMap();
 
 async function _syncClassFeatures(actor, { chat = true } = {}) {
   const result = { added: [], removed: [] };
-  if (!isTrainer(actor) || !game.settings.get(SYSTEM_ID, "autoClassFeatures")) return result;
+  if (!isTrainer(actor)) return result;
+  // Desligado: não cria nada pelo nível, mas ainda limpa o que pertencia a itens removidos.
+  const levelGrants = game.settings.get(SYSTEM_ID, "autoClassFeatures");
   const level = actor.system.details.level;
   const owned = actor.items.filter(i => i.type === "feature");
   const ownedKeys = new Set(owned.map(i => `${(i.system.origin || "").toLowerCase()}|${i.name.toLowerCase()}`));
 
   const toCreate = [];
-  for (const cls of actor.items.filter(i => i.type === "trainerClass")) {
+  for (const cls of levelGrants ? actor.items.filter(i => i.type === "trainerClass") : []) {
     for (const f of flag(cls, "features") ?? []) {
       if (f.level > level) continue;
       if (ownedKeys.has(`${cls.name.toLowerCase()}|${f.name.toLowerCase()}`)) continue;
@@ -157,7 +184,7 @@ async function _syncClassFeatures(actor, { chat = true } = {}) {
 
   // Habilidades gerais de Treinador (Rastreador Pokémon, Aura de Treinador…).
   const generalPack = game.packs?.get(`${SYSTEM_ID}.${GENERAL_PACK}`);
-  if (generalPack) {
+  if (generalPack && levelGrants) {
     const ownedNames = new Set(owned.map(i => i.name.toLowerCase()));
     const index = await generalPack.getIndex({ fields: ["system.levelRequirement"] });
     for (const e of [...index].sort((a, b) => (a.system?.levelRequirement ?? 0) - (b.system?.levelRequirement ?? 0))) {
@@ -171,18 +198,29 @@ async function _syncClassFeatures(actor, { chat = true } = {}) {
   }
 
   const classIds = new Set(actor.items.filter(i => i.type === "trainerClass").map(i => i.id));
+  // Concedidas: somem se o item de origem saiu; as de Classe e gerais também pelo nível.
   const stale = owned.filter(i => {
     const by = flag(i, "grantedBy");
     if (!by) return false;
-    if (by !== GENERAL && !classIds.has(by)) return true;
-    return (i.system.levelRequirement || 0) > level;
+    if (by === GENERAL) return levelGrants && (i.system.levelRequirement || 0) > level;
+    const parent = actor.items.get(by);
+    if (!parent) return true;
+    return levelGrants && classIds.has(by) && (i.system.levelRequirement || 0) > level;
   });
 
   if (stale.length) {
     result.removed = stale.map(i => i.name);
     await actor.deleteEmbeddedDocuments("Item", stale.map(i => i.id));
   }
-  if (toCreate.length) result.added = await actor.createEmbeddedDocuments("Item", toCreate);
+  if (toCreate.length) {
+    const posts = [];
+    for (const data of toCreate) {
+      const resolved = await resolveGrants(actor, data);
+      posts.push(resolved?.post ?? []);
+    }
+    result.added = await actor.createEmbeddedDocuments("Item", toCreate);
+    for (const [i, item] of result.added.entries()) await afterCreate(actor, item, posts[i]);
+  }
 
   if (chat && result.added.length) {
     const links = result.added.map(i => `<li>@UUID[${i.uuid}]{${esc(i.name)}}</li>`).join("");

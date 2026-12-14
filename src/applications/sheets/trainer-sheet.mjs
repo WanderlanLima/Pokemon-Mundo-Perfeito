@@ -107,6 +107,7 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       team: this._prepareTeam(),
       summaries: await enrichSummaries(actor, this._expanded),
       levelProgress: this._prepareLevelProgress(),
+      speedNotes: this._prepareSpeedNotes(),
       pokedexSpecies: [...system.details.pokedex.species].sort((a, b) => a.localeCompare(b, game.i18n.lang)),
       expanded: Object.fromEntries([...this._expanded].map(id => [id, true]))
     });
@@ -189,6 +190,17 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
     const box = mine.filter(a => a.system.details.location !== "team").map(row);
     const slots = this.document.system.progression.pokeslots;
     return { team, box, overflow: team.length > slots, empty: Math.max(0, slots - team.length) };
+  }
+
+  /** Deslocamentos com bônus de itens: "Total: 12 m · Natação 12 m". */
+  _prepareSpeedNotes() {
+    const sys = this.document.system;
+    const sp = sys.attributes.speeds;
+    if (!sp) return "";
+    const notes = [];
+    if (sp.walk !== sys.attributes.movement.walk) notes.push(T("PMP.Trainer.speedsTotal", { walk: sp.walk }));
+    for (const k of ["swim", "climb", "fly"]) if (sp[k]) notes.push(`${T(`PMP.Movement.${k}`)} ${sp[k]} m`);
+    return notes.join(" · ");
   }
 
   /** Situação da progressão (Opção 1 ou 2); null quando o nível é do Mestre. */

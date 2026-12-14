@@ -42,6 +42,13 @@
   </fieldset>
   {{/if}}
 
+  {{#if benefitLines}}
+  <fieldset class="pmp-fieldset">
+    <legend>{{localize "PMP.Grants.summary"}}</legend>
+    <ul class="pmp-benefit-lines">{{#each benefitLines as |l|}}<li>{{l}}</li>{{/each}}</ul>
+  </fieldset>
+  {{/if}}
+
   {{#if isType.origin}}
   <div class="form-group stacked">
     <label>{{localize "PMP.Origin.equipment"}}</label>

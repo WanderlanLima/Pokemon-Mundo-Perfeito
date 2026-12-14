@@ -75,6 +75,7 @@ export default class PMPItemSheet extends HandlebarsApplicationMixin(ItemSheetV2
       skillRows: Object.entries(skillOptions).map(([key, label]) => ({
         key, label, checked: system.grantedSkills?.has?.(key) ?? false
       })),
+      benefitLines: this._benefitLines(system),
       moveCtx: item.type === "move" ? this._moveContext(system) : null,
       speciesCtx: item.type === "species" ? this._speciesContext(system) : null
     });
@@ -92,6 +93,28 @@ export default class PMPItemSheet extends HandlebarsApplicationMixin(ItemSheetV2
       });
     }
     return context;
+  }
+
+  /** Resumo legível dos benefícios automáticos e das escolhas pendentes do item. */
+  _benefitLines(system) {
+    const b = system.benefits;
+    if (!b) return null;
+    const lines = [];
+    const tf = (key, data) => game.i18n.format(key, data);
+    if (b.choices) lines.push(`${T("PMP.Grants.choices")}: ${b.choices}`);
+    if (b.expertise?.size) lines.push(`${T("PMP.Grants.expertise")}: ${[...b.expertise].map(k => T(CONFIG.PMP.skills[k]?.label ?? k)).join(", ")}`);
+    if (b.saves?.size) lines.push(`${T("PMP.Grants.saves")}: ${[...b.saves].map(k => T(CONFIG.PMP.abilities[k]?.label ?? k)).join(", ")}`);
+    if (b.ac) lines.push(`${T("PMP.Trainer.ac")} +${b.ac}`);
+    if (b.init) lines.push(`${T("PMP.Trainer.initiative")} +${b.init}`);
+    if (b.hpPerLevel) lines.push(tf("PMP.Grants.hpPerLevel", { value: b.hpPerLevel }));
+    for (const [k, v] of Object.entries(b.movement ?? {})) if (v) lines.push(`${T(`PMP.Movement.${k}`)} +${v} m`);
+    if (b.swimWalk) lines.push(T("PMP.Grants.swimWalk"));
+    if (b.climbWalk) lines.push(T("PMP.Grants.climbWalk"));
+    if (b.rerollLow) lines.push(tf("PMP.Grants.rerollLow", { value: b.rerollLow }));
+    if (b.acClassAbility) lines.push(T("PMP.Grants.acClassAbility"));
+    const g = this.document.flags?.[SYSTEM_ID]?.grants;
+    for (const f of g?.features ?? []) lines.push(`${T("TYPES.Item.feature")}: ${f.name}`);
+    return lines;
   }
 
   _moveContext(system) {

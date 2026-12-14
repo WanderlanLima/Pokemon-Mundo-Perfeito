@@ -33,6 +33,8 @@ test("compra de pontos: 27 pontos, 8–15, 14 e 15 custam 2", () => {
 test("d20 com vantagem/desvantagem", () => {
   assert.equal(d20Term(0), "1d20");
   assert.equal(d20Term(1), "2d20kh");
+  assert.equal(d20Term(0, 2), "1d20r<3");
+  assert.equal(d20Term(1, 2), "2d20r<3kh");
   assert.equal(d20Term(-1), "2d20kl");
 });
 
@@ -106,4 +108,26 @@ test("Incremento no Valor de Atributo: +2, +1/+1, limite 20", async () => {
   assert.deepEqual(applyASI(scores, { mode: "split", first: "str", second: "str" }), { error: "same" });
   assert.deepEqual(applyASI(scores, { mode: "split", first: "str", second: "con" }), { error: "cap", ability: "con" });
   assert.deepEqual(applyASI(scores, { mode: "feat" }), { changes: {} });
+});
+
+test("perícia: proficiente vira especialista; benefícios somados", async () => {
+  const { skillProficiency, aggregateBenefits } = await import("../src/rules/trainer.mjs");
+  assert.equal(skillProficiency({ base: 0, granted: false, upgrades: 1 }), 1);
+  assert.equal(skillProficiency({ base: 0, granted: true, upgrades: 1 }), 2);
+  assert.equal(skillProficiency({ base: 1, upgrades: 0 }), 1);
+  assert.equal(skillProficiency({ base: 0, upgrades: 2 }), 2);
+  assert.equal(skillProficiency({ base: 2, upgrades: 1 }), 2);
+  const agg = aggregateBenefits([
+    { abilityBonuses: { con: 2, str: 1 }, grantedSkills: ["ath"], benefits: { saves: ["con"], ac: 2, movement: { walk: 0 } } },
+    { abilityBonuses: { str: 1 }, grantedSkills: [], benefits: { expertise: ["nat", "sur"], movement: { walk: 3 }, rerollLow: 2 } },
+    { benefits: { expertise: ["nat"], swimWalk: true } }
+  ]);
+  assert.deepEqual(agg.abilities, { str: 2, dex: 0, con: 2, int: 0, wis: 0, cha: 0 });
+  assert.deepEqual([...agg.skills], ["ath"]);
+  assert.deepEqual(agg.upgrades, { nat: 2, sur: 1 });
+  assert.deepEqual([...agg.saves], ["con"]);
+  assert.equal(agg.ac, 2);
+  assert.equal(agg.movement.walk, 3);
+  assert.equal(agg.swimWalk, true);
+  assert.equal(agg.rerollLow, 2);
 });

@@ -49,8 +49,10 @@ export function pointBuyTotal(scores) {
  * Fórmula de rolagem d20 com vantagem/desvantagem.
  * @param {number} mode  1 = vantagem, -1 = desvantagem, 0 = normal
  */
-export function d20Term(mode = 0) {
-  if (mode > 0) return "2d20kh";
-  if (mode < 0) return "2d20kl";
-  return "1d20";
+export function d20Term(mode = 0, rerollBelow = 0) {
+  // rerollBelow = N: rola de novo (uma vez) resultados de 1 até N (ex.: Kalos, "Bonne Chance").
+  const r = rerollBelow > 0 ? `r<${rerollBelow + 1}` : "";
+  if (mode > 0) return `2d20${r}kh`;
+  if (mode < 0) return `2d20${r}kl`;
+  return `1d20${r}`;
 }

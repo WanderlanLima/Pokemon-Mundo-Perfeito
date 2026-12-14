@@ -1,7 +1,8 @@
 import { SYSTEM_ID } from "../../config.mjs";
 import { abilityMod, proficiencyMultiplier } from "../../rules/core.mjs";
 import {
-  trainerProgression, trainerMaxHP, trainerAC, TRAINER_HIT_DIE, TRAINER_BASE_SPEED, TRAINER_MAX_LEVEL
+  trainerProgression, trainerMaxHP, trainerAC, TRAINER_HIT_DIE, TRAINER_BASE_SPEED, TRAINER_MAX_LEVEL,
+  aggregateBenefits, skillProficiency, CLASS_AC_ABILITY
 } from "../../rules/trainer.mjs";
 import { int, str, bool, html } from "../fields.mjs";
 
@@ -114,31 +115,27 @@ export default class TrainerData extends foundry.abstract.TypeDataModel {
     const auto = key => game.settings.get(SYSTEM_ID, key);
     const prof = this.attributes.prof;
 
-    // Bônus de atributo concedidos por itens (Região de Origem etc.).
-    const itemBonuses = Object.fromEntries(Object.keys(CONFIG.PMP.abilities).map(k => [k, 0]));
-    const grantedSkills = new Set();
-    for (const item of actor.items) {
-      const sys = item.system;
-      if (auto("autoAbilityBonuses") && sys.abilityBonuses) {
-        for (const [k, v] of Object.entries(sys.abilityBonuses)) itemBonuses[k] += Number(v) || 0;
-      }
-      if (auto("autoGrantedSkills") && sys.grantedSkills) {
-        for (const s of sys.grantedSkills) if (s) grantedSkills.add(s);
-      }
-    }
+    // Benefícios dos itens (Região, Origem, Classe, Especialização, Habilidades, Talentos).
+    const sources = actor.items.filter(i => i.system.benefits || i.system.abilityBonuses || i.system.grantedSkills);
+    const ben = aggregateBenefits(sources.map(i => i.system));
+    if (!auto("autoAbilityBonuses")) for (const k of Object.keys(ben.abilities)) ben.abilities[k] = 0;
+    const skillsOn = auto("autoGrantedSkills");
+    this.benefits = ben;
 
     // Atributos e testes de resistência.
     for (const [key, ability] of Object.entries(this.abilities)) {
-      ability.bonus = itemBonuses[key];
+      ability.bonus = ben.abilities[key];
       ability.total = ability.value + ability.bonus;
       ability.mod = abilityMod(ability.total);
-      ability.save = ability.mod + (ability.proficient ? prof : 0);
+      ability.saveGranted = skillsOn && ben.saves.has(key);
+      ability.save = ability.mod + (ability.proficient || ability.saveGranted ? prof : 0);
     }
 
-    // Perícias.
+    // Perícias ("se já for proficiente, vira especialista").
     for (const [key, skill] of Object.entries(this.skills)) {
-      skill.granted = grantedSkills.has(key);
-      skill.effective = Math.max(skill.value, skill.granted ? 1 : 0);
+      skill.granted = skillsOn && ben.skills.has(key);
+      skill.upgrades = skillsOn ? (ben.upgrades[key] ?? 0) : 0;
+      skill.effective = skillProficiency({ base: skill.value, granted: skill.granted, upgrades: skill.upgrades });
       const mod = this.abilities[skill.ability]?.mod ?? 0;
       skill.total = mod + prof * proficiencyMultiplier(skill.effective) + skill.bonus;
       skill.passive = 10 + skill.total;
@@ -146,7 +143,9 @@ export default class TrainerData extends foundry.abstract.TypeDataModel {
 
     // Pontos de vida e Dados de Vida.
     const hp = this.attributes.hp;
-    if (auto("autoTrainerHP")) hp.max = trainerMaxHP(this.details.level, this.abilities.con.total) + hp.bonus;
+    if (auto("autoTrainerHP")) {
+      hp.max = trainerMaxHP(this.details.level, this.abilities.con.total) + ben.hpPerLevel * this.details.level + hp.bonus;
+    }
     hp.value = Math.min(hp.value, hp.max);
     hp.pct = hp.max ? Math.clamp((hp.value / hp.max) * 100, 0, 100) : 0;
 
@@ -158,10 +157,28 @@ export default class TrainerData extends foundry.abstract.TypeDataModel {
     // CA, iniciativa.
     const ac = this.attributes.ac;
     ac.base = auto("autoTrainerAC") ? trainerAC(this.abilities.dex.total) : 10;
-    ac.value = (ac.override ?? ac.base) + ac.bonus;
+    // Talento Aumento de CA: soma o atributo da Classe (CON enquanto não tiver Classe).
+    ac.ability = null;
+    if (ben.acClassAbility) {
+      const cls = actor.items.find(i => i.type === "trainerClass");
+      ac.ability = cls ? (CLASS_AC_ABILITY[cls.system.identifier] ?? "con") : "con";
+      ac.base += this.abilities[ac.ability].mod;
+    }
+    ac.value = (ac.override ?? ac.base) + ac.bonus + ben.ac;
 
     const init = this.attributes.init;
-    init.value = this.abilities.dex.mod + init.bonus;
+    init.value = this.abilities.dex.mod + init.bonus + ben.init;
+
+    // Deslocamentos (metros): base da ficha + itens; "igual à caminhada" quando concedido.
+    const mv = this.attributes.movement;
+    const walk = mv.walk + ben.movement.walk;
+    this.attributes.speeds = {
+      walk,
+      swim: Math.max(mv.swim + ben.movement.swim, ben.swimWalk ? walk : 0),
+      climb: Math.max(mv.climb + ben.movement.climb, ben.climbWalk ? walk : 0),
+      fly: mv.fly + ben.movement.fly
+    };
+    this.attributes.rerollLow = ben.rerollLow;
 
     // Habilidades com usos dependentes dos dados do ator.
     const rollData = actor.getRollData();

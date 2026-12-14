@@ -197,3 +197,47 @@ test("Habilidades gerais de Treinador entram e saem com o nível", async () => {
     game.packs.get = old;
   }
 });
+
+test("Região sem escolhas: Habilidades com usos criadas junto e removidas com ela", async () => {
+  const actor = makeActor();
+  const sinnoh = {
+    name: "Sinnoh", type: "region", img: "x.svg",
+    system: { identifier: "sinnoh", source: "regras", abilityBonuses: { con: 2, str: 1 }, grantedSkills: ["ath"], benefits: { saves: ["con"], ac: 2 } },
+    flags: { [SYS]: { grants: { features: [{ name: "Corpo e Mente", uses: "1", recovery: "sr", formula: "1d12 + @abilities.con.mod", text: "…" }] } } }
+  };
+  await addTrainerItems(actor, [sinnoh]);
+  const region = actor.items.find(i => i.type === "region");
+  const feature = actor.items.find(i => i.type === "feature");
+  assert.equal(feature.name, "Corpo e Mente");
+  assert.equal(feature.flags[SYS].grantedBy, region.id);
+  assert.equal(feature.system.formula, "1d12 + @abilities.con.mod");
+  assert.equal(feature.system.featureSource, "region");
+  // Trocar de Região remove a Habilidade concedida.
+  await addTrainerItems(actor, [{ name: "Alola", type: "region", system: { identifier: "alola" } }]);
+  await syncClassFeatures(actor, { chat: false });
+  assert.deepEqual(names(actor, "feature"), []);
+});
+
+test("Origem com bônus de Região (Atleta de Galar vira especialista em Atletismo)", async () => {
+  const actor = makeActor();
+  await addTrainerItems(actor, [{ name: "Galar", type: "region", system: { identifier: "galar" } }]);
+  await addTrainerItems(actor, [{
+    name: "Atleta", type: "origin", system: { identifier: "atleta", grantedSkills: ["ath", "sur"], benefits: { expertise: [] } },
+    flags: { [SYS]: { grants: { ifRegion: { galar: { benefits: { expertise: ["ath"] } } } } } }
+  }]);
+  const origin = actor.items.find(i => i.type === "origin");
+  assert.deepEqual(origin.system.benefits.expertise, ["ath"]);
+  assert.match(origin.system.benefits.choices, /Galar/);
+});
+
+test("mergeIntoItem soma atributos, perícias e benefícios", async () => {
+  const { mergeIntoItem } = await import(pathToFileURL(path.resolve("src/helpers/grants.mjs")).href);
+  const data = { system: { abilityBonuses: { str: 1 }, grantedSkills: ["ath"], benefits: { movement: { walk: 0 } } } };
+  mergeIntoItem(data, { abilities: { str: 1, dex: 1 }, skills: ["acr", "ath"], saves: ["dex"], benefits: { movement: { climb: 6 }, swimWalk: true } });
+  assert.equal(data.system.abilityBonuses.str, 2);
+  assert.equal(data.system.abilityBonuses.dex, 1);
+  assert.deepEqual(data.system.grantedSkills, ["ath", "acr"]);
+  assert.deepEqual(data.system.benefits.saves, ["dex"]);
+  assert.equal(data.system.benefits.movement.climb, 6);
+  assert.equal(data.system.benefits.swimWalk, true);
+});

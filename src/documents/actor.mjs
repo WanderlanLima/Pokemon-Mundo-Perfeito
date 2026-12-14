@@ -75,7 +75,7 @@ export default class PMPActor extends Actor {
     const label = T(CONFIG.PMP.abilities[key].label);
     return d20Roll({
       actor: this, event, mode: this.conditionDisadvantage("save", key) ? -1 : undefined,
-      parts: ["@save"],
+      parts: ["@save"], reroll: this.system.attributes?.rerollLow ?? 0,
       data: { ...this.getRollData(), save: ability.save ?? ability.mod },
       title: T("PMP.Roll.savingThrow", { ability: label }),
       flags: { type: "save", key }
@@ -94,6 +94,7 @@ export default class PMPActor extends Actor {
     if (this.system.specializationBonus) parts.push("@specBonus");
     return d20Roll({
       actor: this, event, parts, mode: this.conditionDisadvantage("skill", skill.ability) ? -1 : undefined,
+      reroll: this.system.attributes?.rerollLow ?? 0,
       data: { ...this.getRollData(), mod: ability.mod, skillBonus: skill.bonus, specBonus: this.system.specializationBonus ?? 0 },
       title: T("PMP.Roll.skillCheck", {
         skill: T(CONFIG.PMP.skills[key].label),

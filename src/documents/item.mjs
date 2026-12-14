@@ -1,5 +1,5 @@
 import { SYSTEM_ID } from "../config.mjs";
-import { enrichHTML, renderTemplate } from "../helpers/compat.mjs";
+import { enrichHTML, renderTemplate, messageOptions } from "../helpers/compat.mjs";
 import { useMove } from "./move-workflow.mjs";
 import { evaluateFormula } from "../data/fields.mjs";
 import { syncClassFeatures } from "../helpers/trainer-items.mjs";
@@ -49,7 +49,16 @@ export default class PMPItem extends Item {
       updates["system.quantity"] = sys.quantity - 1;
     }
     if (!foundry.utils.isEmpty(updates)) await this.update(updates);
-    return this.toChat();
+    const message = await this.toChat();
+    if (sys.formula) {
+      const roll = new foundry.dice.Roll(sys.formula, this.actor?.getRollData() ?? {});
+      await roll.evaluate();
+      await roll.toMessage({
+        speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
+        flavor: `<div class="pmp-roll-flavor"><strong>${this.name}</strong></div>`
+      }, messageOptions());
+    }
+    return message;
   }
 
   /** Envia um card do item ao chat. */
@@ -81,9 +90,11 @@ export default class PMPItem extends Item {
     if (max > 0) this.updateSource({ "system.uses.value": max });
   }
 
-  /** Apagar a Classe do Treinador remove as Habilidades que ela concedeu. */
+  /** Apagar um item remove as Habilidades que ele concedeu (Classe, Região, Origem…). */
   _onDelete(options, userId) {
     super._onDelete(options, userId);
-    if (userId === game.user.id && this.type === "trainerClass" && this.actor) syncClassFeatures(this.actor);
+    if (userId !== game.user.id || !this.actor) return;
+    const granted = this.actor.items.some(i => i.flags?.[SYSTEM_ID]?.grantedBy === this.id);
+    if (this.type === "trainerClass" || granted) syncClassFeatures(this.actor);
   }
 }

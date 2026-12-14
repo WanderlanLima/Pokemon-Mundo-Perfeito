@@ -176,3 +176,54 @@ export function applyASI(scores, { mode, first, second } = {}) {
   }
   return { changes };
 }
+
+/**
+ * Nível de proficiência numa perícia: 0 = sem, 1 = proficiente, 2 = especialista.
+ * base = marcado na ficha; granted = alguma fonte dá proficiência;
+ * upgrade = alguma fonte diz "ganha proficiência; se já for proficiente, vira especialista".
+ * Duas fontes de "upgrade" também dão especialista (proficiente pela 1ª, especialista pela 2ª).
+ */
+export function skillProficiency({ base = 0, granted = false, upgrades = 0 } = {}) {
+  let level = Math.max(Number(base) || 0, granted ? 1 : 0);
+  for (let i = 0; i < upgrades; i++) level = Math.min(2, level + 1);
+  return level;
+}
+
+/**
+ * Soma os benefícios dos itens do Treinador.
+ * @param {Array<{abilityBonuses?, grantedSkills?, benefits?}>} list sistemas dos itens
+ */
+export function aggregateBenefits(list = []) {
+  const out = {
+    abilities: { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 },
+    skills: new Set(), upgrades: {}, saves: new Set(),
+    ac: 0, init: 0, hpPerLevel: 0,
+    movement: { walk: 0, swim: 0, climb: 0, fly: 0 },
+    swimWalk: false, climbWalk: false, rerollLow: 0, acClassAbility: false
+  };
+  for (const sys of list) {
+    if (!sys) continue;
+    for (const [k, v] of Object.entries(sys.abilityBonuses ?? {})) if (k in out.abilities) out.abilities[k] += Number(v) || 0;
+    for (const s of sys.grantedSkills ?? []) if (s) out.skills.add(s);
+    const b = sys.benefits;
+    if (!b) continue;
+    for (const s of b.expertise ?? []) if (s) out.upgrades[s] = (out.upgrades[s] ?? 0) + 1;
+    for (const s of b.saves ?? []) if (s) out.saves.add(s);
+    out.ac += Number(b.ac) || 0;
+    out.init += Number(b.init) || 0;
+    out.hpPerLevel += Number(b.hpPerLevel) || 0;
+    for (const k of Object.keys(out.movement)) out.movement[k] += Number(b.movement?.[k]) || 0;
+    out.swimWalk ||= !!b.swimWalk;
+    out.climbWalk ||= !!b.climbWalk;
+    out.rerollLow = Math.max(out.rerollLow, Number(b.rerollLow) || 0);
+    out.acClassAbility ||= !!b.acClassAbility;
+  }
+  return out;
+}
+
+/** Atributo somado à CA pelo talento Aumento de CA, conforme a Classe (CON sem Classe). */
+export const CLASS_AC_ABILITY = Object.freeze({
+  "treinador-as": "wis", versatil: "wis", enfermeiro: "wis", patrulheiro: "wis", guru: "wis",
+  pesquisador: "int", tatico: "int", "criador-de-pokemon": "int",
+  "mentor-pokemon": "cha", "colecionador-pokemon": "cha", comandante: "cha", capanga: "cha"
+});

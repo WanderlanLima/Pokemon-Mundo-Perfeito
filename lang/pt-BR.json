@@ -218,7 +218,9 @@
         "trainerFocus": "Foco de Treinador",
         "keenAttention": "Atenção Aguçada",
         "masterTrainer": "Treinador Mestre"
-      }
+      },
+      "speedsTotal": "Total: {walk} m",
+      "saveGranted": "Proficiência concedida por um item"
     },
     "Bio": {
       "gender": "Gênero",
@@ -286,7 +288,9 @@
       "sourcePlaceholder": "ex.: Livro de Regras p. 22",
       "identifier": "Identificador",
       "newPrefix": "Novo",
-      "toggleSummary": "Mostrar/ocultar descrição"
+      "toggleSummary": "Mostrar/ocultar descrição",
+      "formula": "Fórmula ao usar",
+      "formulaHint": "Rolada no chat ao usar (ex.: 2d4 + 2, 1d12 + @abilities.con.mod)."
     },
     "Specialization": {
       "pokemonType": "Tipo Pokémon",
@@ -962,6 +966,35 @@
       "extra": "Ajuste do Mestre",
       "hint": "Espécies capturadas, chocadas ou vinculadas a este Treinador são registradas sozinhas. Use o ajuste para registros por livros, professores etc.",
       "remove": "Remover registro"
+    },
+    "Grants": {
+      "title": "Escolhas: {name}",
+      "intro": "<strong>{name}</strong> pede algumas escolhas:",
+      "confirm": "Confirmar",
+      "abilitySet": "Aumento de atributos",
+      "ability": "+{amount} em um atributo",
+      "abilitySave": "+{amount} em um atributo e proficiência na resistência dele",
+      "saveShort": "resistência",
+      "skill": "Proficiência em {count} perícia(s)",
+      "skillExpertise": "Proficiência em {count} perícia(s) (se já for proficiente, vira especialista)",
+      "skillHint": "✓ = você já é proficiente.",
+      "skillCount": "Escolha exatamente {count} perícia(s).",
+      "regionBonus": "Bônus de {region}",
+      "post": {
+        "feat": "{name}: escolha um Talento.",
+        "specialization": "{name}: escolha uma Especialização."
+      },
+      "summary": "Benefícios automáticos",
+      "choices": "Escolhas",
+      "saves": "Resistências",
+      "expertise": "Proficiente → especialista",
+      "speed": "Deslocamento",
+      "swimWalk": "Natação = caminhada",
+      "climbWalk": "Escalada = caminhada",
+      "rerollLow": "Rola de novo d20 de 1 a {value} (perícias e resistências)",
+      "acClassAbility": "CA soma o atributo da Classe",
+      "hpPerLevel": "PV +{value} por nível",
+      "none": "Nenhum benefício automático."
     }
   }
 }

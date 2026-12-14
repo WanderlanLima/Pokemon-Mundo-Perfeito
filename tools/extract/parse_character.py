@@ -141,7 +141,18 @@ def main():
     # Regiões
     a = b; b = find(lines, "Origem de Jornada", a)
     seg = section(lines, a + 1, b)
-    ents = split_entries(seg, lambda s, i: s[i].strip() in REGIONS)
+    # O título de Sinnoh vem como "SinnoH" no PDF: compara sem caixa e usa o nome canônico.
+    canon = {r.lower(): r for r in REGIONS}
+    ents = split_entries(seg, lambda s, i: s[i].strip().lower() in canon)
+    for e in ents:
+        e["name"] = canon[e["name"].lower()]
+    # Paldea vem do livro da Geração 9 (argumento opcional: caminho do gen9.txt).
+    if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
+        g9 = open(sys.argv[3], encoding="utf-8").read().splitlines()
+        a9 = next(i for i, l in enumerate(g9) if l.startswith("Região de Origem de Treinador: Paldea"))
+        b9 = next(i for i, l in enumerate(g9) if i > a9 and l.startswith("=== PAGE"))
+        body = [l for l in g9[a9 + 2:b9] if not re.fullmatch(r"\d+", l.strip())]
+        ents.append({"name": "Paldea", "lines": body})
     data["regions"] = [{"id": slugify(e["name"]), "name": e["name"], "abilityBonuses": ability_bonuses(join(e["lines"])),
                         "skills": skills_in(join(e["lines"])), "description": to_html(e["lines"])} for e in ents]
 
@@ -186,7 +197,16 @@ def main():
     start = next(i for i, l in enumerate(seg) if l.strip() == "Acrobata")
     data["featRules"] = to_html(seg[:start])
     feats = []
-    for e in split_entries(seg[start:]):
+    # Alguns títulos de talento vêm em maiúsculas (CURANDEIRO, MENTE AFIADA, SORTUDO).
+    def feat_title(lines_, i):
+        t = lines_[i].strip()
+        if t.isupper() and 3 < len(t) < 30 and not t.startswith(("•", "===")) and len(t.split()) <= 3:
+            prev = lines_[i - 1].strip() if i else "."
+            return prev.endswith((".", ")", ":", "!", "?")) or prev == "" or re.fullmatch(r"\d+", prev) is not None
+        return is_title(lines_, i)
+    for e in split_entries(seg[start:], feat_title):
+        if e["name"].isupper():
+            e["name"] = " ".join(w.capitalize() for w in e["name"].split())
         text = join(e["lines"])
         pre = re.search(r"Pré-requisitos?:\s*([^•.]+)", text)
         feats.append({"id": slugify(e["name"]), "name": e["name"], "prerequisites": pre.group(1).strip() if pre else "",

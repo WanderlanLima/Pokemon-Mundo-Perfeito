@@ -107,12 +107,16 @@ export async function generatePokemon({ species, level, trainer = null, wild = f
   const pool = opts.hidden && s.hiddenPassives.length ? s.hiddenPassives : s.passives;
   if (pool.length) {
     const pick = pool.length > 1 ? pool[(await roll(`1d${pool.length}`)).total - 1] : pool[0];
-    const ability = await findCompendiumItem("abilities", pick);
-    if (ability) {
+    // "A + B" (Deoxys): o Pokémon tem as duas.
+    const datas = [];
+    for (const name of pick.split(" + ")) {
+      const ability = await findCompendiumItem("abilities", name.trim());
+      if (!ability) continue;
       const data = ability.toObject();
       data.system.hidden = opts.hidden && s.hiddenPassives.includes(pick);
-      await actor.createEmbeddedDocuments("Item", [data]);
+      datas.push(data);
     }
+    if (datas.length) await actor.createEmbeddedDocuments("Item", datas);
   }
 
   // Moves: os da espécie até o nível; os 4 mais recentes ficam "aprendidos".
@@ -372,7 +376,11 @@ export async function createTrainer(actor = null) {
     if (doc) docs.push(doc);
   }
   if (docs.length) await addTrainerItems(actor, docs, { confirm: false });
-  if (res.money) {
+  // Origem Nobre: começa com o valor máximo (₽2.600) em vez de rolar.
+  const fixedMoney = docs.map(d => d.flags?.[SYSTEM_ID]?.grants?.startingMoney).find(Boolean);
+  if (res.money && fixedMoney) {
+    await actor.update({ "system.currency.pokedollars": fixedMoney });
+  } else if (res.money) {
     const r = await roll("4d4");
     const money = 1000 + 100 * r.total;
     await actor.update({ "system.currency.pokedollars": money });
