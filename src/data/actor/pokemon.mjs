@@ -1,6 +1,7 @@
 import { heldKeys } from "../../helpers/held-items.mjs";
 import { abilityKeys, battleFlags } from "../../helpers/abilities.mjs";
 import { storedWeather, battleTerrain } from "../../helpers/battlefield.mjs";
+import { applyFormAbilities, battleTypes, FORM_ABILITY } from "../../rules/forms.mjs";
 import { fieldStatMods } from "../../rules/abilities.mjs";
 import { pokemonEffects } from "../../helpers/trainer-classes.mjs";
 import { trainerOptionEffects } from "../../helpers/trainer-options.mjs";
@@ -118,8 +119,9 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     return game.actors?.get(id) ?? (id.includes(".") ? fromUuidSync(id) : null);
   }
 
+  /** Tipos atuais (em batalha podem mudar: Forecast, Mimicry, Protean, Zen Mode…). */
   get typeList() {
-    return [this.types.primary, this.types.secondary].filter(Boolean);
+    return this.battleTypes ?? [this.types.primary, this.types.secondary].filter(Boolean);
   }
 
   /** Tipos defensivos: com Terastalização ativa, vale só o Tera Tipo. */
@@ -162,6 +164,28 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
       ability.nature = nature.abilities[key] ?? 0;
       ability.bonus = ben.abilities[key] ?? 0;
       ability.total = ability.value + ability.ev + ability.nature + ability.bonus;
+    }
+    // Formas de batalha (Zen Mode, Shields Down, Schooling, Ice Face, Zero to Hero, Stance Change) e tipos
+    // que mudam (Forecast, Mimicry, Protean/Libero, Color Change).
+    this.form = null;
+    this.battleTypes = null;
+    let formMods = { ac: 0, conNoHP: 0 };
+    try {
+      if (auto("autoForms")) {
+        const flags = actor.flags?.[SYSTEM_ID] ?? {};
+        const keys = abilityKeys(actor, { ignoreGas: true });
+        const form = flags.form && keys.has(FORM_ABILITY[flags.form]) ? flags.form : null;
+        this.form = form;
+        formMods = applyFormAbilities(this.abilities, form, { species: this.species.identifier, acBase: this.attributes.ac.base });
+        const base = [this.types.primary, this.types.secondary].filter(Boolean);
+        const types = battleTypes(base, {
+          keys, override: flags.typeOverride, form, speciesId: this.species.identifier,
+          weather: storedWeather(), terrain: battleTerrain()
+        });
+        if (types.join() !== base.join()) this.battleTypes = types;
+      }
+    } catch (err) { /* configurações ainda não registradas */ }
+    for (const [key, ability] of Object.entries(this.abilities)) {
       ability.mod = abilityMod(ability.total);
       ability.saveGranted = skillsOn && ben.saves.has(key);
       ability.save = ability.mod + (ability.proficient || ability.saveGranted ? prof : 0) + loyaltySaveBonus(this.details.effectiveLoyalty);
@@ -194,7 +218,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     if (auto("autoPokemonHP")) {
       hp.max = pokemonMaxHP({
         baseHP: hp.base, hitDie: hp.hitDie, minLevel: this.details.minLevel, level: this.details.level,
-        con: this.abilities.con.total, loyalty: this.details.loyalty, bonus: hp.bonus
+        con: this.abilities.con.total - formMods.conNoHP, loyalty: this.details.loyalty, bonus: hp.bonus
       }) + ben.hpPerLevel * this.details.level // Robusto
         + this.trainerOptions.hp; // Pequeno Grande
       if (this.battle.dynamax.active) hp.max = Math.floor(hp.max * dynamaxMultiplier(this));
@@ -227,7 +251,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const ac = this.attributes.ac;
     // Aumento de CA no Pokémon: +1 (mantido ao evoluir, por ser calculado).
     ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac + fx.ac + ben.ac + (ben.acClassAbility ? 1 : 0)
-      + this.trainerOptions.ac + fieldMods.ac;
+      + this.trainerOptions.ac + fieldMods.ac + formMods.ac;
 
     const spe = speedModifiers(stages, prof);
     this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init + ben.init;

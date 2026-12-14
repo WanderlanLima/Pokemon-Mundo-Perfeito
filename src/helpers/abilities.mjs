@@ -126,7 +126,8 @@ export function faintedTeammates(actor) {
 /*  Marcas de batalha                           */
 /* -------------------------------------------- */
 
-const BATTLE_FLAGS = ["flashFire", "charged", "disguiseBroken", "slowStart"];
+// typeOverride/proteanUsed/hangry/truant (formas): valem enquanto o Pokémon está em campo.
+const BATTLE_FLAGS = ["flashFire", "charged", "disguiseBroken", "slowStart", "typeOverride", "proteanUsed", "hangry", "truant"];
 
 export function battleFlags(actor) {
   const f = actor?.flags?.[SYSTEM_ID] ?? {};
@@ -155,7 +156,7 @@ export function abilityBlocksStatus(actor, status) {
   const keys = abilityKeys(actor);
   if (!keys.size) return null;
   const hp = actor.system.attributes.hp;
-  const map = abilityStatusImmunities(keys, { weather: abilityWeather(), hp: hp.value, max: hp.max });
+  const map = abilityStatusImmunities(keys, { weather: abilityWeather(), hp: hp.value, max: hp.max, form: actor.system.form ?? null });
   // Flower Veil (aliados do tipo Grama a até 6 m, inclusive ele) e Pastel Veil / Sweet Veil de aliados por perto.
   if (!map.has(status)) {
     for (const n of nearbyPokemon(actor)) {

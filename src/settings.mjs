@@ -50,6 +50,7 @@ export function registerSettings() {
   world("autoAbilities", Boolean, true);
   world("autoBattleField", Boolean, true);
   world("autoMoveEffects", Boolean, true);
+  world("autoForms", Boolean, true);
   game.settings.register(SYSTEM_ID, "battleFieldState", {
     scope: "world", config: false, type: Object, default: {},
     // Fichas abertas recalculam deslocamento/CA das Passivas de clima.

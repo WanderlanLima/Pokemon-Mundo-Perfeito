@@ -301,6 +301,21 @@ Ordem aprovada para a ficha do Pokémon: (1) correções de dados + recolher/lib
 - Não automático: Tri Attack (d6), Secret Power, efeitos fora de condição/estágio (recuo, troca forçada, cura por dano…), Opportunist.
 - 140 testes passam; `npm run check` ok.
 
+## Ficha do Pokémon, etapa 5: formas, tipos e lembretes das Passivas (14/12/2026, v0.3.10)
+- Regras em `src/rules/forms.mjs` e `src/rules/reminders.mjs`; cola em `src/helpers/forms.mjs` (`registerForms`); configuração `autoForms` (também exige `autoAbilities`). Estado em flags do ator: `form`, `formRest`, `typeOverride`, `proteanUsed`, `hangry`, `truant` (as quatro últimas em `BATTLE_FLAGS`: somem ao recolher e no fim do combate).
+- Formas (modificadores do texto da Passiva; Herói tirado da diferença entre as fichas de Palafin), aplicadas no `prepareDerivedData` antes dos modificadores de atributo; ficha criada já na forma alternativa (`FORMS[x].species`) não soma de novo:
+  - Zen Mode: PV < 50% (gancho `updateActor` no GM) → +4 CA, FOR ↔ SAB, Fogo/Psíquico (Galar: Gelo/Fogo); volta acima de 50% e no fim do combate.
+  - Shields Down: PV < 50% → Núcleo (+6 DES, −4 CA, perde a imunidade a status) até descanso curto ou longo.
+  - Schooling: início do turno, nível 5+, PV > 25% → School (+5 CA, +7 FOR/DES/CON, a CON extra não muda PV); < 25% → Solo e `formRest` até descanso.
+  - Ice Face: golpe corpo a corpo de Move (`applyDamage` recebe `melee`) não causa dano → Noice Face (−2 CA, −4 FOR, +7 DES); volta quando começa granizo/neve (gancho `updateSetting` do campo) e no fim do combate; persiste na troca.
+  - Stance Change: King's Shield → Escudo (CA = maior entre CA e DES); Move de dano → Lâmina (troca CA e DES se a CA for maior); volta a Escudo ao recolher.
+  - Zero to Hero: recolhido em combate sem ter desmaiado → Herói até o fim do combate.
+- Tipos em batalha (`system.battleTypes`; `typeList` devolve eles, então STAB, defesa e especializações seguem): Forecast (clima), Mimicry (terreno), Protean/Libero (antes do Move, uma vez por entrada), Color Change (depois do dano de Move), Zen Mode. Hunger Switch alterna no fim do turno e deixa Aura Wheel Sombrio (`effectiveMoveType` com `hangry`).
+- Ficha: chips mostram os tipos atuais (tracejado quando mudaram) e a forma; clicar na forma desfaz forma e tipos à mão (`resetForm`).
+- Lembretes: card do Move (Prankster em Move de Status, Gale Wings com PV cheios, Triage em cura/dreno, Gulp Missile em Surf/Dive); Truant nos turnos pares desde a entrada; Battle Bond ao derrubar; Power Construct abaixo da metade no fim do turno; entrada: Illusion, Hospitality, Stall, Quick Draw, Tera Shift (somados a `ENTRY_NOTES`).
+- Não automático (troca de ficha à mão): Power Construct, Battle Bond, Gulp Missile, Tera Shift, Multitype/RKS System (já são fichas por tipo), Flower Gift/Cherrim (só visual).
+- 145 testes passam; `npm run check` ok.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

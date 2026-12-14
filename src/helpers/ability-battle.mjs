@@ -4,6 +4,7 @@
  * Speed Boost, Shed Skin…), clima no início do turno, saída (Regenerator, Natural Cure) e iniciativa pelo clima
  * (Swift Swim, Chlorophyll…). Regras em rules/abilities.mjs e rules/battlefield.mjs. Configuração: autoAbilities.
  */
+import { formsOnRecall } from "./forms.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import {
   hitReactions, koReactions, intimidateDC, downloadStat, moodyStages, ONCE_PER_COMBAT, ENTRY_NOTES, OHKO_MOVES,
@@ -236,6 +237,8 @@ export async function stageReactionsAfterHit(target, attacker, { moveType, crit 
 
 async function koStageReactions(attacker) {
   const keys = abilityKeys(attacker);
+  // Battle Bond: derrubou com Move de dano (o Mestre decide se a batalha continua).
+  if (keys.has("battle-bond") && !attacker.system.species?.identifier?.includes("ash")) await abilityChat(attacker, "battle-bond", "PMP.Reminder.battle-bond");
   for (const r of koReactions(keys)) {
     if (r.kind === "stages") {
       await stagesTo(attacker, r.stages, attacker);
@@ -406,7 +409,9 @@ export function registerAbilityBattle() {
     if (await adjustFieldInitiative(combat) && combat.turn !== 0) await combat.update({ turn: 0 }, { pmpSkipTurnEffects: true });
   });
   Hooks.on("pmp.pokemonRecalled", async actor => {
-    if (isGM()) await abilitiesOnRecall(actor);
+    if (!isGM()) return;
+    await abilitiesOnRecall(actor);
+    await formsOnRecall(actor);
   });
 }
 

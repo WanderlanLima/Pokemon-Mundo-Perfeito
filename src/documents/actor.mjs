@@ -17,6 +17,7 @@ import { nurseTempHP } from "../helpers/trainer-classes.mjs";
 import { terrainSkillBonus, graceExtraRounds } from "../helpers/pokemon-feats.mjs";
 import { hitDieHealing } from "../rules/pokemon-feats.mjs";
 import { onTrainerRest, onPokemonRest, trainerOptionEffects } from "../helpers/trainer-options.mjs";
+import { iceFaceOnHit, colorChangeOnHit, formsOnRest } from "../helpers/forms.mjs";
 import { nextEvolutionLevel } from "../rules/trainer-options.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -234,6 +235,7 @@ export default class PMPActor extends Actor {
       features: itemUpdates.length
     });
     if (this.type !== "pokemon") await onTrainerRest(this, { long: false });
+    else await formsOnRest(this);
   }
 
   /** Descanso longo: PV totais, metade dos Dados de Vida (ajustado pelo estilo de vida), usos. */
@@ -272,7 +274,10 @@ export default class PMPActor extends Actor {
     for (const i of this.items.filter(i => i.getFlag(SYSTEM_ID, "doubleUsed"))) await i.unsetFlag(SYSTEM_ID, "doubleUsed");
     // Opções do Treinador: Curandeiro, proteção do Metalúrgico, vantagem do rank 2, Aura, Brilho Terastal.
     if (this.type !== "pokemon") await onTrainerRest(this, { long: true });
-    else await onPokemonRest(this);
+    else {
+      await onPokemonRest(this);
+      await formsOnRest(this);
+    }
   }
 
   async _restMessage(key, data) {
@@ -291,10 +296,10 @@ export default class PMPActor extends Actor {
    * Dano sofrido a 0 PV conta como falha no teste contra a morte (2 se crítico);
    * dano igual ou maior que o PV máximo de uma vez mata instantaneamente.
    */
-  async applyDamage(amount, { critical = false, moveType = null, typeless = false, fromMove = false, attackerKeys = [] } = {}) {
+  async applyDamage(amount, { critical = false, moveType = null, typeless = false, fromMove = false, attackerKeys = [], melee = false } = {}) {
     amount = Math.trunc(Number(amount) || 0);
     if (!amount) return this;
-    if (this.type === "pokemon") return this._applyPokemonDamage(amount, { critical, moveType, fromMove, attackerKeys });
+    if (this.type === "pokemon") return this._applyPokemonDamage(amount, { critical, moveType, fromMove, attackerKeys, melee });
     const hp = this.system.attributes.hp;
     const updates = {};
 
@@ -333,7 +338,7 @@ export default class PMPActor extends Actor {
   /*  Pokémon                                     */
   /* -------------------------------------------- */
 
-  async _applyPokemonDamage(amount, { critical = false, moveType = null, fromMove = false, attackerKeys = [] } = {}) {
+  async _applyPokemonDamage(amount, { critical = false, moveType = null, fromMove = false, attackerKeys = [], melee = false } = {}) {
     const hp = this.system.attributes.hp;
     if (amount < 0) {
       if (hp.value <= 0) {
@@ -350,6 +355,8 @@ export default class PMPActor extends Actor {
     // Sturdy (PV cheios e mais da metade do máximo: metade; se ainda desmaiaria, fica com 1 PV).
     if (fromMove) {
       const keys = effectiveDefenderKeys(abilityKeys(this), new Set(attackerKeys));
+      // Ice Face: o golpe corpo a corpo quebra o gelo e não causa dano.
+      if (await iceFaceOnHit(this, keys, { melee, fromMove })) return this;
       const res = incomingDamage(keys, { amount, hp: hp.value, max: hp.max, disguiseBroken: battleFlags(this).disguiseBroken });
       if (res.used) {
         amount = res.amount;
@@ -388,6 +395,8 @@ export default class PMPActor extends Actor {
       if (moveType === "fire" && this.statuses.has("frozen")) await this.removeCondition("frozen");
     }
     if (value === 0 && auto("autoFaint")) await this.faint();
+    // Color Change: vira do tipo do Move que o atingiu.
+    if (fromMove && moveType && amount > 0) await colorChangeOnHit(this, { moveType });
     return this;
   }
 
@@ -598,6 +607,7 @@ export default class PMPActor extends Actor {
   async pokemonCenter() {
     if (this.type !== "pokemon") return this.longRest();
     await onPokemonRest(this);
+    await formsOnRest(this);
     // Fim dos efeitos "até o próximo descanso longo": Move ensinado/aprimorado pelo Tutor Mestre.
     const temp = this.items.filter(i => i.getFlag(SYSTEM_ID, "tempMove")?.until === "longRest").map(i => i.id);
     if (temp.length) await this.deleteEmbeddedDocuments("Item", temp);

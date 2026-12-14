@@ -28,6 +28,7 @@ import { registerSwitching } from "./helpers/switching.mjs";
 import { registerBattleField, battleFieldDialog } from "./helpers/battlefield.mjs";
 import { registerAbilityBattle } from "./helpers/ability-battle.mjs";
 import { warmMoveEffects } from "./helpers/move-effects.mjs";
+import { registerForms } from "./helpers/forms.mjs";
 import { addReactionButtons } from "./helpers/class-reactions.mjs";
 import { onRenderSceneConfig } from "./helpers/pokemon-feats.mjs";
 import { migrateTrainerOptions } from "./helpers/trainer-options.mjs";
@@ -90,6 +91,7 @@ Hooks.once("init", () => {
   registerSwitching();
   registerBattleField();
   registerAbilityBattle();
+  registerForms();
   // Botões do Mestre no diretório de Atores.
   Hooks.on("renderActorDirectory", (app, html) => {
     if (!game.user.isGM) return;

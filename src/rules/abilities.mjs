@@ -128,8 +128,10 @@ const TYPE_CHANGERS = Object.freeze({
  * Tipo efetivo do Move (Aerilate, Pixilate…, Normalize, Liquid Voice).
  * @returns {{type:string, ampPoints:number, source:string|null}}
  */
-export function effectiveMoveType(keys, { moveType, moveName = "", damaging = true } = {}) {
+export function effectiveMoveType(keys, { moveType, moveName = "", damaging = true, hangry = false } = {}) {
   const tags = moveTags(moveName);
+  // Hunger Switch: no Hangry Mode, Aura Wheel é Sombrio.
+  if (hangry && keys.has("hunger-switch") && lc(moveName) === "aura wheel") moveType = "dark";
   if (keys.has("normalize") && !NORMALIZE_EXEMPT.has(lc(moveName))) {
     return { type: "normal", ampPoints: damaging ? 1 : 0, source: "normalize" };
   }
@@ -434,13 +436,14 @@ export const CURE_AT_END_OF_TURN = new Set(["immunity", "limber", "insomnia", "v
  * Status de que o Pokémon é imune pelas Passivas.
  * @returns {Map<string,string>} status → Passiva
  */
-export function abilityStatusImmunities(keys, { weather = "", hp = 1, max = 1 } = {}) {
+export function abilityStatusImmunities(keys, { weather = "", hp = 1, max = 1, form = null } = {}) {
   const out = new Map();
   if (!keys?.size) return out;
   for (const [k, list] of Object.entries(STATUS_IMMUNITY)) if (keys.has(k)) for (const s of list) if (!out.has(s)) out.set(s, k);
   if (keys.has("leaf-guard") && weatherGroup(weather) === "sun") for (const s of NON_VOLATILE) if (!out.has(s)) out.set(s, "leaf-guard");
   // Shields Down: imune na Forma Meteoro (PV em 50% ou mais).
-  if (keys.has("shields-down") && max > 0 && hp / max >= 0.5) {
+  // Shields Down: imune na Forma Meteoro (PV ≥ 50% e a casca ainda inteira até o descanso).
+  if (keys.has("shields-down") && max > 0 && hp / max >= 0.5 && form !== "core") {
     for (const s of [...NON_VOLATILE, "confused", "charmed", "stunned"]) if (!out.has(s)) out.set(s, "shields-down");
   }
   return out;
@@ -692,7 +695,7 @@ export function moodyStages(r1, r2) {
 export const ONCE_PER_COMBAT = new Set(["intrepid-sword", "dauntless-shield", "supersweet-syrup"]);
 
 /** Passivas de entrada que viram aviso no chat. */
-export const ENTRY_NOTES = Object.freeze(["unnerve", "trace", "imposter", "screen-cleaner", "pressure", "slow-start"]);
+export const ENTRY_NOTES = Object.freeze(["unnerve", "trace", "imposter", "screen-cleaner", "pressure", "slow-start", "illusion", "hospitality", "stall", "quick-draw", "tera-shift"]);
 
 /** Moves de nocaute instantâneo (Anticipation). */
 export const OHKO_MOVES = new Set(["fissure", "horn drill", "guillotine", "sheer cold"]);

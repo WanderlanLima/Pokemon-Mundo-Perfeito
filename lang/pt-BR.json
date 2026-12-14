@@ -134,7 +134,12 @@
         "imposter": "{name} pode usar Transform agora mesmo.",
         "screen-cleaner": "Light Screen, Reflect e Aurora Veil a até 18 m de {name} terminam.",
         "pressure": "{name} exerce pressão: Moves contra ele gastam 2 PP.",
-        "slow-start": "{name} começa devagar: por 5 turnos, metade do deslocamento, da iniciativa e do dano corpo a corpo."
+        "slow-start": "{name} começa devagar: por 5 turnos, metade do deslocamento, da iniciativa e do dano corpo a corpo.",
+        "illusion": "{name} pode assumir a aparência de outro Pokémon do grupo até receber dano de um ataque de alvo único.",
+        "hospitality": "{name} escolhe um aliado à vista a até 9 m: ele recupera PV igual ao próprio nível (mínimo 2).",
+        "stall": "{name} age sempre por último: iniciativa = menor do combate − 1.",
+        "quick-draw": "no início de cada rodada, {name} rola 1d20: com 15 ou mais, age primeiro.",
+        "tera-shift": "{name} assume a Forma Terastal até o fim do combate (pode adiar e ativar com ação livre; troque a ficha à mão)."
       }
     },
     "Skill": {
@@ -578,6 +583,10 @@
       "autoMoveEffects": {
         "name": "Automação: Efeitos Secundários dos Moves",
         "hint": "Condições e mudanças de estágio dos Moves são aplicadas sozinhas no momento certo: ao usar (Swords Dance), ao acertar, com o natural do ataque (Crunch: 17+), na falha do teste (Thunder Wave) ou com o natural do teste (Blizzard: 1–2). Nos Moves de dano, saem depois da rolagem de dano. Serene Grace dobra as faixas. Efeitos que dependem de algo fora do Move (proteções, armadilhas, fim do frenesi) continuam em botões. Desligada: todos os efeitos voltam a ser botões no card."
+      },
+      "autoForms": {
+        "name": "Automação: Formas e Tipos das Passivas",
+        "hint": "Zen Mode, Shields Down, Schooling, Ice Face, Stance Change e Zero to Hero mudam a forma sozinhos (CA, atributos e tipos da forma); Forecast e Mimicry seguem o clima e o terreno; Protean, Libero e Color Change trocam o tipo; Hunger Switch alterna no fim do turno. Também mostra lembretes de Passivas narrativas (Prankster, Truant, Battle Bond…). Crie a ficha na forma padrão (Darmanitan, Wishiwashi Solo, Minior Meteoro, Eiscue Cara de Gelo, Palafin Zero)."
       }
     },
     "Effect": {
@@ -937,7 +946,41 @@
       "teraUsed": "{name} já Terastalizou desde o último descanso longo.",
       "teraDone": "{name} Terastalizou: Tera Tipo {type}!",
       "teraEnd": "{name} deixou de estar Terastalizado.",
-      "chooseAbility": "Escolha o atributo que recebe +{value}"
+      "chooseAbility": "Escolha o atributo que recebe +{value}",
+      "ability": {
+        "enter": {
+          "zen": "{name} entrou no Modo Zen (+4 CA, FOR e SAB trocadas, tipo muda).",
+          "core": "a casca de {name} quebrou: Forma Núcleo (+6 DES, −4 CA, sem imunidade a status) até um descanso curto.",
+          "school": "{name} formou um cardume: School Form (+5 CA, +7 FOR, DES e CON).",
+          "noice": "o gelo de {name} quebrou e absorveu o golpe: Noice Face (−2 CA, −4 FOR, +7 DES).",
+          "hero": "{name} assumiu a Forma Herói até o fim da batalha.",
+          "shield": "{name} assumiu a Forma Escudo (CA = maior entre CA e DES).",
+          "blade": "{name} assumiu a Forma Lâmina (DES = maior entre DES e CA)."
+        },
+        "leave": {
+          "zen": "{name} saiu do Modo Zen.",
+          "core": "{name} voltou à Forma Meteoro.",
+          "school": "o cardume de {name} se desfez: Solo Form até um descanso curto.",
+          "noice": "{name} recuperou a Ice Face.",
+          "hero": "{name} voltou à Forma Zero.",
+          "shield": "{name} voltou à forma da ficha.",
+          "blade": "{name} voltou à forma da ficha."
+        },
+        "typeChange": "{name} agora é do tipo {type} até sair de campo.",
+        "hangry": "{name} entrou no Hangry Mode: Aura Wheel é Sombrio.",
+        "fullBelly": "{name} voltou ao Full Belly Mode: Aura Wheel é Elétrico.",
+        "name": {
+          "zen": "Modo Zen",
+          "core": "Forma Núcleo",
+          "school": "School Form",
+          "noice": "Noice Face",
+          "hero": "Forma Herói",
+          "shield": "Forma Escudo",
+          "blade": "Forma Lâmina"
+        },
+        "typesChanged": "Tipo mudado em batalha por Passiva ou clima.",
+        "reset": "Clique para voltar à forma e aos tipos da ficha."
+      }
     },
     "Encounter": {
       "title": "Gerar encontro",
@@ -1517,6 +1560,15 @@
         "misty": "Misty Terrain",
         "psychic": "Psychic Terrain"
       }
+    },
+    "Reminder": {
+      "prankster": "Move de Status: pode ser ação bônus ou reação (Prioridade 1; tipo Sombrio inimigo é imune).",
+      "gale-wings": "PV cheios: este Move Voador pode ser ação bônus.",
+      "triage": "pode ser ação bônus, gastando a ação do próximo turno.",
+      "gulp-missile": "Cramorant captura uma presa: acima da metade dos PV, Forma Gulping; abaixo, Forma Gorging.",
+      "truant": "{name} está com preguiça neste turno e não pode usar Moves.",
+      "power-construct": "{name} está abaixo da metade dos PV: no fim do turno, Zygarde assume a Forma Completa (troque a ficha à mão).",
+      "battle-bond": "{name} derrubou um oponente: se a batalha continuar, vira Ash-Greninja (troque a ficha à mão)."
     }
   }
 }

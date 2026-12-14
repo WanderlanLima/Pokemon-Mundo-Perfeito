@@ -359,6 +359,8 @@
    ========================================================================== */
 .pmp .pmp-type-chip.small { font-size: 0.72em; padding: 0 6px; }
 .pmp .pmp-type-chip.tera { box-shadow: 0 0 0 2px #fff inset, 0 0 6px var(--type-color); }
+.pmp .pmp-type-chip.changed { outline: 1px dashed currentColor; outline-offset: -3px; }
+.pmp .pmp-type-chip.form { --type-color: #6b5b95; cursor: pointer; }
 .pmp .pmp-types { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .pmp .pmp-portrait { position: relative; }
 .pmp .pmp-portrait.shiny img { box-shadow: 0 0 0 3px var(--pmp-gold), 0 0 12px var(--pmp-gold); }

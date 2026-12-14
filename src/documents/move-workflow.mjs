@@ -37,6 +37,7 @@ import { battleWeather, battleTerrain, abilityWeather, naturalWeather, grounded,
 import { stageReactionsAfterHit, stagesTo } from "../helpers/ability-battle.mjs";
 import { dueEffects, hasDue, mergeDue, isManual } from "../rules/move-effects.mjs";
 import { moveEffects, moveEffectsEnabled, moveEffectsSync } from "../helpers/move-effects.mjs";
+import { formsBeforeMove, moveReminderText } from "../helpers/forms.mjs";
 import { ownerCall } from "../helpers/socket.mjs";
 import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
 import {
@@ -81,7 +82,7 @@ export function moveContext(actor, item, override = null) {
   const damaging = override ? !!override.dice : sys.hasDamage;
   // Passivas: tipo efetivo (Pixilate, Normalize, Liquid Voice…).
   const abilKeys = abilityKeys(actor);
-  const typed = effectiveMoveType(abilKeys, { moveType: sys.moveType, moveName: item.name, damaging: damaging && !sys.damage.healing });
+  const typed = effectiveMoveType(abilKeys, { moveType: sys.moveType, moveName: item.name, damaging: damaging && !sys.damage.healing, hangry: !!actor.getFlag?.(SYSTEM_ID, "hangry") });
   const moveType = typed.type;
   let stab = setting("autoStab") && damaging && !sys.damage.healing && hasStab(moveType, userTypes, tera);
   // Tera Tipo igual a um tipo original: +1 dado a cada 2 dados (2 Pontos de Amplificação extras).
@@ -313,6 +314,8 @@ export async function useMove(item, { event } = {}) {
     if (game.combat?.started) await actor.setFlag(SYSTEM_ID, "zCombat", game.combat.id);
   }
 
+  // Stance Change, Protean/Libero: mudam a forma/tipo antes do Move (o STAB já conta).
+  await formsBeforeMove(actor, item, override);
   const ctx = moveContext(actor, item, override);
   // Efeitos secundários: com a automação, os botões ficam só para os efeitos "manuais".
   const effects = await moveEffects(item);
@@ -331,6 +334,7 @@ export async function useMove(item, { event } = {}) {
     typeLabel: T(CONFIG.PMP.types[ctx.moveType]?.label ?? "") + (ctx.moveType !== sys.moveType ? ` (${T(CONFIG.PMP.types[sys.moveType]?.label ?? "")})` : ""),
     typeColor: CONFIG.PMP.types[ctx.moveType]?.color ?? "#888",
     abilityNotes: abilityNotesFor(actor, ctx),
+    reminders: moveReminderText(actor, item),
     activation: sys.activation.text || T(CONFIG.PMP.activationTypes[sys.activation.type] ?? ""),
     saveLabel: sys.save.ability ? T(CONFIG.PMP.abilities[sys.save.ability].label) : null,
     conditions: shownConditions.map(c => ({ ...c, label: T(CONFIG.PMP.conditions[c.status]?.label ?? c.status) + (c.target === "self" ? ` (${T("PMP.Move.target.self")})` : ""), trigger: triggerLabel(c.trigger) })),
@@ -831,7 +835,7 @@ export async function applyDamageRows(rows, {
     // Ataques Disciplinados (Colecionador 15): pode deixar o Pokémon com 1 PV.
     const amount = healing ? Math.floor(r.damage * factor) : await disciplinedAmount(attacker, a, Math.floor(r.damage * factor));
     const hpBefore = a.system.attributes?.hp?.value ?? 0;
-    await a.applyDamage(healing ? -amount : amount, { critical: crit, moveType, fromMove: !healing, attackerKeys });
+    await a.applyDamage(healing ? -amount : amount, { critical: crit, moveType, fromMove: !healing, attackerKeys, melee });
     if (!healing && amount > 0) {
       dealt = true;
       await heldOnDamaged(a, attacker, { moveType, mult: r.mult ?? 1, damage: amount, melee });
@@ -915,7 +919,7 @@ function abilityBlocksEffect(actor, item, target) {
   const tk = effectiveDefenderKeys(abilityKeys(target), attKeys);
   if (!tk.size || target === actor) return null;
   if (item.system.hasDamage) return tk.has("shield-dust") ? "shield-dust" : null;
-  const type = effectiveMoveType(attKeys, { moveType: item.system.moveType, moveName: item.name, damaging: false }).type;
+  const type = effectiveMoveType(attKeys, { moveType: item.system.moveType, moveName: item.name, damaging: false, hangry: !!actor.getFlag?.(SYSTEM_ID, "hangry") }).type;
   const da = defenderAbilityMods(tk, { moveType: type, moveName: item.name, damaging: false, self: false, ally: areAllies(actor, target) });
   return da.immune ? da.sources[0] : null;
 }

@@ -39,6 +39,7 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
       toggleKnown: PokemonSheet.#onToggleKnown,
       changeStage: PokemonSheet.#onChangeStage,
       resetStages: PokemonSheet.#onResetStages,
+      resetForm: PokemonSheet.#onResetForm,
       toggleCondition: PokemonSheet.#onToggleCondition,
       pokemonCenter: PokemonSheet.#onPokemonCenter,
       openSpecies: PokemonSheet.#onOpenSpecies,
@@ -101,7 +102,10 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
         key, ...s, label: T(CONFIG.PMP.skills[key].label), abilityAbbr: T(CONFIG.PMP.abilities[s.ability].abbr),
         icon: CONFIG.PMP.proficiencyLevels[s.effective ?? s.value].icon, profLabel: T(CONFIG.PMP.proficiencyLevels[s.effective ?? s.value].label)
       })).sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang)),
-      types: [typeChip(system.types.primary), typeChip(system.types.secondary)].filter(Boolean),
+      // Tipos atuais (Forecast, Protean, Zen Mode…) e forma de batalha.
+      types: system.typeList.map(typeChip).filter(Boolean),
+      typesChanged: !!system.battleTypes,
+      battleForm: system.form ? T(`PMP.Forms.ability.name.${system.form}`) : "",
       tera: typeChip(system.types.tera),
       defense: Object.fromEntries(Object.entries(system.defense ?? {}).map(([k, list]) => [k, list.map(typeChip)])),
       stages: Object.entries(system.attributes.stages).map(([key, value]) => ({
@@ -317,6 +321,13 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
   }
 
   static async #onResetStages() { if (this.isEditable) return this.document.resetStages(); }
+
+  /** Desfaz a forma e as trocas de tipo à mão. */
+  static async #onResetForm() {
+    if (!this.isEditable) return;
+    const f = `flags.${SYSTEM_ID}`;
+    return this.document.update({ [`${f}.-=form`]: null, [`${f}.-=typeOverride`]: null, [`${f}.-=formRest`]: null });
+  }
 
   static async #onToggleCondition(event, target) {
     if (!this.isEditable) return;

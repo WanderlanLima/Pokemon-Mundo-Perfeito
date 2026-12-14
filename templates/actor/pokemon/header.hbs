@@ -7,7 +7,8 @@
     <div class="pmp-header-row">
       <input class="pmp-name" type="text" name="name" value="{{actor.name}}" {{disabled (not editable)}}>
       <div class="pmp-types">
-        {{#each types}}<span class="pmp-type-chip" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}
+        {{#each types}}<span class="pmp-type-chip{{#if ../typesChanged}} changed{{/if}}" style="--type-color: {{this.color}}" {{#if ../typesChanged}}data-tooltip="PMP.Forms.ability.typesChanged"{{/if}}>{{this.label}}</span>{{/each}}
+        {{#if battleForm}}<a class="pmp-type-chip form" data-action="resetForm" data-tooltip="PMP.Forms.ability.reset"><i class="fa-solid fa-masks-theater"></i> {{battleForm}}</a>{{else}}{{#if typesChanged}}<a class="pmp-type-chip form" data-action="resetForm" data-tooltip="PMP.Forms.ability.reset"><i class="fa-solid fa-rotate-left"></i></a>{{/if}}{{/if}}
         {{#if system.battle.terastal}}{{#if tera}}<span class="pmp-type-chip tera" style="--type-color: {{tera.color}}" data-tooltip="PMP.Pokemon.teraType"><i class="fa-solid fa-gem"></i> {{tera.label}}</span>{{/if}}{{/if}}
       </div>
     </div>

@@ -15,6 +15,7 @@ import { heldKeys, heldChat, applyStageMap } from "./held-items.mjs";
 import { abilityKeys, abilityEndOfTurnCures, clearBattleFlags, abilityChat } from "./abilities.mjs";
 import { poisonHealAmount } from "../rules/abilities.mjs";
 import { abilityCuresBeforeStatus, abilityEndOfTurn, weatherStartOfTurn, abilitiesOnCombatEnd } from "./ability-battle.mjs";
+import { formsStartOfTurn, formsEndOfTurn, formsOnCombatEnd } from "./forms.mjs";
 import { clearBattleField } from "./battlefield.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -113,6 +114,8 @@ export async function endOfTurn(actor) {
   await heldEndOfTurn(actor);
   // Rain Dish, Ice Body, Dry Skin, Solar Power, Speed Boost, Grassy Terrain, contador do Slow Start.
   await abilityEndOfTurn(actor);
+  // Hunger Switch, Power Construct.
+  await formsEndOfTurn(actor);
 
   // Fim do período de carência ("até o final de seu próximo turno").
   const grace = actor.effects.find(e => e.statuses?.has("gracePeriod"));
@@ -151,6 +154,8 @@ export async function startOfTurn(actor) {
   // Tempestade de areia / granizo de batalha: dano igual à Prof no início do turno.
   await weatherStartOfTurn(actor);
   if (actor.system.attributes.hp.value <= 0) return;
+  // Schooling, Truant.
+  await formsStartOfTurn(actor);
   if (actor.statuses.has("frozen")) {
     const turns = bump(actor, "frozen");
     await actor.setStatusTurns(turns);
@@ -231,6 +236,7 @@ export function registerCombatHooks() {
       await clearBattleFlags(a);
       if (a.getFlag(SYSTEM_ID, "abilityOnce")) await a.unsetFlag(SYSTEM_ID, "abilityOnce");
       await abilitiesOnCombatEnd(a);
+      await formsOnCombatEnd(a);
     }
     // O clima e o terreno de batalha acabam com o combate.
     await clearBattleField();

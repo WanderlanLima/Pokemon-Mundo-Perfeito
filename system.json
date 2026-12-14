@@ -2,7 +2,7 @@
   "id": "pokemon-mundo-perfeito",
   "title": "Pokémon Mundo Perfeito",
   "description": "Sistema para jogar Pokémon Mundo Perfeito RPG no Foundry VTT: fichas de Treinador e Pokémon, Moves, tipos, condições e regras automatizadas.",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "compatibility": {
     "minimum": "13",
     "verified": "13"
