@@ -207,6 +207,11 @@ async function preMoveChecks(actor, item) {
       await chat(actor, `<p class="pmp-fail">${T("PMP.Move.failedStatus", { name: actor.name, reason: T(CONFIG.PMP.conditions[blocked]?.label ?? blocked) })}</p>`);
       return false;
     }
+    // Confuso: não pode realizar reações.
+    if (statuses.has("confused") && item.system.activation?.type === "reaction") {
+      await chat(actor, `<p class="pmp-fail">${T("PMP.Move.confusedNoReaction", { name: actor.name })}</p>`);
+      return false;
+    }
     if (statuses.has("drowsy") && game.combat?.started && !drowsyCanUseMoves(turns.drowsy ?? 1)) {
       await chat(actor, `<p class="pmp-fail">${T("PMP.Move.failedStatus", { name: actor.name, reason: T("PMP.Condition.drowsy") })}</p>`);
       return false;
@@ -214,7 +219,12 @@ async function preMoveChecks(actor, item) {
     if (statuses.has("paralyzed")) {
       const r = await quickRoll("1d4");
       if (paralysisFails(r.total)) {
-        await chat(actor, `<p class="pmp-fail">${T("PMP.Move.failedStatus", { name: actor.name, reason: `${T("PMP.Condition.paralyzed")} (1d4 = 1)` })}</p>`, [r]);
+        await chat(actor, `<p class="pmp-fail">${T("PMP.Move.failedStatus", { name: actor.name, reason: `${T("PMP.Condition.paralyzed")} (1d4 = 1)` })} ${T("PMP.Move.paralysisStun")}</p>`, [r]);
+        // Fica incapacitado e impedido até o início do próximo turno (sem período de carência depois).
+        if (game.combat?.started && actor.isOwner && !statuses.has("stunned")) {
+          await actor.applyCondition("stunned", { force: true });
+          await actor.setStatusTurns({ ...(actor.system.attributes.statusTurns ?? {}), stunnedOwnTurn: 2 });
+        }
         return false;
       }
     }
@@ -989,14 +999,15 @@ export async function applyMoveCondition(message, index) {
     if (!a) continue;
     const block = actor && cond.target !== "self" ? abilityBlocksEffect(actor, item, a) : null;
     if (block) { await abilityChat(a, block, "PMP.Ability.blocksEffect", { move: item.name }); continue; }
-    await giveCondition(a, cond.status);
+    await giveCondition(a, cond.status, cond.target === "self" ? null : actor);
   }
 }
 
 /** Condição a quem for: dono aplica (com imunidades); senão, pelo Mestre. */
-async function giveCondition(a, status) {
-  if (a.isOwner) return a.applyCondition(status);
-  await ownerCall(a, "applyCondition", status);
+async function giveCondition(a, status, source = null) {
+  const opts = source ? { source: source.uuid } : {};
+  if (a.isOwner) return a.applyCondition(status, opts);
+  await ownerCall(a, "applyCondition", status, opts);
   return true;
 }
 
@@ -1037,7 +1048,7 @@ export async function applyEffectsDue(actor, item, effects, due) {
       for (const i of idx.conditions) {
         const c = effects.conditions[i];
         if (!c || (sheer && !isSelf) || !(await passes(c))) continue;
-        if (await giveCondition(who, c.status)) parts.push(condLabel(c));
+        if (await giveCondition(who, c.status, actor)) parts.push(condLabel(c));
       }
     }
     if (useStages && who.type === "pokemon") {

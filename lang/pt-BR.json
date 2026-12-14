@@ -685,7 +685,9 @@
       "effectsApplied": "Efeitos de {move}:",
       "needsEnv": "Secret Power: defina o ambiente da cena no Campo de Batalha (ou use um terreno)",
       "acupressure": "+2 num estágio sorteado no d8 (em si ou no aliado alvo)",
-      "acupressureDone": "Acupressure em {name} (d8: {rolls}): {stat} +2."
+      "acupressureDone": "Acupressure em {name} (d8: {rolls}): {stat} +2.",
+      "confusedNoReaction": "{name} está confuso e não pode usar reações.",
+      "paralysisStun": "Fica incapacitado e impedido até o início do próximo turno."
     },
     "Area": {
       "none": "Nenhuma",

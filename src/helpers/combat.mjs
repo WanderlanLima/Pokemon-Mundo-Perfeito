@@ -107,7 +107,8 @@ export async function endOfTurn(actor) {
       turns = { ...(actor.system.attributes.statusTurns ?? {}) };
     }
   }
-  if (st.has("stunned")) {
+  // Atordoado fora do próprio turno: até o fim deste turno. No próprio turno: até o início do próximo.
+  if (st.has("stunned") && !turns.stunnedOwnTurn) {
     await actor.removeCondition("stunned");
     turns = { ...(actor.system.attributes.statusTurns ?? {}) };
   }
@@ -156,6 +157,14 @@ export async function startOfTurn(actor) {
   // Tempestade de areia / granizo de batalha: dano igual à Prof no início do turno.
   await weatherStartOfTurn(actor);
   if (actor.system.attributes.hp.value <= 0) return;
+  // Atordoado no próprio turno anterior (ou falha da paralisia): termina agora.
+  const stunTurns = actor.system.attributes.statusTurns ?? {};
+  if (stunTurns.stunnedOwnTurn) {
+    if (actor.statuses.has("stunned")) await actor.removeCondition("stunned", { grace: stunTurns.stunnedOwnTurn !== 2 });
+    const next = { ...(actor.system.attributes.statusTurns ?? {}) };
+    delete next.stunnedOwnTurn;
+    await actor.setStatusTurns(next);
+  }
   // Schooling, Truant.
   await formsStartOfTurn(actor);
   if (actor.statuses.has("frozen")) {

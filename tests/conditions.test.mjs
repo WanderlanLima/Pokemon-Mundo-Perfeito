@@ -48,3 +48,14 @@ test("paralisia, confusão e encanto", () => {
   assert.equal(R.blocksMoves(["burned", "asleep"]), "asleep");
   assert.equal(R.blocksMoves(["burned"]), null);
 });
+
+test("paralisia, sonolência e queimadura fora do Move", async () => {
+  const C = await import("../src/rules/conditions.mjs");
+  assert.equal(C.statusMovementMult(["paralyzed"]), 0.5);
+  assert.equal(C.statusMovementMult(new Set(["drowsy", "burned"])), 0.5);
+  assert.equal(C.statusMovementMult(["burned"]), 1);
+  assert.equal(C.paralyzedInitiative(15), 7);
+  assert.equal(C.paralyzedInitiative(16), 8);
+  assert.equal(C.hitDieFormula("d8", { burned: true }), "2d8kl");
+  assert.equal(C.hitDieFormula("d8"), "1d8");
+});

@@ -1,6 +1,6 @@
 {
   "name": "pokemon-mundo-perfeito-foundry",
-  "version": "0.3.13",
+  "version": "0.3.14",
   "private": true,
   "description": "Sistema Pokémon Mundo Perfeito para Foundry VTT v13+",
   "type": "module",

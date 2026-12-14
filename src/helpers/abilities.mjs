@@ -192,11 +192,34 @@ async function d20() {
   return r;
 }
 
-async function giveStatus(target, status) {
+async function giveStatus(target, status, source = null) {
   if (!target) return false;
-  if (target.isOwner) return target.applyCondition(status);
-  await ownerCall(target, "toggleStatusEffect", status, { active: true });
+  const opts = source ? { source: source.uuid } : {};
+  if (target.isOwner) return target.applyCondition(status, opts);
+  await ownerCall(target, "applyCondition", status, opts);
   return true;
+}
+
+/**
+ * Encantado termina quando quem encantou desmaia ou sai de campo: tira o encanto de quem
+ * foi encantado por este Pokémon (cena e combate).
+ */
+export async function releaseCharms(actor) {
+  if (actor?.type !== "pokemon") return;
+  const seen = new Set();
+  const list = [...(game.combat?.combatants ?? []).map(c => c.actor), ...(canvas?.scene?.tokens ?? []).map(t => t.actor)];
+  for (const a of list) {
+    if (!a || seen.has(a.uuid) || a.type !== "pokemon") continue;
+    seen.add(a.uuid);
+    if (!a.statuses.has("charmed") || a.getFlag(SYSTEM_ID, "charmedBy") !== actor.uuid) continue;
+    if (a.isOwner) {
+      await a.removeCondition("charmed");
+      await a.unsetFlag(SYSTEM_ID, "charmedBy");
+    } else {
+      await ownerCall(a, "toggleStatusEffect", "charmed", { active: false });
+      await ownerCall(a, "unsetFlag", SYSTEM_ID, "charmedBy");
+    }
+  }
 }
 
 /**
@@ -238,12 +261,12 @@ async function runReaction(holder, other, r, applyStages) {
     case "status": {
       if (!other) return;
       if (r.auto) {
-        if (await giveStatus(other, r.status)) await abilityChat(holder, r.key, "PMP.Ability.statusOn", { target: esc(other.name), condition: T(CONFIG.PMP.conditions[r.status]?.label ?? r.status) });
+        if (await giveStatus(other, r.status, holder)) await abilityChat(holder, r.key, "PMP.Ability.statusOn", { target: esc(other.name), condition: T(CONFIG.PMP.conditions[r.status]?.label ?? r.status) });
         return;
       }
       const roll = await d20();
       const ok = roll.total >= r.min;
-      if (ok) await giveStatus(other, r.status);
+      if (ok) await giveStatus(other, r.status, holder);
       await abilityChat(holder, r.key, ok ? "PMP.Ability.statusOn" : "PMP.Ability.statusMiss",
         { target: esc(other.name), condition: T(CONFIG.PMP.conditions[r.status]?.label ?? r.status), roll: roll.total }, [roll]);
       return;
@@ -252,7 +275,7 @@ async function runReaction(holder, other, r, applyStages) {
       if (!other) return;
       const roll = await d20();
       const hit = r.table.find(([lo, hi]) => roll.total >= lo && roll.total <= hi);
-      if (hit) await giveStatus(other, hit[2]);
+      if (hit) await giveStatus(other, hit[2], holder);
       await abilityChat(holder, r.key, hit ? "PMP.Ability.statusOn" : "PMP.Ability.statusMiss",
         { target: esc(other.name), condition: hit ? T(CONFIG.PMP.conditions[hit[2]]?.label ?? hit[2]) : "—", roll: roll.total }, [roll]);
       return;

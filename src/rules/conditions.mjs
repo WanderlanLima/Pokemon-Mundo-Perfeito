@@ -107,3 +107,19 @@ export function blocksMoves(statuses = []) {
 
 /** Status que um golpe crítico remove. */
 export const CRIT_REMOVES = Object.freeze(["drowsy", "asleep"]);
+
+/** Paralisado e Sonolento: deslocamento pela metade. */
+export function statusMovementMult(statuses = []) {
+  const s = new Set(statuses);
+  return s.has("paralyzed") || s.has("drowsy") ? 0.5 : 1;
+}
+
+/** Paralisado: iniciativa pela metade (arredondado para baixo). */
+export function paralyzedInitiative(init) {
+  return Math.floor(Number(init) / 2);
+}
+
+/** Queimado: fórmula do dado de vida no descanso (rola 2×, fica com o menor). */
+export function hitDieFormula(die, { burned = false } = {}) {
+  return burned ? `2${die}kl` : `1${die}`;
+}

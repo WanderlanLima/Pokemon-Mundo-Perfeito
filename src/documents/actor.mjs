@@ -1,7 +1,7 @@
 import { heldKeys, heldName, consumeHeld, heldChat } from "../helpers/held-items.mjs";
 import { survivalItems } from "../rules/held-items.mjs";
 import { incomingDamage, effectiveDefenderKeys, stageChangeMods } from "../rules/abilities.mjs";
-import { abilityKeys, abilityName, abilityChat, abilityBlocksStatus, battleFlags } from "../helpers/abilities.mjs";
+import { abilityKeys, abilityName, abilityChat, abilityBlocksStatus, battleFlags, releaseCharms } from "../helpers/abilities.mjs";
 import { fieldBlocksStatus, fieldSaveAdvantage } from "../rules/battlefield.mjs";
 import { ownerCall } from "../helpers/socket.mjs";
 import { battleWeather, battleTerrain, grounded, fieldEnabled } from "../helpers/battlefield.mjs";
@@ -9,7 +9,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import { d20Roll } from "../dice/d20.mjs";
 import { hitDiceRecoveredOnLongRest } from "../rules/trainer.mjs";
 import { addStage, emptyStages } from "../rules/stages.mjs";
-import { canApplyStatus, NON_VOLATILE, VOLATILE, CRIT_REMOVES, CONFUSION_DURATION } from "../rules/conditions.mjs";
+import { canApplyStatus, NON_VOLATILE, VOLATILE, CRIT_REMOVES, CONFUSION_DURATION, hitDieFormula } from "../rules/conditions.mjs";
 import { pokemonMaxHP } from "../rules/pokemon.mjs";
 import { messageOptions, renderTemplate } from "../helpers/compat.mjs";
 import { syncClassFeatures } from "../helpers/trainer-items.mjs";
@@ -184,7 +184,9 @@ export default class PMPActor extends Actor {
       ui.notifications.warn(T("PMP.Rest.noHitDice", { name: this.name }));
       return null;
     }
-    const roll = new foundry.dice.Roll(`1${hd.die} + @abilities.con.mod`, this.getRollData());
+    // Queimado: cada dado de vida rola duas vezes e fica com o menor.
+    const burned = this.type === "pokemon" && this.statuses.has("burned") && game.settings.get(SYSTEM_ID, "autoStatusTurnEffects");
+    const roll = new foundry.dice.Roll(`${hitDieFormula(hd.die, { burned })} + @abilities.con.mod`, this.getRollData());
     await roll.evaluate();
     // Resistente: o mínimo recuperado é 2× o modificador de Constituição (mínimo 2).
     const tough = this.items.some(i => i.type === "feat" && i.system.identifier === "resistente");
@@ -417,6 +419,8 @@ export default class PMPActor extends Actor {
     const remove = this.effects.filter(e => [...(e.statuses ?? [])].some(s => s in CONFIG.PMP.conditions && s !== "fainted"));
     if (remove.length) await this.deleteEmbeddedDocuments("ActiveEffect", remove.map(e => e.id));
     await this.toggleStatusEffect("fainted", { active: true, overlay: true });
+    // Quem este Pokémon encantou deixa de estar encantado.
+    await releaseCharms(this);
     await this.update({ "system.attributes.stages": emptyStages() });
     await this.setStatusTurns({});
     await ChatMessage.implementation.create({
@@ -499,7 +503,7 @@ export default class PMPActor extends Actor {
    * Aplica uma condição respeitando imunidades de tipo, status não volátil único e carência.
    * @returns {Promise<boolean>} se foi aplicada
    */
-  async applyCondition(status, { force = false } = {}) {
+  async applyCondition(status, { force = false, source = null } = {}) {
     if (!(status in CONFIG.PMP.conditions)) return false;
     let target = status;
     if (this.type === "pokemon" && !force) {
@@ -530,6 +534,10 @@ export default class PMPActor extends Actor {
     }
     await this.toggleStatusEffect(target, { active: true });
     const turns = { ...(this.system.attributes?.statusTurns ?? {}), [target]: 0 };
+    // Atordoado no próprio turno (reação inimiga, falha da paralisia): dura até o início do próximo turno.
+    if (target === "stunned" && game.combat?.started && game.combat.combatant?.actor?.id === this.id) turns.stunnedOwnTurn = 1;
+    // Encantado: guarda por quem (o encanto acaba se um dos dois desmaiar ou sair de campo).
+    if (target === "charmed" && source && this.type === "pokemon") await this.setFlag(SYSTEM_ID, "charmedBy", typeof source === "string" ? source : source.uuid);
     if (target === "confused") {
       const r = new foundry.dice.Roll(CONFUSION_DURATION);
       await r.evaluate();
@@ -552,6 +560,7 @@ export default class PMPActor extends Actor {
     delete turns[status];
     if (status === "confused") delete turns.confusedDuration;
     await this.setStatusTurns(turns);
+    if (status === "charmed" && this.getFlag(SYSTEM_ID, "charmedBy")) await this.unsetFlag(SYSTEM_ID, "charmedBy");
     if (status === "asleep" && this.statuses.has("drowsy")) await this.toggleStatusEffect("drowsy", { active: false });
     if (grace && game.settings.get(SYSTEM_ID, "autoGracePeriod") && [...NON_VOLATILE, ...VOLATILE].includes(status)) {
       await this.addGracePeriod(status);

@@ -6,7 +6,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { gmRun, registerGMHandler } from "./socket.mjs";
 import { endDynamax } from "./battle-forms.mjs";
-import { clearBattleFlags } from "./abilities.mjs";
+import { clearBattleFlags, releaseCharms } from "./abilities.mjs";
 import { RECALL_RANGE_M, RELEASE_RANGE_M, toMeters, recallWarnings, switchPlan, freeCellNear, tokenCells } from "../rules/switching.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -208,6 +208,17 @@ export async function onRecalled(actor) {
   if (actor.system.battle.dynamax.active) await endDynamax(actor);
   if (actor.getFlag(SYSTEM_ID, "choiceLock")) await actor.unsetFlag(SYSTEM_ID, "choiceLock");
   if (actor.getFlag(SYSTEM_ID, "entered")) await actor.unsetFlag(SYSTEM_ID, "entered");
+  // Condições: a alternância do Sonolento e o contador do Gravemente Envenenado recomeçam;
+  // o encanto termina (de quem saiu e de quem ele encantou).
+  const turns = { ...(actor.system.attributes.statusTurns ?? {}) };
+  if ("drowsy" in turns || "badlyPoisoned" in turns) {
+    delete turns.drowsy;
+    delete turns.badlyPoisoned;
+    await actor.setStatusTurns(turns);
+  }
+  if (actor.statuses.has("charmed")) await actor.removeCondition("charmed", { grace: false });
+  if (actor.getFlag(SYSTEM_ID, "charmedBy")) await actor.unsetFlag(SYSTEM_ID, "charmedBy");
+  await releaseCharms(actor);
   // Flash Fire e carga elétrica valem enquanto o Pokémon está em batalha; Disguise vale pelo combate todo.
   await clearBattleFlags(actor, { keepDisguise: true });
   Hooks.callAll("pmp.pokemonRecalled", actor);

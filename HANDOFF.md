@@ -343,6 +343,17 @@ Ordem aprovada para a ficha do Pokémon: (1) correções de dados + recolher/lib
 - **Berry Juice**: já funcionava pelo uso de remédios ("Restaura 10 PV").
 - 155 testes passam; `npm run check` ok.
 
+## Condições de Status: o que faltava do livro (14/12/2026, v0.3.14)
+Tudo dentro de `autoStatusTurnEffects`.
+- **Paralisado**: deslocamento pela metade (`statusMovementMult` no cálculo da ficha, com o Sonolento); iniciativa pela metade para baixo no início da rodada seguinte (`adjustFieldInitiative`, agora roda também com as Passivas desligadas); d4 = 1 → além de falhar, fica Atordoado (forçado) até o início do próximo turno, sem período de carência depois (`statusTurns.stunnedOwnTurn = 2`).
+- **Sonolento**: deslocamento pela metade; ao recolher (`onRecalled`), a alternância recomeça (apaga `statusTurns.drowsy`).
+- **Gravemente Envenenado**: ao recolher, o contador recomeça (apaga `statusTurns.badlyPoisoned`).
+- **Queimado**: dado de vida no descanso rola 2× e fica com o menor (`hitDieFormula`).
+- **Encantado**: `applyCondition(status, {source})` guarda `flags.charmedBy`; Moves (automação e botão) e Cute Charm passam a origem. Termina quando quem encantou desmaia (`faint`) ou é recolhido (`releaseCharms`), e quando o encantado é recolhido (sem carência).
+- **Confuso**: Moves com ativação "reação" falham com aviso.
+- **Atordoado**: aplicado no próprio turno (o combatente atual) marca `stunnedOwnTurn` e dura até o início do próximo turno (sai em `startOfTurn`); fora do turno, continua saindo no fim do próximo turno.
+- 156 testes passam; `npm run check` ok.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

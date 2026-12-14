@@ -1,6 +1,7 @@
 import { heldKeys } from "../../helpers/held-items.mjs";
 import { abilityKeys, battleFlags } from "../../helpers/abilities.mjs";
 import { storedWeather, battleTerrain } from "../../helpers/battlefield.mjs";
+import { statusMovementMult } from "../../rules/conditions.mjs";
 import { applyFormAbilities, battleTypes, FORM_ABILITY, highestAbility } from "../../rules/forms.mjs";
 import { fieldStatMods, weatherGroup } from "../../rules/abilities.mjs";
 import { pokemonEffects } from "../../helpers/trainer-classes.mjs";
@@ -269,13 +270,15 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
       + this.trainerOptions.ac + fieldMods.ac + formMods.ac + (berry.ac ?? 0);
 
     const spe = speedModifiers(stages, prof);
+    // Paralisado e Sonolento: deslocamento pela metade.
+    const statusMoveMult = auto("autoStatusTurnEffects") ? statusMovementMult(actor.statuses ?? []) : 1;
     this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init + ben.init;
     this.attributes.speed = Object.fromEntries(Object.entries(this.attributes.movement)
       .map(([k, v]) => {
         if (!v) return [k, 0];
         const m = Math.max(0, v + spe.meters + held.speedMeters + (k === "walk" ? fx.speed : 0) + (ben.movement[k] ?? 0)
           + this.trainerOptions.speed + (berry.speed ?? 0));
-        const mult = held.speedMult * fieldMods.moveMult;
+        const mult = held.speedMult * fieldMods.moveMult * statusMoveMult;
         return [k, mult === 1 ? m : Math.floor((m * mult) / 1.5) * 1.5];
       }));
 

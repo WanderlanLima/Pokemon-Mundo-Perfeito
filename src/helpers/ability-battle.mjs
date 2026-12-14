@@ -11,7 +11,7 @@ import {
   fieldStatMods, regeneratorHeal, endTurnAbilityEffects, weatherGroup
 } from "../rules/abilities.mjs";
 import { FIELD_ABILITIES, weatherTurnDamage, terrainTurnHeal } from "../rules/battlefield.mjs";
-import { NON_VOLATILE } from "../rules/conditions.mjs";
+import { NON_VOLATILE, paralyzedInitiative } from "../rules/conditions.mjs";
 import { effectiveness } from "../rules/types.mjs";
 import { maxOf } from "../rules/damage.mjs";
 import { emptyStages } from "../rules/stages.mjs";
@@ -349,7 +349,9 @@ export async function abilityEndOfTurn(actor) {
 
 /** Swift Swim/Chlorophyll/Sand Rush/Slush Rush (+2×Prof), Surge Surfer (dobro), Slow Start (metade) na iniciativa. */
 export async function adjustFieldInitiative(combat) {
-  if (!abilitiesEnabled()) return false;
+  const abil = abilitiesEnabled();
+  const statusOn = game.settings.get(SYSTEM_ID, "autoStatusTurnEffects");
+  if (!abil && !statusOn) return false;
   const weather = abilityWeather(), terrain = battleTerrain();
   const updates = [];
   for (const c of combat.combatants) {
@@ -359,8 +361,11 @@ export async function adjustFieldInitiative(combat) {
     // Iniciativa rolada de novo desde o último ajuste: recomeça da nova.
     const applied = f && f.at === c.initiative ? f.applied : 0;
     const base = c.initiative - applied;
-    const m = fieldStatMods(abilityKeys(a), { weather, terrain, prof: a.system.attributes.prof, slowStart: battleFlags(a).slowStart });
-    const want = m.initBonus + (m.initDouble ? base : 0) - (m.initHalf ? Math.ceil(base / 2) : 0);
+    const m = abil ? fieldStatMods(abilityKeys(a), { weather, terrain, prof: a.system.attributes.prof, slowStart: battleFlags(a).slowStart })
+      : { initBonus: 0, initDouble: false, initHalf: false };
+    // Paralisado: iniciativa pela metade (para baixo), atualizada no início da rodada seguinte.
+    const half = m.initHalf || (statusOn && a.statuses.has("paralyzed"));
+    const want = m.initBonus + (m.initDouble ? base : 0) - (half ? base - paralyzedInitiative(base) : 0);
     if (want === applied) continue;
     updates.push({ _id: c.id, initiative: base + want, [`flags.${SYSTEM_ID}.fieldInit`]: { applied: want, at: base + want } });
   }
