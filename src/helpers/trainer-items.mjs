@@ -8,6 +8,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { enrichHTML } from "./compat.mjs";
 import { resolveGrants, grantedFeatureData } from "./grants.mjs";
+import { prePokemonFeat, onPokemonFeatCreated } from "./pokemon-feats.mjs";
 import { onFeatureCreated } from "./class-actions.mjs";
 import { featAllowed } from "../rules/trainer-classes.mjs";
 
@@ -115,11 +116,13 @@ async function addOne(actor, data, { confirm }) {
 
   // Escolhas do item (atributo, perícias, ambiente…) gravadas nele antes de criar.
   let post = [];
-  if (trainer) {
+  if (trainer || data.type === "feat") {
     const resolved = await resolveGrants(actor, data);
     if (!resolved) return null;
     post = resolved.post;
   }
+  // Talentos de Pokémon: pré-requisito e Move dos Exploradores.
+  if (data.type === "feat" && !(await prePokemonFeat(actor, data))) return null;
 
   const [item] = await actor.createEmbeddedDocuments("Item", [data]);
   if (!item) return null;
@@ -134,6 +137,7 @@ async function afterCreate(actor, item, post = []) {
   if (features.length) await actor.createEmbeddedDocuments("Item", features);
   // Efeitos ao ganhar a Habilidade (Comandante, Pesquisador, Muitas Faces, Corpo).
   await onFeatureCreated(actor, item);
+  await onPokemonFeatCreated(actor, item);
   for (const step of post) {
     const type = step.type === "feat" ? "feat" : "specialization";
     ui.notifications.info(T(`PMP.Grants.post.${type}`, { name: item.name }));

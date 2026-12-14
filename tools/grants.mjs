@@ -146,6 +146,12 @@ export const CLASS_FEATURE_GRANTS = {
 export const FEAT_GRANTS = {
   acrobata: { abilities: { dex: 1 }, benefits: { expertise: ["acr"] } },
   alerta: { benefits: { init: 5 } },
+  "adepto-de-terreno": { choose: [{ type: "option", label: "Terreno", options: [
+    ["beach", "Praia"], ["ocean", "Oceano"], ["river", "Rio e Lago"], ["swamp", "Pântano"], ["forest", "Floresta"],
+    ["jungle", "Selva"], ["field", "Campo"], ["savanna", "Savana"], ["hill", "Colina"], ["mountain", "Montanha"],
+    ["canyon", "Cânion"], ["cave", "Caverna"], ["desert", "Deserto"], ["snow", "Neve"], ["volcano", "Vulcão"],
+    ["ruins", "Ruínas"], ["city", "Cidades"]
+  ].map(([terrain, label]) => ({ label, benefits: { terrain } })) }] },
   atleta: PICK(["str", "dex"]),
   ator: ABILITY("cha"),
   "dedos-rapidos": { abilities: { dex: 1 }, benefits: { expertise: ["slt"] } },

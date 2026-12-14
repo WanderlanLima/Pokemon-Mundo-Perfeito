@@ -9,6 +9,8 @@ import { pokemonMaxHP } from "../rules/pokemon.mjs";
 import { messageOptions, renderTemplate } from "../helpers/compat.mjs";
 import { syncClassFeatures } from "../helpers/trainer-items.mjs";
 import { nurseTempHP } from "../helpers/trainer-classes.mjs";
+import { terrainSkillBonus, graceExtraRounds } from "../helpers/pokemon-feats.mjs";
+import { hitDieHealing } from "../rules/pokemon-feats.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -93,10 +95,13 @@ export default class PMPActor extends Actor {
     if (mult === 2) parts.push("2 * @prof");
     if (skill.bonus) parts.push("@skillBonus");
     if (this.system.specializationBonus) parts.push("@specBonus");
+    // Adepto de Terreno: +2 em Natureza, Percepção e Sobrevivência no terreno escolhido.
+    const terrain = terrainSkillBonus(this, key);
+    if (terrain) parts.push("@terrainBonus");
     return d20Roll({
       actor: this, event, parts, mode: this.conditionDisadvantage("skill", skill.ability) ? -1 : undefined,
       reroll: this.system.attributes?.rerollLow ?? 0,
-      data: { ...this.getRollData(), mod: ability.mod, skillBonus: skill.bonus, specBonus: this.system.specializationBonus ?? 0 },
+      data: { ...this.getRollData(), mod: ability.mod, skillBonus: skill.bonus, specBonus: this.system.specializationBonus ?? 0, terrainBonus: terrain },
       title: T("PMP.Roll.skillCheck", {
         skill: T(CONFIG.PMP.skills[key].label),
         ability: T(CONFIG.PMP.abilities[skill.ability].abbr)
@@ -163,7 +168,9 @@ export default class PMPActor extends Actor {
     }
     const roll = new foundry.dice.Roll(`1${hd.die} + @abilities.con.mod`, this.getRollData());
     await roll.evaluate();
-    const healed = Math.max(0, roll.total);
+    // Resistente: o mínimo recuperado é 2× o modificador de Constituição (mínimo 2).
+    const tough = this.items.some(i => i.type === "feat" && i.system.identifier === "resistente");
+    const healed = hitDieHealing(roll.total, { tough, conMod: this.system.abilities.con.mod });
     if (chat) await roll.toMessage({
       speaker: ChatMessage.implementation.getSpeaker({ actor: this }),
       flavor: `<div class="pmp-roll-flavor"><strong>${T("PMP.Rest.hitDie")}</strong></div>`
@@ -457,12 +464,14 @@ export default class PMPActor extends Actor {
     const list = new Set(existing?.getFlag(SYSTEM_ID, "statuses") ?? []);
     list.add(status);
     const combat = game.combat;
+    // Corpo Apto: o período de carência dura três rodadas a mais.
+    const extra = graceExtraRounds(this);
     const data = {
       name: `${T("PMP.Condition.gracePeriod")} (${[...list].map(s => T(CONFIG.PMP.conditions[s]?.label ?? s)).join(", ")})`,
       img: CONFIG.PMP.conditions.gracePeriod.img,
       statuses: ["gracePeriod"],
-      duration: combat ? { rounds: 1, startRound: combat.round, startTurn: combat.turn, combat: combat.id } : { seconds: 12 },
-      flags: { [SYSTEM_ID]: { statuses: [...list], graceUntilRound: (combat?.round ?? 0) + 1 } }
+      duration: combat ? { rounds: 1 + extra, startRound: combat.round, startTurn: combat.turn, combat: combat.id } : { seconds: 12 * (1 + extra) },
+      flags: { [SYSTEM_ID]: { statuses: [...list], graceUntilRound: (combat?.round ?? 0) + 1 + extra } }
     };
     if (existing) return existing.update(data);
     return this.createEmbeddedDocuments("ActiveEffect", [data]);

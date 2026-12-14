@@ -116,6 +116,7 @@ export default class TrainerData extends foundry.abstract.TypeDataModel {
     const prof = this.attributes.prof;
 
     // Benefícios dos itens (Região, Origem, Classe, Especialização, Habilidades, Talentos).
+    const observant = actor.items.some(i => i.type === "feat" && i.system.identifier === "observador");
     const sources = actor.items.filter(i => i.system.benefits || i.system.abilityBonuses || i.system.grantedSkills);
     const ben = aggregateBenefits(sources.map(i => i.system));
     if (!auto("autoAbilityBonuses")) for (const k of Object.keys(ben.abilities)) ben.abilities[k] = 0;
@@ -138,7 +139,8 @@ export default class TrainerData extends foundry.abstract.TypeDataModel {
       skill.effective = skillProficiency({ base: skill.value, granted: skill.granted, upgrades: skill.upgrades });
       const mod = this.abilities[skill.ability]?.mod ?? 0;
       skill.total = mod + prof * proficiencyMultiplier(skill.effective) + skill.bonus;
-      skill.passive = 10 + skill.total;
+      // Observador: +5 nos valores passivos de Percepção e Investigação.
+      skill.passive = 10 + skill.total + (observant && ["prc", "inv"].includes(key) ? 5 : 0);
     }
 
     // Pontos de vida e Dados de Vida.

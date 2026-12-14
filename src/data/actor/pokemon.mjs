@@ -4,6 +4,7 @@ import { controlLoyalty } from "../../rules/trainer-classes.mjs";
 import { sheetModifiers } from "../../rules/held-items.mjs";
 import { SYSTEM_ID } from "../../config.mjs";
 import { abilityMod, proficiencyMultiplier } from "../../rules/core.mjs";
+import { aggregateBenefits, skillProficiency } from "../../rules/trainer.mjs";
 import {
   pokemonProficiency, pokemonMaxHP, natureModifiers, loyaltySaveBonus, evPointsAtLevel,
   pokemonLevelFromXP, xpForNextLevel, POKEMON_MAX_LEVEL
@@ -74,6 +75,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
       details: new fields.SchemaField({
         level: int(1, { min: 1, max: POKEMON_MAX_LEVEL }),
         minLevel: int(1, { min: 1, max: POKEMON_MAX_LEVEL }),
+        capturedLevel: int(0, { min: 0, max: POKEMON_MAX_LEVEL }), // 0 = desde o nível 1 / desconhecido
         xp: int(0, { min: 0 }),
         gender: str("", { choices: () => CONFIG.PMP.genders }),
         shiny: bool(false),
@@ -144,11 +146,20 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     }
     this.details.uncontrolled = this.details.effectiveLoyalty !== this.details.loyalty;
 
+    // Talentos do Pokémon (Acrobata, Resiliente, Perito, Alerta, Mobilidade, Robusto, Aumento de CA…).
+    const feats = actor.items.filter(i => i.type === "feat");
+    const ben = aggregateBenefits(feats.map(i => i.system));
+    if (!auto("autoAbilityBonuses")) for (const k of Object.keys(ben.abilities)) ben.abilities[k] = 0;
+    const skillsOn = auto("autoGrantedSkills");
+    this.featBenefits = ben;
+
     for (const [key, ability] of Object.entries(this.abilities)) {
       ability.nature = nature.abilities[key] ?? 0;
-      ability.total = ability.value + ability.ev + ability.nature;
+      ability.bonus = ben.abilities[key] ?? 0;
+      ability.total = ability.value + ability.ev + ability.nature + ability.bonus;
       ability.mod = abilityMod(ability.total);
-      ability.save = ability.mod + (ability.proficient ? prof : 0) + loyaltySaveBonus(this.details.effectiveLoyalty);
+      ability.saveGranted = skillsOn && ben.saves.has(key);
+      ability.save = ability.mod + (ability.proficient || ability.saveGranted ? prof : 0) + loyaltySaveBonus(this.details.effectiveLoyalty);
     }
     this.ev = {
       spent: Object.values(this.abilities).reduce((a, b) => a + b.ev, 0),
@@ -161,10 +172,15 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     this.specializationBonus = auto("autoGrantedSkills") && trainer
       ? trainer.items.filter(i => i.type === "specialization" && types.includes(i.system.pokemonType)).reduce((n, i) => n + (i.system.rank || 1), 0)
       : 0;
-    for (const skill of Object.values(this.skills)) {
+    const observant = feats.some(i => i.system.identifier === "observador");
+    for (const [key, skill] of Object.entries(this.skills)) {
       const mod = this.abilities[skill.ability]?.mod ?? 0;
-      skill.total = mod + prof * proficiencyMultiplier(skill.value) + skill.bonus + this.specializationBonus;
-      skill.passive = 10 + skill.total;
+      skill.granted = skillsOn && ben.skills.has(key);
+      skill.upgrades = skillsOn ? (ben.upgrades[key] ?? 0) : 0;
+      skill.effective = skillProficiency({ base: skill.value, granted: skill.granted, upgrades: skill.upgrades });
+      skill.total = mod + prof * proficiencyMultiplier(skill.effective) + skill.bonus + this.specializationBonus;
+      // Observador: +5 nos valores passivos de Percepção e Investigação.
+      skill.passive = 10 + skill.total + (observant && ["prc", "inv"].includes(key) ? 5 : 0);
     }
 
     const hp = this.attributes.hp;
@@ -172,7 +188,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
       hp.max = pokemonMaxHP({
         baseHP: hp.base, hitDie: hp.hitDie, minLevel: this.details.minLevel, level: this.details.level,
         con: this.abilities.con.total, loyalty: this.details.loyalty, bonus: hp.bonus
-      });
+      }) + ben.hpPerLevel * this.details.level; // Robusto
       if (this.battle.dynamax.active) hp.max = Math.floor(hp.max * dynamaxMultiplier(this));
     }
     hp.value = Math.min(hp.value, hp.max);
@@ -190,14 +206,15 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
 
     const stages = this.attributes.stages;
     const ac = this.attributes.ac;
-    ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac + fx.ac;
+    // Aumento de CA no Pokémon: +1 (mantido ao evoluir, por ser calculado).
+    ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac + fx.ac + ben.ac + (ben.acClassAbility ? 1 : 0);
 
     const spe = speedModifiers(stages, prof);
-    this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init;
+    this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init + ben.init;
     this.attributes.speed = Object.fromEntries(Object.entries(this.attributes.movement)
       .map(([k, v]) => {
         if (!v) return [k, 0];
-        const m = Math.max(0, v + spe.meters + held.speedMeters + (k === "walk" ? fx.speed : 0));
+        const m = Math.max(0, v + spe.meters + held.speedMeters + (k === "walk" ? fx.speed : 0) + (ben.movement[k] ?? 0));
         return [k, held.speedMult === 1 ? m : Math.floor((m * held.speedMult) / 1.5) * 1.5];
       }));
 

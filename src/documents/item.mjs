@@ -6,6 +6,7 @@ import { syncClassFeatures } from "../helpers/trainer-items.mjs";
 import { onFeatureUse, applyTempHP } from "../helpers/trainer-classes.mjs";
 import { useMedicine } from "../helpers/medicine.mjs";
 import { featAllowed } from "../rules/trainer-classes.mjs";
+import { preMoveCreate, onPokemonFeatDeleted } from "../helpers/pokemon-feats.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -115,6 +116,8 @@ export default class PMPItem extends Item {
       }
       return false;
     }
+    // Incansável: Move novo entra com +1 PP.
+    if (this.type === "move" && this.parent?.type === "pokemon") preMoveCreate(this, data);
     const formula = this.system.uses?.max;
     if (!formula || foundry.utils.getProperty(data, "system.uses.value")) return;
     // Fórmulas como "@level" ou "1 + @abilities.wis.mod" usam os dados do ator dono.
@@ -126,6 +129,7 @@ export default class PMPItem extends Item {
   _onDelete(options, userId) {
     super._onDelete(options, userId);
     if (userId !== game.user.id || !this.actor) return;
+    if (this.type === "feat" && this.actor.type === "pokemon") onPokemonFeatDeleted(this.actor, this);
     const granted = this.actor.items.some(i => i.flags?.[SYSTEM_ID]?.grantedBy === this.id);
     if (this.type === "trainerClass" || granted) syncClassFeatures(this.actor);
   }

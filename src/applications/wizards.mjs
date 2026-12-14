@@ -6,7 +6,7 @@ import { heldKeys, heldName } from "../helpers/held-items.mjs";
 import { luckyEggXP } from "../rules/held-items.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import {
-  NATURES, isShinyRoll, learnableMoves, evPointsAtLevel, evolutionHPGain, TALENT_LEVELS, pokemonLevelFromXP,
+  NATURES, isShinyRoll, learnableMoves, evPointsAtLevel, evolutionHPGain, pokemonLevelFromXP,
   POKEMON_XP, MAX_KNOWN_MOVES
 } from "../rules/pokemon.mjs";
 import { captureDC, captureBonus, captureHasAdvantage, ballBonusFromText, captureXP } from "../rules/capture.mjs";
@@ -16,6 +16,7 @@ import { messageOptions } from "../helpers/compat.mjs";
 import { addTrainerItems } from "../helpers/trainer-items.mjs";
 import { effectsFor } from "../helpers/trainer-classes.mjs";
 import { styledBy, feature } from "../helpers/class-actions.mjs";
+import { talentsAtLevel, offerTalents, enabled as pokemonFeatsOn } from "../helpers/pokemon-feats.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const { DialogV2 } = foundry.applications.api;
@@ -158,9 +159,12 @@ export async function levelUp(actor) {
 
   const notes = [`${T("PMP.Trainer.hp")} +${hpGain}`];
   if (evPointsAtLevel(to) > evPointsAtLevel(from)) notes.push(T("PMP.Wizard.evPoint"));
-  if (TALENT_LEVELS.includes(to)) notes.push(T("PMP.Wizard.talent"));
+  // Talentos (4, 8, 12, 16, 20), com os de níveis anteriores à captura redistribuídos.
+  let talents = talentsAtLevel(to, actor.system.details.capturedLevel || null);
+  if (talents === 1) notes.push(T("PMP.Wizard.talent"));
+  else if (talents > 1) notes.push(T("PMP.PokeFeat.talentsN", { n: talents }));
   // Especialista em Aprendizado (Pesquisador 9): Talento extra no nível 10.
-  if (to === 10 && effectsFor(actor.system.trainerActor).extraTalentAt10) notes.push(T("PMP.ClassFx.extraTalent"));
+  if (to === 10 && effectsFor(actor.system.trainerActor).extraTalentAt10) { notes.push(T("PMP.ClassFx.extraTalent")); talents += 1; }
   // Corpo (Guru 9): todos os Pokémon podem aprender o talento Incansável no nível 10.
   if (to === 10 && game.settings.get(SYSTEM_ID, "autoClassEffects") && feature(actor.system.trainerActor, "corpo")) notes.push(T("PMP.ClassFx.tirelessTalent"));
   if ([5, 10, 17].includes(to)) notes.push(T("PMP.Wizard.damageUp"));
@@ -180,6 +184,8 @@ export async function levelUp(actor) {
   const content = `<div class="pmp-chat-card"><header class="pmp-card-header"><img src="${actor.img}" alt=""><div><h3>${esc(actor.name)}</h3><span class="pmp-card-subtitle">${T("PMP.Wizard.levelUpTo", { level: to })}</span></div></header>
     <div class="pmp-card-description"><ul>${notes.map(n => `<li>${n}</li>`).join("")}</ul></div></div>`;
   await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }), content });
+  // Escolher os Talentos ganhos agora.
+  if (talents && pokemonFeatsOn() && game.settings.get(SYSTEM_ID, "autoLevelUp") && actor.isOwner) await offerTalents(actor, talents);
   if (evo && game.settings.get(SYSTEM_ID, "autoLevelUp")) {
     const ok = await DialogV2.confirm({ window: { title: T("PMP.Wizard.evolveTitle") }, content: `<p>${T("PMP.Wizard.evolveConfirm", { name: actor.name, to: evo.to })}</p>`, rejectClose: false });
     if (ok) await evolve(actor, evo.to);
@@ -298,6 +304,8 @@ export async function throwPokeball(trainer, { target = null } = {}) {
     const update = {
       "system.details.trainer": trainer.id, "system.details.wild": false, "system.details.pokeball": ball.name,
       "system.details.location": "team", "prototypeToken.actorLink": true,
+      // Nível da captura: os Talentos de níveis já passados são redistribuídos (Talentos dos Pokémon).
+      "system.details.capturedLevel": target.system.details.capturedLevel || target.system.details.level,
       ownership: { ...target.ownership, ...Object.fromEntries(Object.entries(trainer.ownership).filter(([k]) => k !== "default")) }
     };
     // Comandante (2): +1 de Lealdade nos Pokémon capturados.

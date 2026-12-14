@@ -210,6 +210,16 @@ Queixas do usuário na v0.2.0: as descrições não aparecem e Região/Origem/Cl
 - Seletor: filtra pelo ator e mostra "— Treinador/Pokémon/Treinador e Pokémon". O "+" de talentos na ficha do Pokémon agora usa o seletor. A linha do item mostra ícone (usuário/pata).
 - Migração 0.3.2 (`migrateFeatTargets`): corrige o alvo dos talentos já nas fichas e sussurra ao Mestre os que ficaram no ator errado (não apaga).
 
+## Talentos dos Pokémon (14/12/2026, não commitado)
+- Regras puras: `src/rules/pokemon-feats.mjs` (`talentsAtLevel`/`expectedTalents` com a redistribuição do capturado em nível alto, `maxKnownMoves`, `explorerCheck`, `terrainActive`, `POWER_ATTACK` −5/+10, `hitDieHealing`). Testes: `tests/pokemon-feats.test.mjs`.
+- Foundry: `src/helpers/pokemon-feats.mjs`, configuração `autoPokemonFeats`.
+  - Exploradores (Céus/Mares/Profundezas): pré-requisitos checados; o Move ganho fica sempre memorizado (`flags.alwaysKnown`, não conta no limite). Move Extra: limite 5. Incansável: +1 PP.
+  - Adepto de Terreno: escolha do terreno ao ganhar (`benefits.terrain`); a Configuração da Cena ganhou "Terreno" e "Ginásio" (`flags.pmp.terrain/gym`); +2 ataque, +2 Natureza/Percepção/Sobrevivência, dano extra = Prof 1×/turno.
+  - Mestres de Combate: botões no card do Move (ataque −5 / +10 de dano nos acertos; Distância também na CD). Investida Poderosa: caixa na janela de dano (+5). Controlador de Área e Escultor de Poder: notas no card.
+  - Corpo Apto: carência +3 rodadas e cura por dado de vida (`hitDieHealing`). Benefícios dos talentos (atributos, perícias, resistências, iniciativa, deslocamento, Robusto, CA +1, Observador) somados em `data/actor/pokemon.mjs`.
+  - Talentos por nível: `details.capturedLevel` (gravado na captura); subir de nível abre o seletor; a ficha mostra talentos esperados x tidos com botão (Especialista em Aprendizado +1 no nível 10).
+- Compêndios regerados. 93 testes passam; `npm run check` ok.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

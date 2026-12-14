@@ -1,7 +1,7 @@
 <li class="pmp-move-row" data-item-id="{{row.item.id}}" style="--type-color: {{row.typeColor}}">
   <img class="pmp-item-img" src="{{row.item.img}}" alt="" data-action="useItem" data-tooltip="PMP.Move.use">
   <div class="pmp-item-name">
-    <a data-action="useItem">{{row.item.name}}</a>
+    <a data-action="useItem">{{row.item.name}}</a>{{#if row.alwaysKnown}} <i class="fa-solid fa-thumbtack" data-tooltip="{{localize 'PMP.PokeFeat.alwaysKnown'}}"></i>{{/if}}
     <small><span class="pmp-type-chip small" style="--type-color: {{row.typeColor}}">{{row.typeLabel}}</span> {{row.summary}}</small>
   </div>
   {{#if (gt row.item.system.pp.max 0)}}

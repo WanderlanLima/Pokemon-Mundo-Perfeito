@@ -476,6 +476,10 @@
       "autoMedicine": {
         "name": "Automação: remédios e berries",
         "hint": "Usar Poção, Revive, Antidote, Ether, berries de cura… num Pokémon aplica a cura, o revive, a remoção de status, os PV temporários e os PP lidos do texto do item."
+      },
+      "autoPokemonFeats": {
+        "name": "Automação: talentos dos Pokémon",
+        "hint": "Aplica os talentos de Pokémon: Exploradores (Move sempre memorizado), Incansável (+1 PP), Move Extra (5 Moves), Adepto de Terreno (terreno da cena), Mestres de Combate (−5/+10), Investida Poderosa, Corpo Apto, Controlador de Área, Escultor de Poder e a escolha dos Talentos ao subir de nível."
       }
     },
     "Effect": {
@@ -719,7 +723,8 @@
       "maxMoves": "Um Pokémon só pode ter 4 Moves aprendidos ao mesmo tempo.",
       "centerConfirm": "Curar totalmente este Pokémon (PV, PP, condições e estágios)?",
       "hitDieFixed": "0 = PV fixo, sem dado de vida (Shedinja)",
-      "fixedHP": "PV fixo"
+      "fixedHP": "PV fixo",
+      "maxMovesN": "Um Pokémon só pode ter {max} Moves aprendidos ao mesmo tempo."
     },
     "Species": {
       "number": "Nº",
@@ -1168,6 +1173,59 @@
       "broken": "A TM foi gasta.",
       "learned": "{name} aprendeu {move}.",
       "notKnown": "(já conhece 4 Moves: ficou na lista para trocar)"
+    },
+    "PokeFeat": {
+      "missing": {
+        "level": "Precisa estar no nível {level} ou maior.",
+        "speed": "Precisa ter deslocamento de {speed}.",
+        "move": "Precisa ser capaz de aprender {moves} (por nível ou TM)."
+      },
+      "prereqFail": "{name} não cumpre o pré-requisito deste talento:",
+      "prereqOverride": "Adicionar mesmo assim (decisão do Mestre)?",
+      "chooseMove": "Escolha o Move que ficará sempre memorizado:",
+      "explorerMove": "{name} mantém {move} sempre memorizado, além dos outros Moves.",
+      "alwaysKnown": "Sempre memorizado (talento Explorador): não conta no limite de Moves, exceto com Move Extra.",
+      "areaControl": "Controlador de Área: alcance dobrado e área ajustável",
+      "sculptor": "Escultor de Poder: até {n} aliados ficam de fora do dano e dos efeitos",
+      "terrainActive": "Adepto de Terreno ({terrain}): +2 no ataque",
+      "terrainDamage": "Adepto de Terreno: +{n} de dano (1×/turno)",
+      "charge": "Investida Poderosa (+5)",
+      "chargeHint": "Depois de usar Disparada e se mover pelo menos 3 metros em linha reta.",
+      "powerAttack": "Ataque Poderoso",
+      "powerHint": "Mestre de Combate: −5 na jogada de ataque; se acertar, +10 no dano.",
+      "powerSave": "CD reduzida",
+      "powerSaveHint": "Mestre de Combate à Distância: −5 na CD; quem falhar recebe +10 de dano.",
+      "powerNote": "Mestre de Combate: −{penalty} no ataque, +{damage} no dano se acertar.",
+      "powerSaveNote": "Mestre de Combate à Distância: CD −{penalty}, +{damage} de dano em quem falhar.",
+      "powerDamage": "Mestre de Combate: +{n} em {targets}",
+      "countHint": "Talentos que o Pokémon tem / que deveria ter pelo nível (4, 8, 12, 16 e 20, com a redistribuição de quem foi capturado em nível alto).",
+      "pickMissing": "Escolher os Talentos que faltam",
+      "capturedLevel": "Nível da captura",
+      "capturedHint": "Os Talentos de níveis já passados na captura são divididos entre os níveis seguintes (os mais altos primeiro). 0 = acompanha desde o nível 1.",
+      "atMaxHint": "Capturado no nível 20: ganha 1 Talento a cada descanso longo, depois de vencer uma batalha, até ter 5.",
+      "talentsN": "{n} novos Talentos (redistribuídos da captura)"
+    },
+    "Terrain": {
+      "scene": "Terreno (Adepto de Terreno)",
+      "sceneHint": "Pokémon com o talento Adepto de Terreno deste terreno ganham +2 no ataque e nas perícias do ambiente e dano extra.",
+      "gym": "Batalha de Ginásio",
+      "beach": "Praia",
+      "ocean": "Oceano",
+      "river": "Rio e Lago",
+      "swamp": "Pântano",
+      "forest": "Floresta",
+      "jungle": "Selva",
+      "field": "Campo",
+      "savanna": "Savana",
+      "hill": "Colina",
+      "mountain": "Montanha",
+      "canyon": "Cânion",
+      "cave": "Caverna",
+      "desert": "Deserto",
+      "snow": "Neve",
+      "volcano": "Vulcão",
+      "ruins": "Ruínas",
+      "city": "Cidades"
     }
   }
 }

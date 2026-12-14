@@ -25,6 +25,7 @@ import { onPokemonChanged, backfillPokedex, migrateFeatTargets } from "./helpers
 import { levelUpTrainer } from "./applications/trainer-level-up.mjs";
 import { registerSocket } from "./helpers/socket.mjs";
 import { addReactionButtons } from "./helpers/class-reactions.mjs";
+import { onRenderSceneConfig } from "./helpers/pokemon-feats.mjs";
 
 Hooks.once("init", () => {
   console.log(`${SYSTEM_ID} | Inicializando Pokémon Mundo Perfeito`);
@@ -133,6 +134,8 @@ Hooks.once("init", () => {
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
   // Reações das Habilidades de Classe (Mestre de Batalha, Sabotagem, Apoiador…).
   Hooks.on("renderChatMessageHTML", addReactionButtons);
+  // Terreno da cena (talento Adepto de Terreno).
+  Hooks.on("renderSceneConfig", onRenderSceneConfig);
 });
 
 Hooks.once("ready", async () => {

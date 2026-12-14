@@ -121,6 +121,7 @@ export function mergeIntoItem(data, { abilities = {}, skills = [], expertise = [
     for (const [k, v] of Object.entries(benefits.movement)) b.movement[k] = (Number(b.movement[k]) || 0) + v;
   }
   for (const k of ["swimWalk", "climbWalk", "acClassAbility"]) if (benefits[k]) b[k] = true;
+  if (benefits.terrain) b.terrain = benefits.terrain;
   if (benefits.rerollLow) b.rerollLow = Math.max(Number(b.rerollLow) || 0, benefits.rerollLow);
   return data;
 }

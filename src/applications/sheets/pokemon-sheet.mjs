@@ -1,6 +1,8 @@
 import { SYSTEM_ID } from "../../config.mjs";
 import { isTM, teachTM } from "../../helpers/tm.mjs";
-import { pickCompendiumItem } from "../../helpers/trainer-items.mjs";
+import { pickCompendiumItem, addTrainerItems } from "../../helpers/trainer-items.mjs";
+import { knownMoves, talentStatus, offerTalents } from "../../helpers/pokemon-feats.mjs";
+import { effectsFor } from "../../helpers/trainer-classes.mjs";
 import { enrichHTML } from "../../helpers/compat.mjs";
 import { moveContext } from "../../documents/move-workflow.mjs";
 import { learnableMoves, loyaltyInfo } from "../../rules/pokemon.mjs";
@@ -38,6 +40,7 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
       openSpecies: PokemonSheet.#onOpenSpecies,
       levelUp: PokemonSheet.#onLevelUp,
       changeUses: PokemonSheet.#onChangeUses,
+      pickTalents: PokemonSheet.#onPickTalents,
       megaEvolve: PokemonSheet.#onMega,
       dynamax: PokemonSheet.#onDynamax,
       gigantamax: PokemonSheet.#onGigantamax,
@@ -92,7 +95,7 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
       })),
       skills: Object.entries(system.skills).map(([key, s]) => ({
         key, ...s, label: T(CONFIG.PMP.skills[key].label), abilityAbbr: T(CONFIG.PMP.abilities[s.ability].abbr),
-        icon: CONFIG.PMP.proficiencyLevels[s.value].icon, profLabel: T(CONFIG.PMP.proficiencyLevels[s.value].label)
+        icon: CONFIG.PMP.proficiencyLevels[s.effective ?? s.value].icon, profLabel: T(CONFIG.PMP.proficiencyLevels[s.effective ?? s.value].label)
       })).sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang)),
       types: [typeChip(system.types.primary), typeChip(system.types.secondary)].filter(Boolean),
       tera: typeChip(system.types.tera),
@@ -105,6 +108,8 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
         key, label: T(c.label), img: c.img, active: actor.statuses.has(key)
       })),
       moves: this._prepareMoves(),
+      moveLimit: knownMoves(actor),
+      talents: talentStatus(actor, { extraAt10: effectsFor(system.trainerActor).extraTalentAt10 }),
       items: this._prepareItems(),
       typeOptions: { "": "—", ...localizeMap(CONFIG.PMP.types) },
       genderOptions: localizeMap(CONFIG.PMP.genders),
@@ -145,7 +150,7 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
       const ctx = moveContext(actor, item);
       const sys = item.system;
       return {
-        item, ctx,
+        item, ctx, alwaysKnown: !!item.getFlag(SYSTEM_ID, "alwaysKnown"),
         typeLabel: T(CONFIG.PMP.types[sys.moveType]?.label ?? ""),
         typeColor: CONFIG.PMP.types[sys.moveType]?.color ?? "#888",
         summary: [
@@ -159,7 +164,7 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
       known: moves.filter(m => m.system.known && m.system.category === "standard").map(row),
       other: moves.filter(m => !m.system.known && m.system.category === "standard").map(row),
       special: moves.filter(m => m.system.category !== "standard").map(row),
-      knownCount: moves.filter(m => m.system.known && m.system.category === "standard").length
+      knownCount: knownMoves(actor).count
     };
   }
 
@@ -234,13 +239,8 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
       if (uuid !== "blank") {
         const doc = await fromUuid(uuid);
         if (!doc) return;
-        if (this.document.items.some(i => i.type === "feat" && i.name === doc.name)) {
-          return ui.notifications.info(T("PMP.Pick.alreadyHas", { name: doc.name }));
-        }
-        const data = doc.toObject();
-        delete data._id;
-        data.system.levelTaken = this.document.system.details.level;
-        return this.document.createEmbeddedDocuments("Item", [data]);
+        // Mesmo fluxo do Treinador: escolhas (atributo, perícias, terreno) e pré-requisitos.
+        return addTrainerItems(this.document, [doc]);
       }
     }
     const data = { name: T("PMP.Item.newName", { type: T(CONFIG.Item.typeLabels[type]) }), type };
@@ -261,6 +261,13 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
     return item.update({ "system.pp.value": Math.clamp(item.system.pp.value + Number(target.dataset.delta), 0, item.system.pp.max) });
   }
 
+  /** Escolhe os Talentos que faltam pelo nível. */
+  static async #onPickTalents() {
+    if (!this.isEditable) return;
+    const { missing } = talentStatus(this.document, { extraAt10: effectsFor(this.document.system.trainerActor).extraTalentAt10 });
+    return offerTalents(this.document, Math.max(1, missing));
+  }
+
   static async #onChangeUses(event, target) {
     if (!this.isEditable) return;
     const item = PokemonSheet.#item.call(this, target);
@@ -272,8 +279,9 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
     if (!this.isEditable) return;
     const item = PokemonSheet.#item.call(this, target);
     if (!item) return;
-    if (!item.system.known && this.document.items.filter(i => i.type === "move" && i.system.known && i.system.category === "standard").length >= 4) {
-      ui.notifications.warn(T("PMP.Pokemon.maxMoves"));
+    const limit = knownMoves(this.document);
+    if (!item.system.known && item.system.category === "standard" && limit.count >= limit.max) {
+      ui.notifications.warn(T("PMP.Pokemon.maxMovesN", { max: limit.max }));
     }
     return item.update({ "system.known": !item.system.known });
   }

@@ -5,7 +5,12 @@
     {{#each items.pokemonAbility as |item|}}{{> "systems/pokemon-mundo-perfeito/templates/actor/parts/item-row.hbs" item=item editable=../editable}}{{else}}<li class="hint">—</li>{{/each}}
   </ol>
   <h3 class="pmp-section-title">{{localize "TYPES.Item.feat"}}
-    {{#if editable}}<a data-action="createItem" data-type="feat" data-tooltip="PMP.Item.create"><i class="fa-solid fa-plus"></i></a>{{/if}}</h3>
+    <small class="pmp-talent-count {{#if talents.missing}}missing{{/if}}" data-tooltip="{{localize 'PMP.PokeFeat.countHint'}}">{{talents.have}}/{{talents.expected}}</small>
+    {{#if editable}}{{#if talents.missing}}<a data-action="pickTalents" data-tooltip="{{localize 'PMP.PokeFeat.pickMissing'}}"><i class="fa-solid fa-star-half-stroke"></i></a>{{/if}}
+    <a data-action="createItem" data-type="feat" data-tooltip="PMP.Item.create"><i class="fa-solid fa-plus"></i></a>{{/if}}</h3>
+  <div class="pmp-captured form-group"><label>{{localize "PMP.PokeFeat.capturedLevel"}}</label>
+    <input type="number" name="system.details.capturedLevel" value="{{source.details.capturedLevel}}" min="0" max="20" {{#unless editable}}disabled{{/unless}}>
+    <p class="hint">{{#if talents.atMax}}{{localize "PMP.PokeFeat.atMaxHint"}}{{else}}{{localize "PMP.PokeFeat.capturedHint"}}{{/if}}</p></div>
   <ol class="pmp-item-list">
     {{#each items.feat as |item|}}{{> "systems/pokemon-mundo-perfeito/templates/actor/parts/item-row.hbs" item=item editable=../editable}}{{else}}<li class="hint">—</li>{{/each}}
   </ol>

@@ -56,7 +56,8 @@ export function grantedSkillsField() {
  * - saves: proficiência em testes de resistência; ac / init / hpPerLevel: bônus fixos;
  * - movement: metros somados; swimWalk/climbWalk: deslocamento igual ao de caminhada;
  * - rerollLow: rola de novo d20 de 1 até esse valor em perícias e resistências (Kalos);
- * - acClassAbility: CA soma o atributo da Classe de Treinador (talento Aumento de CA);
+ * - acClassAbility: CA soma o atributo da Classe de Treinador (talento Aumento de CA; no Pokémon, +1 CA);
+ * - terrain: terreno escolhido no talento Adepto de Terreno;
  * - choices: texto com as escolhas feitas ao adicionar o item.
  */
 export function benefitsField() {
@@ -77,6 +78,7 @@ export function benefitsField() {
     climbWalk: new fields.BooleanField({ initial: false }),
     rerollLow: int(0, { min: 0, max: 19 }),
     acClassAbility: new fields.BooleanField({ initial: false }),
+    terrain: str(""), // Adepto de Terreno
     choices: str("")
   });
 }

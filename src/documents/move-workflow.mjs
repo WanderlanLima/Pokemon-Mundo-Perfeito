@@ -23,6 +23,7 @@ import {
   attackerModifiers, defenderModifiers, onHitTriggers, lifeOrbRecoil, shellBellHeal
 } from "../rules/held-items.mjs";
 import { heldKeys, heldName, consumeHeld, heldChat, applyStageMap } from "../helpers/held-items.mjs";
+import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const setting = key => game.settings.get(SYSTEM_ID, key);
@@ -87,7 +88,7 @@ export function moveContext(actor, item, override = null) {
   return {
     level, prof, mod, ability: best?.key ?? null, melee, stab, teraBoost, dc, attackKind, weatherBoost, weatherDisadvantage,
     special: sys.category !== "standard", baseName: override?.baseName ?? null,
-    attackBonus: mod + prof + acc + held.attackBonus + classFx.attack + enhancedAttack,
+    attackBonus: mod + prof + acc + held.attackBonus + classFx.attack + enhancedAttack + featAttackBonus(actor),
     classFx,
     critMin: Math.min(critRange(stages), sys.effects.crit19 ? 19 : 20) - held.critBonus,
     held,
@@ -260,7 +261,9 @@ export async function useMove(item, { event } = {}) {
     targets,
     autoConditions: setting("autoMoveConditions"),
     autoStages: setting("autoStages"),
-    darkAdvantage: !!ctx.attackKind && actor.type === "pokemon" && !!pool(actor.system.trainerActor, "darkAdvantage")
+    darkAdvantage: !!ctx.attackKind && actor.type === "pokemon" && !!pool(actor.system.trainerActor, "darkAdvantage"),
+    feats: moveCardExtras(actor, item, ctx),
+    power: POWER
   });
   const message = await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }),
@@ -310,7 +313,7 @@ async function targetActors(data) {
 }
 
 /** Rolagem de ataque contra a CA de cada alvo. */
-export async function rollMoveAttack(message, { event, darkAdvantage = false } = {}) {
+export async function rollMoveAttack(message, { event, darkAdvantage = false, power = false } = {}) {
   const { data, item, actor } = await resolveFromMessage(message);
   if (!item) return;
   const ctx = moveContext(actor, item, data.override);
@@ -325,7 +328,8 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false } =
   if (ctx.weatherDisadvantage) mode = mode > 0 ? 0 : -1;
   if (ctx.classFx.advantage || darkAdvantage || cls.mode > 0) mode = mode < 0 ? 0 : 1;
   if (cls.mode < 0) mode = mode > 0 ? 0 : -1;
-  const roll = await quickRoll(`${d20Term(mode)} + ${ctx.attackBonus}`);
+  // Mestres de Combate: −5 no ataque para +10 no dano.
+  const roll = await quickRoll(`${d20Term(mode)} + ${ctx.attackBonus - (power ? POWER.penalty : 0)}`);
   const natural = roll.dice[0].total;
   const crit = natural >= ctx.critMin;
   const fumble = natural === 1;
@@ -340,10 +344,12 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false } =
   });
   if (cls.lessons.length) await consumeLessons(cls.lessons);
   if (fumble) await onFumble(actor, targets);
-  const content = await renderTemplate(tpl("chat/move-attack.hbs"), { item, roll: roll.total, natural, crit, fumble, rows, ctx });
+  const content = await renderTemplate(tpl("chat/move-attack.hbs"), {
+    item, roll: roll.total, natural, crit, fumble, rows, ctx, note: power ? T("PMP.PokeFeat.powerNote", POWER) : ""
+  });
   const msg = await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls: [roll],
-    flags: { [SYSTEM_ID]: { move: { ...data, attack: { natural, total: roll.total, crit: crit || rows.some(r => r.crit), fumble, rows } } } }
+    flags: { [SYSTEM_ID]: { move: { ...data, attack: { natural, total: roll.total, crit: crit || rows.some(r => r.crit), fumble, rows, power } } } }
   }, messageOptions());
   await heldAfterAttack(actor, ctx, { natural, rows, targets });
   return msg;
@@ -375,10 +381,12 @@ function stageText(stages) {
 }
 
 /** Testes de resistência dos alvos contra a CD do Move (cada um rola o seu; o Mestre rola por todos). */
-export async function rollMoveSaves(message, { event } = {}) {
+export async function rollMoveSaves(message, { event, power = false } = {}) {
   const { data, item, actor } = await resolveFromMessage(message);
   if (!item?.system.save.ability) return;
   const ctx = moveContext(actor, item, data.override);
+  // Mestre de Combate à Distância: −5 na CD para +10 no dano de quem falhar.
+  if (power) ctx.dc -= POWER.penalty;
   const ability = item.system.save.ability;
   const rows = [];
   for (const t of await targetActors(data)) {
@@ -401,8 +409,8 @@ export async function rollMoveSaves(message, { event } = {}) {
   const list = rows.map(r => `<li class="${r.success ? "hit" : "miss"}"><span>${r.name}</span> <small>${r.total} (d20 = ${r.natural})</small> <strong>${T(r.success ? "PMP.Move.saved" : (r.critFail ? "PMP.Move.critFailed" : "PMP.Move.failed"))}</strong></li>`).join("");
   return ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }),
-    content: `<div class="pmp-chat-card"><h4>${item.name} — ${T("PMP.Move.dc")} ${ctx.dc} ${T(CONFIG.PMP.abilities[ability].abbr)}</h4><ul class="pmp-target-rows">${list}</ul></div>`,
-    flags: { [SYSTEM_ID]: { move: { itemUuid: data.itemUuid, actorUuid: data.actorUuid, saves: { dc: ctx.dc, ability, rows } } } }
+    content: `<div class="pmp-chat-card"><h4>${item.name} — ${T("PMP.Move.dc")} ${ctx.dc} ${T(CONFIG.PMP.abilities[ability].abbr)}</h4><ul class="pmp-target-rows">${list}</ul>${power ? `<p class="pmp-react-note">${T("PMP.PokeFeat.powerSaveNote", POWER)}</p>` : ""}</div>`,
+    flags: { [SYSTEM_ID]: { move: { itemUuid: data.itemUuid, actorUuid: data.actorUuid, cardId: message.id, saves: { dc: ctx.dc, ability, rows, power } } } }
   });
 }
 
@@ -428,7 +436,8 @@ async function damageOptions(event, defaults, extraFields = "") {
         const f = button.form.elements;
         return {
           crit: f.crit.checked, amp: Number(f.amp.value) || 0, red: Number(f.red.value) || 0, bonus: f.bonus.value.trim(), gem: !!f.gem?.checked,
-          classExtras: { tactical: Number(f.tactical?.value) || 0, aimed: !!f.aimed?.checked, double: !!f.double?.checked }
+          classExtras: { tactical: Number(f.tactical?.value) || 0, aimed: !!f.aimed?.checked, double: !!f.double?.checked },
+          charge: !!f.charge?.checked
         };
       }
     }
@@ -445,7 +454,7 @@ export async function rollMoveDamage(message, { event } = {}) {
   const gemName = held.gem ? heldName(actor, held.gem) : null;
   const healing = item.system.damage.healing;
   const extras = damageExtras(actor, item, { healing });
-  const opts = await damageOptions(event, { crit: !!data.attack?.crit, amp: 0, red: 0, bonus: "", gemName, gem: !!gemName }, extras.fields);
+  const opts = await damageOptions(event, { crit: !!data.attack?.crit, amp: 0, red: 0, bonus: "", gemName, gem: !!gemName }, extras.fields + (healing ? "" : featDamageFields(actor, ctx)));
   if (!opts) return;
   const paid = await payDamageExtras(actor, opts.classExtras);
   const useGem = !!gemName && opts.gem && !healing;
@@ -461,6 +470,13 @@ export async function rollMoveDamage(message, { event } = {}) {
   if (!healing && held.flat) formula += ` + ${held.flat}`;
   if (!healing && ctx.classFx.damage) formula += ` + ${ctx.classFx.damage}`;
   if (opts.bonus) formula += ` + ${opts.bonus}`;
+  // Investida Poderosa (+5) e Adepto de Terreno (+proficiência, uma vez por turno).
+  const featNotes = [];
+  if (!healing && opts.charge) { formula += " + 5"; featNotes.push(T("PMP.PokeFeat.charge")); }
+  const terrainBonus = healing ? 0 : await terrainDamage(actor);
+  if (terrainBonus) { formula += ` + ${terrainBonus}`; featNotes.push(T("PMP.PokeFeat.terrainDamage", { n: terrainBonus })); }
+  // Mestres de Combate: +10 nos alvos atingidos (ataque) ou que falharam (CD).
+  const powerTargets = healing ? null : powerTargetsFor(message, data);
   // Tático: +1d6 por Ponto Tático na cura.
   if (healing && paid.tactical) formula += ` + ${paid.tactical}d6`;
   if (useGem) {
@@ -492,7 +508,7 @@ export async function rollMoveDamage(message, { event } = {}) {
     const useStages = setting("autoStages");
     const args = {
       // Preparação Estratégica: +2 de dano contra o alvo estudado.
-      total: roll.total + damageBonusAgainst(actor, t),
+      total: roll.total + damageBonusAgainst(actor, t) + (powerTargets?.has(t.uuid) ? POWER.damage : 0),
       halvings: built.halvings + def.halvings,
       flatReduction: def.flatReduction,
       attackerStageBonus: useStages ? attackerDamageBonus(atkStages, { melee: ctx.melee, prof: ctx.prof, crit: opts.crit }) : 0,
@@ -510,7 +526,9 @@ export async function rollMoveDamage(message, { event } = {}) {
     item, total: roll.total, formula, rows, healing, crit: opts.crit, stab: ctx.stab, halvings: built.halvings,
     heldNotes: [...(held.sources ?? []).map(k => heldName(actor, k)), ...(useGem ? [gemName] : [])].join(", "),
     typeColor: CONFIG.PMP.types[item.system.moveType]?.color,
-    note: [paid.aimed ? T("PMP.React.aimedNote") : "", extras.enhanced ? T("PMP.React.enhancedNote") : "", paid.double ? T("PMP.React.doubleNote") : ""].filter(Boolean).join(" · ")
+    note: [paid.aimed ? T("PMP.React.aimedNote") : "", extras.enhanced ? T("PMP.React.enhancedNote") : "", paid.double ? T("PMP.React.doubleNote") : "",
+      ...featNotes, powerTargets?.size ? T("PMP.PokeFeat.powerDamage", { n: POWER.damage, targets: [...powerTargets].map(u => targets.find(t => t.uuid === u)?.name).filter(Boolean).join(", ") }) : ""
+    ].filter(Boolean).join(" · ")
   });
   const msg = await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls: [roll],
@@ -522,6 +540,19 @@ export async function rollMoveDamage(message, { event } = {}) {
   }, messageOptions());
   if (setting("autoApplyDamage")) await applyDamageRows(rows, { healing, crit: opts.crit, moveType: item.system.moveType, attackerUuid: actor.uuid, melee: ctx.melee, lifeOrb: !healing && !!held.lifeOrb, messageId: msg.id });
   return msg;
+}
+
+/**
+ * Alvos que recebem +10 dos Mestres de Combate: os atingidos por um ataque com −5, ou os que
+ * falharam no teste de um Move com CD −5 (último teste rolado a partir deste card).
+ */
+function powerTargetsFor(message, data) {
+  if (data.attack) return data.attack.power ? new Set(data.attack.rows.filter(r => r.hit).map(r => r.uuid)) : null;
+  const saves = game.messages.contents.findLast(m => {
+    const f = m.getFlag(SYSTEM_ID, "move");
+    return f?.saves && f.cardId === message.id;
+  })?.getFlag(SYSTEM_ID, "move").saves;
+  return saves?.power ? new Set(saves.rows.filter(r => !r.success).map(r => r.uuid)) : null;
 }
 
 /** Aplica o dano de linhas (todas ou uma). */
@@ -646,6 +677,8 @@ export function onRenderChatMessage(message, html) {
         switch (action) {
           case "attack": await rollMoveAttack(message, { event: ev }); break;
           case "attackDark": await rollMoveAttack(message, { event: ev, darkAdvantage: true }); break;
+          case "attackPower": await rollMoveAttack(message, { event: ev, power: true }); break;
+          case "savePower": await rollMoveSaves(message, { event: ev, power: true }); break;
           case "save": await rollMoveSaves(message, { event: ev }); break;
           case "damage": await rollMoveDamage(message, { event: ev }); break;
           case "stages": await applyMoveStages(message); break;
