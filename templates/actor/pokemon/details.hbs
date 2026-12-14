@@ -46,7 +46,7 @@
     {{#if learnable.length}}
     <fieldset class="wide">
       <legend>{{localize "PMP.Pokemon.learnable"}}</legend>
-      <p class="pmp-learnable">{{#each learnable}}<span class="{{#if this.has}}has{{/if}}">{{this.name}}</span>{{/each}}</p>
+      <p class="pmp-learnable">{{#each learnable}}<span class="{{#if this.has}}has{{/if}}{{#if this.from}} final-form{{/if}}"{{#if this.from}} data-tooltip="{{localize "PMP.TrainerOpt.fromFinal"}}: {{this.from}}"{{/if}}>{{this.name}}{{#if this.from}}*{{/if}}</span>{{/each}}</p>
     </fieldset>
     {{/if}}
   </div>

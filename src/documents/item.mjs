@@ -7,6 +7,7 @@ import { onFeatureUse, applyTempHP } from "../helpers/trainer-classes.mjs";
 import { useMedicine } from "../helpers/medicine.mjs";
 import { featAllowed } from "../rules/trainer-classes.mjs";
 import { preMoveCreate, onPokemonFeatDeleted } from "../helpers/pokemon-feats.mjs";
+import { trainerOptionUse } from "../helpers/trainer-options.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -42,6 +43,9 @@ export default class PMPItem extends Item {
       ui.notifications.warn(T("PMP.Item.noUses", { name: this.name }));
       return null;
     }
+    // Talentos e Habilidades do Treinador com ação própria (Curandeiro, Análise Estratégica, Rastreador…).
+    const optionUse = await trainerOptionUse(this);
+    if (optionUse?.cancelled || optionUse?.handled) return null;
     // Habilidades de Classe com efeito (Mentor, Espírito, Somos Uma Equipe, Pokéchef…).
     const classUse = await onFeatureUse(this);
     if (classUse?.cancelled) return null;

@@ -1,5 +1,6 @@
 import { heldKeys } from "../../helpers/held-items.mjs";
 import { pokemonEffects } from "../../helpers/trainer-classes.mjs";
+import { trainerOptionEffects } from "../../helpers/trainer-options.mjs";
 import { controlLoyalty } from "../../rules/trainer-classes.mjs";
 import { sheetModifiers } from "../../rules/held-items.mjs";
 import { SYSTEM_ID } from "../../config.mjs";
@@ -89,6 +90,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
         alpha: bool(false),
         evolutionStage: int(1, { min: 0 }),
         evolutionStages: int(1, { min: 0 }),
+        nextEvoLevel: int(0, { min: 0 }), // nível mínimo da próxima evolução (0 = sem requisito de nível)
         eggGroups: new fields.ArrayField(new fields.StringField()),
         biography: html(),
         notes: html()
@@ -183,12 +185,15 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
       skill.passive = 10 + skill.total + (observant && ["prc", "inv"].includes(key) ? 5 : 0);
     }
 
+    // Talentos/opções do Treinador: Mestre do Tipo, Pequeno Grande, Brilho Terastal (Paldea).
+    this.trainerOptions = trainerOptionEffects(actor);
     const hp = this.attributes.hp;
     if (auto("autoPokemonHP")) {
       hp.max = pokemonMaxHP({
         baseHP: hp.base, hitDie: hp.hitDie, minLevel: this.details.minLevel, level: this.details.level,
         con: this.abilities.con.total, loyalty: this.details.loyalty, bonus: hp.bonus
-      }) + ben.hpPerLevel * this.details.level; // Robusto
+      }) + ben.hpPerLevel * this.details.level // Robusto
+        + this.trainerOptions.hp; // Pequeno Grande
       if (this.battle.dynamax.active) hp.max = Math.floor(hp.max * dynamaxMultiplier(this));
     }
     hp.value = Math.min(hp.value, hp.max);
@@ -207,14 +212,16 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const stages = this.attributes.stages;
     const ac = this.attributes.ac;
     // Aumento de CA no Pokémon: +1 (mantido ao evoluir, por ser calculado).
-    ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac + fx.ac + ben.ac + (ben.acClassAbility ? 1 : 0);
+    ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac + fx.ac + ben.ac + (ben.acClassAbility ? 1 : 0)
+      + this.trainerOptions.ac;
 
     const spe = speedModifiers(stages, prof);
     this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init + ben.init;
     this.attributes.speed = Object.fromEntries(Object.entries(this.attributes.movement)
       .map(([k, v]) => {
         if (!v) return [k, 0];
-        const m = Math.max(0, v + spe.meters + held.speedMeters + (k === "walk" ? fx.speed : 0) + (ben.movement[k] ?? 0));
+        const m = Math.max(0, v + spe.meters + held.speedMeters + (k === "walk" ? fx.speed : 0) + (ben.movement[k] ?? 0)
+          + this.trainerOptions.speed);
         return [k, held.speedMult === 1 ? m : Math.floor((m * held.speedMult) / 1.5) * 1.5];
       }));
 

@@ -26,6 +26,7 @@ import { levelUpTrainer } from "./applications/trainer-level-up.mjs";
 import { registerSocket } from "./helpers/socket.mjs";
 import { addReactionButtons } from "./helpers/class-reactions.mjs";
 import { onRenderSceneConfig } from "./helpers/pokemon-feats.mjs";
+import { migrateTrainerOptions } from "./helpers/trainer-options.mjs";
 
 Hooks.once("init", () => {
   console.log(`${SYSTEM_ID} | Inicializando Pokémon Mundo Perfeito`);
@@ -152,6 +153,7 @@ async function migrateWorld() {
   try {
     if (isNewer("0.3.1", current)) await backfillPokedex();
     if (isNewer("0.3.2", current)) await migrateFeatTargets();
+    if (isNewer("0.3.4", current)) await migrateTrainerOptions();
     await game.settings.set(SYSTEM_ID, "schemaVersion", game.system.version);
   } catch (err) {
     console.error(`${SYSTEM_ID} | Falha na migração`, err);

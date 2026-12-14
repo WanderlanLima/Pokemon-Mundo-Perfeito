@@ -2,6 +2,7 @@ import { SYSTEM_ID } from "../../config.mjs";
 import { isTM, teachTM } from "../../helpers/tm.mjs";
 import { pickCompendiumItem, addTrainerItems } from "../../helpers/trainer-items.mjs";
 import { knownMoves, talentStatus, offerTalents } from "../../helpers/pokemon-feats.mjs";
+import { finalFormMoves } from "../../helpers/trainer-options.mjs";
 import { effectsFor } from "../../helpers/trainer-classes.mjs";
 import { enrichHTML } from "../../helpers/compat.mjs";
 import { moveContext } from "../../documents/move-workflow.mjs";
@@ -190,8 +191,13 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
     const species = actor.system.species.uuid ? await fromUuid(actor.system.species.uuid) : null;
     if (!species) return [];
     const have = new Set(actor.items.filter(i => i.type === "move").map(i => i.name.toLowerCase()));
-    return learnableMoves(species.system.levelMoves, actor.system.details.level)
+    const own = learnableMoves(species.system.levelMoves, actor.system.details.level)
       .map(name => ({ name, has: have.has(name.toLowerCase()) }));
+    // Pequeno Grande: também os Moves da forma final, até o nível atual.
+    const known = new Set(own.map(m => m.name.toLowerCase()));
+    const extra = (await finalFormMoves(actor)).filter(m => !known.has(m.name.toLowerCase()) && known.add(m.name.toLowerCase()))
+      .map(m => ({ name: m.name, has: have.has(m.name.toLowerCase()), from: m.from }));
+    return [...own, ...extra];
   }
 
   /* -------------------------------------------- */

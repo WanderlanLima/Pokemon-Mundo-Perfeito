@@ -15,7 +15,7 @@
  *     { type: "option", label, options: [{ label, benefits }] }                    opção nomeada
  *     { type: "feat", target: "trainer" }  /  { type: "specialization" }           abre o seletor depois
  * - ifRegion: { regiao: { benefits } }   benefício extra se o Treinador for dessa Região
- * - features: Habilidades com usos criadas junto (somem ao remover o item)
+ * - features: Habilidades com usos criadas junto (somem ao remover o item); id = identificador da Habilidade
  * - uses: usos do próprio item (talentos)
  * - formula: rolada no chat ao usar o item
  * - startingMoney: ₽ inicial fixo (Origem Nobre)
@@ -29,20 +29,20 @@ export const REGION_GRANTS = {
     abilities: { wis: 2, int: 1 }, skills: ["sur"],
     choose: [{
       type: "option", label: "Nada Como o Nosso Lar — ambiente", options: [
-        { label: "Costa (natação igual à caminhada)", benefits: { swimWalk: true } },
-        { label: "Deserto", benefits: {} },
-        { label: "Floresta", benefits: {} },
-        { label: "Montanha (escalada 6 m)", benefits: { movement: { climb: 6 } } }
+        { label: "Costa (natação igual à caminhada)", benefits: { swimWalk: true, environment: "coast" } },
+        { label: "Deserto", benefits: { environment: "desert" } },
+        { label: "Floresta", benefits: { environment: "forest" } },
+        { label: "Montanha (escalada 6 m)", benefits: { movement: { climb: 6 }, environment: "mountain" } }
       ]
     }]
   },
   johto: {
     abilities: { int: 2, str: 1 }, skills: ["his"],
-    features: [{ name: "Caminho da Serenidade", uses: "1", recovery: SR, text: "Quando falhar em um teste de perícia ou de resistência de Sabedoria ou Carisma, role novamente e use o novo resultado. Durante um descanso longo, você pode estudar uma nova perícia e ser proficiente nela até o próximo descanso longo." }]
+    features: [{ id: "caminho-da-serenidade", name: "Caminho da Serenidade", uses: "1", recovery: SR, text: "Quando falhar em um teste de perícia ou de resistência de Sabedoria ou Carisma, role novamente e use o novo resultado. Durante um descanso longo, você pode estudar uma nova perícia e ser proficiente nela até o próximo descanso longo." }]
   },
   kalos: {
     abilities: { cha: 2, int: 1 }, skills: ["per"], benefits: { rerollLow: 2 },
-    features: [{ name: "Bonne Chance (19 crítico)", uses: "1", recovery: LR, text: "Uma vez por descanso longo, considere um 19 natural em um teste de perícia ou de resistência como sucesso crítico. (Rolar de novo os resultados 1 e 2 já é automático.)" }]
+    features: [{ id: "bonne-chance", name: "Bonne Chance (19 crítico)", uses: "1", recovery: LR, text: "Uma vez por descanso longo, considere um 19 natural em um teste de perícia ou de resistência como sucesso crítico. (Rolar de novo os resultados 1 e 2 já é automático.)" }]
   },
   kanto: {
     skills: ["inv"],
@@ -50,47 +50,50 @@ export const REGION_GRANTS = {
   },
   sinnoh: {
     abilities: { con: 2, str: 1 }, skills: ["ath"], benefits: { saves: ["con"], ac: 2 },
-    features: [{ name: "Corpo e Mente (reduzir dano)", uses: "1", recovery: SR, formula: "1d12 + @abilities.con.mod", text: "Quando sofrer dano, use sua reação para rolar 1d12 + modificador de Constituição e reduzir o dano por esse total." }]
+    features: [{ id: "corpo-e-mente", name: "Corpo e Mente (reduzir dano)", uses: "1", recovery: SR, formula: "1d12 + @abilities.con.mod", text: "Quando sofrer dano, use sua reação para rolar 1d12 + modificador de Constituição e reduzir o dano por esse total." }]
   },
   unova: {
     abilities: { dex: 2, wis: 1 }, skills: ["ins"],
     choose: [{ type: "skill", options: "any", count: 2 }],
-    features: [{ name: "Pessoa de Muitos Talentos (vantagem urbana)", uses: "1", recovery: LR, text: "Uma vez por descanso longo, faça um teste de Persuasão, Enganação ou Atuação em ambiente urbano com vantagem." }]
+    features: [{ id: "pessoa-de-muitos-talentos", name: "Pessoa de Muitos Talentos (vantagem urbana)", uses: "1", recovery: LR, text: "Uma vez por descanso longo, faça um teste de Persuasão, Enganação ou Atuação em ambiente urbano com vantagem." }]
   },
   galar: {
     skills: ["itm"],
     choose: [{ type: "abilitySet", options: [{ dex: 2, str: 1 }, { str: 2, dex: 1 }] }]
   },
-  paldea: { abilities: { int: 2, cha: 1 }, skills: ["inv"] }
+  paldea: {
+    abilities: { int: 2, cha: 1 }, skills: ["inv"],
+    features: [{ id: "brilho-terastal", name: "Brilho Terastal", text: "No fim de um descanso longo, escolha os Pokémon que se exercitaram com você: eles ganham +1,5 m em todos os deslocamentos até o seu próximo descanso longo (montado: +3 m de caminhada e ignora terreno difícil natural)." }]
+  }
 };
 
-const twice = (name, a, b) => [
-  { name: `${name} (vantagem)`, uses: "1", recovery: SR, text: a },
-  ...(b ? [{ name: `${name} (uma vez por dia)`, uses: "1", recovery: LR, text: b }] : [])
+const twice = (id, name, a, b) => [
+  { id, name: `${name} (vantagem)`, uses: "1", recovery: SR, text: a },
+  ...(b ? [{ id: `${id}-dia`, name: `${name} (uma vez por dia)`, uses: "1", recovery: LR, text: b }] : [])
 ];
 
 export const ORIGIN_GRANTS = {
   "atleta-o-forte": {
     ifRegion: { galar: { benefits: { expertise: ["ath"] } } },
-    features: twice("Espírito Competitivo", "Role duas vezes um teste de Atletismo para correr, escalar ou nadar e use o melhor.")
+    features: twice("espirito-competitivo", "Espírito Competitivo", "Role duas vezes um teste de Atletismo para correr, escalar ou nadar e use o melhor.")
   },
   "conhecedor-o-tranquilo": {
-    features: twice("Cuidado Natural", "Role duas vezes um teste de Sabedoria (Medicina) e use o melhor.",
+    features: twice("cuidado-natural", "Cuidado Natural", "Role duas vezes um teste de Sabedoria (Medicina) e use o melhor.",
       "Gaste 10 minutos cuidando de um Treinador ou Pokémon consciente: ele recupera PV iguais ao seu modificador de Sabedoria + o nível do alvo (mínimo 1) e tem vantagem contra envenenado por 24 horas.")
   },
   "nobre-o-esnobe": {
     startingMoney: 2600,
-    features: twice("Presença Aristocrática", "Role duas vezes um teste de Carisma (Persuasão) com pessoas acostumadas à etiqueta ou autoridade e use o melhor.",
+    features: twice("presenca-aristocratica", "Presença Aristocrática", "Role duas vezes um teste de Carisma (Persuasão) com pessoas acostumadas à etiqueta ou autoridade e use o melhor.",
       "Discursar por 1 minuto: até 6 ouvintes têm vantagem em um teste de perícia à sua escolha na próxima hora.")
   },
   "encrenqueiro-o-afiado": {
-    features: twice("Fuga Rápida", "Role duas vezes um teste de Enganação ou Prestidigitação para despistar, improvisar ou escapar e use o melhor.",
+    features: twice("fuga-rapida", "Fuga Rápida", "Role duas vezes um teste de Enganação ou Prestidigitação para despistar, improvisar ou escapar e use o melhor.",
       "Faça um teste de Prestidigitação com vantagem para resolver um obstáculo simples.")
   },
   "estudioso-o-cerebro": {
     features: [
-      { name: "Análise Estratégica", uses: "max(1, 1 + @abilities.int.mod)", recovery: LR, text: "Ação bônus: teste de Investigação (CD 10 + nível do alvo) para descobrir os tipos do Pokémon e se ele resiste ou é vulnerável ao Move planejado." },
-      { name: "Análise Estratégica (orientar)", uses: "1", recovery: LR, text: "Conceda vantagem a um aliado em uma rolagem de ataque ou resistência contra o alvo analisado." }
+      { id: "analise-estrategica", name: "Análise Estratégica", uses: "max(1, 1 + @abilities.int.mod)", recovery: LR, text: "Ação bônus: teste de Investigação (CD 10 + nível do alvo) para descobrir os tipos do Pokémon e se ele resiste ou é vulnerável ao Move planejado." },
+      { id: "analise-estrategica-orientar", name: "Análise Estratégica (orientar)", uses: "1", recovery: LR, text: "Conceda vantagem a um aliado em uma rolagem de ataque ou resistência contra o alvo analisado." }
     ]
   }
 };
@@ -104,24 +107,33 @@ export const SPECIALIZATION_GRANTS = {
   campista: { skills: ["sur"] },
   "domador-de-dragoes": ABILITY("wis"),
   engenheiro: ABILITY("int"),
-  piromaniaco: ABILITY("con"),
+  piromaniaco: ABILITY("con"), // redução de dano de Fogo: botão no card de dano
   jardineiro: { skills: ["nat"] },
-  "artista-marcial": PICK(["str", "dex", "con"]),
+  "artista-marcial": {
+    ...PICK(["str", "dex", "con"]),
+    features: [{ id: "artista-marcial-refazer", name: "Artista Marcial (refazer a rolagem)", uses: "1", recovery: LR, text: "Quando falhar em um teste de perícia ou de resistência que faria você ficar Caído, Agarrado ou ser movido contra a sua vontade, refaça a rolagem e use o novo resultado." }]
+  },
   alpinista: PICK(["str", "dex", "con"]),
   mistico: { skills: ["arc"] },
-  metalurgico: PICK(["str", "con"]),
+  metalurgico: {
+    ...PICK(["str", "con"]),
+    features: [{ id: "metalurgico-protecao", name: "Metalúrgico (proteção improvisada)", text: "Ao concluir um descanso curto ou longo, escolha você ou um de seus Pokémon: até o próximo descanso, ele reduz em 1d4 + metade da proficiência o dano de um ataque (o dado aumenta com o rank)." }]
+  },
   psiquico: ABILITY("int"),
   nadador: { abilities: { con: 1 }, benefits: { swimWalk: true } },
   encantador: ABILITY("cha"),
   sombrio: { choose: [{ type: "skill", options: ["dec", "ste"], count: 1 }] },
-  alquimista: { choose: [{ type: "skill", options: ["med", "inv"], count: 1 }] },
+  alquimista: {
+    choose: [{ type: "skill", options: ["med", "inv"], count: 1 }],
+    features: [{ id: "alquimista-pocao", name: "Alquimista (preparar Poção)", uses: "1", recovery: LR, text: "Crie uma Poção, que pode ser usada em até 24 horas." }]
+  },
   "jogador-de-equipe": {
     choose: [{ type: "ability", options: "any", amount: 1 }],
-    features: [{ name: "Jogador de Equipe (inspirar)", uses: "1", recovery: SR, formula: "1d4", text: "Conceda 1d4 ao próximo teste de perícia ou rolagem de ataque de um aliado (ou como reação, antes da rolagem)." }]
+    features: [{ id: "jogador-de-equipe-inspirar", name: "Jogador de Equipe (inspirar)", uses: "1", recovery: SR, text: "Conceda 1d4 ao próximo teste de perícia ou rolagem de ataque de um aliado (ou como reação, antes da rolagem)." }]
   },
   esquiador: {
     choose: [{ type: "skill", options: ["acr", "ath"], count: 1 }],
-    features: [{ name: "Esquiador (reduzir dano de Gelo)", formula: "1d4 + @prof", text: "Reação ao sofrer dano de Gelo: reduza o dano em 1d4 + bônus de proficiência." }]
+    features: [{ id: "esquiador-reducao", name: "Esquiador (reduzir dano de Gelo)", formula: "1d4 + @prof", text: "Reação ao sofrer dano de Gelo: reduza o dano em 1d4 + bônus de proficiência." }]
   }
 };
 
@@ -157,6 +169,7 @@ export const FEAT_GRANTS = {
   "dedos-rapidos": { abilities: { dex: 1 }, benefits: { expertise: ["slt"] } },
   "aumento-de-ca": { benefits: { acClassAbility: true } },
   "mente-afiada": ABILITY("int"),
+  "mestre-do-tipo": { choose: [{ type: "specType" }] },
   mobilidade: { benefits: { movement: { walk: 3 } } },
   musculoso: { abilities: { str: 1 }, benefits: { expertise: ["ath"] } },
   observador: PICK(["int", "wis"]),

@@ -24,6 +24,7 @@ import {
 } from "../rules/held-items.mjs";
 import { heldKeys, heldName, consumeHeld, heldChat, applyStageMap } from "../helpers/held-items.mjs";
 import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
+import { trainerOptionEffects, typeMasterDieAvailable, markTypeMasterDie } from "../helpers/trainer-options.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const setting = key => game.settings.get(SYSTEM_ID, key);
@@ -77,6 +78,9 @@ export function moveContext(actor, item, override = null) {
     prof, damaging: damaging && !sys.damage.healing
   });
   if (dc !== null) dc += held.dcBonus;
+  // Mestre do Tipo (+2 acerto/dano, +2 com STAB) e Pequeno Grande (+1 acerto/CD, + ½ Prof no dano).
+  const options = trainerOptionEffects(actor);
+  if (dc !== null) dc += options.dc;
   // Move aprimorado pelo Tutor Mestre: +2 no acerto (ou na CD, se não tiver acerto).
   const enhanced = setting("autoClassEffects") && !!item.getFlag?.(SYSTEM_ID, "enhanced");
   const enhancedAttack = enhanced && !!attackKind ? 2 : 0;
@@ -88,8 +92,9 @@ export function moveContext(actor, item, override = null) {
   return {
     level, prof, mod, ability: best?.key ?? null, melee, stab, teraBoost, dc, attackKind, weatherBoost, weatherDisadvantage,
     special: sys.category !== "standard", baseName: override?.baseName ?? null,
-    attackBonus: mod + prof + acc + held.attackBonus + classFx.attack + enhancedAttack + featAttackBonus(actor),
+    attackBonus: mod + prof + acc + held.attackBonus + classFx.attack + enhancedAttack + featAttackBonus(actor) + options.attack,
     classFx,
+    trainerOptions: options,
     critMin: Math.min(critRange(stages), sys.effects.crit19 ? 19 : 20) - held.critBonus,
     held,
     saveFumbleMax: saveFumbleRange(stages),
@@ -437,7 +442,8 @@ async function damageOptions(event, defaults, extraFields = "") {
         return {
           crit: f.crit.checked, amp: Number(f.amp.value) || 0, red: Number(f.red.value) || 0, bonus: f.bonus.value.trim(), gem: !!f.gem?.checked,
           classExtras: { tactical: Number(f.tactical?.value) || 0, aimed: !!f.aimed?.checked, double: !!f.double?.checked },
-          charge: !!f.charge?.checked
+          charge: !!f.charge?.checked,
+          typeDie: !!f.typeDie?.checked
         };
       }
     }
@@ -454,7 +460,9 @@ export async function rollMoveDamage(message, { event } = {}) {
   const gemName = held.gem ? heldName(actor, held.gem) : null;
   const healing = item.system.damage.healing;
   const extras = damageExtras(actor, item, { healing });
-  const opts = await damageOptions(event, { crit: !!data.attack?.crit, amp: 0, red: 0, bonus: "", gemName, gem: !!gemName }, extras.fields + (healing ? "" : featDamageFields(actor, ctx)));
+  const typeDie = !healing && typeMasterDieAvailable(actor, item.system.moveType);
+  const typeDieField = typeDie ? `<div class="form-group"><label>${T("PMP.TrainerOpt.typeMasterDie")}</label><input type="checkbox" name="typeDie"></div>` : "";
+  const opts = await damageOptions(event, { crit: !!data.attack?.crit, amp: 0, red: 0, bonus: "", gemName, gem: !!gemName }, extras.fields + (healing ? "" : featDamageFields(actor, ctx)) + typeDieField);
   if (!opts) return;
   const paid = await payDamageExtras(actor, opts.classExtras);
   const useGem = !!gemName && opts.gem && !healing;
@@ -464,11 +472,15 @@ export async function rollMoveDamage(message, { event } = {}) {
     ampPoints: opts.amp + (ctx.teraBoost ? 2 : 0) + (ctx.weatherBoost ? 1 : 0) + (healing ? 0 : (held.ampPoints ?? 0)) + (useGem ? 1 : 0)
       + (healing && ctx.classFx.healBestOf2 ? 1 : 0),
     redPoints: opts.red, prof: ctx.prof, stabMode: setting("stabMode"),
-    lifeOrb: !healing && !!held.lifeOrb, doubleDice: !healing && (!!held.doubleDice || paid.double)
+    lifeOrb: !healing && !!held.lifeOrb, doubleDice: !healing && (!!held.doubleDice || paid.double),
+    extraDice: typeDie && opts.typeDie ? 1 : 0
   });
+  if (typeDie && opts.typeDie) await markTypeMasterDie(actor);
   let formula = damageFormula(built);
   if (!healing && held.flat) formula += ` + ${held.flat}`;
   if (!healing && ctx.classFx.damage) formula += ` + ${ctx.classFx.damage}`;
+  const optDamage = healing ? 0 : (ctx.trainerOptions?.damage ?? 0) + (ctx.stab ? ctx.trainerOptions?.stabDamage ?? 0 : 0);
+  if (optDamage) formula += ` + ${optDamage}`;
   if (opts.bonus) formula += ` + ${opts.bonus}`;
   // Investida Poderosa (+5) e Adepto de Terreno (+proficiência, uma vez por turno).
   const featNotes = [];

@@ -2,6 +2,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import { d20Term } from "../rules/core.mjs";
 import { messageOptions } from "../helpers/compat.mjs";
 import { pool, spend } from "../helpers/class-actions.mjs";
+import { situationalExtras, paySituational, applyFloor10 } from "../helpers/trainer-options.mjs";
 
 const ADV = { advantage: 1, normal: 0, disadvantage: -1 };
 
@@ -58,27 +59,35 @@ export async function d20Roll({ actor, parts = [], data = {}, title, event, mode
   const fromEvent = modeFromEvent(event);
   let rollMode = mode ?? fromEvent.mode;
   let bonus = "";
+  let situ = { dice: [], floor10: false, notes: [] };
 
   const showDialog = game.settings.get(SYSTEM_ID, "showRollDialog") && !fromEvent.fastForward && mode === undefined;
   if (showDialog) {
-    const extras = classRollExtras(actor);
+    // Opções do Treinador: 1d4 das Especializações e vantagens situacionais (Regiões, Origens, Talentos).
+    const situational = situationalExtras(actor, flags);
+    const extras = [...classRollExtras(actor), ...situational];
     const result = await rollDialog(title, extras);
     if (!result) return null;
     rollMode = result.mode;
     bonus = result.bonus;
     // Vantagem Sombria (Capanga 5) e Inspiração do Pokémon (Tutor Mestre) dão vantagem.
     if (await payRollExtras(actor, result.extras)) rollMode = rollMode < 0 ? 0 : 1;
+    situ = await paySituational(actor, situational, result.extras);
+    if (situ.adv) rollMode = rollMode < 0 ? 0 : 1;
   }
 
   const terms = [d20Term(rollMode, reroll), ...parts.filter(p => p !== "" && p !== null && p !== undefined)];
   if (bonus) terms.push(bonus);
+  terms.push(...situ.dice);
   const formula = terms.join(" + ").replace(/\+\s*-/g, "- ");
 
   const roll = new foundry.dice.Roll(formula, data);
   await roll.evaluate();
 
+  // Rank 3 da Especialização: natural de 2 a 9 conta como 10 (o natural original fica para crítico/falha).
+  const floored = situ.floor10 ? applyFloor10(roll) : null;
   const d20 = roll.dice[0];
-  const natural = d20?.total;
+  const natural = floored ? floored.before : d20?.total;
   const isCrit = natural === 20;
   const isFumble = natural === 1;
 
@@ -87,6 +96,8 @@ export async function d20Roll({ actor, parts = [], data = {}, title, event, mode
       : rollMode < 0 ? game.i18n.localize("PMP.Roll.disadvantage") : "";
     const flavor = `<div class="pmp-roll-flavor${isCrit ? " critical" : ""}${isFumble ? " fumble" : ""}">
       <strong>${title}</strong>${modeLabel ? ` <span class="pmp-roll-mode">(${modeLabel})</span>` : ""}
+      ${situ.notes.length ? `<div class="pmp-roll-notes">${situ.notes.map(n => foundry.utils.escapeHTML?.(n) ?? n).join(" · ")}</div>` : ""}
+      ${floored ? `<div class="pmp-roll-notes">${game.i18n.format("PMP.Situ.flooredNote", floored)}</div>` : ""}
     </div>`;
     await roll.toMessage({
       speaker: ChatMessage.implementation.getSpeaker({ actor }),

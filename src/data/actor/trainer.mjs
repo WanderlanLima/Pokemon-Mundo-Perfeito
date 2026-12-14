@@ -119,6 +119,9 @@ export default class TrainerData extends foundry.abstract.TypeDataModel {
     const observant = actor.items.some(i => i.type === "feat" && i.system.identifier === "observador");
     const sources = actor.items.filter(i => i.system.benefits || i.system.abilityBonuses || i.system.grantedSkills);
     const ben = aggregateBenefits(sources.map(i => i.system));
+    // Johto (Caminho da Serenidade): perícia estudada no descanso longo, proficiente até o próximo.
+    const studied = actor.getFlag?.(SYSTEM_ID, "johtoSkill");
+    if (studied && actor.items.some(i => i.type === "region" && i.system.identifier === "johto")) ben.skills.add(studied);
     if (!auto("autoAbilityBonuses")) for (const k of Object.keys(ben.abilities)) ben.abilities[k] = 0;
     const skillsOn = auto("autoGrantedSkills");
     this.benefits = ben;

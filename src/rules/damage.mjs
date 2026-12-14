@@ -70,9 +70,11 @@ export function reductionPlan(points = 0) {
  *                                acumulado com outros efeitos, conta como 1 Ponto de Amplificação
  * @param {boolean} [o.doubleDice] dobra os dados (Deep Sea Tooth), como o crítico
  */
-export function buildDamage({ dice, mod = 0, crit = false, stab = false, ampPoints = 0, redPoints = 0, prof = 2, stabMode = "point", lifeOrb = false, doubleDice = false }) {
+export function buildDamage({ dice, mod = 0, crit = false, stab = false, ampPoints = 0, redPoints = 0, prof = 2, stabMode = "point", lifeOrb = false, doubleDice = false, extraDice = 0 }) {
   const base = parseDice(dice);
   if (!base) return null;
+  // Dados extras (Mestre do Tipo): somados antes da duplicação do crítico.
+  base.count += Math.max(0, Number(extraDice) || 0);
   if (crit) base.count *= 2;
   if (doubleDice) base.count *= 2;
   let points = Number(ampPoints) || 0;

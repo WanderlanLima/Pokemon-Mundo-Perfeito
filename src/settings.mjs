@@ -27,6 +27,7 @@ export function registerSettings() {
   world("autoClassFeatures", Boolean, true);
   world("autoClassEffects", Boolean, true);
   world("autoPokemonFeats", Boolean, true);
+  world("autoTrainerOptions", Boolean, true);
   world("autoMedicine", Boolean, true);
   world("autoDeathRules", Boolean, true);
   world("lifestyleHitDice", Boolean, true);

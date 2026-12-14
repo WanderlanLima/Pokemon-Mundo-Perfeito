@@ -11,6 +11,8 @@ import { syncClassFeatures } from "../helpers/trainer-items.mjs";
 import { nurseTempHP } from "../helpers/trainer-classes.mjs";
 import { terrainSkillBonus, graceExtraRounds } from "../helpers/pokemon-feats.mjs";
 import { hitDieHealing } from "../rules/pokemon-feats.mjs";
+import { onTrainerRest, onPokemonRest, trainerOptionEffects } from "../helpers/trainer-options.mjs";
+import { nextEvolutionLevel } from "../rules/trainer-options.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -98,6 +100,9 @@ export default class PMPActor extends Actor {
     // Adepto de Terreno: +2 em Natureza, Percepção e Sobrevivência no terreno escolhido.
     const terrain = terrainSkillBonus(this, key);
     if (terrain) parts.push("@terrainBonus");
+    // Mestre do Tipo: Pokémon do tipo escolhido somam 1d4 nas perícias em que são proficientes.
+    const typeDie = this.type === "pokemon" && (skill.effective ?? skill.value) >= 1 ? trainerOptionEffects(this).skillDie : null;
+    if (typeDie) parts.push(typeDie);
     return d20Roll({
       actor: this, event, parts, mode: this.conditionDisadvantage("skill", skill.ability) ? -1 : undefined,
       reroll: this.system.attributes?.rerollLow ?? 0,
@@ -223,6 +228,7 @@ export default class PMPActor extends Actor {
       dice: Math.min(count, hd.value),
       features: itemUpdates.length
     });
+    if (this.type !== "pokemon") await onTrainerRest(this, { long: false });
   }
 
   /** Descanso longo: PV totais, metade dos Dados de Vida (ajustado pelo estilo de vida), usos. */
@@ -259,6 +265,9 @@ export default class PMPActor extends Actor {
     await nurseTempHP(this);
     // Mostre-Me o Que Você Tem: Dano Dobrado volta a ficar disponível.
     for (const i of this.items.filter(i => i.getFlag(SYSTEM_ID, "doubleUsed"))) await i.unsetFlag(SYSTEM_ID, "doubleUsed");
+    // Opções do Treinador: Curandeiro, proteção do Metalúrgico, vantagem do rank 2, Aura, Brilho Terastal.
+    if (this.type !== "pokemon") await onTrainerRest(this, { long: true });
+    else await onPokemonRest(this);
   }
 
   async _restMessage(key, data) {
@@ -500,6 +509,7 @@ export default class PMPActor extends Actor {
       "system.details.level": level,
       "system.details.evolutionStage": s.stage,
       "system.details.evolutionStages": s.stages,
+      "system.details.nextEvoLevel": nextEvolutionLevel(s.evolutions),
       "system.details.eggGroups": s.eggGroups
     };
     for (const [k, v] of Object.entries(s.abilities)) updates[`system.abilities.${k}.value`] = v;
@@ -525,6 +535,7 @@ export default class PMPActor extends Actor {
   /** Centro Pokémon / descanso longo do Pokémon: PV e PP cheios, sem condições nem estágios. */
   async pokemonCenter() {
     if (this.type !== "pokemon") return this.longRest();
+    await onPokemonRest(this);
     // Fim dos efeitos "até o próximo descanso longo": Move ensinado/aprimorado pelo Tutor Mestre.
     const temp = this.items.filter(i => i.getFlag(SYSTEM_ID, "tempMove")?.until === "longRest").map(i => i.id);
     if (temp.length) await this.deleteEmbeddedDocuments("Item", temp);

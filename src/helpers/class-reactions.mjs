@@ -11,6 +11,8 @@ import { effectivenessLabel } from "../rules/types.mjs";
 import { missCost, passCost, failCost, stepResistance } from "../rules/trainer-classes.mjs";
 import { pool, spend } from "./class-actions.mjs";
 import { ownerCall } from "./socket.mjs";
+import { trainerD20Reactions, trainerAttackReactions, trainerSaveReactions, trainerDamageReactions } from "./trainer-reactions.mjs";
+import { enabled as trainerOptionsOn } from "./trainer-options.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML?.(String(s ?? "")) ?? String(s ?? "");
@@ -48,7 +50,7 @@ async function d6() {
 /** Monta os botões de reação no card (hook renderChatMessageHTML). */
 export function addReactionButtons(message, html) {
   const root = html instanceof HTMLElement ? html : html?.[0];
-  if (!root || !enabled()) return;
+  if (!root || (!enabled() && !trainerOptionsOn())) return;
   const buttons = reactionList(message);
   if (!buttons.length) return;
   const bar = document.createElement("div");
@@ -70,11 +72,14 @@ export function addReactionButtons(message, html) {
 
 function reactionList(message) {
   const move = message.getFlag(SYSTEM_ID, "move");
-  if (move?.damage) return damageReactions(message, move);
-  if (move?.saves) return saveReactions(message, move);
-  if (move?.attack) return attackReactions(message, move);
+  const cls = fn => (enabled() ? fn() : []);
+  // Opções do Treinador (Sortudo, Treinador Mestre, reduções…): rules/trainer-options.mjs.
+  const api = { repostAttack, repostDamage };
+  if (move?.damage) return [...cls(() => damageReactions(message, move)), ...trainerDamageReactions(message, move, api)];
+  if (move?.saves) return [...cls(() => saveReactions(message, move)), ...trainerSaveReactions(message, move)];
+  if (move?.attack) return [...cls(() => attackReactions(message, move)), ...trainerAttackReactions(message, move, api)];
   const roll = message.getFlag(SYSTEM_ID, "roll");
-  if (roll && ["save", "skill", "ability"].includes(roll.type)) return d20Reactions(message, roll);
+  if (roll && ["save", "skill", "ability"].includes(roll.type)) return [...cls(() => d20Reactions(message, roll)), ...trainerD20Reactions(message, roll)];
   return [];
 }
 

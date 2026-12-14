@@ -220,6 +220,20 @@ Queixas do usuário na v0.2.0: as descrições não aparecem e Região/Origem/Cl
   - Talentos por nível: `details.capturedLevel` (gravado na captura); subir de nível abre o seletor; a ficha mostra talentos esperados x tidos com botão (Especialista em Aprendizado +1 no nível 10).
 - Compêndios regerados. 93 testes passam; `npm run check` ok.
 
+## Fechamento da ficha do Treinador (14/12/2026, v0.3.4)
+Auditoria item por item das opções do Treinador; o que era só texto ou contador virou automação. Configuração nova `autoTrainerOptions`.
+- Regras puras: `src/rules/trainer-options.mjs` (tabela `SITUATIONAL`, `specDie`, `reductionDie`, `floorNatural`, `typeMasterEffects`, `littleBigEffects`, `nextEvolutionLevel`…). Testes: `tests/trainer-options.test.mjs` e `tests/trainer-options-helpers.test.mjs`.
+- `src/helpers/trainer-options.mjs`:
+  - Janela de rolagem (`situationalExtras`/`paySituational` em `dice/d20.mjs`): 1d4 das 18 Especializações conforme a rolagem (rank 2: caixa de vantagem 1×/descanso longo, flag `advUsed` no item; rank 3: natural 2–9 = 10, `applyFloor10`); vantagens de Alola, Galar, Hoenn (ambiente em `benefits.environment`), Unova, Origens (gastam o uso), Ator, Explorador de Cavernas, Disputador, Mestre do Tipo, Determinação; Aura de Treinador no Pokémon escolhido.
+  - Usos pela ficha (`trainerOptionUse`, chamado em `PMPItem.use`): Curandeiro (1d6+4+DV, flag `healerUsed` até descanso), Análise Estratégica (Investigação vs 10+nível, sussurra tipos e fraquezas), Rastreador (SAB CD 15), Alquimista (cria Poção, apagada no descanso longo), Metalúrgico (flag `metalProtection`), Aura (`auraPokemon`), Brilho Terastal de Paldea (`terastalGlow` = +1,5 m), Jogador de Equipe (flag `bonusDie` 1d4 no aliado).
+  - Pokémon (`trainerOptionEffects`, usado em `data/actor/pokemon.mjs` e `move-workflow.mjs`): Mestre do Tipo (+2 acerto/dano, +2 com STAB, 1d4 nas perícias proficientes, +1 dado 1×/combate via `buildDamage({extraDice})`, + SAB/CAR na captura); Pequeno Grande (+1 acerto/CD, +½ Prof no dano, PV e CA por estágios restantes, Moves da forma final na ficha marcados com *). `details.nextEvoLevel` gravado no `applySpecies`.
+  - Captura: teste de CAR de Alola (+1 Lealdade). Descansos (`onTrainerRest`): limpa as flags, estudo de perícia de Johto (`johtoSkill`), lembretes.
+- `src/helpers/trainer-reactions.mjs` (botões no chat): Sortudo (testes, contra ataques e resistências), rolar de novo (Johto, Artista Marcial), Bonne Chance (19 natural), Treinador Mestre (evitar ataque / passar no teste), reduções de dano (Corpo e Mente, Piromaníaco/Esquiador por tipo do Move e rank, proteção do Metalúrgico), 1d4 do Jogador de Equipe num Treinador.
+- Concessões: Habilidades concedidas agora têm `id` → `system.identifier`; novas: Brilho Terastal, Artista Marcial (refazer), Alquimista (Poção), Metalúrgico (proteção). Talento Mestre do Tipo pede o tipo (`choose: specType`).
+- Migração 0.3.4 (`migrateTrainerOptions`): identificadores nas Habilidades antigas, cria as Habilidades novas, `nextEvoLevel` dos Pokémon, ambiente de Hoenn deduzido; sussurra ao Mestre o que precisa ser escolhido de novo (Hoenn Deserto/Floresta, Mestre do Tipo).
+- Ficam como texto, por depender só da narrativa: Atenção Aguçada, telepatia do Psíquico, sentidos do Místico e do Domador, ações bônus de Acrobata/Dedos Rápidos/Sorrateiro, carga do Musculoso, Mente Afiada, Esquivo, reação e imobilização do Disputador, estabilizar com kit (Curandeiro), Análise Estratégica (orientar), Troca Rápida, autonomia do Espírito, ações do Melhores Amigos, assobio da Ligação Forte. Pequeno Grande com evoluções ramificadas mostra os Moves de todas as formas finais (flag `littleBigFinal` existe, mas a escolha ainda não tem botão).
+- 104 testes passam; `npm run check` ok.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

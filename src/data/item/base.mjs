@@ -58,6 +58,7 @@ export function grantedSkillsField() {
  * - rerollLow: rola de novo d20 de 1 até esse valor em perícias e resistências (Kalos);
  * - acClassAbility: CA soma o atributo da Classe de Treinador (talento Aumento de CA; no Pokémon, +1 CA);
  * - terrain: terreno escolhido no talento Adepto de Terreno;
+ * - environment: ambiente de Hoenn (Nada Como o Nosso Lar); masterType: tipo do talento Mestre do Tipo;
  * - choices: texto com as escolhas feitas ao adicionar o item.
  */
 export function benefitsField() {
@@ -79,6 +80,8 @@ export function benefitsField() {
     rerollLow: int(0, { min: 0, max: 19 }),
     acClassAbility: new fields.BooleanField({ initial: false }),
     terrain: str(""), // Adepto de Terreno
+    environment: str(""), // Hoenn
+    masterType: str(""), // Mestre do Tipo
     choices: str("")
   });
 }

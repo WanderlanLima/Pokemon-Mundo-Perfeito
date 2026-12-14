@@ -17,6 +17,7 @@ import { addTrainerItems } from "../helpers/trainer-items.mjs";
 import { effectsFor } from "../helpers/trainer-classes.mjs";
 import { styledBy, feature } from "../helpers/class-actions.mjs";
 import { talentsAtLevel, offerTalents, enabled as pokemonFeatsOn } from "../helpers/pokemon-feats.mjs";
+import { captureTypeBonus, alolaBond } from "../helpers/trainer-options.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const { DialogV2 } = foundry.applications.api;
@@ -252,6 +253,8 @@ export async function throwPokeball(trainer, { target = null } = {}) {
   const statuses = [...target.statuses];
   const adv = captureHasAdvantage(statuses);
   const fx = effectsFor(trainer);
+  // Mestre do Tipo: + SAB ou CAR contra Pokémon do tipo escolhido.
+  const typeBonus = captureTypeBonus(trainer, target);
   // Tenho que Pegar Todos (Colecionador 5): vantagem 1×/descanso longo, mesmo sem status.
   const gottaCatch = fx.captureAdvantageUse
     ? trainer.items.find(i => i.type === "feature" && i.system.identifier === "tenho-que-pegar-todos" && i.system.uses?.value > 0)
@@ -262,6 +265,7 @@ export async function throwPokeball(trainer, { target = null } = {}) {
     <div class="form-group"><label>${T("PMP.Capture.advantage")}</label><input type="checkbox" name="adv" ${adv ? "checked" : ""}></div>
     ${gottaCatch && !adv ? `<div class="form-group"><label>${esc(gottaCatch.name)} (${gottaCatch.system.uses.value})</label><input type="checkbox" name="gotta"></div>` : ""}
     ${fx.captureProfMult !== 2 || fx.captureAbility ? `<p class="hint">${T("PMP.ClassFx.captureHint", { mult: fx.captureProfMult, cha: fx.captureAbility })}</p>` : ""}
+    ${typeBonus ? `<p class="hint">${T("PMP.TrainerOpt.captureType", { bonus: typeBonus })}</p>` : ""}
     <p class="hint">${T("PMP.Capture.hint")}</p></div>`;
   const choice = await DialogV2.prompt({
     window: { title: T("PMP.Capture.throw") }, content, rejectClose: false,
@@ -280,7 +284,7 @@ export async function throwPokeball(trainer, { target = null } = {}) {
 
   if (choice.gotta && gottaCatch) await gottaCatch.update({ "system.uses.value": gottaCatch.system.uses.value - 1 });
   const prof = trainer.system.attributes.prof;
-  const bonus = captureBonus({ prof, ballBonus: choice.bonus, misc: choice.extra + fx.captureAbility, profMult: fx.captureProfMult });
+  const bonus = captureBonus({ prof, ballBonus: choice.bonus, misc: choice.extra + fx.captureAbility + typeBonus, profMult: fx.captureProfMult });
   const r = new foundry.dice.Roll(`${d20Term(choice.adv ? 1 : 0)} + ${bonus}`);
   await r.evaluate();
   // Pokémon pescado: CD reduzida em 5/10/15 conforme a vara.
@@ -319,6 +323,8 @@ export async function throwPokeball(trainer, { target = null } = {}) {
     if (fx.captureLoyalty) notes.push(T("PMP.ClassFx.loyaltyUp"));
     if (fx.captureHeal) notes.push(T("PMP.ClassFx.healed"));
     if (notes.length) await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor: trainer }), content: `<p>${esc(target.name)}: ${notes.join(" · ")}</p>` });
+    // Alola (Uma Conexão Diferente): teste de CAR contra a mesma CD = +1 de Lealdade.
+    await alolaBond(trainer, target, dc);
   } else if (!success && fx.ballRecovery) {
     // Tenho que Pegar Todos (Colecionador 5): d4 = 4 recupera a Pokébola.
     const d4 = await roll("1d4");

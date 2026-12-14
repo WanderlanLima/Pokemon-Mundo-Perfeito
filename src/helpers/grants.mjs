@@ -15,6 +15,11 @@ const abbr = k => T(CONFIG.PMP.abilities[k]?.abbr ?? k);
 const skillLabel = k => T(CONFIG.PMP.skills[k]?.label ?? k);
 const setLabel = set => Object.entries(set).map(([k, v]) => `+${v} ${abbr(k)}`).join(", ");
 
+/** Tipos das Especializações do Treinador. */
+function specTypes(actor) {
+  return [...new Set((actor?.items ?? []).filter(i => i.type === "specialization").map(i => i.system.pokemonType).filter(Boolean))];
+}
+
 /** Passos que abrem o seletor de compêndio depois de criar o item. */
 const POST_TYPES = new Set(["feat", "specialization"]);
 
@@ -55,6 +60,13 @@ function stepHTML(step, i, actor) {
         .map(([k, label]) => `<label class="pmp-choice"><input type="checkbox" name="${name}.${k}"> ${label}${owned(k) ? " ✓" : ""}</label>`).join("");
       return `<fieldset><legend>${legend}</legend><div class="pmp-choice-grid">${boxes}</div><p class="hint">${T("PMP.Grants.skillHint")}</p></fieldset>`;
     }
+    case "specType": {
+      // Mestre do Tipo: um tipo entre as Especializações do Treinador.
+      const types = specTypes(actor);
+      if (!types.length) return `<p class="pmp-fail">${T("PMP.Grants.noSpecType")}</p>`;
+      return `<fieldset><legend>${T("PMP.Grants.specType")}</legend><div class="form-group"><select name="${name}">${types.map(t =>
+        `<option value="${t}">${T(CONFIG.PMP.types[t]?.label ?? t)}</option>`).join("")}</select></div></fieldset>`;
+    }
     case "option":
       return `<fieldset><legend>${esc(step.label)}</legend>${step.options.map((o, j) =>
         `<label class="pmp-choice"><input type="radio" name="${name}" value="${j}" ${j ? "" : "checked"}> ${esc(o.label)}</label>`).join("")}</fieldset>`;
@@ -93,6 +105,11 @@ function readStep(step, i, form, actor) {
       const label = chosen.map(skillLabel).join(", ");
       return { result: step.expertise ? { expertise: chosen, label } : { skills: chosen, label } };
     }
+    case "specType": {
+      const t = el(name)?.value;
+      if (!t) return { error: T("PMP.Grants.noSpecType") };
+      return { result: { benefits: { masterType: t }, label: T(CONFIG.PMP.types[t]?.label ?? t) } };
+    }
     case "option": {
       const opt = step.options[Number(radio(name) ?? 0)];
       return { result: { benefits: opt.benefits ?? {}, label: opt.label } };
@@ -122,6 +139,8 @@ export function mergeIntoItem(data, { abilities = {}, skills = [], expertise = [
   }
   for (const k of ["swimWalk", "climbWalk", "acClassAbility"]) if (benefits[k]) b[k] = true;
   if (benefits.terrain) b.terrain = benefits.terrain;
+  if (benefits.environment) b.environment = benefits.environment;
+  if (benefits.masterType) b.masterType = benefits.masterType;
   if (benefits.rerollLow) b.rerollLow = Math.max(Number(b.rerollLow) || 0, benefits.rerollLow);
   return data;
 }
@@ -182,7 +201,7 @@ export function grantedFeatureData(item) {
       description: `<p>${esc(f.text ?? "")}</p>`, source: item.system.source ?? "",
       uses: { value: 0, max: f.uses ?? "", recovery: f.recovery ?? "" }, formula: f.formula ?? "",
       featureSource: ["region", "origin", "specialization", "feat"].includes(item.type) ? item.type : "other",
-      origin: item.name, levelRequirement: 0
+      origin: item.name, levelRequirement: 0, identifier: f.id ?? ""
     },
     flags: { [SYSTEM_ID]: { grantedBy: item.id } }
   }));
