@@ -2,7 +2,7 @@ import { SYSTEM_ID } from "../../config.mjs";
 import { isTM, teachTM } from "../../helpers/tm.mjs";
 import { pickCompendiumItem, addTrainerItems } from "../../helpers/trainer-items.mjs";
 import { knownMoves, talentStatus, offerTalents } from "../../helpers/pokemon-feats.mjs";
-import { finalFormMoves } from "../../helpers/trainer-options.mjs";
+import { finalFormMoves, finalForms, chooseLittleBigFinal, trainerOptionEffects } from "../../helpers/trainer-options.mjs";
 import { effectsFor } from "../../helpers/trainer-classes.mjs";
 import { enrichHTML } from "../../helpers/compat.mjs";
 import { moveContext } from "../../documents/move-workflow.mjs";
@@ -23,6 +23,7 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
     window: { resizable: true },
     form: { submitOnChange: true },
     actions: {
+      littleBigFinal: PokemonSheet.#onLittleBigFinal,
       rollAbility: PokemonSheet.#onRollAbility,
       rollSave: PokemonSheet.#onRollSave,
       rollSkill: PokemonSheet.#onRollSkill,
@@ -140,6 +141,11 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
         notes: await enrichHTML(this.document.system.details.notes, opts)
       };
       context.learnable = await this._learnableMoves();
+      // Pequeno Grande: escolha da forma final quando a linha evolutiva se divide.
+      if (trainerOptionEffects(this.document).littleBig) {
+        const { branched, chosen } = await finalForms(this.document);
+        if (branched) context.littleBig = { chosen };
+      }
     }
     return context;
   }
@@ -225,6 +231,11 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
 
   static async #onRollAbility(event, target) { return this.document.rollAbilityCheck(target.dataset.ability, { event }); }
   static async #onRollSave(event, target) { return this.document.rollSavingThrow(target.dataset.ability, { event }); }
+  /** Pequeno Grande: escolher a forma final da linha evolutiva. */
+  static async #onLittleBigFinal() {
+    if (await chooseLittleBigFinal(this.document)) this.render();
+  }
+
   static async #onRollSkill(event, target) { return this.document.rollSkill(target.dataset.skill, { event }); }
   static async #onRollInitiative() { return this.document.rollInitiative({ createCombatants: true, rerollInitiative: true }); }
 

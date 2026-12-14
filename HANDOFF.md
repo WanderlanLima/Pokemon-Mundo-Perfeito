@@ -231,8 +231,15 @@ Auditoria item por item das opções do Treinador; o que era só texto ou contad
 - `src/helpers/trainer-reactions.mjs` (botões no chat): Sortudo (testes, contra ataques e resistências), rolar de novo (Johto, Artista Marcial), Bonne Chance (19 natural), Treinador Mestre (evitar ataque / passar no teste), reduções de dano (Corpo e Mente, Piromaníaco/Esquiador por tipo do Move e rank, proteção do Metalúrgico), 1d4 do Jogador de Equipe num Treinador.
 - Concessões: Habilidades concedidas agora têm `id` → `system.identifier`; novas: Brilho Terastal, Artista Marcial (refazer), Alquimista (Poção), Metalúrgico (proteção). Talento Mestre do Tipo pede o tipo (`choose: specType`).
 - Migração 0.3.4 (`migrateTrainerOptions`): identificadores nas Habilidades antigas, cria as Habilidades novas, `nextEvoLevel` dos Pokémon, ambiente de Hoenn deduzido; sussurra ao Mestre o que precisa ser escolhido de novo (Hoenn Deserto/Floresta, Mestre do Tipo).
-- Ficam como texto, por depender só da narrativa: Atenção Aguçada, telepatia do Psíquico, sentidos do Místico e do Domador, ações bônus de Acrobata/Dedos Rápidos/Sorrateiro, carga do Musculoso, Mente Afiada, Esquivo, reação e imobilização do Disputador, estabilizar com kit (Curandeiro), Análise Estratégica (orientar), Troca Rápida, autonomia do Espírito, ações do Melhores Amigos, assobio da Ligação Forte. Pequeno Grande com evoluções ramificadas mostra os Moves de todas as formas finais (flag `littleBigFinal` existe, mas a escolha ainda não tem botão).
+- Ficam como texto, por depender só da narrativa: Atenção Aguçada, telepatia do Psíquico, sentidos do Místico e do Domador, ações bônus de Acrobata/Dedos Rápidos/Sorrateiro, carga do Musculoso, Mente Afiada, Esquivo, reação de agarrar do Disputador, Troca Rápida, autonomia do Espírito, ações do Melhores Amigos, assobio da Ligação Forte.
 - 104 testes passam; `npm run check` ok.
+
+## Pendências da ficha do Treinador fechadas (14/12/2026, v0.3.5)
+- Pequeno Grande: `finalForms` lista as formas finais; com mais de uma, a ficha do Pokémon mostra o botão "Pequeno Grande: forma final" (`chooseLittleBigFinal`, flag `littleBigFinal` = nome da forma final). Sem escolha, mostra os Moves de todas.
+- Análise Estratégica: o sucesso grava `analysisTarget` no Treinador (some no descanso longo); "(orientar)" escolhe um aliado → flag `guidance`; o próximo ataque contra o alvo ou resistência a um Move dele tem vantagem e gasta a flag (`guidanceOnAttack`/`guidanceOnSave` em `move-workflow.mjs`).
+- Kit de Primeiros Socorros: usar o item estabiliza quem está a 0 PV sem teste; 10 usos por kit (flag `kitUses`, ao zerar tira 1 da quantidade). Sem kit, pergunta se segue. Curandeiro: alvo a 0 PV volta com 1 PV; o tratamento também gasta o kit.
+- Disputador: usar o talento com um alvo marca o agarrão (condição Agarrado + flag `grappledBy`), imobiliza (os dois Impedidos) ou solta. Ataques de Move contra quem você agarra têm vantagem, exceto se você estiver Impedido (`grapplerAdvantage`).
+- 106 testes passam; `npm run check` ok.
 
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).

@@ -24,7 +24,9 @@ import {
 } from "../rules/held-items.mjs";
 import { heldKeys, heldName, consumeHeld, heldChat, applyStageMap } from "../helpers/held-items.mjs";
 import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
-import { trainerOptionEffects, typeMasterDieAvailable, markTypeMasterDie } from "../helpers/trainer-options.mjs";
+import {
+  trainerOptionEffects, typeMasterDieAvailable, markTypeMasterDie, guidanceOnAttack, guidanceOnSave, grapplerAdvantage
+} from "../helpers/trainer-options.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const setting = key => game.settings.get(SYSTEM_ID, key);
@@ -333,6 +335,11 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   if (ctx.weatherDisadvantage) mode = mode > 0 ? 0 : -1;
   if (ctx.classFx.advantage || darkAdvantage || cls.mode > 0) mode = mode < 0 ? 0 : 1;
   if (cls.mode < 0) mode = mode > 0 ? 0 : -1;
+  // Análise Estratégica (orientar) e Disputador: vantagem contra o alvo analisado / agarrado por você.
+  const optNotes = [];
+  if (await guidanceOnAttack(actor, targets)) optNotes.push(T("PMP.TrainerOpt.guidedNote"));
+  if (grapplerAdvantage(actor, targets)) optNotes.push(T("PMP.TrainerOpt.grappleNote"));
+  if (optNotes.length) mode = mode < 0 ? 0 : 1;
   // Mestres de Combate: −5 no ataque para +10 no dano.
   const roll = await quickRoll(`${d20Term(mode)} + ${ctx.attackBonus - (power ? POWER.penalty : 0)}`);
   const natural = roll.dice[0].total;
@@ -350,7 +357,8 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   if (cls.lessons.length) await consumeLessons(cls.lessons);
   if (fumble) await onFumble(actor, targets);
   const content = await renderTemplate(tpl("chat/move-attack.hbs"), {
-    item, roll: roll.total, natural, crit, fumble, rows, ctx, note: power ? T("PMP.PokeFeat.powerNote", POWER) : ""
+    item, roll: roll.total, natural, crit, fumble, rows, ctx,
+    note: [power ? T("PMP.PokeFeat.powerNote", POWER) : "", ...optNotes].filter(Boolean).join(" · ")
   });
   const msg = await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls: [roll],
@@ -400,6 +408,8 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
     const disadvantage = ctx.classFx.saveDisadvantage && item.system.hasDamage;
     // Analista (+2 contra o analisado) e Especialista em Aprendizado (vantagem no próximo teste).
     const cls = saveMods(actor, item, t);
+    // Análise Estratégica (orientar): o aliado resiste com vantagem ao Move do alvo analisado.
+    if (await guidanceOnSave(t, actor)) cls.advantage = true;
     const mode = cls.advantage && !disadvantage ? 1 : disadvantage && !cls.advantage ? -1 : (cls.advantage ? 0 : undefined);
     const r = await t.rollSavingThrow(ability, { event, mode, bonus: cls.bonus });
     if (!r) continue;

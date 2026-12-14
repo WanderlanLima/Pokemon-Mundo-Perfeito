@@ -98,3 +98,33 @@ test("Mestre do Tipo e Pequeno Grande chegam ao Pokémon", () => {
   assert.equal(trainerOptionEffects(poke).attack, 0);
   setting = true;
 });
+
+test("Disputador: vantagem só contra quem você agarra e se não estiver Impedido", () => {
+  const { grapplerAdvantage, grappledBy } = mod;
+  const me = actor("trainer", [item("feat", "disputador")]);
+  me.uuid = "Actor.me";
+  me.statuses = new Set();
+  const held = { uuid: "Actor.b", statuses: new Set(["grappled"]), getFlag: (s, k) => (k === "grappledBy" ? "Actor.me" : undefined) };
+  const other = { uuid: "Actor.c", statuses: new Set(["grappled"]), getFlag: () => "Actor.x" };
+  assert.equal(grappledBy(held, me), true);
+  assert.equal(grapplerAdvantage(me, [held]), true);
+  assert.equal(grapplerAdvantage(me, [other]), false);
+  me.statuses.add("restrained");
+  assert.equal(grapplerAdvantage(me, [held]), false);
+  const noFeat = actor("trainer", []);
+  noFeat.uuid = "Actor.me";
+  noFeat.statuses = new Set();
+  assert.equal(grapplerAdvantage(noFeat, [held]), false);
+});
+
+test("Análise Estratégica (orientar): vantagem uma vez contra o alvo analisado", async () => {
+  const { guidanceOnAttack, guidanceOnSave } = mod;
+  let flag = { target: "Actor.t" };
+  const ally = { isOwner: true, getFlag: () => flag, unsetFlag: async () => { flag = undefined; } };
+  assert.equal(await guidanceOnAttack(ally, [{ uuid: "Actor.z" }]), false);
+  assert.equal(await guidanceOnAttack(ally, [{ uuid: "Actor.t" }]), true);
+  assert.equal(await guidanceOnAttack(ally, [{ uuid: "Actor.t" }]), false);
+  flag = { target: "Actor.t" };
+  assert.equal(await guidanceOnSave(ally, { uuid: "Actor.t" }), true);
+  assert.equal(flag, undefined);
+});

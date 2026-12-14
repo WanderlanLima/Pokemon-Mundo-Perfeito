@@ -229,35 +229,96 @@ export async function alolaBond(trainer, pokemon, dc) {
 /* -------------------------------------------- */
 
 /**
- * Moves da forma final que o Pokémon pode aprender com o Pequeno Grande (respeita o nível).
- * Com mais de uma evolução possível, usa a escolhida (flag littleBigFinal); sem escolha, lista
- * as de todas as formas finais, cada uma com o nome da forma.
- * @returns {Promise<{name: string, from: string}[]>}
+ * Formas finais da linha evolutiva do Pokémon (para o Pequeno Grande).
+ * @returns {Promise<{finals: Item[], branched: boolean, chosen: string|null}>}
  */
-export async function finalFormMoves(pokemon) {
-  const fx = trainerOptionEffects(pokemon);
-  if (!fx.littleBig) return [];
+export async function finalForms(pokemon) {
   const start = pokemon.system.species?.uuid ? await fromUuid(pokemon.system.species.uuid) : null;
-  if (!start) return [];
-  const chosen = pokemon.getFlag(SYSTEM_ID, "littleBigFinal");
   const finals = [];
+  if (!start) return { finals, branched: false, chosen: null };
+  const seen = new Set();
   const walk = async (species, depth) => {
     const evos = species.system.evolutions ?? [];
     if (!evos.length || depth > 4) {
-      if (species !== start) finals.push(species);
+      if (species !== start && !seen.has(species.name)) { seen.add(species.name); finals.push(species); }
       return;
     }
-    const pick = evos.length > 1 && evos.some(e => e.to === chosen) ? evos.filter(e => e.to === chosen) : evos;
-    for (const e of pick) {
+    for (const e of evos) {
       const next = await compendiumByName("species", e.to);
       if (next) await walk(next, depth + 1);
     }
   };
   await walk(start, 0);
+  const chosen = pokemon.getFlag(SYSTEM_ID, "littleBigFinal") ?? null;
+  return { finals, branched: finals.length > 1, chosen: finals.some(f => f.name === chosen) ? chosen : null };
+}
+
+/**
+ * Moves da forma final que o Pokémon pode aprender com o Pequeno Grande (respeita o nível).
+ * Com mais de uma forma final, usa a escolhida (flag littleBigFinal); sem escolha, lista todas.
+ * @returns {Promise<{name: string, from: string}[]>}
+ */
+export async function finalFormMoves(pokemon) {
+  if (!trainerOptionEffects(pokemon).littleBig) return [];
+  const { finals, chosen } = await finalForms(pokemon);
   const level = pokemon.system.details.level;
   const out = [];
-  for (const f of finals) for (const name of learnableMoves(f.system.levelMoves, level)) out.push({ name, from: f.name });
+  for (const f of finals.filter(f => !chosen || f.name === chosen)) {
+    for (const name of learnableMoves(f.system.levelMoves, level)) out.push({ name, from: f.name });
+  }
   return out;
+}
+
+/** Pequeno Grande: escolher a forma final quando a linha evolutiva se divide. */
+export async function chooseLittleBigFinal(pokemon) {
+  const { finals, chosen } = await finalForms(pokemon);
+  if (finals.length < 2) return null;
+  const name = await Dialog().prompt({
+    window: { title: T("PMP.TrainerOpt.littleBigPick") }, rejectClose: false,
+    content: `<div class="pmp-wizard"><p class="hint">${T("PMP.TrainerOpt.littleBigHint", { name: esc(pokemon.name) })}</p>
+      <div class="form-group"><select name="to">${finals.map(f => `<option ${f.name === chosen ? "selected" : ""}>${esc(f.name)}</option>`).join("")}</select></div></div>`,
+    ok: { label: T("PMP.Grants.confirm"), callback: (ev, b) => b.form.elements.to.value }
+  });
+  if (name) await pokemon.setFlag(SYSTEM_ID, "littleBigFinal", name);
+  return name;
+}
+
+/* -------------------------------------------- */
+/*  Análise Estratégica (orientar)              */
+/* -------------------------------------------- */
+
+/** Aliado orientado ataca o alvo analisado com vantagem (gasta a orientação). */
+export async function guidanceOnAttack(attacker, targets) {
+  if (!enabled()) return false;
+  const g = attacker?.getFlag?.(SYSTEM_ID, "guidance");
+  if (!g || !targets.some(t => t.uuid === g.target)) return false;
+  await ownerCall(attacker, "unsetFlag", SYSTEM_ID, "guidance");
+  return true;
+}
+
+/** Aliado orientado resiste com vantagem a um Move do alvo analisado (gasta a orientação). */
+export async function guidanceOnSave(saver, attacker) {
+  if (!enabled()) return false;
+  const g = saver?.getFlag?.(SYSTEM_ID, "guidance");
+  if (!g || g.target !== attacker?.uuid) return false;
+  await ownerCall(saver, "unsetFlag", SYSTEM_ID, "guidance");
+  return true;
+}
+
+/* -------------------------------------------- */
+/*  Disputador                                  */
+/* -------------------------------------------- */
+
+/** O alvo está agarrado por este ator (agarrão marcado pelo Disputador, não por Move)? */
+export function grappledBy(target, actor) {
+  return !!target?.statuses?.has?.("grappled") && target.getFlag?.(SYSTEM_ID, "grappledBy") === actor?.uuid;
+}
+
+/** Disputador: vantagem nos ataques contra quem você agarra (exceto se você estiver Impedido). */
+export function grapplerAdvantage(attacker, targets) {
+  if (!enabled() || !itemOf(attacker, "feat", "disputador")) return false;
+  if (attacker.statuses?.has?.("restrained")) return false;
+  return targets.some(t => grappledBy(t, attacker));
 }
 
 /* -------------------------------------------- */
@@ -266,6 +327,9 @@ export async function finalFormMoves(pokemon) {
 
 const HANDLERS = {
   curandeiro: healer,
+  "kit-de-primeiros-socorros": firstAid,
+  "analise-estrategica-orientar": guideAlly,
+  disputador: grapple,
   "analise-estrategica": strategicAnalysis,
   "rastreador-pokemon": tracker,
   "alquimista-pocao": alchemistPotion,
@@ -293,16 +357,75 @@ function creatures(actor) {
   return [...new Set([...targets(), actor, ...pokemonOf(actor, { teamOnly: true })])].filter(a => a?.system?.attributes?.hp);
 }
 
-/** Curandeiro: 1d6 + 4 + Dados de Vida; uma vez por criatura até um descanso. */
+/* Kit de Primeiros Socorros: 10 usos por kit (flag kitUses quando o item não tem usos próprios). */
+const KIT_ID = "kit-de-primeiros-socorros";
+const KIT_USES = 10;
+
+function kitOf(actor) {
+  return actor?.items?.find(i => i.type === "gear" && i.system.identifier === KIT_ID && (i.system.quantity ?? 1) > 0) ?? null;
+}
+
+function kitLeft(kit) {
+  if (kit.system.uses?.hasUses) return kit.system.uses.value;
+  return kit.getFlag(SYSTEM_ID, "kitUses") ?? KIT_USES;
+}
+
+/** Gasta um uso do kit; sem kit, pergunta se segue assim mesmo. Devolve false se desistiu. */
+async function spendKit(actor) {
+  const kit = kitOf(actor);
+  if (!kit) {
+    return Dialog().confirm({
+      window: { title: T("PMP.TrainerOpt.noKitTitle") }, rejectClose: false,
+      content: `<p>${T("PMP.TrainerOpt.noKit", { name: esc(actor.name) })}</p>`
+    });
+  }
+  if (kit.system.uses?.hasUses) return spend(kit, 1);
+  const left = kitLeft(kit) - 1;
+  if (left > 0) await kit.setFlag(SYSTEM_ID, "kitUses", left);
+  else {
+    await kit.update({ "system.quantity": Math.max(0, (kit.system.quantity ?? 1) - 1), [`flags.${SYSTEM_ID}.kitUses`]: KIT_USES });
+  }
+  return true;
+}
+
+const dying = a => a?.system?.attributes?.hp?.value <= 0;
+
+/** Estabiliza uma criatura a 0 PV (com o Curandeiro, ela recupera 1 PV). */
+async function stabilize(actor, target, source) {
+  if (!(await spendKit(actor))) return { cancelled: true };
+  const healer = !!itemOf(actor, "feat", "curandeiro");
+  const update = { "system.attributes.death.success": 0, "system.attributes.death.failure": 0 };
+  if (healer) Object.assign(update, { "system.attributes.hp.value": 1, "system.attributes.death.stable": false });
+  else update["system.attributes.death.stable"] = true;
+  await ownerCall(target, "update", update);
+  await say(actor, `<p>${T(healer ? "PMP.TrainerOpt.stabilizedHealer" : "PMP.TrainerOpt.stabilized", { name: esc(target.name), source: esc(source) })}</p>`);
+  return { handled: true };
+}
+
+/** Usar o Kit de Primeiros Socorros: estabiliza quem está a 0 PV, sem teste de Medicina. */
+async function firstAid(item) {
+  const actor = item.actor;
+  const list = [...new Set([...targets(), actor, ...pokemonOf(actor), ...game.actors.filter(a => a.type === "trainer")])].filter(dying);
+  if (!list.length) {
+    ui.notifications.warn(T("PMP.TrainerOpt.noneDying"));
+    return { cancelled: true };
+  }
+  const picked = await choosePokemon(list, { title: item.name, hint: T("PMP.TrainerOpt.stabilizeHint") });
+  return picked?.[0] ? stabilize(actor, picked[0], item.name) : { cancelled: true };
+}
+
+/** Curandeiro: a 0 PV estabiliza com 1 PV; senão trata 1d6 + 4 + Dados de Vida (1× por criatura até um descanso). */
 async function healer(item) {
   const actor = item.actor;
   const picked = await choosePokemon(creatures(actor), { title: item.name, hint: T("PMP.TrainerOpt.healerHint") });
   const target = picked?.[0];
   if (!target) return { cancelled: true };
+  if (dying(target)) return stabilize(actor, target, item.name);
   if (target.getFlag(SYSTEM_ID, "healerUsed")) {
     ui.notifications.warn(T("PMP.TrainerOpt.healerUsed", { name: target.name }));
     return { cancelled: true };
   }
+  if (!(await spendKit(actor))) return { cancelled: true };
   const hd = target.type === "pokemon" ? target.system.details.level : (target.system.attributes.hitDice?.max ?? target.system.details?.level ?? 1);
   const r = new foundry.dice.Roll(healerFormula(hd));
   await r.evaluate();
@@ -338,10 +461,66 @@ async function strategicAnalysis(item) {
     const m = effectiveness(t, defTypes);
     if (groups[m]) groups[m].push(typeLabel(t));
   }
+  // Guarda o alvo para a Análise Estratégica (orientar).
+  await actor.setFlag(SYSTEM_ID, "analysisTarget", { uuid: target.uuid, name: target.name });
   const line = (key, list) => (list.length ? `<li><strong>${T(key)}</strong>: ${list.join(", ")}</li>` : "");
   await say(actor, `<p class="pmp-capture-success">${T("PMP.TrainerOpt.analysisOk", { name: esc(target.name), types: defTypes.map(typeLabel).join(" / ") })}</p>
     <ul>${line("PMP.TrainerOpt.weak4", groups[4])}${line("PMP.TrainerOpt.weak2", groups[2])}${line("PMP.TrainerOpt.resist", [...groups[0.5], ...groups[0.25]])}${line("PMP.TrainerOpt.immune", groups[0])}</ul>`,
   { whisper: [game.user.id, ...gmIds()] });
+  return { handled: true };
+}
+
+/** Análise Estratégica (orientar): um aliado tem vantagem num ataque ou resistência contra o alvo analisado. */
+async function guideAlly(item) {
+  const actor = item.actor;
+  const analyzed = actor.getFlag(SYSTEM_ID, "analysisTarget");
+  if (!analyzed) {
+    ui.notifications.warn(T("PMP.TrainerOpt.needAnalysis"));
+    return { cancelled: true };
+  }
+  const list = [...new Set([...targets(), ...pokemonOf(actor, { teamOnly: true }), ...game.actors.filter(a => a.type === "trainer" && a.hasPlayerOwner)])]
+    .filter(a => a?.system?.attributes?.hp && a.uuid !== analyzed.uuid);
+  const picked = await choosePokemon(list, { title: item.name, hint: T("PMP.TrainerOpt.guideHint", { target: esc(analyzed.name) }) });
+  const ally = picked?.[0];
+  if (!ally || !(await consume(item))) return { cancelled: true };
+  await ownerCall(ally, "setFlag", SYSTEM_ID, "guidance", { target: analyzed.uuid, name: analyzed.name, by: actor.name });
+  await say(actor, `<p>${T("PMP.TrainerOpt.guided", { name: esc(ally.name), target: esc(analyzed.name) })}</p>`);
+  return { handled: true };
+}
+
+/** Disputador: marcar o agarrão (fora de Moves), imobilizar quem você já agarra, ou soltar. */
+async function grapple(item) {
+  const actor = item.actor;
+  const target = targets().find(a => a !== actor);
+  if (!target) {
+    ui.notifications.warn(T("PMP.TrainerOpt.grappleTarget"));
+    return { cancelled: true };
+  }
+  const mine = grappledBy(target, actor);
+  const action = await Dialog().wait({
+    window: { title: `${item.name}: ${target.name}` }, rejectClose: false,
+    content: `<p class="hint">${T(mine ? "PMP.TrainerOpt.grappleHeldHint" : "PMP.TrainerOpt.grappleHint", { name: esc(target.name) })}</p>`,
+    buttons: mine ? [
+      { action: "pin", label: T("PMP.TrainerOpt.grapplePin"), icon: "fa-solid fa-lock", default: true },
+      { action: "release", label: T("PMP.TrainerOpt.grappleRelease"), icon: "fa-solid fa-lock-open" }
+    ] : [
+      { action: "grab", label: T("PMP.TrainerOpt.grappleGrab"), icon: "fa-solid fa-hand-back-fist", default: true }
+    ]
+  });
+  if (!action) return { cancelled: true };
+  if (action === "grab") {
+    await ownerCall(target, "toggleStatusEffect", "grappled", { active: true });
+    await ownerCall(target, "setFlag", SYSTEM_ID, "grappledBy", actor.uuid);
+  } else if (action === "pin") {
+    await ownerCall(target, "toggleStatusEffect", "restrained", { active: true });
+    await actor.toggleStatusEffect?.("restrained", { active: true });
+  } else {
+    await ownerCall(target, "toggleStatusEffect", "grappled", { active: false });
+    await ownerCall(target, "toggleStatusEffect", "restrained", { active: false });
+    await ownerCall(target, "unsetFlag", SYSTEM_ID, "grappledBy");
+    if (actor.statuses?.has("restrained")) await actor.toggleStatusEffect?.("restrained", { active: false });
+  }
+  await say(actor, `<p>${T(`PMP.TrainerOpt.grapple.${action}`, { name: esc(actor.name), target: esc(target.name) })}</p>`);
   return { handled: true };
 }
 
@@ -442,6 +621,7 @@ export async function onTrainerRest(actor, { long = false } = {}) {
     if (p.getFlag(SYSTEM_ID, "terastalGlow")) await ownerCall(p, "unsetFlag", SYSTEM_ID, "terastalGlow");
   }
   if (actor.getFlag(SYSTEM_ID, "auraPokemon")) await actor.unsetFlag(SYSTEM_ID, "auraPokemon");
+  if (actor.getFlag(SYSTEM_ID, "analysisTarget")) await actor.unsetFlag(SYSTEM_ID, "analysisTarget");
   await johtoStudy(actor);
   // Alquimista: a Poção feita perde o efeito depois de 24 h (o descanso longo é o marco prático).
   const old = actor.items.filter(i => i.getFlag(SYSTEM_ID, "alchemist")).map(i => i.id);
