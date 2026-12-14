@@ -5,8 +5,9 @@
 import { SYSTEM_ID } from "../config.mjs";
 import {
   pinchBerries, berryHeal, berryConfuses, berryStages, statusBerry, resistBerry, hitBerries, leppaPP,
-  cheekPouchHeal, harvestRecovers, unnerveBlocks, isBerry
+  cheekPouchHeal, harvestRecovers, unnerveBlocks, isBerry, TRAIT_BERRIES, addTraitBerry, razzCaptureBonus
 } from "../rules/berries.mjs";
+import { ownerCall } from "./socket.mjs";
 import { itemKey } from "../rules/held-items.mjs";
 import { heldKeys, heldName, consumeHeld, heldChat, applyStageMap } from "./held-items.mjs";
 import { abilityKeys, abilityChat, nearbyPokemon } from "./abilities.mjs";
@@ -173,6 +174,58 @@ export async function harvestEndOfTurn(actor) {
 /** Fim do combate: o Harvest não recupera berries de outra batalha. */
 export async function berriesOnCombatEnd(actor) {
   if (actor?.isOwner && actor.getFlag(SYSTEM_ID, "lastBerry")) await actor.unsetFlag(SYSTEM_ID, "lastBerry");
+}
+
+/** Dar uma berry de atributo (Pomeg…) a um Pokémon pelo inventário. @returns {Promise<ChatMessage|"cancelled"|null>} */
+export async function useTraitBerry(item) {
+  const key = item.system.identifier || itemKey(item.name);
+  if (!TRAIT_BERRIES[key]) return null;
+  const owner = item.actor;
+  const trainer = owner?.type === "pokemon" ? owner.system.trainerActor : owner;
+  const targeted = [...(game.user.targets ?? [])].map(t => t.actor).filter(a => a?.type === "pokemon");
+  const team = trainer ? game.actors.filter(a => a.type === "pokemon" && a.system.details.trainer === trainer.id) : [];
+  const candidates = [...new Set([...targeted, ...(owner?.type === "pokemon" ? [owner] : []), ...team])];
+  if (!candidates.length) {
+    ui.notifications.warn(T("PMP.ClassFx.noPokemon"));
+    return "cancelled";
+  }
+  const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
+  const uuid = await foundry.applications.api.DialogV2.prompt({
+    window: { title: item.name }, rejectClose: false,
+    content: `<div class="pmp-wizard"><div class="form-group"><label>${T("PMP.ClassFx.target")}</label><select name="who">${candidates.map(a => `<option value="${a.uuid}">${esc(a.name)}</option>`).join("")}</select></div></div>`,
+    ok: { label: T("PMP.Medicine.use"), callback: (ev, b) => b.form.elements.who.value }
+  });
+  const target = uuid ? await fromUuid(uuid) : null;
+  if (!target) return "cancelled";
+  if ((item.system.quantity ?? 0) <= 0) {
+    ui.notifications.warn(T("PMP.Item.noQuantity", { name: item.name }));
+    return "cancelled";
+  }
+  await item.update({ "system.quantity": item.system.quantity - 1 });
+  const mods = addTraitBerry(target.getFlag(SYSTEM_ID, "traitBerries") ?? {}, key);
+  await ownerCall(target, "setFlag", SYSTEM_ID, "traitBerries", mods);
+  // Pontos de EV no atributo reduzido podem ser redistribuídos (à mão).
+  const ab = Object.keys(TRAIT_BERRIES[key].abilities ?? {})[0];
+  const evNote = ab && (target.system.abilities[ab]?.ev ?? 0) > 0 ? `<br>${T("PMP.Berry.evNote", { ability: T(CONFIG.PMP.abilities[ab].label) })}` : "";
+  return ChatMessage.implementation.create({
+    speaker: ChatMessage.implementation.getSpeaker({ actor: owner }),
+    content: `<div class="pmp-chat-card"><p><strong>${esc(item.name)}</strong> → ${esc(target.name)}</p><p>${T("PMP.Berry.trait", { name: esc(target.name) })}${evNote}</p></div>`
+  });
+}
+
+/** Descanso longo: acaba o efeito das berries de atributo. */
+export async function traitBerriesOnLongRest(actor) {
+  if (actor?.isOwner && actor.getFlag(SYSTEM_ID, "traitBerries")) await actor.unsetFlag(SYSTEM_ID, "traitBerries");
+}
+
+/** Razz Berry segurada por um Pokémon do Treinador que está no combate: +1 na captura. */
+export function razzBonus(trainer) {
+  if (!trainer || !game.combat) return 0;
+  const sets = game.combat.combatants
+    .map(c => c.actor)
+    .filter(a => a?.type === "pokemon" && a.system.details.trainer === trainer.id && alive(a))
+    .map(a => heldKeys(a));
+  return razzCaptureBonus(sets);
 }
 
 export { isBerry };

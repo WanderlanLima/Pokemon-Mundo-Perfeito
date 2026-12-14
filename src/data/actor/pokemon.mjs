@@ -143,15 +143,19 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const prof = this.attributes.prof;
     const nature = natureModifiers(this.details.nature);
     // Atualização de Controle: acima do SR controlável o Pokémon fica "Desleal" (Guru: "Indiferente").
-    this.details.effectiveLoyalty = this.details.loyalty;
+    // Berries de atributo (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tomato) até o descanso longo.
+    const berry = actor.flags?.[SYSTEM_ID]?.traitBerries ?? {};
+    this.traitBerries = berry;
+    const loyalty = Math.clamp(this.details.loyalty + (berry.loyalty ?? 0), -3, 3);
+    this.details.effectiveLoyalty = loyalty;
     const owner = this.trainerActor;
     if (owner && auto("autoLoyaltyCheck")) {
       const guru = auto("autoClassEffects") && owner.items?.some(i => i.type === "feature" && i.system.identifier === "guru");
-      this.details.effectiveLoyalty = controlLoyalty(this.details.loyalty, {
+      this.details.effectiveLoyalty = controlLoyalty(loyalty, {
         sr: this.attributes.sr, maxSR: owner.system?.progression?.maxSR ?? Infinity, guru
       });
     }
-    this.details.uncontrolled = this.details.effectiveLoyalty !== this.details.loyalty;
+    this.details.uncontrolled = this.details.effectiveLoyalty !== loyalty;
 
     // Talentos do Pokémon (Acrobata, Resiliente, Perito, Alerta, Mobilidade, Robusto, Aumento de CA…).
     const feats = actor.items.filter(i => i.type === "feat");
@@ -163,7 +167,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     for (const [key, ability] of Object.entries(this.abilities)) {
       ability.nature = nature.abilities[key] ?? 0;
       ability.bonus = ben.abilities[key] ?? 0;
-      ability.total = ability.value + ability.ev + ability.nature + ability.bonus;
+      ability.total = ability.value + ability.ev + ability.nature + ability.bonus + (berry.abilities?.[key] ?? 0);
     }
     // Formas de batalha (Zen Mode, Shields Down, Schooling, Ice Face, Zero to Hero, Stance Change) e tipos
     // que mudam (Forecast, Mimicry, Protean/Libero, Color Change).
@@ -229,7 +233,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     if (auto("autoPokemonHP")) {
       hp.max = pokemonMaxHP({
         baseHP: hp.base, hitDie: hp.hitDie, minLevel: this.details.minLevel, level: this.details.level,
-        con: this.abilities.con.total - formMods.conNoHP, loyalty: this.details.loyalty, bonus: hp.bonus
+        con: this.abilities.con.total - formMods.conNoHP, loyalty, bonus: hp.bonus
       }) + ben.hpPerLevel * this.details.level // Robusto
         + this.trainerOptions.hp; // Pequeno Grande
       if (this.battle.dynamax.active) hp.max = Math.floor(hp.max * dynamaxMultiplier(this));
@@ -262,7 +266,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const ac = this.attributes.ac;
     // Aumento de CA no Pokémon: +1 (mantido ao evoluir, por ser calculado).
     ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac + fx.ac + ben.ac + (ben.acClassAbility ? 1 : 0)
-      + this.trainerOptions.ac + fieldMods.ac + formMods.ac;
+      + this.trainerOptions.ac + fieldMods.ac + formMods.ac + (berry.ac ?? 0);
 
     const spe = speedModifiers(stages, prof);
     this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init + ben.init;
@@ -270,7 +274,7 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
       .map(([k, v]) => {
         if (!v) return [k, 0];
         const m = Math.max(0, v + spe.meters + held.speedMeters + (k === "walk" ? fx.speed : 0) + (ben.movement[k] ?? 0)
-          + this.trainerOptions.speed);
+          + this.trainerOptions.speed + (berry.speed ?? 0));
         const mult = held.speedMult * fieldMods.moveMult;
         return [k, mult === 1 ? m : Math.floor((m * mult) / 1.5) * 1.5];
       }));

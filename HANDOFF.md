@@ -337,6 +337,12 @@ Ordem aprovada para a ficha do Pokémon: (1) correções de dados + recolher/lib
 - **Acupressure**: ao usar (com `autoMoveEffects`), rola d8 até cair num estágio que não esteja em +6 (8 = de novo) e dá +2 em si ou no primeiro aliado marcado como alvo (`acupressurePick`). Tabela tirada do texto (os números das linhas não vieram na extração).
 - 154 testes passam; `npm run check` ok.
 
+## Berries fora de combate: atributo, Razz, Berry Juice (14/12/2026, v0.3.13)
+- **Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tomato** (`TRAIT_BERRIES`, `addTraitBerry`, `useTraitBerry`): usar o item (configuração `autoMedicine`) pede o Pokémon, gasta 1 e acumula em `flags.traitBerries` {abilities, ac, speed (m), loyalty}. A ficha aplica: atributo −2 (no total, antes dos modificadores), CA −2, deslocamento −3 m, Lealdade +1 (limitada a −3…3; vale nos testes, nos PV e no controle). Some no descanso longo / Centro Pokémon (`onPokemonRest`). Aviso de redistribuição de EV quando havia EV no atributo. Ícone de maçã ao lado da Lealdade.
+- **Razz Berry**: +1 na captura quando um Pokémon do Treinador no combate (vivo) a segura (`razzBonus`, no assistente de captura).
+- **Berry Juice**: já funcionava pelo uso de remédios ("Restaura 10 PV").
+- 155 testes passam; `npm run check` ok.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

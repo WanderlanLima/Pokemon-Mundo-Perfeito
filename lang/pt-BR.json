@@ -1597,7 +1597,11 @@
       "unnerved": "{target} está nervoso e não consegue comer {item}.",
       "harvestYes": "Harvest (d4 = {roll}): {name} recuperou {item}.",
       "harvestNo": "Harvest (d4 = {roll}): {name} não recuperou {item} desta vez.",
-      "cudChew": "no fim do próximo turno de {name}, o efeito de {item} se repete sem gastar outra berry (aplique à mão)."
+      "cudChew": "no fim do próximo turno de {name}, o efeito de {item} se repete sem gastar outra berry (aplique à mão).",
+      "trait": "{name} comeu a berry: efeito até o próximo descanso longo (+1 de Lealdade no mesmo período).",
+      "evNote": "Os pontos de EV gastos em {ability} podem ser redistribuídos permanentemente (faça à mão na ficha).",
+      "razz": "Razz Berry com um Pokémon do Treinador no combate: +1 na captura.",
+      "traitTooltip": "Berries de atributo ativas até o descanso longo (Lealdade, atributos, CA ou deslocamento alterados)."
     }
   }
 }

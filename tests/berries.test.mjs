@@ -55,3 +55,15 @@ test("Gluttony", () => {
   assert.deepEqual(B.pinchBerries(K("oran-berry"), { before: 60, hp: 45, max: 100, gluttony: true }), ["oran-berry"]);
   assert.deepEqual(B.pinchBerries(K("liechi-berry"), { before: 60, hp: 45, max: 100 }), []);
 });
+
+test("berries de atributo e Razz", () => {
+  let m = B.addTraitBerry({}, "pomeg-berry");
+  assert.deepEqual(m, { abilities: { con: -2 }, ac: 0, speed: 0, loyalty: 1 });
+  m = B.addTraitBerry(m, "pomeg-berry");
+  m = B.addTraitBerry(m, "qualot-berry");
+  m = B.addTraitBerry(m, "tomato-berry");
+  assert.deepEqual(m, { abilities: { con: -4 }, ac: -2, speed: -3, loyalty: 4 });
+  assert.deepEqual(B.addTraitBerry(m, "oran-berry"), m);
+  assert.equal(B.razzCaptureBonus([K("leftovers"), K("razz-berry")]), 1);
+  assert.equal(B.razzCaptureBonus([K("leftovers")]), 0);
+});

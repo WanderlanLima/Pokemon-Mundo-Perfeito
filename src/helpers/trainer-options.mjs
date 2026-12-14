@@ -659,6 +659,8 @@ async function remindRest(actor, long) {
 /** Pokémon no Centro Pokémon: Curandeiro volta a valer para ele. */
 export async function onPokemonRest(pokemon) {
   if (pokemon.getFlag(SYSTEM_ID, "healerUsed")) await pokemon.unsetFlag(SYSTEM_ID, "healerUsed");
+  // Pomeg, Kelpsy… valem até o próximo descanso longo.
+  if (pokemon.getFlag(SYSTEM_ID, "traitBerries")) await pokemon.unsetFlag(SYSTEM_ID, "traitBerries");
 }
 
 /* -------------------------------------------- */

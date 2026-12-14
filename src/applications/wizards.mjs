@@ -9,6 +9,7 @@ import {
   NATURES, isShinyRoll, learnableMoves, evPointsAtLevel, evolutionHPGain, pokemonLevelFromXP,
   POKEMON_XP, MAX_KNOWN_MOVES
 } from "../rules/pokemon.mjs";
+import { razzBonus } from "../helpers/berries.mjs";
 import { captureDC, captureBonus, captureHasAdvantage, ballBonusFromText, captureXP } from "../rules/capture.mjs";
 import { d20Term } from "../rules/core.mjs";
 import { XP_BY_SR, xpForDefeat } from "../rules/xp.mjs";
@@ -255,6 +256,8 @@ export async function throwPokeball(trainer, { target = null } = {}) {
   const fx = effectsFor(trainer);
   // Mestre do Tipo: + SAB ou CAR contra Pokémon do tipo escolhido.
   const typeBonus = captureTypeBonus(trainer, target);
+  // Razz Berry segurada por um Pokémon do Treinador no combate: +1.
+  const razz = razzBonus(trainer);
   // Tenho que Pegar Todos (Colecionador 5): vantagem 1×/descanso longo, mesmo sem status.
   const gottaCatch = fx.captureAdvantageUse
     ? trainer.items.find(i => i.type === "feature" && i.system.identifier === "tenho-que-pegar-todos" && i.system.uses?.value > 0)
@@ -266,6 +269,7 @@ export async function throwPokeball(trainer, { target = null } = {}) {
     ${gottaCatch && !adv ? `<div class="form-group"><label>${esc(gottaCatch.name)} (${gottaCatch.system.uses.value})</label><input type="checkbox" name="gotta"></div>` : ""}
     ${fx.captureProfMult !== 2 || fx.captureAbility ? `<p class="hint">${T("PMP.ClassFx.captureHint", { mult: fx.captureProfMult, cha: fx.captureAbility })}</p>` : ""}
     ${typeBonus ? `<p class="hint">${T("PMP.TrainerOpt.captureType", { bonus: typeBonus })}</p>` : ""}
+    ${razz ? `<p class="hint">${T("PMP.Berry.razz")}</p>` : ""}
     <p class="hint">${T("PMP.Capture.hint")}</p></div>`;
   const choice = await DialogV2.prompt({
     window: { title: T("PMP.Capture.throw") }, content, rejectClose: false,
@@ -284,7 +288,7 @@ export async function throwPokeball(trainer, { target = null } = {}) {
 
   if (choice.gotta && gottaCatch) await gottaCatch.update({ "system.uses.value": gottaCatch.system.uses.value - 1 });
   const prof = trainer.system.attributes.prof;
-  const bonus = captureBonus({ prof, ballBonus: choice.bonus, misc: choice.extra + fx.captureAbility + typeBonus, profMult: fx.captureProfMult });
+  const bonus = captureBonus({ prof, ballBonus: choice.bonus, misc: choice.extra + fx.captureAbility + typeBonus + razz, profMult: fx.captureProfMult });
   const r = new foundry.dice.Roll(`${d20Term(choice.adv ? 1 : 0)} + ${bonus}`);
   await r.evaluate();
   // Pokémon pescado: CD reduzida em 5/10/15 conforme a vara.

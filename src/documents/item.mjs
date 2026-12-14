@@ -1,4 +1,5 @@
 import { SYSTEM_ID } from "../config.mjs";
+import { useTraitBerry } from "../helpers/berries.mjs";
 import { enrichHTML, renderTemplate, messageOptions } from "../helpers/compat.mjs";
 import { useMove } from "./move-workflow.mjs";
 import { evaluateFormula } from "../data/fields.mjs";
@@ -52,6 +53,9 @@ export default class PMPItem extends Item {
     if (classUse?.handled) return null;
     // Remédios: cura, revive, status, PV temporários e PP no Pokémon escolhido.
     if (this.type === "gear" && game.settings.get(SYSTEM_ID, "autoMedicine")) {
+      // Berries de atributo (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tomato).
+      const trait = this.system.category === "berry" ? await useTraitBerry(this) : null;
+      if (trait) return trait === "cancelled" ? null : trait;
       const med = await useMedicine(this, { consume });
       if (med) return med === "cancelled" ? null : med;
     }

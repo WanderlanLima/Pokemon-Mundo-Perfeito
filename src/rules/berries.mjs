@@ -140,3 +140,36 @@ export function harvestRecovers(d4) {
 export function unnerveBlocks(opponentKeys = []) {
   return opponentKeys.some(k => k.has("unnerve") || k.has("as-one"));
 }
+
+/* -------------------------------------------- */
+/*  Berries de atributo (dadas fora de combate) */
+/* -------------------------------------------- */
+
+/**
+ * Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tomato: −2 no atributo (ou −2 CA, −3 m de deslocamento)
+ * e +1 de Lealdade até o próximo descanso longo; acumulam.
+ */
+export const TRAIT_BERRIES = Object.freeze({
+  "pomeg-berry": { abilities: { con: -2 } },
+  "kelpsy-berry": { abilities: { str: -2 } },
+  "qualot-berry": { ac: -2 },
+  "hondew-berry": { abilities: { dex: -2 } },
+  "grepa-berry": { abilities: { wis: -2 } },
+  "tomato-berry": { speed: -3 }
+});
+
+/** Soma o efeito de mais uma berry de atributo aos modificadores guardados. */
+export function addTraitBerry(mods = {}, key) {
+  const b = TRAIT_BERRIES[key];
+  if (!b) return mods;
+  const out = { abilities: { ...(mods.abilities ?? {}) }, ac: mods.ac ?? 0, speed: mods.speed ?? 0, loyalty: (mods.loyalty ?? 0) + 1 };
+  for (const [k, v] of Object.entries(b.abilities ?? {})) out.abilities[k] = (out.abilities[k] ?? 0) + v;
+  out.ac += b.ac ?? 0;
+  out.speed += b.speed ?? 0;
+  return out;
+}
+
+/** Razz Berry segurada por um Pokémon do Treinador em combate: +1 na captura. */
+export function razzCaptureBonus(heldSets = []) {
+  return heldSets.some(k => k.has("razz-berry")) ? 1 : 0;
+}
