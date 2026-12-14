@@ -210,7 +210,7 @@ Queixas do usuário na v0.2.0: as descrições não aparecem e Região/Origem/Cl
 - Seletor: filtra pelo ator e mostra "— Treinador/Pokémon/Treinador e Pokémon". O "+" de talentos na ficha do Pokémon agora usa o seletor. A linha do item mostra ícone (usuário/pata).
 - Migração 0.3.2 (`migrateFeatTargets`): corrige o alvo dos talentos já nas fichas e sussurra ao Mestre os que ficaram no ator errado (não apaga).
 
-## Talentos dos Pokémon (14/12/2026, não commitado)
+## Talentos dos Pokémon (14/12/2026, commit 4278784, Release v0.3.3)
 - Regras puras: `src/rules/pokemon-feats.mjs` (`talentsAtLevel`/`expectedTalents` com a redistribuição do capturado em nível alto, `maxKnownMoves`, `explorerCheck`, `terrainActive`, `POWER_ATTACK` −5/+10, `hitDieHealing`). Testes: `tests/pokemon-feats.test.mjs`.
 - Foundry: `src/helpers/pokemon-feats.mjs`, configuração `autoPokemonFeats`.
   - Exploradores (Céus/Mares/Profundezas): pré-requisitos checados; o Move ganho fica sempre memorizado (`flags.alwaysKnown`, não conta no limite). Move Extra: limite 5. Incansável: +1 PP.
