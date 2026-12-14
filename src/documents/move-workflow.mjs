@@ -16,13 +16,22 @@ import {
   attackerDamageBonus, defenderDamageReduction, accuracyBonus, critRange, saveFumbleRange
 } from "../rules/stages.mjs";
 import { loyaltyObeyTarget } from "../rules/pokemon.mjs";
-import { paralysisFails, confusionFails, confusionDamage, charmFails, blocksMoves, drowsyCanUseMoves } from "../rules/conditions.mjs";
+import { paralysisFails, confusionFails, confusionDamage, charmFails, blocksMoves, drowsyCanUseMoves, NON_VOLATILE } from "../rules/conditions.mjs";
 import { d20Term } from "../rules/core.mjs";
 import { weatherBoosts, weatherRangedDisadvantage, WEATHER } from "../rules/weather.mjs";
 import {
   attackerModifiers, defenderModifiers, onHitTriggers, lifeOrbRecoil, shellBellHeal
 } from "../rules/held-items.mjs";
 import { heldKeys, heldName, consumeHeld, heldChat, applyStageMap } from "../helpers/held-items.mjs";
+import {
+  effectiveMoveType, attackerAbilityMods, defenderAbilityMods, effectiveDefenderKeys, abilityEffectiveness, attackPairMods,
+  damagePairMods, auraAttackMods, auraTargetMods, plusMinus, hasSecondaryEffect, moveTags
+} from "../rules/abilities.mjs";
+import {
+  abilityKeys, abilityName, abilityChat, nearbyPokemon, areAllies, faintedTeammates, battleFlags, afterDamageReactions,
+  stenchOnAttack, toxicChainOnSave
+} from "../helpers/abilities.mjs";
+import { evasionBonus } from "../rules/stages.mjs";
 import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
 import {
   trainerOptionEffects, typeMasterDieAvailable, markTypeMasterDie, guidanceOnAttack, guidanceOnSave, grapplerAdvantage
@@ -30,6 +39,7 @@ import {
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const setting = key => game.settings.get(SYSTEM_ID, key);
+const NON_VOLATILE_SET = new Set(NON_VOLATILE);
 const tpl = path => `systems/${SYSTEM_ID}/templates/${path}`;
 
 /** Atores dos tokens alvo do usuário atual. */
@@ -63,9 +73,13 @@ export function moveContext(actor, item, override = null) {
   const userTypes = asys.typeList ?? [];
   const tera = asys.battle?.terastal ? asys.types?.tera : null;
   const damaging = override ? !!override.dice : sys.hasDamage;
-  const stab = setting("autoStab") && damaging && !sys.damage.healing && hasStab(sys.moveType, userTypes, tera);
+  // Passivas: tipo efetivo (Pixilate, Normalize, Liquid Voice…).
+  const abilKeys = abilityKeys(actor);
+  const typed = effectiveMoveType(abilKeys, { moveType: sys.moveType, moveName: item.name, damaging: damaging && !sys.damage.healing });
+  const moveType = typed.type;
+  let stab = setting("autoStab") && damaging && !sys.damage.healing && hasStab(moveType, userTypes, tera);
   // Tera Tipo igual a um tipo original: +1 dado a cada 2 dados (2 Pontos de Amplificação extras).
-  const teraBoost = !!tera && tera === sys.moveType && userTypes.includes(sys.moveType) && damaging;
+  let teraBoost = !!tera && tera === moveType && userTypes.includes(moveType) && damaging;
   const acc = setting("autoStages") ? accuracyBonus(stages) : 0;
   let dc = null;
   if (sys.save.ability) {
@@ -76,10 +90,30 @@ export function moveContext(actor, item, override = null) {
   // Habilidades de Classe do Treinador (Treinador Ás, Mentor, Espírito, Somos Uma Equipe…).
   const classFx = actor.type === "pokemon" ? pokemonEffects(actor) : pokemonEffects(null);
   const held = attackerModifiers(heldKeys(actor), {
-    moveType: sys.moveType, melee, ranged: !melee, moveName: item.name, species: asys.species?.identifier ?? "",
+    moveType, melee, ranged: !melee, moveName: item.name, species: asys.species?.identifier ?? "",
     prof, damaging: damaging && !sys.damage.healing
   });
   if (dc !== null) dc += held.dcBonus;
+  const weatherNow = setting("weatherEffects") ? game.settings.get(SYSTEM_ID, "currentWeather") : "";
+  const abil = attackerAbilityMods(abilKeys, {
+    moveType, moveName: item.name, melee, damaging: damaging && !sys.damage.healing,
+    hp: asys.attributes?.hp?.value, hpMax: asys.attributes?.hp?.max, statuses: actor.statuses,
+    stab, teraBoost, diceAt17: override ? null : sys.diceAt(17), dice: override?.dice ?? sys.diceAt(level), weather: weatherNow,
+    flags: battleFlags(actor), lastInInitiative: !!game.combat?.started && game.combat.turns.at(-1)?.actor?.id === actor.id,
+    faintedAllies: abilKeys.has("supreme-overlord") ? faintedTeammates(actor) : 0, prof,
+    hasSecondary: hasSecondaryEffect(sys.effects, item.name)
+  });
+  if (typed.ampPoints) { abil.ampPoints += typed.ampPoints; abil.sources.unshift(typed.source); }
+  stab = abil.stab;
+  teraBoost = abil.teraBoost;
+  // Auras de quem está em campo (Battery, Power Spot, Steely Spirit, Plus/Minus, Dark/Fairy Aura, Ruin).
+  const near = abilKeys.size || actor.type === "pokemon" ? nearbyPokemon(actor) : [];
+  const aura = damaging && !sys.damage.healing ? auraAttackMods(near, { moveType, melee }) : { ampPoints: 0, redPoints: 0, sources: [] };
+  const pm = damaging && !sys.damage.healing ? plusMinus(abilKeys, aura.plusMinusPartner, { melee }) : 0;
+  if (pm) { aura.ampPoints += pm; aura.sources.push(abilKeys.has("plus") ? "plus" : "minus"); }
+  // Victory Star: +1 no acerto e na CD (dele e dos aliados em batalha).
+  const star = abilKeys.has("victory-star") || near.some(n => n.ally && !n.self && n.keys.has("victory-star")) ? 1 : 0;
+  if (dc !== null) dc += abil.dcBonus + star;
   // Mestre do Tipo (+2 acerto/dano, +2 com STAB) e Pequeno Grande (+1 acerto/CD, + ½ Prof no dano).
   const options = trainerOptionEffects(actor);
   if (dc !== null) dc += options.dc;
@@ -88,16 +122,19 @@ export function moveContext(actor, item, override = null) {
   const enhancedAttack = enhanced && !!attackKind ? 2 : 0;
   if (enhanced && !attackKind && dc !== null) dc += 2;
   const weather = setting("weatherEffects") ? game.settings.get(SYSTEM_ID, "currentWeather") : "";
-  const weatherBoost = !!weather && damaging && weatherBoosts(weather, sys.moveType);
+  const weatherBoost = !!weather && damaging && weatherBoosts(weather, moveType);
   const weatherDisadvantage = !!weather && !melee && !!attackKind && weatherRangedDisadvantage(weather)
     && !(WEATHER[weather].ignores ?? []).some(t => userTypes.includes(t));
   return {
     level, prof, mod, ability: best?.key ?? null, melee, stab, teraBoost, dc, attackKind, weatherBoost, weatherDisadvantage,
+    moveType, abil, aura, abilKeys: [...abilKeys],
     special: sys.category !== "standard", baseName: override?.baseName ?? null,
-    attackBonus: mod + prof + acc + held.attackBonus + classFx.attack + enhancedAttack + featAttackBonus(actor) + options.attack,
+    attackBonus: mod + prof + acc + held.attackBonus + classFx.attack + enhancedAttack + featAttackBonus(actor) + options.attack
+      + abil.attackBonus + star,
+    accuracy: acc,
     classFx,
     trainerOptions: options,
-    critMin: Math.min(critRange(stages), sys.effects.crit19 ? 19 : 20) - held.critBonus,
+    critMin: Math.min(critRange(stages), sys.effects.crit19 ? 19 : 20) - held.critBonus - abil.critBonus,
     held,
     saveFumbleMax: saveFumbleRange(stages),
     dice: override?.dice ?? sys.diceAt(level)
@@ -204,6 +241,15 @@ async function preMoveChecks(actor, item) {
  */
 async function heldMoveChecks(actor, item) {
   if (actor.type !== "pokemon") return true;
+  // Gorilla Tactics: só o primeiro Move escolhido no combate (não vale em Dynamax).
+  if (abilityKeys(actor).has("gorilla-tactics") && game.combat?.started && !actor.system.battle?.dynamax?.active) {
+    const lock = actor.getFlag(SYSTEM_ID, "choiceLock");
+    if (lock?.combat === game.combat.id && lock.move !== item.name) {
+      ui.notifications.warn(T("PMP.Held.choiceLocked", { name: actor.name, item: abilityName(actor, "gorilla-tactics"), move: lock.move }));
+      return false;
+    }
+    if (lock?.combat !== game.combat.id) await actor.setFlag(SYSTEM_ID, "choiceLock", { combat: game.combat.id, move: item.name });
+  }
   const keys = heldKeys(actor);
   if (!keys.size) return true;
   if (keys.has("assault-vest") && !item.system.hasDamage) {
@@ -246,7 +292,9 @@ export async function useMove(item, { event } = {}) {
   }
   if (!(await heldMoveChecks(actor, item))) return null;
   if (!(await preMoveChecks(actor, item))) return null;
-  if (setting("autoPP") && sys.pp.max > 0) await item.update({ "system.pp.value": sys.pp.value - 1 });
+  // Pressure: Move com alvo direto (sem área) num Pokémon com Pressure gasta 2 PP.
+  const pressure = !sys.area.shape && currentTargets().some(({ actor: t }) => abilityKeys(t).has("pressure") && !areAllies(actor, t));
+  if (setting("autoPP") && sys.pp.max > 0) await item.update({ "system.pp.value": Math.max(0, sys.pp.value - (pressure ? 2 : 1)) });
   if (sys.category === "z" && actor.type === "pokemon") {
     await actor.update({ "system.battle.zUsed": (actor.system.battle.zUsed ?? 0) + 1 });
     if (game.combat?.started) await actor.setFlag(SYSTEM_ID, "zCombat", game.combat.id);
@@ -258,8 +306,9 @@ export async function useMove(item, { event } = {}) {
   }));
   const content = await renderTemplate(tpl("chat/move-card.hbs"), {
     item, system: sys, ctx,
-    typeLabel: T(CONFIG.PMP.types[sys.moveType]?.label ?? ""),
-    typeColor: CONFIG.PMP.types[sys.moveType]?.color ?? "#888",
+    typeLabel: T(CONFIG.PMP.types[ctx.moveType]?.label ?? "") + (ctx.moveType !== sys.moveType ? ` (${T(CONFIG.PMP.types[sys.moveType]?.label ?? "")})` : ""),
+    typeColor: CONFIG.PMP.types[ctx.moveType]?.color ?? "#888",
+    abilityNotes: abilityNotesFor(actor, ctx),
     activation: sys.activation.text || T(CONFIG.PMP.activationTypes[sys.activation.type] ?? ""),
     saveLabel: sys.save.ability ? T(CONFIG.PMP.abilities[sys.save.ability].label) : null,
     conditions: sys.effects.conditions.map((c, i) => ({ ...c, index: i, label: T(CONFIG.PMP.conditions[c.status]?.label ?? c.status), trigger: triggerLabel(c.trigger) })),
@@ -286,6 +335,13 @@ export async function useMove(item, { event } = {}) {
     await item.delete();
   }
   return message;
+}
+
+/** Passivas de quem usa que mexeram no Move (para o card). */
+function abilityNotesFor(actor, ctx) {
+  const names = [...new Set([...(ctx.abil?.sources ?? []).map(k => abilityName(actor, k)), ...(ctx.aura?.sources ?? []).map(k => T(`PMP.Ability.aura.${k}`))])];
+  const out = names.join(", ");
+  return ctx.abil?.suppressSecondary ? `${out} · ${T("PMP.Ability.sheerForceNote")}` : out;
 }
 
 function triggerLabel(trigger = {}) {
@@ -346,14 +402,24 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   const crit = natural >= ctx.critMin;
   const fumble = natural === 1;
   // Analista (+2 na CA do alvo) e Preparação Estratégica (+2 no acerto e na margem de crítico) por alvo.
+  // Passivas por alvo: No Guard (acerto garantido), Merciless (crítico contra envenenado), Unaware, Wonder Skin.
+  const attKeys = new Set(ctx.abilKeys ?? []);
+  const abilNotes = new Set();
   const rows = targets.map(t => {
     const m = cls.rows.get(t.uuid) ?? { ac: 0, bonus: 0, crit: 0 };
-    const ac = (t.system.attributes?.ac?.value ?? 10) + m.ac; // já inclui Evasão no Pokémon
-    const total = roll.total + m.bonus;
+    const tk = effectiveDefenderKeys(abilityKeys(t), attKeys);
+    const ap = attackPairMods(attKeys, tk, {
+      targetStatuses: t.statuses ?? [], attackerAccuracy: ctx.accuracy ?? 0,
+      targetEvasion: t.system.attributes?.stages ? evasionBonus(t.system.attributes.stages) : 0, statusMove: !item.system.hasDamage
+    });
+    for (const k of ap.sources) abilNotes.add(abilityName(attKeys.has(k) ? actor : t, k));
+    const ac = (t.system.attributes?.ac?.value ?? 10) + m.ac + ap.ac; // já inclui Evasão no Pokémon
+    const total = roll.total + m.bonus + ap.bonus;
     const rowCrit = !fumble && natural >= ctx.critMin - m.crit;
-    const hit = !fumble && (rowCrit || total >= ac);
-    return { uuid: t.uuid, name: t.name, ac, hit, total, crit: rowCrit };
+    const hit = ap.autoHit || (!fumble && (rowCrit || total >= ac));
+    return { uuid: t.uuid, name: t.name, ac, hit, total, crit: rowCrit || (hit && ap.crit) };
   });
+  if (abilNotes.size) optNotes.push(`${T("PMP.Ability.label")}: ${[...abilNotes].join(", ")}`);
   if (cls.lessons.length) await consumeLessons(cls.lessons);
   if (fumble) await onFumble(actor, targets);
   const content = await renderTemplate(tpl("chat/move-attack.hbs"), {
@@ -365,6 +431,10 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
     flags: { [SYSTEM_ID]: { move: { ...data, attack: { natural, total: roll.total, crit: crit || rows.some(r => r.crit), fumble, rows, power } } } }
   }, messageOptions());
   await heldAfterAttack(actor, ctx, { natural, rows, targets });
+  // Stench: natural 19–20 corpo a corpo atordoa os atingidos.
+  if (moveDealsDamage(ctx) && ctx.melee) {
+    await stenchOnAttack(actor, targets.filter(t => rows.find(r => r.uuid === t.uuid)?.hit), { melee: true, natural, heldStun: !!ctx.held?.stunOnNatural });
+  }
   return msg;
 }
 
@@ -411,14 +481,20 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
     // Análise Estratégica (orientar): o aliado resiste com vantagem ao Move do alvo analisado.
     if (await guidanceOnSave(t, actor)) cls.advantage = true;
     const mode = cls.advantage && !disadvantage ? 1 : disadvantage && !cls.advantage ? -1 : (cls.advantage ? 0 : undefined);
-    const r = await t.rollSavingThrow(ability, { event, mode, bonus: cls.bonus });
+    // Wonder Skin: +5 contra Moves de Status.
+    const tk = effectiveDefenderKeys(abilityKeys(t), new Set(ctx.abilKeys ?? []));
+    const wonder = !item.system.hasDamage && tk.has("wonder-skin") ? 5 : 0;
+    const r = await t.rollSavingThrow(ability, { event, mode, bonus: cls.bonus + wonder });
     if (!r) continue;
     if (cls.lesson) await consumeLessons([{ target: t, lesson: cls.lesson }]);
     const natural = r.dice[0]?.total;
     const fumbleMax = ctx.saveFumbleMax ?? 1;
     // 20 natural sempre passa; 1 natural (ou faixa da Margem de Crítico do atacante) sempre falha.
-    const success = natural === 20 || (natural > fumbleMax && r.total >= ctx.dc);
+    // No Guard (de quem usa ou do alvo): Moves de dano com teste causam dano total, como se o alvo falhasse.
+    const noGuard = item.system.hasDamage && (tk.has("no-guard") || (ctx.abilKeys ?? []).includes("no-guard"));
+    const success = !noGuard && (natural === 20 || (natural > fumbleMax && r.total >= ctx.dc));
     rows.push({ uuid: t.uuid, name: t.name, total: r.total, natural, success, critFail: natural <= fumbleMax });
+    if (item.system.hasDamage) await toxicChainOnSave(actor, t, natural);
   }
   if (!rows.length) return ui.notifications.warn(T("PMP.Move.noOwnedTargets"));
   const list = rows.map(r => `<li class="${r.success ? "hit" : "miss"}"><span>${r.name}</span> <small>${r.total} (d20 = ${r.natural})</small> <strong>${T(r.success ? "PMP.Move.saved" : (r.critFail ? "PMP.Move.critFailed" : "PMP.Move.failed"))}</strong></li>`).join("");
@@ -470,97 +546,161 @@ export async function rollMoveDamage(message, { event } = {}) {
   const gemName = held.gem ? heldName(actor, held.gem) : null;
   const healing = item.system.damage.healing;
   const extras = damageExtras(actor, item, { healing });
-  const typeDie = !healing && typeMasterDieAvailable(actor, item.system.moveType);
+  const typeDie = !healing && typeMasterDieAvailable(actor, ctx.moveType);
   const typeDieField = typeDie ? `<div class="form-group"><label>${T("PMP.TrainerOpt.typeMasterDie")}</label><input type="checkbox" name="typeDie"></div>` : "";
   const opts = await damageOptions(event, { crit: !!data.attack?.crit, amp: 0, red: 0, bonus: "", gemName, gem: !!gemName }, extras.fields + (healing ? "" : featDamageFields(actor, ctx)) + typeDieField);
   if (!opts) return;
   const paid = await payDamageExtras(actor, opts.classExtras);
   const useGem = !!gemName && opts.gem && !healing;
-  const built = buildDamage({
-    dice: ctx.dice, mod: item.system.damage.addMod ? ctx.mod : 0, crit: opts.crit, stab: ctx.stab && !healing,
+  const abil = healing ? {} : (ctx.abil ?? {});
+  const aura = healing ? { ampPoints: 0, redPoints: 0, sources: [] } : (ctx.aura ?? { ampPoints: 0, redPoints: 0, sources: [] });
+  const baseAmp = opts.amp + (ctx.teraBoost ? 2 : 0) + (ctx.weatherBoost ? 1 : 0) + (healing ? 0 : (held.ampPoints ?? 0)) + (useGem ? 1 : 0)
     // Espírito de Cura (Enfermeiro 9): cura rola 2× e fica com o maior = 1 Ponto de Amplificação.
-    ampPoints: opts.amp + (ctx.teraBoost ? 2 : 0) + (ctx.weatherBoost ? 1 : 0) + (healing ? 0 : (held.ampPoints ?? 0)) + (useGem ? 1 : 0)
-      + (healing && ctx.classFx.healBestOf2 ? 1 : 0),
-    redPoints: opts.red, prof: ctx.prof, stabMode: setting("stabMode"),
-    lifeOrb: !healing && !!held.lifeOrb, doubleDice: !healing && (!!held.doubleDice || paid.double),
-    extraDice: typeDie && opts.typeDie ? 1 : 0
+    + (healing && ctx.classFx.healBestOf2 ? 1 : 0)
+    + (abil.ampPoints ?? 0) + aura.ampPoints;
+  const baseRed = opts.red + (abil.redPoints ?? 0) + aura.redPoints;
+  const useTypeDie = typeDie && opts.typeDie;
+  /** Dados do Move; `amp`/`red`/`crit` mudam por alvo (Dry Skin, Rivalry, Friend Guard, Shell Armor…). */
+  const buildWith = ({ amp = 0, red = 0, crit = opts.crit } = {}) => buildDamage({
+    dice: ctx.dice, mod: item.system.damage.addMod ? ctx.mod : 0, crit, critMult: abil.critMult ?? 2, stab: ctx.stab && !healing,
+    ampPoints: baseAmp + amp, redPoints: baseRed + red, prof: ctx.prof, stabMode: setting("stabMode"),
+    lifeOrb: !healing && !!held.lifeOrb, doubleDice: !healing && (!!held.doubleDice || paid.double || !!abil.doubleDice),
+    extraDice: (useTypeDie ? 1 : 0) + (abil.extraDice ?? 0)
   });
-  if (typeDie && opts.typeDie) await markTypeMasterDie(actor);
-  let formula = damageFormula(built);
-  if (!healing && held.flat) formula += ` + ${held.flat}`;
-  if (!healing && ctx.classFx.damage) formula += ` + ${ctx.classFx.damage}`;
+  const built = buildWith();
+  if (useTypeDie) await markTypeMasterDie(actor);
+  // Bônus fixos (somados depois dos dados): itens, Classes, opções do Treinador, Passivas, talentos.
+  let tail = "";
+  if (!healing && held.flat) tail += ` + ${held.flat}`;
+  if (!healing && ctx.classFx.damage) tail += ` + ${ctx.classFx.damage}`;
+  if (!healing && abil.flat) tail += ` + ${abil.flat}`;
   const optDamage = healing ? 0 : (ctx.trainerOptions?.damage ?? 0) + (ctx.stab ? ctx.trainerOptions?.stabDamage ?? 0 : 0);
-  if (optDamage) formula += ` + ${optDamage}`;
-  if (opts.bonus) formula += ` + ${opts.bonus}`;
+  if (optDamage) tail += ` + ${optDamage}`;
+  if (opts.bonus) tail += ` + ${opts.bonus}`;
   // Investida Poderosa (+5) e Adepto de Terreno (+proficiência, uma vez por turno).
   const featNotes = [];
-  if (!healing && opts.charge) { formula += " + 5"; featNotes.push(T("PMP.PokeFeat.charge")); }
+  if (!healing && opts.charge) { tail += " + 5"; featNotes.push(T("PMP.PokeFeat.charge")); }
   const terrainBonus = healing ? 0 : await terrainDamage(actor);
-  if (terrainBonus) { formula += ` + ${terrainBonus}`; featNotes.push(T("PMP.PokeFeat.terrainDamage", { n: terrainBonus })); }
+  if (terrainBonus) { tail += ` + ${terrainBonus}`; featNotes.push(T("PMP.PokeFeat.terrainDamage", { n: terrainBonus })); }
   // Mestres de Combate: +10 nos alvos atingidos (ataque) ou que falharam (CD).
   const powerTargets = healing ? null : powerTargetsFor(message, data);
   // Tático: +1d6 por Ponto Tático na cura.
-  if (healing && paid.tactical) formula += ` + ${paid.tactical}d6`;
+  if (healing && paid.tactical) tail += ` + ${paid.tactical}d6`;
+  const formula = damageFormula(built) + tail;
   if (useGem) {
     await consumeHeld(actor, held.gem);
     await heldChat(actor, held.gem, "PMP.Held.consumed", { item: gemName });
   }
-  let roll = await quickRoll(formula, actor.getRollData());
   // Golpe Direcionado (Tático 5) e Move aprimorado (Tutor Mestre): rola duas vezes, fica com o maior.
   const twice = paid.aimed || extras.enhanced;
-  if (twice) {
-    const second = await quickRoll(formula, actor.getRollData());
-    if (second.total > roll.total) roll = second;
-  }
+  const rollFormula = async f => {
+    let r = await quickRoll(f, actor.getRollData());
+    if (twice) {
+      const second = await quickRoll(f, actor.getRollData());
+      if (second.total > r.total) r = second;
+    }
+    return r;
+  };
+  const roll = await rollFormula(formula);
+  const rolls = [roll];
+  const groups = new Map([["0|0|0", { roll, built, formula }]]);
+  const groupFor = async ({ amp = 0, red = 0, noCrit = false }) => {
+    const key = `${amp}|${red}|${noCrit ? 1 : 0}`;
+    if (!groups.has(key)) {
+      const b = buildWith({ amp, red, crit: opts.crit && !noCrit });
+      const f = damageFormula(b) + tail;
+      const r = await rollFormula(f);
+      rolls.push(r);
+      groups.set(key, { roll: r, built: b, formula: f });
+    }
+    return groups.get(key);
+  };
+  if (abil.consumeCharge && actor.isOwner) await actor.unsetFlag(SYSTEM_ID, "charged");
 
   const hitSet = data.attack ? new Set(data.attack.rows.filter(r => r.hit).map(r => r.uuid)) : null;
   const targets = await targetActors(data);
-  const burned = actor.statuses?.has("burned") && ctx.melee;
+  const burned = actor.statuses?.has("burned") && ctx.melee && !abil.noBurnPenalty;
   const atkStages = actor.system.attributes?.stages ?? {};
-  const rows = targets.filter(t => !hitSet || hitSet.has(t.uuid)).map(t => {
-    if (healing) return { uuid: t.uuid, name: t.name, damage: roll.total, healing: true };
+  const attKeys = new Set(ctx.abilKeys ?? []);
+  const weatherNow = setting("weatherEffects") ? game.settings.get(SYSTEM_ID, "currentWeather") : "";
+  const rows = [];
+  for (const t of targets.filter(x => !hitSet || hitSet.has(x.uuid))) {
+    if (healing) { rows.push({ uuid: t.uuid, name: t.name, damage: roll.total, healing: true }); continue; }
     const defTypes = t.system.defensiveTypes ?? t.system.typeList ?? [];
     const def = defenderModifiers(heldKeys(t), {
-      moveType: item.system.moveType, melee: ctx.melee, ranged: !ctx.melee, moveName: item.name,
+      moveType: ctx.moveType, melee: ctx.melee, ranged: !ctx.melee, moveName: item.name,
       species: t.system.species?.identifier ?? "", prof: t.system.attributes?.prof ?? 2,
       evolvable: (t.system.details?.evolutionStage ?? 1) < (t.system.details?.evolutionStages ?? 1)
     });
-    let mult = setting("autoEffectiveness") && defTypes.length ? effectiveness(item.system.moveType, defTypes) : 1;
-    if (def.immune) mult = 0;
+    // Passivas do alvo (Mold Breaker ignora a maioria).
+    const tk = effectiveDefenderKeys(abilityKeys(t), attKeys);
+    const hp = t.system.attributes?.hp ?? { value: 1, max: 1 };
+    const da = defenderAbilityMods(tk, {
+      moveType: ctx.moveType, moveName: item.name, melee: ctx.melee, damaging: true, ally: areAllies(actor, t),
+      level: t.system.details?.level ?? 1, weather: weatherNow, crit: opts.crit, attackerKeys: attKeys,
+      nonVolatile: [...(t.statuses ?? [])].some(st => NON_VOLATILE_SET.has(st)), prof: t.system.attributes?.prof ?? 2
+    });
+    let mult = 1, multSources = [];
+    if (setting("autoEffectiveness") && defTypes.length) {
+      const e = abilityEffectiveness(ctx.moveType, defTypes, { attackerKeys: attKeys, defenderKeys: tk, defenderFullHP: hp.value >= hp.max });
+      mult = e.mult;
+      multSources = e.sources;
+    }
+    if (def.immune || da.immune) mult = 0;
+    mult *= da.multFactor ?? 1;
+    const pair = damagePairMods(attKeys, { attackerGender: actor.system.details?.gender ?? "", targetGender: t.system.details?.gender ?? "", mult });
+    const auraT = auraTargetMods(nearbyPokemon(t), { melee: ctx.melee, targetKeys: tk });
+    const g = await groupFor({
+      amp: da.ampPoints + pair.ampPoints + auraT.ampPoints,
+      red: da.redPoints + pair.redPoints + auraT.redPoints,
+      noCrit: da.noCrit && opts.crit
+    });
     const useStages = setting("autoStages");
     const args = {
       // Preparação Estratégica: +2 de dano contra o alvo estudado.
-      total: roll.total + damageBonusAgainst(actor, t) + (powerTargets?.has(t.uuid) ? POWER.damage : 0),
-      halvings: built.halvings + def.halvings,
-      flatReduction: def.flatReduction,
-      attackerStageBonus: useStages ? attackerDamageBonus(atkStages, { melee: ctx.melee, prof: ctx.prof, crit: opts.crit }) : 0,
+      total: g.roll.total + damageBonusAgainst(actor, t) + (powerTargets?.has(t.uuid) ? POWER.damage : 0),
+      halvings: g.built.halvings + def.halvings + da.halvings + (abil.halvings ?? 0),
+      flatReduction: def.flatReduction + da.flatReduction,
+      // Unaware: ignora os estágios do outro lado.
+      attackerStageBonus: useStages && !tk.has("unaware") ? attackerDamageBonus(atkStages, { melee: ctx.melee, prof: ctx.prof, crit: opts.crit && !da.noCrit }) : 0,
       burnedMelee: setting("autoStatusTurnEffects") && burned,
-      defenderStageBonus: useStages && t.system.attributes?.stages
-        ? defenderDamageReduction(t.system.attributes.stages, { melee: ctx.melee, prof: t.system.attributes.prof ?? 2, crit: opts.crit }) : 0,
+      defenderStageBonus: useStages && t.system.attributes?.stages && !attKeys.has("unaware")
+        ? defenderDamageReduction(t.system.attributes.stages, { melee: ctx.melee, prof: t.system.attributes.prof ?? 2, crit: opts.crit && !da.noCrit }) : 0,
       effectiveness: mult
     };
     const res = resolveDamage(args);
     const heldNotes = def.sources.map(k => heldName(t, k)).join(", ");
-    return { uuid: t.uuid, name: t.name, damage: res.damage, mult, multLabel: T(effectivenessLabel(mult)), steps: res.steps, half: Math.floor(res.damage / 2), heldNotes, args };
-  });
+    const abilityNotes = [...new Set([
+      ...[...da.sources, ...multSources].map(k => abilityName(t, k)),
+      ...pair.sources.map(k => abilityName(actor, k)),
+      ...auraT.sources.map(k => T(`PMP.Ability.aura.${k}`))
+    ])].join(", ");
+    rows.push({
+      uuid: t.uuid, name: t.name, damage: res.damage, mult, multLabel: T(effectivenessLabel(mult)), steps: res.steps,
+      half: Math.floor(res.damage / 2), heldNotes, abilityNotes, args,
+      rolled: g.roll.total !== roll.total || g.formula !== formula ? `${g.formula} = ${g.roll.total}` : "",
+      absorb: da.absorb, charge: da.chargeOnHit
+    });
+  }
 
   const content = await renderTemplate(tpl("chat/move-damage.hbs"), {
     item, total: roll.total, formula, rows, healing, crit: opts.crit, stab: ctx.stab, halvings: built.halvings,
     heldNotes: [...(held.sources ?? []).map(k => heldName(actor, k)), ...(useGem ? [gemName] : [])].join(", "),
-    typeColor: CONFIG.PMP.types[item.system.moveType]?.color,
+    abilityNotes: healing ? "" : abilityNotesFor(actor, ctx),
+    typeColor: CONFIG.PMP.types[ctx.moveType]?.color,
     note: [paid.aimed ? T("PMP.React.aimedNote") : "", extras.enhanced ? T("PMP.React.enhancedNote") : "", paid.double ? T("PMP.React.doubleNote") : "",
       ...featNotes, powerTargets?.size ? T("PMP.PokeFeat.powerDamage", { n: POWER.damage, targets: [...powerTargets].map(u => targets.find(t => t.uuid === u)?.name).filter(Boolean).join(", ") }) : ""
     ].filter(Boolean).join(" · ")
   });
   const msg = await ChatMessage.implementation.create({
-    speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls: [roll],
+    speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls,
     flags: { [SYSTEM_ID]: { move: { ...data, damage: {
-      rows, healing, crit: opts.crit, moveType: item.system.moveType,
+      rows, healing, crit: opts.crit, moveType: ctx.moveType, fromAttack: !!data.attack,
       attackerUuid: actor.uuid, melee: ctx.melee, lifeOrb: !healing && !!held.lifeOrb,
       base: roll.total, formula, stab: ctx.stab, halvings: built.halvings, applied: setting("autoApplyDamage")
     } } } }
   }, messageOptions());
-  if (setting("autoApplyDamage")) await applyDamageRows(rows, { healing, crit: opts.crit, moveType: item.system.moveType, attackerUuid: actor.uuid, melee: ctx.melee, lifeOrb: !healing && !!held.lifeOrb, messageId: msg.id });
+  if (setting("autoApplyDamage")) await applyDamageRows(rows, { healing, crit: opts.crit, moveType: ctx.moveType, attackerUuid: actor.uuid, melee: ctx.melee, lifeOrb: !healing && !!held.lifeOrb, messageId: msg.id, fromAttack: !!data.attack });
   return msg;
 }
 
@@ -579,23 +719,53 @@ function powerTargetsFor(message, data) {
 
 /** Aplica o dano de linhas (todas ou uma). */
 export async function applyDamageRows(rows, {
-  healing = false, crit = false, moveType = null, factor = 1, attackerUuid = null, melee = false, lifeOrb = false, messageId = null
+  healing = false, crit = false, moveType = null, factor = 1, attackerUuid = null, melee = false, lifeOrb = false, messageId = null,
+  fromAttack = true
 } = {}) {
   const attacker = attackerUuid ? await fromUuid(attackerUuid) : null;
+  const attackerKeys = attacker ? [...abilityKeys(attacker)] : [];
   let dealt = false;
   for (const r of rows) {
     const a = await fromUuid(r.uuid);
     if (!a) continue;
     if (!a.isOwner) { ui.notifications.warn(T("PMP.Chat.notOwner", { name: a.name })); continue; }
+    // Passiva que absorve o Move (Volt Absorb, Flash Fire, Sap Sipper…): cura / estágios / marca, sem dano.
+    if (!healing && r.absorb) {
+      await absorbMove(a, r.absorb);
+      continue;
+    }
     // Ataques Disciplinados (Colecionador 15): pode deixar o Pokémon com 1 PV.
     const amount = healing ? Math.floor(r.damage * factor) : await disciplinedAmount(attacker, a, Math.floor(r.damage * factor));
-    await a.applyDamage(healing ? -amount : amount, { critical: crit, moveType, fromMove: !healing });
+    const hpBefore = a.system.attributes?.hp?.value ?? 0;
+    await a.applyDamage(healing ? -amount : amount, { critical: crit, moveType, fromMove: !healing, attackerKeys });
     if (!healing && amount > 0) {
       dealt = true;
       await heldOnDamaged(a, attacker, { moveType, mult: r.mult ?? 1, damage: amount, melee });
+      const fainted = hpBefore > 0 && (a.system.attributes?.hp?.value ?? 0) <= 0;
+      await afterDamageReactions(a, attacker, {
+        melee, fainted, hpBefore, charge: !!r.charge && !fainted, fromAttack,
+        applyStages: (who, stages) => (who.isOwner ? applyStageMap(who, stages) : null)
+      });
     }
   }
   if (dealt && attacker) await heldOnDealtDamage(attacker, { lifeOrb, messageId });
+}
+
+/** Passiva que absorve o Move: cura pelo nível, estágios (Sap Sipper, Motor Drive…) ou Flash Fire. */
+async function absorbMove(target, absorb) {
+  if (absorb.heal) {
+    const hp = target.system.attributes.hp;
+    if (hp.value > 0 && hp.value < hp.max) await target.applyDamage(-absorb.heal);
+    await abilityChat(target, absorb.key, "PMP.Ability.absorbHeal", { amount: absorb.heal });
+  } else if (absorb.stages) {
+    await applyStageMap(target, absorb.stages);
+    await abilityChat(target, absorb.key, "PMP.Ability.absorbStages", { stages: stageText(absorb.stages) });
+  } else if (absorb.flag) {
+    await target.setFlag(SYSTEM_ID, absorb.flag, true);
+    await abilityChat(target, absorb.key, "PMP.Ability.flashFire");
+  } else {
+    await abilityChat(target, absorb.key, "PMP.Ability.immune");
+  }
 }
 
 /** Reações do item de quem recebeu o dano. */
@@ -640,16 +810,42 @@ async function heldOnDealtDamage(attacker, { lifeOrb, messageId }) {
   }
 }
 
+/**
+ * Passivas que barram o efeito do Move num alvo: Shield Dust (efeitos adicionais de Moves de dano),
+ * imunidades a Moves de status (Volt Absorb, Soundproof, Good as Gold…). Retorna a chave ou null.
+ */
+function abilityBlocksEffect(actor, item, target) {
+  const attKeys = abilityKeys(actor);
+  const tk = effectiveDefenderKeys(abilityKeys(target), attKeys);
+  if (!tk.size || target === actor) return null;
+  if (item.system.hasDamage) return tk.has("shield-dust") ? "shield-dust" : null;
+  const type = effectiveMoveType(attKeys, { moveType: item.system.moveType, moveName: item.name, damaging: false }).type;
+  const da = defenderAbilityMods(tk, { moveType: type, moveName: item.name, damaging: false, self: false, ally: areAllies(actor, target) });
+  return da.immune ? da.sources[0] : null;
+}
+
+/** Sheer Force: Moves de dano com efeito adicional não provocam o efeito. */
+async function sheerForceBlocks(actor, item) {
+  if (!item.system.hasDamage || !abilityKeys(actor).has("sheer-force") || !hasSecondaryEffect(item.system.effects, item.name)) return false;
+  await abilityChat(actor, "sheer-force", "PMP.Ability.sheerForceBlocked", { move: item.name });
+  return true;
+}
+
 /** Aplica as mudanças de estágio do Move (usuário e/ou alvos). */
 export async function applyMoveStages(message) {
   const { data, item, actor } = await resolveFromMessage(message);
   if (!item) return;
   const targets = await targetActors(data);
+  const sheer = await sheerForceBlocks(actor, item);
   for (const s of item.system.effects.stages) {
+    // Sheer Force só suprime estágio negativo no alvo ou positivo no usuário.
+    if (sheer && (s.target === "self" ? s.value > 0 : s.value < 0)) continue;
     const list = s.target === "self" ? [actor] : targets;
     for (const a of list) {
       if (a?.type !== "pokemon") continue;
       if (!a.isOwner) { ui.notifications.warn(T("PMP.Chat.notOwner", { name: a.name })); continue; }
+      const block = s.target === "self" ? null : abilityBlocksEffect(actor, item, a);
+      if (block) { await abilityChat(a, block, "PMP.Ability.blocksEffect", { move: item.name }); continue; }
       await a.changeStage(s.stat, s.value);
     }
   }
@@ -657,11 +853,14 @@ export async function applyMoveStages(message) {
 
 /** Aplica uma condição do Move aos alvos. */
 export async function applyMoveCondition(message, index) {
-  const { data, item } = await resolveFromMessage(message);
+  const { data, item, actor } = await resolveFromMessage(message);
   const cond = item?.system.effects.conditions[index];
   if (!cond) return;
+  if (actor && await sheerForceBlocks(actor, item)) return;
   for (const a of await targetActors(data)) {
     if (!a.isOwner) { ui.notifications.warn(T("PMP.Chat.notOwner", { name: a.name })); continue; }
+    const block = actor ? abilityBlocksEffect(actor, item, a) : null;
+    if (block) { await abilityChat(a, block, "PMP.Ability.blocksEffect", { move: item.name }); continue; }
     await a.applyCondition(cond.status);
   }
 }

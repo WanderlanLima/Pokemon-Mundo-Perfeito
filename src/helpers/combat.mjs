@@ -12,6 +12,7 @@ import { burnDamage, poisonDamage, badPoisonDamage, thawCheck, wakeCheck } from 
 import { tickDynamax, revertMega, endDynamax } from "./battle-forms.mjs";
 import { endOfTurnEffects, battleStartStages } from "../rules/held-items.mjs";
 import { heldKeys, heldChat, applyStageMap } from "./held-items.mjs";
+import { abilityKeys, abilityEndOfTurnCures, clearBattleFlags } from "./abilities.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -39,16 +40,24 @@ function bump(actor, status) {
 export async function endOfTurn(actor) {
   if (actor?.type !== "pokemon" || actor.system.attributes.hp.value <= 0) return;
   await tickDynamax(actor);
-  const st = actor.statuses;
   const prof = actor.system.attributes.prof;
+  // Passivas que curam o status de que são imunes (Immunity, Limber, Own Tempo…), antes do dano da condição.
+  await abilityEndOfTurnCures(actor);
+  const st = actor.statuses;
   let turns = { ...(actor.system.attributes.statusTurns ?? {}) };
+  const keys = abilityKeys(actor);
 
-  if (st.has("burned")) {
-    const dmg = burnDamage(prof);
+  // Magic Guard: sem dano indireto. Heatproof: queimadura causa ½ Prof (mín. 1).
+  if (st.has("burned") && keys.has("magic-guard")) {
+    // sem dano
+  } else if (st.has("burned")) {
+    const dmg = keys.has("heatproof") ? Math.max(1, Math.floor(prof / 2)) : burnDamage(prof);
     await actor.applyDamage(dmg, { typeless: true });
     await say(actor, "PMP.Status.burnTick", { damage: dmg });
   }
-  if (st.has("badlyPoisoned")) {
+  if (keys.has("magic-guard")) {
+    // Magic Guard: sem dano de envenenamento.
+  } else if (st.has("badlyPoisoned")) {
     turns.badlyPoisoned = (turns.badlyPoisoned ?? 0) + 1;
     const dmg = badPoisonDamage(prof, turns.badlyPoisoned);
     await actor.applyDamage(dmg, { typeless: true });
@@ -199,6 +208,8 @@ export function registerCombatHooks() {
       if (a.system.battle.dynamax.active) await endDynamax(a);
       if (a.system.battle.terastal) await a.update({ "system.battle.terastal": false });
       if (a.getFlag(SYSTEM_ID, "choiceLock")) await a.unsetFlag(SYSTEM_ID, "choiceLock");
+      // Passivas: Flash Fire, carga elétrica e Disguise valem por combate.
+      await clearBattleFlags(a);
     }
   });
 }

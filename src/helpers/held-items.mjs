@@ -7,6 +7,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { itemKey } from "../rules/held-items.mjs";
+import { abilityKeys } from "./abilities.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -23,6 +24,8 @@ function heldDocs(actor) {
 export function heldKeys(actor, { force = false } = {}) {
   const keys = new Set();
   if (actor?.type !== "pokemon" || (!force && !heldItemsEnabled())) return keys;
+  // Klutz: o Pokémon não é afetado pelo item que segura.
+  if (!force && abilityKeys(actor).has("klutz")) return keys;
   for (const i of heldDocs(actor)) keys.add(i.system.identifier || itemKey(i.name));
   const text = actor.system.details?.heldItem;
   if (text) keys.add(itemKey(text));

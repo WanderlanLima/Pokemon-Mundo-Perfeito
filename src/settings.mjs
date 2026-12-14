@@ -47,6 +47,7 @@ export function registerSettings() {
   world("autoStages", Boolean, true);
   world("autoHeldItems", Boolean, true);
   world("autoSwitching", Boolean, true);
+  world("autoAbilities", Boolean, true);
   world("autoMoveConditions", Boolean, true);
   world("autoApplyDamage", Boolean, false);
   world("autoPP", Boolean, true);

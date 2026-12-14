@@ -18,6 +18,7 @@
   {{#if targets.length}}
   <div class="pmp-card-targets"><i class="fa-solid fa-bullseye"></i> {{#each targets}}<span>{{this.name}}</span>{{/each}}</div>
   {{/if}}
+  {{#if abilityNotes}}<p class="pmp-react-note"><i class="fa-solid fa-star"></i> {{abilityNotes}}</p>{{/if}}
   {{#if feats.notes.length}}<p class="pmp-react-note">{{#each feats.notes}}{{this}}{{#unless @last}} · {{/unless}}{{/each}}</p>{{/if}}
   <div class="pmp-card-description">{{{system.description}}}</div>
   <div class="pmp-card-buttons">

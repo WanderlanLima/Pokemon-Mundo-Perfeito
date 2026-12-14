@@ -57,6 +57,53 @@
       "cha": {
         "long": "Carisma",
         "abbr": "CAR"
+      },
+      "label": "Passivas",
+      "sheerForceNote": "sem efeitos adicionais (Sheer Force)",
+      "sheerForceBlocked": "{move} não provoca efeitos adicionais.",
+      "blockedStatus": "{ability} impede que {name} fique {condition}.",
+      "blocksEffect": "{name} não é afetado pelo efeito de {move}.",
+      "absorbs": "Absorve o Move (sem dano)",
+      "absorbHeal": "{name} absorve o Move e recupera {amount} PV.",
+      "absorbStages": "{name} absorve o Move: {stages}.",
+      "flashFire": "{name} absorve o fogo; seus Moves do tipo Fogo ficam mais fortes enquanto estiver em batalha.",
+      "immune": "{name} não é afetado.",
+      "cured": "{name} se cura de {condition}.",
+      "charged": "{name} fica carregado; o próximo Move de dano do tipo Elétrico dobra os dados.",
+      "statusOn": "{target} fica {condition}.",
+      "statusMiss": "d20 = {roll}; {target} não é afetado.",
+      "magicGuard": "{target} não sofre dano indireto (Magic Guard).",
+      "damageOn": "{target} sofre {damage} de dano sem tipo.",
+      "stagesOn": "estágios alterados em {target}.",
+      "incoming": {
+        "disguise": "o disfarce de {name} absorve o golpe e se desfaz.",
+        "multiscale": "{name} estava com PV cheios: o dano cai pela metade.",
+        "shadow-shield": "{name} estava com PV cheios: o dano cai pela metade.",
+        "sturdy": "{name} estava com PV cheios: o dano cai pela metade (e não desmaia com um golpe só)."
+      },
+      "note": {
+        "mummy": "a Passiva de {target} vira Mummy até sair do combate (troque à mão).",
+        "lingering-aroma": "a Passiva de {target} vira Lingering Aroma até sair do combate (troque à mão).",
+        "wandering-spirit": "{name} troca de Passiva com {target} (troque à mão).",
+        "perish-body": "{name} e {target} desmaiam em 3 rodadas, a menos que sejam trocados.",
+        "pickpocket": "{name} pode usar a reação para roubar o item de {target}.",
+        "toxic-debris": "{name} espalha uma camada de Toxic Spikes ao seu redor.",
+        "cursed-body": "{name} pode rolar um d20: com 15 ou mais, {target} não pode usar este Move por 3 turnos."
+      },
+      "aura": {
+        "battery": "Battery (aliado)",
+        "power-spot": "Power Spot (aliado)",
+        "steely-spirit": "Steely Spirit",
+        "plus": "Plus",
+        "minus": "Minus",
+        "dark-aura": "Dark Aura",
+        "fairy-aura": "Fairy Aura",
+        "aura-break": "Aura Break",
+        "tablets-of-ruin": "Tablets of Ruin",
+        "vessel-of-ruin": "Vessel of Ruin",
+        "beads-of-ruin": "Beads of Ruin",
+        "sword-of-ruin": "Sword of Ruin",
+        "friend-guard": "Friend Guard (aliado)"
       }
     },
     "Skill": {
@@ -488,6 +535,10 @@
       "autoSwitching": {
         "name": "Automação: recolher e liberar Pokémon",
         "hint": "Ao recolher, zera os estágios, solta a trava das Choice e encerra o Dynamax (a Mega continua). Na troca, o Pokémon que entra assume a iniciativa de quem saiu e rola a própria no início da próxima rodada; depois de um desmaio, ele só entra na próxima rodada. Desligado, os botões só criam/apagam o token e o combatente."
+      },
+      "autoAbilities": {
+        "name": "Automação: Habilidades Passivas",
+        "hint": "Aplica as Passivas dos Pokémon nos Moves: dano (Blaze, Technician, Huge Power, Pixilate…), imunidades e absorção (Levitate, Volt Absorb, Flash Fire…), redução de dano (Thick Fat, Multiscale, Sturdy, Filter…), crítico (Super Luck, Sniper, Shell Armor), reações ao corpo a corpo (Static, Rough Skin, Flame Body…), imunidade a status (Immunity, Limber, Insomnia…) e auras de quem está em campo (Battery, Friend Guard, Ruin…)."
       }
     },
     "Effect": {

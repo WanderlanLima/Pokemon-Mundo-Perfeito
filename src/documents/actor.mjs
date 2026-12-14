@@ -1,5 +1,7 @@
 import { heldKeys, heldName, consumeHeld, heldChat } from "../helpers/held-items.mjs";
 import { survivalItems } from "../rules/held-items.mjs";
+import { incomingDamage, effectiveDefenderKeys } from "../rules/abilities.mjs";
+import { abilityKeys, abilityName, abilityChat, abilityBlocksStatus, battleFlags } from "../helpers/abilities.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { d20Roll } from "../dice/d20.mjs";
 import { hitDiceRecoveredOnLongRest } from "../rules/trainer.mjs";
@@ -286,10 +288,10 @@ export default class PMPActor extends Actor {
    * Dano sofrido a 0 PV conta como falha no teste contra a morte (2 se crítico);
    * dano igual ou maior que o PV máximo de uma vez mata instantaneamente.
    */
-  async applyDamage(amount, { critical = false, moveType = null, typeless = false, fromMove = false } = {}) {
+  async applyDamage(amount, { critical = false, moveType = null, typeless = false, fromMove = false, attackerKeys = [] } = {}) {
     amount = Math.trunc(Number(amount) || 0);
     if (!amount) return this;
-    if (this.type === "pokemon") return this._applyPokemonDamage(amount, { critical, moveType, fromMove });
+    if (this.type === "pokemon") return this._applyPokemonDamage(amount, { critical, moveType, fromMove, attackerKeys });
     const hp = this.system.attributes.hp;
     const updates = {};
 
@@ -328,7 +330,7 @@ export default class PMPActor extends Actor {
   /*  Pokémon                                     */
   /* -------------------------------------------- */
 
-  async _applyPokemonDamage(amount, { critical = false, moveType = null, fromMove = false } = {}) {
+  async _applyPokemonDamage(amount, { critical = false, moveType = null, fromMove = false, attackerKeys = [] } = {}) {
     const hp = this.system.attributes.hp;
     if (amount < 0) {
       if (hp.value <= 0) {
@@ -340,6 +342,17 @@ export default class PMPActor extends Actor {
     // Dynamax (opção alternativa): dano recebido pela metade.
     if (this.system.battle?.dynamax?.active && game.settings.get(SYSTEM_ID, "dynamaxHPMode") === "halfDamage") {
       amount = Math.floor(amount / 2);
+    }
+    // Passivas: Disguise (o primeiro Move de dano não tira PV), Multiscale/Shadow Shield (PV cheios: metade),
+    // Sturdy (PV cheios e mais da metade do máximo: metade; se ainda desmaiaria, fica com 1 PV).
+    if (fromMove) {
+      const keys = effectiveDefenderKeys(abilityKeys(this), new Set(attackerKeys));
+      const res = incomingDamage(keys, { amount, hp: hp.value, max: hp.max, disguiseBroken: battleFlags(this).disguiseBroken });
+      if (res.used) {
+        amount = res.amount;
+        if (res.breakDisguise) await this.setFlag(SYSTEM_ID, "disguiseBroken", true);
+        await abilityChat(this, res.used, `PMP.Ability.incoming.${res.used}`);
+      }
     }
     // Focus Sash / Focus Band (dano de Moves).
     if (fromMove) {
@@ -435,6 +448,12 @@ export default class PMPActor extends Actor {
       });
       if (!check.ok) {
         ui.notifications.info(T(`PMP.Condition.blocked.${check.reason}`, { name: this.name, condition: T(CONFIG.PMP.conditions[status].label) }));
+        return false;
+      }
+      // Passivas que impedem o status (Immunity, Limber, Insomnia, Leaf Guard, Flower Veil…).
+      const ab = abilityBlocksStatus(this, check.becomes ?? status);
+      if (ab) {
+        ui.notifications.info(T("PMP.Ability.blockedStatus", { name: this.name, ability: abilityName(ab.holder, ab.key), condition: T(CONFIG.PMP.conditions[status].label) }));
         return false;
       }
       if (check.becomes) {
