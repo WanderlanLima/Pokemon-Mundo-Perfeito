@@ -491,6 +491,9 @@ Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só vis
 - Inventário: loja (helpers/item-shop.mjs, `openItemShop`) no "+" do inventário: todos os itens do compêndio com imagem, filtro por categoria e busca, quantidade, "Descontar do dinheiro" (padrão marcado; bloqueia sem dinheiro), soma à pilha existente; "Criar em branco" mantém o fluxo antigo.
 - Imagens dos itens: 387 sprites oficiais PokeAPI em assets/items/*.png (mapa id → sprite em tools/item-sprites.json) + 27 ícones próprios gear-*.svg (equipamentos, roupas, pacotes e 6 sem sprite); build-packs.mjs `itemArt`. Itens já existentes nas fichas mantêm a imagem antiga.
 
+### Imagens dos itens já nas fichas (15/12/2026, v0.3.24)
+- Migração `migrateItemArt` (helpers/item-shop.mjs), em `migrateWorld` para schema < 0.3.24 (roda uma vez, Mestre ativo): itens `gear` de Atores, tokens sem vínculo e da aba Itens com imagem vazia ou ícone do core (`icons/…`) recebem a imagem do compêndio (por identificador, senão pelo nome). Imagens personalizadas não são tocadas. Aviso com a contagem. Teste em tests/item-art.test.mjs.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

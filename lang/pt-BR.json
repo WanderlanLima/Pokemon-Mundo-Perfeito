@@ -1997,7 +1997,8 @@
       "notEnoughWarn": "{name}: custa {total}, mas o Treinador só tem {have}.",
       "add": "Adicionar ao inventário",
       "bought": "Comprado: {n}× {name} por {total}.",
-      "added": "Adicionado: {n}× {name}."
+      "added": "Adicionado: {n}× {name}.",
+      "artMigrated": "Imagens atualizadas em {n} itens já existentes nas fichas."
     }
   }
 }

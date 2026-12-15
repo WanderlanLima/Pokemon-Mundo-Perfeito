@@ -170,3 +170,54 @@ async function buy(actor, { uuid, qty = 1, pay = false }) {
   ui.notifications.info(T(pay && total ? "PMP.Shop.bought" : "PMP.Shop.added", { n: qty, name: doc.name, total: money(total) }));
   return item;
 }
+
+/* -------------------------------------------- */
+/*  Migração: imagens dos itens já nas fichas   */
+/* -------------------------------------------- */
+
+/** Imagem que pode ser trocada: vazia ou um ícone do core do Foundry (as imagens escolhidas pelo usuário ficam). */
+export const replaceableImg = img => !img || img.startsWith("icons/") || img === "icons/svg/item-bag.svg";
+
+/**
+ * Atualizações de imagem para uma lista de itens (puro, testável).
+ * @param {object[]} items {_id|id, type, name, img, system: {identifier}}
+ * @param {Map<string,string>} byId identificador → imagem nova
+ * @param {Map<string,string>} byName nome em minúsculas → imagem nova
+ */
+export function itemArtUpdates(items, byId, byName) {
+  const out = [];
+  for (const it of items) {
+    if (it.type !== "gear" || !replaceableImg(it.img)) continue;
+    const img = (it.system?.identifier && byId.get(it.system.identifier)) || byName.get(String(it.name ?? "").toLowerCase());
+    if (img && img !== it.img) out.push({ _id: it._id ?? it.id, img });
+  }
+  return out;
+}
+
+/** Troca as imagens antigas dos itens do inventário (Atores, tokens sem vínculo e a aba Itens) pelas do compêndio. */
+export async function migrateItemArt() {
+  const pack = game.packs.get(`${SYSTEM_ID}.items`);
+  if (!pack) return 0;
+  const index = await pack.getIndex({ fields: ["img", "system.identifier"] });
+  const byId = new Map(), byName = new Map();
+  for (const e of index) {
+    if (!e.img || replaceableImg(e.img)) continue;
+    if (e.system?.identifier) byId.set(e.system.identifier, e.img);
+    byName.set(e.name.toLowerCase(), e.img);
+  }
+  let n = 0;
+  const run = async actor => {
+    const updates = itemArtUpdates(actor.items.contents, byId, byName);
+    if (!updates.length) return;
+    await actor.updateEmbeddedDocuments("Item", updates);
+    n += updates.length;
+  };
+  for (const actor of game.actors) await run(actor);
+  for (const scene of game.scenes) {
+    for (const token of scene.tokens) if (!token.actorLink && token.actor) await run(token.actor);
+  }
+  const world = itemArtUpdates(game.items.contents, byId, byName);
+  if (world.length) { await Item.implementation.updateDocuments(world); n += world.length; }
+  if (n) ui.notifications.info(T("PMP.Shop.artMigrated", { n }));
+  return n;
+}
