@@ -462,6 +462,14 @@ Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só vis
 - A animação de Summon/Recall é isolada (erro nela não interrompe a invocação); falha na invocação mostra aviso de erro.
 - Testado na página de stubs: escolher Pokémon → toque no mapa → `releasePokemon` com a casa certa → aviso "invocado com sucesso".
 
+### Arremessar Pokébola pelo menu + todos os tipos de Pokébola (15/12/2026, v0.3.19)
+- Centro da roda da Pokébola: agora arremessa (não fecha mais). Fecha o menu → barra "toque no Pokémon selvagem" (retícula ciano no alvo; fora de um Pokémon o mapa segue normal; Cancelar/ESC) → captura automática.
+- Engrenagem: em vez das cores, o seletor com as 20 Pokébolas do jogo (`BALLS` em rules/capture.mjs, visual próprio de cada uma); só as do inventário ficam habilitadas, com a quantidade; a escolhida fica na flag `ballType` do Treinador. Pokébolas do inventário fora do catálogo também aparecem.
+- helpers/capture.mjs: `performCapture` (usado também pelo botão da ficha, `wizards.throwPokeball`): tira a Pokébola do inventário, calcula o bônus pela situação (`captureContext` + `ballModifier`), vantagem por status, bônus de classe/Razz/Mestre do Tipo, rola contra a CD, anima, posta no chat. Sucesso → GM handler `captureFinalize`: token sem vínculo vira ator novo do Treinador (keepId), equipe ou PC (6+), dono = donos do Treinador, sai do combate e do mapa. Depois: Heal Ball/Especialista curam, Premier +2 CAR, Luxury Lealdade ≥ +1, Comandante, Ataques Disciplinados, Alola. Falha: Ball Fetch / recuperação do Colecionador.
+- Contexto dos efeitos: Net (Inseto/Água), Dive (terreno oceano/rio, elevação < 0 ou pescado), Dusk (escuridão ≥ 0,5 ou caverna), Quick (rodada 1), Timer (+2/rodada), Nest (nível ≤ 5), Heavy (tamanho), Level (Pokémon ativo do Treinador na cena), Love (ativo da mesma espécie e gênero oposto), Repeat (Treinador já tem a espécie), Lure (flag `fishedBy`, gravada pela pesca), Moon (evolução da espécie com Moon Stone), Beast (lista de Ultra Beasts), Master (sucesso automático).
+- Animação "throw" (summon-fx.mjs): voo em arco, abre e puxa o Pokémon, cai, balança 0–3 vezes (`captureShakes`) e prende (estrelas) ou estoura.
+- Configuração nova `autoBallEffects` (desligada: só o "+N" fixo do texto do item). Testes em tests/capture.test.mjs.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

@@ -22,6 +22,7 @@ import { registerTokenFx } from "./canvas/token-fx.mjs";
 import { registerTokenMenus } from "./canvas/token-menus.mjs";
 import { registerSummonFx } from "./canvas/summon-fx.mjs";
 import { registerPokeball } from "./canvas/pokeball.mjs";
+import { registerCapture } from "./helpers/capture.mjs";
 import { registerAuras } from "./canvas/auras.mjs";
 import * as moveWorkflow from "./documents/move-workflow.mjs";
 import { registerCombatHooks } from "./helpers/combat.mjs";
@@ -104,6 +105,7 @@ Hooks.once("init", () => {
   registerTokenMenus();
   registerSummonFx();
   registerPokeball();
+  registerCapture();
   registerAuras();
   registerBattleField();
   registerAbilityBattle();

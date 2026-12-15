@@ -69,6 +69,7 @@ export function registerSettings() {
   world("autoAreaTemplate", Boolean, true);
   world("autoCaptureDC", Boolean, true);
   world("showCaptureDC", Boolean, false);
+  world("autoBallEffects", Boolean, true);
   world("dynamaxHPMode", String, "double", { choices: CONFIG.PMP.dynamaxHPModes });
   world("weatherEffects", Boolean, true);
   game.settings.register(SYSTEM_ID, "currentWeather", {

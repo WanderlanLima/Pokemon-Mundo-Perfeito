@@ -163,6 +163,8 @@ export async function fishing(trainer) {
   const success = reelSucceeded(wins, { critical });
   if (success) {
     await pokemon.setFlag(SYSTEM_ID, "captureDCReduction", rod.captureDCReduction);
+    // Lure Ball: +20 contra Pokémon pescados por este Treinador.
+    await pokemon.setFlag(SYSTEM_ID, "fishedBy", trainer.id);
     if (canvas?.scene) await placeTokens([pokemon]);
   }
   await ChatMessage.implementation.create({

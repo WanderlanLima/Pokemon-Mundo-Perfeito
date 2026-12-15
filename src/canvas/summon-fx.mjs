@@ -119,6 +119,133 @@ export function playRecall({ x, y, img, size = 100 }) {
   });
 }
 
+/* -------------------------------------------- */
+/*  Arremesso de Pokébola (captura)             */
+/* -------------------------------------------- */
+
+const PH = { fly: 0.7, open: 0.45, drop: 0.3, shake: 0.55, end: 0.75 };
+
+/** Duração do arremesso, em segundos (quem arremessa espera isso antes de mostrar o resultado). */
+export function throwDuration(shakes = 3) {
+  return PH.fly + PH.open + PH.drop + PH.shake * shakes + PH.end;
+}
+
+const hex = c => (typeof c === "number" ? c : Number.parseInt(String(c ?? "#ffffff").replace("#", ""), 16) || 0);
+
+/** Pokébola em PIXI: tampa (metade de cima) e base separadas, para abrir. */
+function ballGraphics(look, R) {
+  const root = new PIXI.Container();
+  const base = root.addChild(new PIXI.Graphics());
+  const lid = root.addChild(new PIXI.Graphics());
+  const line = Math.max(1.5, R * 0.12);
+  const band = hex(look.band ?? "#0b0f19");
+  base.lineStyle(line, 0x0b0f19, 1).beginFill(hex(look.bottom)).arc(0, 0, R, 0, Math.PI).closePath().endFill();
+  base.lineStyle(0).beginFill(band).drawRect(-R, 0, R * 2, R * 0.1).endFill();
+  lid.lineStyle(line, 0x0b0f19, 1).beginFill(hex(look.top)).arc(0, 0, R, Math.PI, Math.PI * 2).closePath().endFill();
+  lid.lineStyle(0).beginFill(band).drawRect(-R, -R * 0.1, R * 2, R * 0.1).endFill();
+  if (look.mark) {
+    const mc = hex(look.markColor ?? "#ffffff");
+    lid.beginFill(mc).drawCircle(-R * 0.48, -R * 0.5, R * 0.17).drawCircle(R * 0.48, -R * 0.5, R * 0.17).endFill();
+  }
+  lid.lineStyle(line, 0x0b0f19, 1).beginFill(0xf8fafc).drawCircle(0, 0, R * 0.3).endFill();
+  const button = root.addChild(new PIXI.Graphics());
+  button.beginFill(hex(look.button ?? "#f8fafc")).drawCircle(0, 0, R * 0.16).endFill();
+  root._lid = lid;
+  root._button = button;
+  return root;
+}
+
+/**
+ * Arremesso: a Pokébola voa do Treinador até o Pokémon, abre e o puxa num clarão vermelho, cai,
+ * balança `shakes` vezes e prende (estrelas) ou estoura (o Pokémon reaparece).
+ */
+export function playThrow({ from, to, size, look = {}, shakes = 3, success = false, tokenId }) {
+  if (!fxEnabled() || !canvas?.ready) return;
+  const R = Math.max(9, size * 0.15);
+  const dur = throwDuration(shakes);
+  const tok = tokenId ? canvas.tokens?.get(tokenId) : null;
+  const setTok = a => { if (tok && !tok.destroyed) tok.alpha = a; };
+  const T1 = PH.fly, T2 = T1 + PH.open, T3 = T2 + PH.drop, T4 = T3 + PH.shake * shakes;
+  const hover = { x: to.x, y: to.y - size * 0.45 };
+  const ground = { x: to.x, y: to.y + size * 0.3 };
+  let ball, beam, glow, stars, flash;
+  animate(dur, root => {
+    glow = root.addChild(new PIXI.Graphics());
+    beam = root.addChild(new PIXI.Graphics());
+    ball = root.addChild(ballGraphics(look, R));
+    stars = root.addChild(new PIXI.Graphics());
+    flash = root.addChild(new PIXI.Graphics());
+    ball.position.set(from.x, from.y);
+  }, t => {
+    const s = t * dur;
+    glow.clear(); beam.clear(); stars.clear(); flash.clear();
+    ball._lid.rotation = 0;
+    ball._lid.y = 0;
+    if (s < T1) {
+      // Voo em arco, girando.
+      const k = s / T1;
+      const e = 1 - (1 - k) ** 2;
+      const peak = Math.hypot(hover.x - from.x, hover.y - from.y) * 0.35 + size * 0.5;
+      ball.position.set(from.x + (hover.x - from.x) * e, from.y + (hover.y - from.y) * e - Math.sin(Math.PI * k) * peak);
+      ball.rotation = k * Math.PI * 5;
+      return;
+    }
+    if (s < T2) {
+      // Abre a tampa; feixe vermelho puxa o Pokémon (que some num clarão).
+      const k = (s - T1) / PH.open;
+      ball.position.set(hover.x, hover.y);
+      ball.rotation = 0;
+      const open = Math.sin(Math.PI * Math.min(1, k * 1.1));
+      ball._lid.rotation = -0.9 * open;
+      ball._lid.y = -R * 0.25 * open;
+      const r = size * 0.5 * (1 - k);
+      glow.beginFill(RED, 0.35 * (1 - k)).drawCircle(to.x, to.y, Math.max(1, r)).endFill();
+      glow.beginFill(WHITE, 0.5 * (1 - k)).drawCircle(to.x, to.y, Math.max(1, r * 0.6)).endFill();
+      beam.lineStyle(Math.max(2, R * 0.35), RED, 0.8 * (1 - k)).moveTo(hover.x, hover.y).lineTo(to.x, to.y);
+      setTok(Math.max(0, 1 - k * 1.6));
+      return;
+    }
+    setTok(0);
+    if (s < T3) {
+      const k = (s - T2) / PH.drop;
+      const bounce = Math.abs(Math.sin(Math.PI * k * 1.5)) * (1 - k) * size * 0.12;
+      ball.position.set(ground.x, hover.y + (ground.y - hover.y) * Math.min(1, k * 1.3) - bounce);
+      ball.rotation = 0;
+      return;
+    }
+    if (s < T4) {
+      // Balança: inclina para os lados e para (o botão pisca vermelho).
+      const k = ((s - T3) % PH.shake) / PH.shake;
+      const swing = k < 0.6 ? Math.sin((k / 0.6) * Math.PI * 2) * 0.45 : 0;
+      ball.position.set(ground.x + swing * R * 0.4, ground.y);
+      ball.rotation = swing;
+      ball._button.tint = k > 0.6 ? RED : WHITE;
+      return;
+    }
+    const k = (s - T4) / PH.end;
+    ball.rotation = 0;
+    ball.position.set(ground.x, ground.y);
+    if (success) {
+      // Preso! Estrelas sobem e a Pokébola some.
+      ball._button.tint = 0xfacc15;
+      ball.alpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+      for (let i = 0; i < 3; i++) {
+        const a = -Math.PI / 2 + (i - 1) * 0.7;
+        const d = R * (1.4 + k * 2.6);
+        stars.beginFill(0xfacc15, 1 - k).drawStar?.(ground.x + Math.cos(a) * d, ground.y + Math.sin(a) * d, 5, R * 0.45, R * 0.2).endFill();
+      }
+    } else {
+      // Escapou: clarão branco, a Pokébola se abre e o Pokémon reaparece.
+      ball._lid.rotation = -1.2 * Math.min(1, k * 3);
+      ball._lid.y = -R * 0.5 * Math.min(1, k * 3);
+      ball.alpha = 1 - k;
+      flash.beginFill(WHITE, 0.85 * (1 - k)).drawCircle(ground.x, ground.y, R * (1 + k * 4)).endFill();
+      setTok(Math.min(1, k * 2));
+    }
+  });
+  if (!success) setTimeout(() => setTok(1), dur * 1000 + 50);
+}
+
 /** Toca aqui e nos outros clientes. */
 export function broadcastFx(kind, data) {
   if (!fxEnabled()) return;
@@ -126,6 +253,7 @@ export function broadcastFx(kind, data) {
   try {
     if (kind === "summon") playSummon(data);
     if (kind === "recall") playRecall(data);
+    if (kind === "throw") playThrow(data);
   } catch (err) { console.error("PMP | animação", err); }
   try { game.socket.emit(CHANNEL, { action: "fx", kind, data }); } catch { /* sem socket */ }
 }
@@ -138,6 +266,7 @@ export function registerSummonFx() {
       try {
         if (msg.kind === "summon") playSummon(msg.data);
         if (msg.kind === "recall") playRecall(msg.data);
+        if (msg.kind === "throw") playThrow(msg.data);
       } catch (err) { console.error("PMP | animação", err); }
     });
   });

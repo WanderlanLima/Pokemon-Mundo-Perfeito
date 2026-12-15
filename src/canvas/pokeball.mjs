@@ -10,17 +10,21 @@ import { T, esc, hpOf, levelOf, teamOf, toScreen, fxToast } from "./fx-common.mj
 import { broadcastFx } from "./summon-fx.mjs";
 import { onField, fieldToken, releasePokemon, recallPokemon } from "../helpers/switching.mjs";
 import { gmRun, registerGMHandler } from "../helpers/socket.mjs";
+import { BALLS, ballInfo, captureHasAdvantage } from "../rules/capture.mjs";
+import { ballInventory, ballCount, customBalls, performCapture, captureBlocker, gottaCatchItem } from "../helpers/capture.mjs";
 
-export const BALL_PRESETS = {
-  standard: { top: "#ef4444", bottom: "#f8fafc" },
-  great: { top: "#2563eb", bottom: "#f8fafc" },
-  ultra: { top: "#1f2937", bottom: "#f8fafc", band: "#facc15" },
-  master: { top: "#7c3aed", bottom: "#f8fafc", band: "#ec4899" },
-  safari: { top: "#65a30d", bottom: "#fef3c7" },
-  premier: { top: "#f8fafc", bottom: "#f8fafc", band: "#ef4444" }
-};
+const STANDARD = BALLS[0].look;
 
-const ballColors = trainer => ({ ...BALL_PRESETS.standard, ...(trainer?.getFlag?.(SYSTEM_ID, "pokeball") ?? {}) });
+/** Pokébolas do menu: todas do jogo + as do inventário fora do catálogo. */
+const ballChoices = inv => [...BALLS, ...customBalls(inv)];
+
+/** Pokébola escolhida pelo Treinador (a guardada, se ainda houver; senão a primeira do inventário). */
+function selectedBall(trainer, inv) {
+  const saved = trainer.getFlag?.(SYSTEM_ID, "ballType");
+  if (saved && ballCount(inv, saved) > 0) return saved;
+  return ballChoices(inv).find(b => ballCount(inv, b.id) > 0)?.id ?? saved ?? BALLS[0].id;
+}
+const lookOf = id => ballInfo(id)?.look ?? STANDARD;
 const revealed = a => !!a.getFlag(SYSTEM_ID, "revealed");
 
 /* -------------------------------------------- */
@@ -184,22 +188,57 @@ async function summon(actor, { replacing = null } = {}) {
 /*  Roda                                        */
 /* -------------------------------------------- */
 
-/** Pokébola desenhada com as cores do Treinador. */
-export function ballSVG(colors, { cx = 210, cy = 210, r = 64, id = "c" } = {}) {
-  const band = colors.band ?? "#0b0f19";
-  return `<g class="pmp-ball-core" data-close="1">
-    <circle cx="${cx}" cy="${cy}" r="${r + 16}" class="hole"/>
+/** Desenhos que diferenciam cada Pokébola (na metade de cima). */
+function markSVG(look, cx, cy, r) {
+  const c = esc(look.markColor ?? "#fff");
+  const t = cy - r;
+  switch (look.mark) {
+    case "wings": return `<path d="M${cx - r * 0.95} ${cy - r * 0.35} L${cx - r * 0.55} ${t + r * 0.05} L${cx - r * 0.3} ${t + r * 0.18} L${cx - r * 0.62} ${cy - r * 0.2}Z M${cx + r * 0.95} ${cy - r * 0.35} L${cx + r * 0.55} ${t + r * 0.05} L${cx + r * 0.3} ${t + r * 0.18} L${cx + r * 0.62} ${cy - r * 0.2}Z" fill="${c}"/>`;
+    case "ultra": return `<path d="M${cx - r * 0.62} ${t} v${r * 0.9} h${r * 0.28} v${-r * 0.5} h${r * 0.68} v${r * 0.5} h${r * 0.28} v${-r * 0.9}Z" fill="${c}"/>`;
+    case "master": return `<circle cx="${cx - r * 0.55}" cy="${cy - r * 0.5}" r="${r * 0.2}" fill="${c}"/><circle cx="${cx + r * 0.55}" cy="${cy - r * 0.5}" r="${r * 0.2}" fill="${c}"/>
+      <text x="${cx}" y="${cy - r * 0.42}" text-anchor="middle" font-size="${r * 0.55}" font-weight="900" fill="#fff" font-family="sans-serif">M</text>`;
+    case "cross": return `<path d="M${cx - r * 0.12} ${t + r * 0.2} h${r * 0.24} v${r * 0.22} h${r * 0.22} v${r * 0.24} h${-r * 0.22} v${r * 0.22} h${-r * 0.24} v${-r * 0.22} h${-r * 0.22} v${-r * 0.24} h${r * 0.22}Z" fill="${c}"/>`;
+    case "luxury": return `<rect x="${cx - r}" y="${cy - r * 0.32}" width="${r * 2}" height="${r * 0.12}" fill="${c}"/><rect x="${cx - r}" y="${cy - r * 0.55}" width="${r * 2}" height="${r * 0.06}" fill="#facc15"/>`;
+    case "net": return Array.from({ length: 5 }, (_, i) => {
+      const x = cx - r + (i + 0.5) * r * 0.4;
+      return `<line x1="${x}" y1="${t}" x2="${x}" y2="${cy}" stroke="${c}" stroke-width="${r * 0.06}"/><line x1="${cx - r}" y1="${t + (i + 0.5) * r * 0.2}" x2="${cx + r}" y2="${t + (i + 0.5) * r * 0.2}" stroke="${c}" stroke-width="${r * 0.06}"/>`;
+    }).join("");
+    case "waves": return [0.35, 0.65].map(f => `<path d="M${cx - r} ${t + r * f} q${r * 0.25} ${-r * 0.18} ${r * 0.5} 0 t${r * 0.5} 0 t${r * 0.5} 0 t${r * 0.5} 0" fill="none" stroke="${c}" stroke-width="${r * 0.1}"/>`).join("");
+    case "rings": return [0.75, 0.5, 0.25].map(f => `<path d="M${cx - r * f} ${cy} a${r * f} ${r * f} 0 0 1 ${r * f * 2} 0" fill="none" stroke="${c}" stroke-width="${r * 0.08}"/>`).join("");
+    case "timer": return [-0.6, -0.2, 0.2, 0.6].map(f => `<rect x="${cx + r * f - r * 0.06}" y="${t}" width="${r * 0.12}" height="${r}" fill="${c}"/>`).join("");
+    case "bolt": return `<path d="M${cx - r} ${t + r * 0.5} L${cx - r * 0.35} ${t + r * 0.25} L${cx - r * 0.2} ${t + r * 0.55} L${cx + r * 0.25} ${t + r * 0.15} L${cx + r} ${t + r * 0.45}" fill="none" stroke="${c}" stroke-width="${r * 0.14}"/>`;
+    case "dusk": return `<path d="M${cx - r} ${cy - r * 0.3} Q${cx} ${t - r * 0.1} ${cx + r} ${cy - r * 0.3}" fill="none" stroke="${c}" stroke-width="${r * 0.12}"/>`;
+    case "heavy": return `<rect x="${cx - r}" y="${cy - r * 0.42}" width="${r * 2}" height="${r * 0.14}" fill="${c}"/><rect x="${cx - r * 0.15}" y="${t}" width="${r * 0.3}" height="${r * 0.58}" fill="#334155"/>`;
+    case "level": return `<path d="M${cx} ${t} A${r} ${r} 0 0 0 ${cx - r} ${cy} H${cx}Z" fill="${c}"/>`;
+    case "lure": return `<path d="M${cx - r} ${cy - r * 0.5} L${cx} ${t + r * 0.1} L${cx + r} ${cy - r * 0.5}" fill="none" stroke="${c}" stroke-width="${r * 0.12}"/>`;
+    case "hearts": return [[-0.45, -0.5], [0.45, -0.5], [0, -0.72]].map(([dx, dy]) => {
+      const x = cx + r * dx, y = cy + r * dy, k = r * 0.16;
+      return `<path d="M${x} ${y + k} l${-k} ${-k} a${k * 0.55} ${k * 0.55} 0 0 1 ${k} ${-k * 0.6} a${k * 0.55} ${k * 0.55} 0 0 1 ${k} ${k * 0.6}Z" fill="${c}"/>`;
+    }).join("");
+    case "moon": return `<path d="M${cx + r * 0.1} ${t + r * 0.15} a${r * 0.32} ${r * 0.32} 0 1 0 ${r * 0.3} ${r * 0.55} a${r * 0.26} ${r * 0.26} 0 1 1 ${-r * 0.3} ${-r * 0.55}Z" fill="${c}"/>`;
+    case "beast": return [[-0.55, -0.45], [0, -0.7], [0.55, -0.45], [-0.25, -0.2], [0.25, -0.2]].map(([dx, dy]) => `<circle cx="${cx + r * dx}" cy="${cy + r * dy}" r="${r * 0.11}" fill="${c}"/>`).join("");
+    default: return "";
+  }
+}
+
+/** Pokébola desenhada (visual do tipo escolhido). `action`: atributo de clique (data-throw…) ou "" (enfeite). */
+export function ballSVG(look = STANDARD, { cx = 210, cy = 210, r = 64, id = "c", action = "", badge = "", hole = true } = {}) {
+  const band = look.band ?? "#0b0f19";
+  return `<g class="pmp-ball-core" ${action}>
+    ${hole ? `<circle cx="${cx}" cy="${cy}" r="${r + 16}" class="hole"/>` : ""}
     <g class="ball">
       <clipPath id="pmp-ball-${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
       <g clip-path="url(#pmp-ball-${id})">
-        <rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r}" fill="${esc(colors.top)}"/>
-        <rect x="${cx - r}" y="${cy}" width="${r * 2}" height="${r}" fill="${esc(colors.bottom)}"/>
+        <rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r}" fill="${esc(look.top)}"/>
+        <rect x="${cx - r}" y="${cy}" width="${r * 2}" height="${r}" fill="${esc(look.bottom)}"/>
+        ${markSVG(look, cx, cy, r)}
         <rect x="${cx - r}" y="${cy - r * 0.09}" width="${r * 2}" height="${r * 0.18}" fill="${esc(band)}"/>
       </g>
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#0b0f19" stroke-width="${r * 0.07}"/>
       <circle cx="${cx}" cy="${cy}" r="${r * 0.33}" fill="#f8fafc" stroke="#0b0f19" stroke-width="${r * 0.09}"/>
       <circle cx="${cx}" cy="${cy}" r="${r * 0.17}" class="pmp-ball-button"/>
     </g>
+    ${badge ? `<g class="pmp-ball-badge"><rect x="${cx - 24}" y="${cy + r - 8}" width="48" height="20" rx="10"/><text x="${cx}" y="${cy + r + 6}">${esc(badge)}</text></g>` : ""}
   </g>`;
 }
 
@@ -252,7 +291,9 @@ export function openPokeballWheel(trainer, { replacing = null } = {}) {
   };
 
   const draw = () => {
-    const colors = ballColors(trainer);
+    const inv = ballInventory(trainer);
+    const current = selectedBall(trainer, inv);
+    const qty = ballCount(inv, current);
     const all = listFor();
     const pg = page(all, state.page, 6);
     state.page = pg.index;
@@ -264,14 +305,19 @@ export function openPokeballWheel(trainer, { replacing = null } = {}) {
     const pager = pg.pages > 1 ? `<div class="pager"><button type="button" data-page="-1">‹</button><span>${pg.index + 1}/${pg.pages}</span><button type="button" data-page="1">›</button></div>` : "";
     const sub = replacing ? T("PMP.TokenFx.replacing", { name: replacing.name }) : T("PMP.TokenFx.ballSub");
     const head = `<header class="pmp-ball-head">
-      <span class="logo"><svg viewBox="0 0 120 120">${ballSVG(colors, { cx: 60, cy: 60, r: 44, id: "logo" }).replace('data-close="1"', "")}</svg></span>
+      <span class="logo"><svg viewBox="0 0 120 120">${ballSVG(STANDARD, { cx: 60, cy: 60, r: 44, id: "logo" })}</svg></span>
       <div class="ttl"><b>${esc(T("PMP.TokenFx.ballTitle", { name: trainer.name }).toUpperCase())}</b><small>${esc(sub.toUpperCase())}</small></div>
       <div class="tabs">${tab("trainer", "PMP.TokenFx.trainer")}${tab("others", "PMP.TokenFx.others")}</div>
-      ${trainer.isOwner ? `<button type="button" data-config class="gear ${state.config ? "on" : ""}"><i class="fa-solid fa-gear"></i></button>` : ""}
-      ${state.config ? configHTML(colors) : ""}
+      ${trainer.isOwner ? `<button type="button" data-config class="gear ${state.config ? "on" : ""}" title="${esc(T("PMP.Capture.pickerTitle"))}"><i class="fa-solid fa-gear"></i></button>` : ""}
+      ${state.config ? pickerHTML(inv, current) : ""}
     </header>`;
     const empty = !all.length && state.tab === "others" ? `<div class="pmp-ball-empty">${esc(T("PMP.TokenFx.noneHere"))}</div>` : "";
-    const svg = donutSVG(list, { r0: 86, r1: 206, labelR: 148, gap: 0.012, offset: -Math.PI / 6, center: ballSVG(colors) });
+    // Centro: a Pokébola escolhida; tocar nela arremessa num Pokémon do mapa (captura).
+    const name = ballChoices(inv).find(b => b.id === current)?.name ?? "";
+    const center = ballSVG(lookOf(current), { action: `data-throw="${esc(current)}"`, badge: `×${qty}` })
+      .replace('class="pmp-ball-core"', `class="pmp-ball-core ${qty ? "" : "empty"}"`)
+      .replace("<g class=\"ball\">", `<title>${esc(T(qty ? "PMP.Capture.centerHint" : "PMP.Capture.noneOf", { ball: name }))}</title><g class="ball">`);
+    const svg = donutSVG(list, { r0: 86, r1: 206, labelR: 148, gap: 0.012, offset: -Math.PI / 6, center });
     return `${head}<div class="pmp-ring pmp-ring-ball">${svg}${empty}</div>${pager}`;
   };
 
@@ -279,7 +325,25 @@ export function openPokeballWheel(trainer, { replacing = null } = {}) {
     panel.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; state.page = 0; bind(replacePanel(draw())); }));
     panel.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => { state.page += Number(b.dataset.page); bind(replacePanel(draw())); }));
     panel.querySelector("[data-config]")?.addEventListener("click", () => { state.config = !state.config; bind(replacePanel(draw())); });
-    bindConfig(panel, trainer, () => bind(replacePanel(draw())));
+    panel.querySelectorAll("[data-ball]").forEach(b => b.addEventListener("click", async () => {
+      if (b.disabled) return;
+      await trainer.setFlag(SYSTEM_ID, "ballType", b.dataset.ball);
+      state.config = false;
+      bind(replacePanel(draw()));
+    }));
+    panel.querySelector("[data-throw]")?.addEventListener("click", ev => {
+      ev.stopPropagation();
+      const inv = ballInventory(trainer);
+      const id = ev.currentTarget.dataset.throw;
+      const item = inv[id]?.[0];
+      if (!item) return ui.notifications.warn(T("PMP.Capture.noneOf", { ball: ballChoices(inv).find(b => b.id === id)?.name ?? "" }));
+      if (!trainer.isOwner) return;
+      closeOverlay();
+      throwFlow(trainer, item).catch(err => {
+        console.error("PMP | Pokébola: falha no arremesso", err);
+        ui.notifications.error(T("PMP.Capture.failed"));
+      });
+    });
     panel.querySelectorAll("[data-recall]").forEach(g => g.addEventListener("click", async ev => {
       ev.stopPropagation();
       const a = game.actors.get(g.dataset.recall);
@@ -307,28 +371,110 @@ export function openPokeballWheel(trainer, { replacing = null } = {}) {
     });
   };
 
-  bind(openOverlay(draw(), { className: "pmp-theme-ball" }));
+  bind(openOverlay(draw(), { className: "pmp-theme-ball", footer: "PMP.TokenFx.exitHintBall" }));
 }
 
-function configHTML(colors) {
-  const presets = Object.keys(BALL_PRESETS).map(k => `<button type="button" data-preset="${k}" style="--top:${BALL_PRESETS[k].top};--bottom:${BALL_PRESETS[k].bottom}">${esc(T(`PMP.TokenFx.ball.${k}`))}</button>`).join("");
-  return `<div class="pmp-ball-config">
-    <label>${esc(T("PMP.TokenFx.ballTop"))} <input type="color" data-color="top" value="${esc(colors.top)}"></label>
-    <label>${esc(T("PMP.TokenFx.ballBottom"))} <input type="color" data-color="bottom" value="${esc(colors.bottom)}"></label>
-    <div class="presets">${presets}</div>
+/** Seletor de Pokébolas: todas as do jogo; só as que o Treinador tem ficam habilitadas (com a quantidade). */
+function pickerHTML(inv, current) {
+  const cards = ballChoices(inv).map((b, i) => {
+    const n = ballCount(inv, b.id);
+    const fx = b.custom ? "" : T(`PMP.Balls.${b.id}`);
+    return `<button type="button" data-ball="${esc(b.id)}" class="${b.id === current ? "on" : ""} ${n ? "" : "none"}" ${n ? "" : "disabled"} title="${esc(`${b.name} — ${fx}`)}">
+      <svg viewBox="0 0 60 60">${ballSVG(b.look, { cx: 30, cy: 30, r: 24, id: `pk${i}`, hole: false })}</svg>
+      <span class="nm">${esc(b.name)}</span><span class="qty">×${n}</span>
+      <span class="fx">${esc(fx)}</span>
+    </button>`;
+  }).join("");
+  return `<div class="pmp-ball-picker">
+    <div class="hd"><b>${esc(T("PMP.Capture.pickerTitle").toUpperCase())}</b><small>${esc(T("PMP.Capture.pickerHint"))}</small></div>
+    <div class="grid">${cards}</div>
   </div>`;
 }
 
-function bindConfig(panel, trainer, redraw) {
-  if (!trainer.isOwner) return;
-  panel.querySelectorAll("[data-color]").forEach(inp => inp.addEventListener("change", async () => {
-    await trainer.setFlag(SYSTEM_ID, "pokeball", { ...ballColors(trainer), [inp.dataset.color]: inp.value, band: null });
-    redraw();
-  }));
-  panel.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", async () => {
-    await trainer.setFlag(SYSTEM_ID, "pokeball", { band: null, ...BALL_PRESETS[b.dataset.preset] });
-    redraw();
-  }));
+/* -------------------------------------------- */
+/*  Arremessar (captura)                        */
+/* -------------------------------------------- */
+
+/** O usuário toca no Pokémon selvagem do mapa (ESC ou "Cancelar" desiste). Devolve o TokenDocument. */
+function pickTarget(trainer, ball) {
+  return new Promise(resolve => {
+    const view = canvas.app.view;
+    const toWorld = ev => {
+      if (typeof canvas.canvasCoordinatesFromClient === "function") return canvas.canvasCoordinatesFromClient({ x: ev.clientX, y: ev.clientY });
+      const rect = view.getBoundingClientRect();
+      return canvas.stage.worldTransform.applyInverse(new PIXI.Point(ev.clientX - rect.left, ev.clientY - rect.top));
+    };
+    const onMap = ev => ev.target === view || ev.target?.id === "board";
+    const tokenAt = p => [...(canvas.tokens?.placeables ?? [])].reverse().find(t => t.visible && t.actor?.type === "pokemon"
+      && p.x >= t.x && p.y >= t.y && p.x <= t.x + t.w && p.y <= t.y + t.h) ?? null;
+    const reticle = new PIXI.Graphics();
+    reticle.eventMode = "none";
+    safe(() => canvas.interface.addChild(reticle));
+    const mark = t => safe(() => {
+      reticle.clear();
+      if (!t) return;
+      const ok = !captureBlocker(trainer, t.actor);
+      const c = ok ? 0x22d3ee : 0x64748b;
+      const r = Math.max(t.w, t.h) * 0.62;
+      reticle.lineStyle(Math.max(2, r / 18), c, 0.95).drawCircle(t.center.x, t.center.y, r);
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        reticle.moveTo(t.center.x + Math.cos(a) * r * 0.8, t.center.y + Math.sin(a) * r * 0.8).lineTo(t.center.x + Math.cos(a) * r * 1.2, t.center.y + Math.sin(a) * r * 1.2);
+      }
+    });
+    const bar = document.createElement("div");
+    bar.className = "pmp-throw-bar";
+    bar.innerHTML = `<svg viewBox="0 0 60 60">${ballSVG(lookOf(selectedBall(trainer, ballInventory(trainer))), { cx: 30, cy: 30, r: 24, id: "bar", hole: false })}</svg>
+      <span>${esc(T("PMP.Capture.pickTarget", { ball: ball.name }))}</span><button type="button">${esc(T("PMP.Capture.cancel"))}</button>`;
+    document.body.appendChild(bar);
+    bar.querySelector("button").addEventListener("click", () => done(null));
+    const move = ev => { if (onMap(ev)) safe(() => mark(tokenAt(toWorld(ev)))); };
+    const down = ev => {
+      if (!onMap(ev) || ev.button !== 0) return;
+      let t = null;
+      safe(() => { t = tokenAt(toWorld(ev)); });
+      if (!t) return; // fora de um Pokémon: o mapa continua funcionando (arrastar, selecionar).
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+      const blocked = captureBlocker(trainer, t.actor);
+      if (blocked) return ui.notifications.warn(blocked);
+      done(t.document);
+    };
+    const key = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); done(null); } };
+    let finished = false;
+    const done = val => {
+      if (finished) return;
+      finished = true;
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("keydown", key, true);
+      safe(() => reticle.destroy());
+      bar.remove();
+      document.body.classList.remove("pmp-placing");
+      resolve(val);
+    };
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("pointerdown", down, true);
+    document.addEventListener("keydown", key, true);
+    document.body.classList.add("pmp-placing");
+  });
+}
+
+/** Escolhe o alvo e arremessa: o teste de captura e os efeitos da Pokébola são automáticos. */
+async function throwFlow(trainer, ball) {
+  const td = await pickTarget(trainer, ball);
+  if (!td) return;
+  // Tenho que Pegar Todos (Colecionador 5): vantagem 1×/descanso longo, se o alvo não der vantagem.
+  let gotta = false;
+  const gc = gottaCatchItem(trainer);
+  if (gc && !captureHasAdvantage([...td.actor.statuses])) {
+    gotta = await foundry.applications.api.DialogV2.confirm({
+      window: { title: gc.name }, rejectClose: false,
+      content: `<p>${esc(T("PMP.Capture.useGotta", { feature: gc.name, uses: gc.system.uses.value }))}</p>`
+    }) === true;
+  }
+  return performCapture(trainer, td, ball, { gotta });
 }
 
 /* -------------------------------------------- */

@@ -10,16 +10,14 @@ import {
   POKEMON_XP, MAX_KNOWN_MOVES
 } from "../rules/pokemon.mjs";
 import { razzBonus } from "../helpers/berries.mjs";
-import { ballFetch } from "../helpers/extras.mjs";
-import { captureDC, captureBonus, captureHasAdvantage, ballBonusFromText, captureXP } from "../rules/capture.mjs";
-import { d20Term } from "../rules/core.mjs";
+import { captureHasAdvantage, captureXP } from "../rules/capture.mjs";
+import { performCapture, captureContext, ballBonusFor, ballInventory, ballCount, captureBlocker, gottaCatchItem } from "../helpers/capture.mjs";
 import { XP_BY_SR, xpForDefeat } from "../rules/xp.mjs";
-import { messageOptions } from "../helpers/compat.mjs";
 import { addTrainerItems } from "../helpers/trainer-items.mjs";
 import { effectsFor } from "../helpers/trainer-classes.mjs";
-import { styledBy, feature } from "../helpers/class-actions.mjs";
 import { talentsAtLevel, offerTalents, enabled as pokemonFeatsOn } from "../helpers/pokemon-feats.mjs";
-import { captureTypeBonus, alolaBond } from "../helpers/trainer-options.mjs";
+import { captureTypeBonus } from "../helpers/trainer-options.mjs";
+import { feature } from "../helpers/class-actions.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const { DialogV2 } = foundry.applications.api;
@@ -238,31 +236,31 @@ export async function evolve(actor, toName = null) {
 
 /* ---------------------------------------------------------------- Captura */
 
-/** Arremessa uma Pokébola do Treinador no alvo (Pokémon selvagem). */
-export async function throwPokeball(trainer, { target = null } = {}) {
-  target ??= [...game.user.targets][0]?.actor;
-  if (!trainer) return ui.notifications.warn(T("PMP.Capture.noTrainer"));
-  if (target?.type !== "pokemon") return ui.notifications.warn(T("PMP.Capture.noTarget"));
-  // Capture Styler (Patrulheiro): o Pokémon ligado não pode ser capturado.
-  const styler = game.settings.get(SYSTEM_ID, "autoClassEffects") ? styledBy(target) : null;
-  if (styler) return ui.notifications.warn(T("PMP.ClassFx.styledNoCapture", { name: target.name, trainer: styler.name }));
-  const balls = trainer.items.filter(i => i.type === "gear" && i.system.category === "pokeball" && i.system.quantity > 0);
-  if (!balls.length) return ui.notifications.warn(T("PMP.Capture.noBalls"));
-  const ballOpts = balls.map(b => {
-    const bonus = ballBonusFromText(b.system.description.replace(/<[^>]+>/g, " ")) ?? 0;
-    return `<option value="${b.id}" data-bonus="${bonus}">${esc(b.name)} (${bonus >= 0 ? "+" : ""}${bonus}) ×${b.system.quantity}</option>`;
+/**
+ * Arremessa uma Pokébola do Treinador no alvo marcado (Pokémon selvagem): escolhe a Pokébola
+ * (com o bônus de cada uma já calculado para a situação) e resolve por helpers/capture.mjs.
+ */
+export async function throwPokeball(trainer, { target = null, token = null } = {}) {
+  token ??= target?.token ?? [...game.user.targets].find(t => t.actor?.type === "pokemon")?.document ?? null;
+  if (!token && target) token = canvas?.scene?.tokens.find(t => t.actorId === target.id) ?? null;
+  target = token?.actor ?? target;
+  const blocked = captureBlocker(trainer, target);
+  if (blocked) return ui.notifications.warn(blocked);
+  if (!token) return ui.notifications.warn(T("PMP.Capture.noTarget"));
+  const inv = ballInventory(trainer);
+  if (!Object.keys(inv).length) return ui.notifications.warn(T("PMP.Capture.noBalls"));
+  const ctx = await captureContext(trainer, target, token);
+  const ballOpts = Object.entries(inv).map(([id, items]) => {
+    const mod = ballBonusFor(id, items[0], ctx);
+    const label = mod.auto ? T("PMP.Capture.autoSuccess") : `${mod.bonus >= 0 ? "+" : ""}${mod.bonus}`;
+    return `<option value="${items[0].id}">${esc(items[0].name)} (${label}) ×${ballCount(inv, id)}</option>`;
   }).join("");
-  const statuses = [...target.statuses];
-  const adv = captureHasAdvantage(statuses);
+  const adv = captureHasAdvantage([...target.statuses]);
   const fx = effectsFor(trainer);
-  // Mestre do Tipo: + SAB ou CAR contra Pokémon do tipo escolhido.
   const typeBonus = captureTypeBonus(trainer, target);
-  // Razz Berry segurada por um Pokémon do Treinador no combate: +1.
   const razz = razzBonus(trainer);
   // Tenho que Pegar Todos (Colecionador 5): vantagem 1×/descanso longo, mesmo sem status.
-  const gottaCatch = fx.captureAdvantageUse
-    ? trainer.items.find(i => i.type === "feature" && i.system.identifier === "tenho-que-pegar-todos" && i.system.uses?.value > 0)
-    : null;
+  const gottaCatch = gottaCatchItem(trainer);
   const content = `<div class="pmp-wizard">
     <div class="form-group"><label>${T("PMP.Capture.ball")}</label><select name="ball">${ballOpts}</select></div>
     <div class="form-group"><label>${T("PMP.Capture.extraBonus")}</label><input type="number" name="extra" value="0"></div>
@@ -278,85 +276,12 @@ export async function throwPokeball(trainer, { target = null } = {}) {
       label: T("PMP.Capture.throw"), icon: "fa-solid fa-circle-dot",
       callback: (ev, button) => {
         const f = button.form.elements;
-        const opt = f.ball.selectedOptions[0];
-        return { ballId: f.ball.value, bonus: Number(opt.dataset.bonus) || 0, extra: Number(f.extra.value) || 0, adv: f.adv.checked || !!f.gotta?.checked, gotta: !!f.gotta?.checked };
+        return { ballId: f.ball.value, extra: Number(f.extra.value) || 0, adv: f.adv.checked, gotta: !!f.gotta?.checked };
       }
     }
   });
   if (!choice) return null;
-  const ball = trainer.items.get(choice.ballId);
-  await ball.update({ "system.quantity": ball.system.quantity - 1 });
-
-  if (choice.gotta && gottaCatch) await gottaCatch.update({ "system.uses.value": gottaCatch.system.uses.value - 1 });
-  const prof = trainer.system.attributes.prof;
-  const bonus = captureBonus({ prof, ballBonus: choice.bonus, misc: choice.extra + fx.captureAbility + typeBonus + razz, profMult: fx.captureProfMult });
-  const r = new foundry.dice.Roll(`${d20Term(choice.adv ? 1 : 0)} + ${bonus}`);
-  await r.evaluate();
-  // Pokémon pescado: CD reduzida em 5/10/15 conforme a vara.
-  const reduction = target.getFlag(SYSTEM_ID, "captureDCReduction") ?? 0;
-  const dc = captureDC({ sr: target.system.attributes.sr, level: target.system.details.level, hp: target.system.attributes.hp.value }) - reduction;
-  const success = r.total >= dc;
-  const showDC = game.settings.get(SYSTEM_ID, "showCaptureDC");
-  const dcText = showDC ? ` (${T("PMP.Capture.dc")} ${dc})` : "";
-  await r.toMessage({
-    speaker: ChatMessage.implementation.getSpeaker({ actor: trainer }),
-    flavor: `<div class="pmp-roll-flavor"><strong>${T("PMP.Capture.throw")}: ${esc(ball.name)} → ${esc(target.name)}</strong>${dcText}</div>
-      <p class="${success ? "pmp-capture-success" : "pmp-fail"}">${T(success ? "PMP.Capture.success" : "PMP.Capture.failure", { name: esc(target.name) })}</p>`
-  }, messageOptions());
-  if (!showDC) {
-    await ChatMessage.implementation.create({
-      content: `<p>${T("PMP.Capture.gmDC", { name: esc(target.name), dc, total: r.total })}</p>`,
-      whisper: game.users.filter(u => u.isGM).map(u => u.id)
-    });
-  }
-  if (success && (game.user.isGM || target.isOwner)) {
-    const update = {
-      "system.details.trainer": trainer.id, "system.details.wild": false, "system.details.pokeball": ball.name,
-      "system.details.location": "team", "prototypeToken.actorLink": true,
-      // Nível da captura: os Talentos de níveis já passados são redistribuídos (Talentos dos Pokémon).
-      "system.details.capturedLevel": target.system.details.capturedLevel || target.system.details.level,
-      ownership: { ...target.ownership, ...Object.fromEntries(Object.entries(trainer.ownership).filter(([k]) => k !== "default")) }
-    };
-    // Comandante (2): +1 de Lealdade nos Pokémon capturados.
-    if (fx.captureLoyalty) update["system.details.loyalty"] = Math.min(3, (target.system.details.loyalty ?? 0) + fx.captureLoyalty);
-    await target.update(update);
-    // Especialista em Captura (Colecionador 9): curado de status e com saúde plena.
-    if (fx.captureHeal) await target.pokemonCenter();
-    // Ataques Disciplinados (Colecionador 15): rola a Natureza de novo e escolhe.
-    if (game.settings.get(SYSTEM_ID, "autoClassEffects") && feature(trainer, "ataques-disciplinados")) await rerollNature(target);
-    const notes = [];
-    if (fx.captureLoyalty) notes.push(T("PMP.ClassFx.loyaltyUp"));
-    if (fx.captureHeal) notes.push(T("PMP.ClassFx.healed"));
-    if (notes.length) await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor: trainer }), content: `<p>${esc(target.name)}: ${notes.join(" · ")}</p>` });
-    // Alola (Uma Conexão Diferente): teste de CAR contra a mesma CD = +1 de Lealdade.
-    await alolaBond(trainer, target, dc);
-  } else if (!success && await ballFetch(trainer, ball)) {
-    // Ball Fetch: o Pokémon em campo busca a Pokébola.
-  } else if (!success && fx.ballRecovery) {
-    // Tenho que Pegar Todos (Colecionador 5): d4 = 4 recupera a Pokébola.
-    const d4 = await roll("1d4");
-    const back = d4.total === 4;
-    if (back) await ball.update({ "system.quantity": ball.system.quantity + 1 });
-    await d4.toMessage({ speaker: ChatMessage.implementation.getSpeaker({ actor: trainer }), flavor: T(back ? "PMP.ClassFx.ballBack" : "PMP.ClassFx.ballLost", { ball: esc(ball.name) }) });
-  }
-  return { success, total: r.total, dc };
-}
-
-/** Nova Natureza no d20; o jogador escolhe entre a atual e a nova. */
-async function rerollNature(pokemon) {
-  const r = await roll("1d20");
-  const next = NATURES[r.total - 1];
-  const current = NATURES.find(n => n.key === pokemon.system.details.nature);
-  if (!next || next.key === current?.key) return;
-  const keep = await DialogV2.wait({
-    window: { title: T("PMP.ClassFx.natureReroll") }, rejectClose: false,
-    content: `<p>${T("PMP.ClassFx.natureRerollAsk", { name: esc(pokemon.name), roll: r.total })}</p>`,
-    buttons: [
-      { action: "current", label: current?.name ?? "—", icon: "fa-solid fa-rotate-left" },
-      { action: "new", label: next.name, icon: "fa-solid fa-dice-d20", default: true }
-    ]
-  });
-  if (keep === "new") await pokemon.update({ "system.details.nature": next.key });
+  return performCapture(trainer, token, trainer.items.get(choice.ballId), choice);
 }
 
 /* ---------------------------------------------------------------- XP */

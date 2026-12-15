@@ -533,6 +533,10 @@
         "name": "Mostrar a CD de captura aos jogadores",
         "hint": "Se desligado, a CD aparece só para o Mestre."
       },
+      "autoBallEffects": {
+        "name": "Automação: efeitos das Pokébolas",
+        "hint": "Calcula o bônus de cada Pokébola pela situação (tipo do alvo, água, escuridão, rodada do combate, pesca, espécie já capturada, nível e espécie do Pokémon ativo, Moon Stone, Ultra Beast) e aplica os efeitos depois da captura (Heal Ball, Premier Ball, Luxury Ball). Desligado: só o bônus fixo escrito no item."
+      },
       "dynamaxHPMode": {
         "name": "PV do Dynamax",
         "hint": "Opção do livro Geração 8 para os PV ao Dynamaxar.",
@@ -876,7 +880,22 @@
       "noBalls": "O Treinador não tem Pokébolas no inventário.",
       "extraBonus": "Bônus extra",
       "hint": "1d20 + 2 × Prof + bônus da Pokébola contra a CD de captura.",
-      "gmDC": "CD de captura de {name}: {dc} (resultado {total})."
+      "gmDC": "CD de captura de {name}: {dc} (resultado {total}).",
+      "hasTrainer": "{name} já tem Treinador.",
+      "autoSuccess": "Sucesso automático",
+      "noEffect": "sem efeito aqui",
+      "withAdvantage": "com vantagem",
+      "toBox": "a equipe está cheia, foi para o PC",
+      "premier": "+2 de Carisma (Premier Ball)",
+      "luxury": "Lealdade +1 (Luxury Ball)",
+      "failed": "Não foi possível arremessar a Pokébola. Veja o console (F12) para detalhes.",
+      "pickerTitle": "Pokébolas",
+      "pickerHint": "Escolha a Pokébola do centro. Só as do inventário podem ser usadas.",
+      "centerHint": "Arremessar {ball} num Pokémon do mapa",
+      "noneOf": "Não há {ball} no inventário.",
+      "pickTarget": "Toque no Pokémon selvagem para arremessar a {ball}",
+      "cancel": "Cancelar",
+      "useGotta": "Usar {feature} para ter vantagem neste arremesso? ({uses} restante(s))"
     },
     "Chat": {
       "notOwner": "Você não controla {name}.",
@@ -1850,6 +1869,7 @@
       "active": "ATIVO",
       "adjustHp": "Ajustar HP",
       "exitHint": "Pressione ESC ou clique no centro para sair",
+      "exitHintBall": "Toque na Pokébola para arremessar · ESC para sair",
       "ballTitle": "Pokébola de {name}",
       "ballSub": "Menu radial de invocação",
       "stagesTitle": "Alterar estágio de atributos",
@@ -1916,6 +1936,28 @@
       "hpControl": "Controle de pontos de vida",
       "saveDone": "Salvar & Concluir",
       "summonFailed": "Não foi possível invocar {name}. Veja o console (F12) para detalhes."
+    },
+    "Balls": {
+      "pokebola": "+0",
+      "great-ball": "+5",
+      "ultra-ball": "+10",
+      "master-ball": "Captura garantida",
+      "premier-ball": "+5 · Carisma +2 ao capturar",
+      "heal-ball": "+5 · cura ao capturar",
+      "luxury-ball": "+5 · Lealdade +1 ao capturar",
+      "net-ball": "+15 contra Inseto ou Água",
+      "dive-ball": "+15 dentro d'água",
+      "nest-ball": "+15 contra nível 5 ou menos",
+      "repeat-ball": "+15 contra espécie que você já tem",
+      "timer-ball": "+2 por rodada passada (máx. +20)",
+      "quick-ball": "+20 na 1ª rodada do combate",
+      "dusk-ball": "+15 à noite ou no escuro",
+      "heavy-ball": "+5 por tamanho a partir de Médio",
+      "level-ball": "+10 a cada 5 níveis abaixo do seu Pokémon (máx. +30)",
+      "lure-ball": "+20 contra Pokémon que você pescou",
+      "love-ball": "+30 contra mesma espécie e gênero oposto ao seu Pokémon",
+      "moon-ball": "+20 contra quem evolui com Moon Stone",
+      "beast-ball": "+20 contra Ultra Beast"
     }
   }
 }

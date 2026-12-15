@@ -21,14 +21,14 @@ export function closeOverlay() {
 /**
  * Abre a sobreposição.
  * @param {string} html conteúdo do painel
- * @param {object} o {className, onClose, footer: mostra "ESC ou centro para sair"}
+ * @param {object} o {className, onClose, footer: mostra "ESC ou centro para sair" (ou a chave de outro texto)}
  * @returns {HTMLElement} o painel
  */
 export function openOverlay(html, { className = "", onClose = null, footer = true } = {}) {
   closeOverlay();
   const el = document.createElement("div");
   el.className = `pmp-radial-overlay ${className}`;
-  el.innerHTML = `<div class="pmp-radial-panel">${html}</div>${footer ? exitHint() : ""}`;
+  el.innerHTML = `<div class="pmp-radial-panel">${html}</div>${footer ? exitHint(typeof footer === "string" ? footer : undefined) : ""}`;
   el.addEventListener("pointerdown", ev => { if (ev.target === el) closeOverlay(); });
   for (const ev of ["wheel", "contextmenu"]) el.addEventListener(ev, e => e.stopPropagation());
   const onKey = ev => { if (ev.key === "Escape") { ev.stopPropagation(); ev.preventDefault(); closeOverlay(); } };
@@ -38,7 +38,7 @@ export function openOverlay(html, { className = "", onClose = null, footer = tru
   return el.querySelector(".pmp-radial-panel");
 }
 
-const exitHint = () => `<div class="pmp-radial-exit">${T("PMP.TokenFx.exitHint").replace("ESC", "<kbd>ESC</kbd>")}</div>`;
+const exitHint = (key = "PMP.TokenFx.exitHint") => `<div class="pmp-radial-exit">${T(key).replace("ESC", "<kbd>ESC</kbd>")}</div>`;
 
 /** Troca o conteúdo do painel aberto (nível 2 dos menus), com animação. */
 export function replacePanel(html) {

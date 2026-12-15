@@ -274,11 +274,34 @@
 .pmp-ball-empty { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); color: #64748b; font-size: 12px; white-space: nowrap; }
 .pmp-theme-ball .pager { position: absolute; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 26px); display: flex; align-items: center; gap: 10px; color: #cbd5e1; font: 700 12px var(--pmp-mono); }
 .pmp-theme-ball .pager button { width: 34px; height: 34px; padding: 0; border-radius: 50%; background: #0d1220; border: 1px solid #1c2333; color: #fff; font-size: 18px; }
-.pmp-ball-config { position: absolute; top: calc(100% + 6px); right: clamp(4px, 1.5vw, 10px); z-index: 2; width: min(240px, 80vw); padding: 12px; border-radius: 14px; background: #0d1117; border: 1px solid #ef4444; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 16px 40px rgba(0, 0, 0, .6); animation: pmp-arc-in .2s ease-out; }
-.pmp-ball-config label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 12px; }
-.pmp-ball-config input[type=color] { width: 44px; height: 26px; padding: 0; border: none; background: none; }
-.pmp-ball-config .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.pmp-ball-config .presets button { height: 30px; border-radius: 8px; border: 1px solid #334155; color: #0f172a; font-size: 11px; font-weight: 800; background: linear-gradient(180deg, var(--top) 0 50%, var(--bottom) 50% 100%); text-shadow: 0 0 3px #fff; }
+.pmp-ring-ball .pmp-ball-core.empty .ball { filter: grayscale(1) brightness(.6); }
+.pmp-ring-ball .pmp-ball-core.empty { cursor: not-allowed; }
+.pmp-ball-badge rect { fill: #0b1020; stroke: #ef4444; stroke-width: 1.5; }
+.pmp-ball-badge text { fill: #fff; font: 800 12px var(--pmp-mono, monospace); text-anchor: middle; }
+.pmp-ball-core.empty .pmp-ball-badge rect { stroke: #475569; }
+
+/* Seletor de Pokébolas */
+.pmp-ball-picker { position: absolute; top: calc(100% + 6px); left: 0; right: 0; margin-left: auto; z-index: 2; width: min(460px, 100%); box-sizing: border-box; max-height: min(62vh, 520px); overflow-y: auto; padding: 12px; border-radius: 14px; background: #0d1117; border: 1px solid #ef4444; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 16px 40px rgba(0, 0, 0, .6); animation: pmp-arc-in .2s ease-out; }
+.pmp-ball-picker .hd { display: flex; flex-direction: column; gap: 2px; }
+.pmp-ball-picker .hd b { font-size: 12px; letter-spacing: .12em; color: #fff; }
+.pmp-ball-picker .hd small { font-size: 11px; color: #94a3b8; }
+.pmp-ball-picker .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(128px, 40vw), 1fr)); gap: 6px; }
+.pmp-ball-picker button { position: relative; display: grid; grid-template-columns: 34px 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 6px; height: auto; min-height: 50px; padding: 6px 8px; border-radius: 10px; text-align: left; background: #141a26; border: 1px solid #263042; color: #e2e8f0; line-height: 1.15; transition: border-color .15s, transform .15s, background .15s; }
+.pmp-ball-picker button svg { grid-row: 1 / 3; width: 34px; height: 34px; }
+.pmp-ball-picker button .nm { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pmp-ball-picker button .qty { font: 800 11px var(--pmp-mono, monospace); color: #22d3ee; }
+.pmp-ball-picker button .fx { grid-column: 2 / 4; font-size: 10px; color: #94a3b8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pmp-ball-picker button:not(:disabled):hover { border-color: #ef4444; transform: translateY(-1px); background: #1a2132; }
+.pmp-ball-picker button.on { border-color: #ef4444; background: color-mix(in srgb, #ef4444 16%, #141a26); box-shadow: 0 0 0 1px #ef4444 inset; }
+.pmp-ball-picker button.none { opacity: .38; cursor: not-allowed; }
+.pmp-ball-picker button.none svg { filter: grayscale(1); }
+.pmp-ball-picker button.none .qty { color: #64748b; }
+
+/* Barra "toque no Pokémon" durante o arremesso */
+.pmp-throw-bar { position: fixed; z-index: 90; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: 94vw; padding: 8px 10px 8px 8px; border-radius: 999px; background: rgba(11, 16, 32, .94); border: 1px solid #ef4444; color: #f8fafc; font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, .55); animation: pmp-arc-in .2s ease-out; }
+.pmp-throw-bar svg { width: 30px; height: 30px; flex: 0 0 30px; animation: pmp-spin-once .8s cubic-bezier(.2, .9, .3, 1.1); }
+.pmp-throw-bar span { flex: 1; }
+.pmp-throw-bar button { flex: 0 0 auto; width: auto; height: 30px; padding: 0 14px; border-radius: 999px; background: #1e293b; border: 1px solid #475569; color: #fff; font-weight: 700; }
 
 /* Posicionar no mapa */
 body.pmp-placing #board { cursor: crosshair; }
