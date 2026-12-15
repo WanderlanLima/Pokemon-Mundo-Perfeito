@@ -102,17 +102,12 @@ function pickPosition(actor) {
     };
     // "No mapa" = o ponto está sobre o elemento do mapa e não num botão/janela/barra do Foundry ou do sistema.
     // (Não depende de qual elemento recebeu o evento: no Foundry pode haver camadas transparentes por cima.)
-    const UI = "button, a, input, select, textarea, .app, .application, .window-app, #sidebar, #hotbar, #controls, #scene-controls, #navigation, #scene-navigation, #players, #chat-notifications, #notifications, .pmp-throw-bar, .pmp-tm-bar, .pmp-radial-overlay";
-    const onMap = ev => {
-      if (ev.target === view || ev.target?.id === "board") return true;
-      if (ev.target?.closest?.(UI)) return false;
-      return document.elementsFromPoint(ev.clientX, ev.clientY).includes(view);
-    };
+    const onMap = ev => mapHit(ev, view);
     // Os cliques são ouvidos direto no elemento do mapa, na fase de captura: chegam antes do Foundry
     // (que poderia consumi-los para selecionar/arrastar) e funcionam igual com mouse e toque.
     const move = ev => { if (onMap(ev)) safe(() => place(toWorld(ev))); };
     const down = ev => {
-      const hit = onMap(ev);
+      const hit = mapHit(ev, view, { log: true });
       console.info("PMP | Pokébola: toque", { alvo: ev.target, noMapa: hit, botao: ev.button, tipo: ev.pointerType });
       if (!hit) return;
       ev.preventDefault();
@@ -156,6 +151,36 @@ function pickPosition(actor) {
       place(toWorld({ clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }));
     });
   });
+}
+
+/**
+ * O ponto da janela está sobre o mapa? Percorre os elementos sob o ponto, do mais alto ao mais baixo:
+ * camadas de tela cheia (contêineres transparentes do Foundry ou de módulos) são ignoradas; o que for
+ * interativo e menor que a tela (botão, janela, barra, menu) antes do mapa recusa o toque.
+ */
+const UI = "button, a, input, select, textarea, label, .app, .application, .window-app, #sidebar, #hotbar, #controls, #scene-controls, #navigation, #scene-navigation, #players, #chat-notifications, #notifications, #context-menu, .pmp-throw-bar, .pmp-tm-bar, .pmp-radial-overlay, .pmp-token-menu, .pmp-tc";
+export function mapHit(ev, view = canvas?.app?.view, { log = false } = {}) {
+  if (!view) return false;
+  const { clientX: x, clientY: y } = ev;
+  const r = view.getBoundingClientRect();
+  if (x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
+  if (ev.target === view) return true;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const stack = document.elementsFromPoint(x, y);
+  for (const el of stack) {
+    if (el === view || el.id === "board") return true;
+    if (el === document.body || el === document.documentElement) continue;
+    if (el.closest?.(".pmp-radial-overlay, .pmp-tc")) return false;
+    const b = el.getBoundingClientRect();
+    const full = b.width >= vw * 0.9 && b.height >= vh * 0.9;
+    if (full) continue;
+    if (el.matches?.(UI) || el.closest?.(UI)) {
+      if (log) console.info("PMP | Pokébola: toque fora do mapa", el, stack);
+      return false;
+    }
+  }
+  // O mapa não apareceu na pilha (algo cobre o canvas inteiro): vale a área do mapa.
+  return true;
 }
 
 /** Roda sem derrubar a escolha de posição (um erro de desenho não pode travar o clique). */
@@ -419,12 +444,7 @@ function pickTarget(trainer, ball) {
     };
     // "No mapa" = o ponto está sobre o elemento do mapa e não num botão/janela/barra do Foundry ou do sistema.
     // (Não depende de qual elemento recebeu o evento: no Foundry pode haver camadas transparentes por cima.)
-    const UI = "button, a, input, select, textarea, .app, .application, .window-app, #sidebar, #hotbar, #controls, #scene-controls, #navigation, #scene-navigation, #players, #chat-notifications, #notifications, .pmp-throw-bar, .pmp-tm-bar, .pmp-radial-overlay";
-    const onMap = ev => {
-      if (ev.target === view || ev.target?.id === "board") return true;
-      if (ev.target?.closest?.(UI)) return false;
-      return document.elementsFromPoint(ev.clientX, ev.clientY).includes(view);
-    };
+    const onMap = ev => mapHit(ev, view);
     const tokenAt = p => [...(canvas.tokens?.placeables ?? [])].reverse().find(t => t.visible && t.actor?.type === "pokemon"
       && p.x >= t.x && p.y >= t.y && p.x <= t.x + t.w && p.y <= t.y + t.h) ?? null;
     const reticle = new PIXI.Graphics();

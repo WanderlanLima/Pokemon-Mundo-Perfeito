@@ -473,6 +473,10 @@ Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só vis
 ### Invocar pela Pokébola, 2ª tentativa (15/12/2026, v0.3.20)
 - Usuário relatou na v0.3.19 que ainda não invoca ao tocar no mapa. Não reproduz fora do Foundry. Mudanças: "no mapa" agora = o ponto está sobre o #board (`document.elementsFromPoint`) e não sobre botão/janela/barra, sem depender do `ev.target` (camadas transparentes por cima do mapa); mesma regra no arremesso. Sem Mestre conectado, releasePokemon avisa e para. Registros `PMP | Pokébola: …` no console (toque, posição, liberando, resultado) para diagnosticar no Foundry real.
 
+### Invocar pela Pokébola, 3ª tentativa (15/12/2026, v0.3.21)
+- Usuário relatou na v0.3.20: invoca só tocando em cima do token do Treinador (onde há etiquetas nossas); em outro ponto do mapa não. Provável: camada transparente de tela cheia do Foundry/módulo com classe da lista de UI (`.app`/`.application`…) recusava o toque pelo `ev.target.closest(UI)`.
+- Agora `mapHit` (pokeball.mjs, usada na invocação e no arremesso): percorre `elementsFromPoint` de cima para baixo, ignora elementos que cobrem ≥ 90% da tela e só recusa se um elemento de UI menor que a tela vier antes do mapa; loga `PMP | Pokébola: toque fora do mapa` com o elemento e a pilha.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
