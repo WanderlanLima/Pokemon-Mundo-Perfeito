@@ -21,6 +21,9 @@ import { iceFaceOnHit, colorChangeOnHit, formsOnRest } from "../helpers/forms.mj
 import { resistBerryDamage, berriesAfterHPDrop, berryOnStatus } from "../helpers/berries.mjs";
 import { opportunistReact } from "../helpers/ability-battle.mjs";
 import { nextEvolutionLevel } from "../rules/trainer-options.mjs";
+import { corrosionTypes, onConditionGained, afterStageChange, mirrorHerb, onFaintExtras } from "../helpers/extras.mjs";
+import { releaseTrapsBy } from "../helpers/trapping.mjs";
+import { healingBlocked, substituteTakes, substituteShields } from "../helpers/field-effects.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -305,10 +308,10 @@ export default class PMPActor extends Actor {
    * Dano sofrido a 0 PV conta como falha no teste contra a morte (2 se crítico);
    * dano igual ou maior que o PV máximo de uma vez mata instantaneamente.
    */
-  async applyDamage(amount, { critical = false, moveType = null, typeless = false, fromMove = false, attackerKeys = [], melee = false } = {}) {
+  async applyDamage(amount, { critical = false, moveType = null, typeless = false, fromMove = false, attackerKeys = [], melee = false, moveName = "", ignoresSub = false } = {}) {
     amount = Math.trunc(Number(amount) || 0);
     if (!amount) return this;
-    if (this.type === "pokemon") return this._applyPokemonDamage(amount, { critical, moveType, fromMove, attackerKeys, melee });
+    if (this.type === "pokemon") return this._applyPokemonDamage(amount, { critical, moveType, fromMove, attackerKeys, melee, moveName, ignoresSub });
     const hp = this.system.attributes.hp;
     const updates = {};
 
@@ -347,11 +350,17 @@ export default class PMPActor extends Actor {
   /*  Pokémon                                     */
   /* -------------------------------------------- */
 
-  async _applyPokemonDamage(amount, { critical = false, moveType = null, fromMove = false, attackerKeys = [], melee = false } = {}) {
+  async _applyPokemonDamage(amount, { critical = false, moveType = null, fromMove = false, attackerKeys = [], melee = false, moveName = "", ignoresSub = false } = {}) {
     const hp = this.system.attributes.hp;
     if (amount < 0) {
       if (hp.value <= 0) {
         ui.notifications.warn(T("PMP.Pokemon.faintedNoHeal", { name: this.name }));
+        return this;
+      }
+      // Heal Block e Substitute ativo: não recupera PV.
+      const noHeal = healingBlocked(this);
+      if (noHeal) {
+        ui.notifications.warn(T("PMP.FieldFx.noHeal", { name: this.name, reason: noHeal }));
         return this;
       }
       return this.update({ "system.attributes.hp.value": Math.min(hp.max, hp.value - amount) });
@@ -372,6 +381,11 @@ export default class PMPActor extends Actor {
         if (res.breakDisguise) await this.setFlag(SYSTEM_ID, "disguiseBroken", true);
         await abilityChat(this, res.used, `PMP.Ability.incoming.${res.used}`);
       }
+    }
+    // Substitute: o escudo absorve o dano de Moves (som, Infiltrator e Moves que o ignoram atravessam).
+    if (fromMove) {
+      amount = await substituteTakes(this, amount, { moveName, attackerKeys, ignores: ignoresSub });
+      if (amount <= 0) return this;
     }
     // Berries de resistência (Occa, Passho…): metade do dano de um Move do tipo.
     if (fromMove && moveType) amount = await resistBerryDamage(this, amount, moveType);
@@ -394,6 +408,10 @@ export default class PMPActor extends Actor {
           await heldChat(this, res.used, res.used === "focus-sash" ? "PMP.Held.focusSash" : "PMP.Held.focusBand", { item: name });
         }
       }
+    }
+    // Endure: fica com 1 PV até o início do próximo turno, contra qualquer dano.
+    if (this.getFlag(SYSTEM_ID, "enduring") && hp.value > 0 && amount - Math.min(hp.temp, amount) >= hp.value) {
+      amount = Math.max(0, hp.value - 1 + hp.temp);
     }
     const hpBefore = hp.value;
     const fromTemp = Math.min(hp.temp, amount);
@@ -421,6 +439,10 @@ export default class PMPActor extends Actor {
     await this.toggleStatusEffect("fainted", { active: true, overlay: true });
     // Quem este Pokémon encantou deixa de estar encantado.
     await releaseCharms(this);
+    // Soul-Heart, Receiver, Power of Alchemy.
+    await onFaintExtras(this);
+    // Quem desmaiou solta quem prendeu.
+    await releaseTrapsBy(this);
     await this.update({ "system.attributes.stages": emptyStages() });
     await this.setStatusTurns({});
     await ChatMessage.implementation.create({
@@ -454,6 +476,16 @@ export default class PMPActor extends Actor {
       const byOther = !!source && source.uuid !== this.uuid;
       let keys = byOther ? effectiveDefenderKeys(abilityKeys(this), abilityKeys(source)) : abilityKeys(this);
       if (reflected && keys.has("mirror-armor")) { keys = new Set(keys); keys.delete("mirror-armor"); }
+      // Substitute: outros não reduzem os estágios.
+      if (byOther && delta < 0 && substituteShields(this, source)) {
+        ui.notifications.info(T("PMP.FieldFx.substituteStages", { name: this.name }));
+        return this;
+      }
+      // Clear Amulet: outros não reduzem os estágios do portador.
+      if (byOther && delta < 0 && heldKeys(this).has("clear-amulet")) {
+        await heldChat(this, "clear-amulet", "PMP.Extra.clearAmulet", { stat: T(CONFIG.PMP.stages[stat]) });
+        return this;
+      }
       const m = stageChangeMods(keys, { stat, delta, byOther });
       const label = T(CONFIG.PMP.stages[stat]);
       if (m.blocked) {
@@ -472,6 +504,9 @@ export default class PMPActor extends Actor {
       // Opportunist: oponentes a até 12 m copiam o aumento (não em cadeia).
       const gained = (this.system.attributes.stages?.[stat] ?? current) - current;
       if (gained > 0 && !opportunist) await opportunistReact(this, stat, gained);
+      // Mirror Herb (oponente copia), White Herb e Eject Pack (redução).
+      if (gained > 0 && !opportunist) await mirrorHerb(this, stat, gained);
+      if (gained < 0) await afterStageChange(this, stat, gained);
       for (const t of m.triggers) {
         await abilityChat(this, t.key, "PMP.Ability.stagesSelf", { stages: Object.entries(t.stages).map(([k, v]) => `+${v} ${T(CONFIG.PMP.stages[k])}`).join(", ") });
         for (const [k, v] of Object.entries(t.stages)) await this.changeStage(k, v, { by: this.uuid });
@@ -503,12 +538,12 @@ export default class PMPActor extends Actor {
    * Aplica uma condição respeitando imunidades de tipo, status não volátil único e carência.
    * @returns {Promise<boolean>} se foi aplicada
    */
-  async applyCondition(status, { force = false, source = null } = {}) {
+  async applyCondition(status, { force = false, source = null, bypassSub = false } = {}) {
     if (!(status in CONFIG.PMP.conditions)) return false;
     let target = status;
     if (this.type === "pokemon" && !force) {
       const check = canApplyStatus(status, {
-        types: this.system.typeList, current: this.statuses, grace: this.gracePeriodStatuses, gender: this.system.details.gender
+        types: corrosionTypes(this.system.typeList, status, source), current: this.statuses, grace: this.gracePeriodStatuses, gender: this.system.details.gender
       });
       if (!check.ok) {
         ui.notifications.info(T(`PMP.Condition.blocked.${check.reason}`, { name: this.name, condition: T(CONFIG.PMP.conditions[status].label) }));
@@ -525,6 +560,11 @@ export default class PMPActor extends Actor {
       if (field) {
         const label = ["sun"].includes(field) ? T(`PMP.Field.weather.${battleWeather()}`) : T(`PMP.Field.terrain.${field}`);
         ui.notifications.info(T("PMP.Field.blockedStatus", { name: this.name, field: label, condition: T(CONFIG.PMP.conditions[status].label) }));
+        return false;
+      }
+      // Substitute: condições vindas de outros não passam.
+      if (!bypassSub && substituteShields(this, source)) {
+        ui.notifications.info(T("PMP.FieldFx.substituteBlocks", { name: this.name, condition: T(CONFIG.PMP.conditions[status].label) }));
         return false;
       }
       if (check.becomes) {
@@ -545,8 +585,10 @@ export default class PMPActor extends Actor {
     }
     if (this.type === "pokemon") {
       await this.setStatusTurns(turns);
+      // Steadfast, Tangled Feet, Synchronize, Poison Puppeteer, Mental Herb.
+      await onConditionGained(this, target, source);
       // Berries que curam o status (Cheri, Rawst, Lum…).
-      await berryOnStatus(this, target);
+      if (this.statuses.has(target)) await berryOnStatus(this, target);
     }
     return true;
   }

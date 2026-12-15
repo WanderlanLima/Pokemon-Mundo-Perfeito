@@ -2,6 +2,7 @@ import { heldKeys } from "../../helpers/held-items.mjs";
 import { abilityKeys, battleFlags } from "../../helpers/abilities.mjs";
 import { storedWeather, battleTerrain } from "../../helpers/battlefield.mjs";
 import { statusMovementMult } from "../../rules/conditions.mjs";
+import { quickFeet } from "../../rules/extras.mjs";
 import { applyFormAbilities, battleTypes, FORM_ABILITY, highestAbility } from "../../rules/forms.mjs";
 import { fieldStatMods, weatherGroup } from "../../rules/abilities.mjs";
 import { pokemonEffects } from "../../helpers/trainer-classes.mjs";
@@ -147,7 +148,9 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     // Berries de atributo (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tomato) até o descanso longo.
     const berry = actor.flags?.[SYSTEM_ID]?.traitBerries ?? {};
     this.traitBerries = berry;
-    const loyalty = Math.clamp(this.details.loyalty + (berry.loyalty ?? 0), -3, 3);
+    // Soothe Bell: Lealdade negativa volta a +0 enquanto segurar.
+    let loyalty = Math.clamp(this.details.loyalty + (berry.loyalty ?? 0), -3, 3);
+    if (loyalty < 0 && heldKeys(actor).has("soothe-bell")) loyalty = 0;
     this.details.effectiveLoyalty = loyalty;
     const owner = this.trainerActor;
     if (owner && auto("autoLoyaltyCheck")) {
@@ -239,6 +242,8 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
         + this.trainerOptions.hp; // Pequeno Grande
       if (this.battle.dynamax.active) hp.max = Math.floor(hp.max * dynamaxMultiplier(this));
     }
+    // Paper Thin (Shedinja): sempre 1 PV máximo.
+    if (abilityKeys(actor, { ignoreGas: true }).has("paper-thin")) hp.max = 1;
     hp.value = Math.min(hp.value, hp.max);
     hp.pct = hp.max ? Math.clamp((hp.value / hp.max) * 100, 0, 100) : 0;
 
@@ -271,14 +276,19 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
 
     const spe = speedModifiers(stages, prof);
     // Paralisado e Sonolento: deslocamento pela metade.
-    const statusMoveMult = auto("autoStatusTurnEffects") ? statusMovementMult(actor.statuses ?? []) : 1;
+    // Quick Feet: com status não volátil, +1,5 m e sem a redução.
+    const myKeys = abilityKeys(actor, { ignoreGas: true });
+    const qf = quickFeet(myKeys, actor.statuses ?? []);
+    const statusMoveMult = auto("autoStatusTurnEffects") && !qf.ignorePenalty ? statusMovementMult(actor.statuses ?? []) : 1;
+    // Unburden: deslocamento dobrado depois de perder o item.
+    const unburden = myKeys.has("unburden") && battleFlags(actor).unburden ? 2 : 1;
     this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init + ben.init;
     this.attributes.speed = Object.fromEntries(Object.entries(this.attributes.movement)
       .map(([k, v]) => {
         if (!v) return [k, 0];
         const m = Math.max(0, v + spe.meters + held.speedMeters + (k === "walk" ? fx.speed : 0) + (ben.movement[k] ?? 0)
-          + this.trainerOptions.speed + (berry.speed ?? 0));
-        const mult = held.speedMult * fieldMods.moveMult * statusMoveMult;
+          + this.trainerOptions.speed + (berry.speed ?? 0) + qf.moveBonus);
+        const mult = held.speedMult * fieldMods.moveMult * statusMoveMult * unburden;
         return [k, mult === 1 ? m : Math.floor((m * mult) / 1.5) * 1.5];
       }));
 

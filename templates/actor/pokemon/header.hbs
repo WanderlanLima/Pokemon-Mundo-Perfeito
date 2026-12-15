@@ -30,7 +30,7 @@
       <div><span>{{localize "PMP.Pokemon.species"}}:</span> {{#if system.species.name}}<a data-action="openSpecies">#{{system.species.number}} {{system.species.name}}</a>{{else}}<em>{{localize "PMP.Pokemon.dropSpecies"}}</em>{{/if}}</div>
       <div><span>{{localize "PMP.Pokemon.nature"}}:</span> {{#if system.details.nature}}{{lookup natureOptions system.details.nature}}{{else}}—{{/if}}</div>
       <div><span>{{localize "PMP.Pokemon.trainer"}}:</span> {{#if trainerName}}{{trainerName}}{{else}}—{{/if}}
-        {{#if field}}{{#if editable}}<button type="button" class="pmp-field-toggle {{#if field.out}}out{{/if}}" data-action="fieldToggle">{{#if field.out}}<i class="fa-solid fa-arrow-rotate-left"></i> {{localize "PMP.Switch.recall"}}{{else}}<i class="fa-solid fa-circle-dot"></i> {{localize "PMP.Switch.release"}}{{/if}}</button>{{/if}}{{/if}}</div>
+        {{#if field}}{{#if editable}}<button type="button" class="pmp-field-toggle {{#if field.out}}out{{/if}}" data-action="fieldToggle">{{#if field.out}}<i class="fa-solid fa-arrow-rotate-left"></i> {{localize "PMP.Switch.recall"}}{{else}}<i class="fa-solid fa-circle-dot"></i> {{localize "PMP.Switch.release"}}{{/if}}</button>{{/if}}{{/if}}{{#if canFlee}}{{#if editable}} <button type="button" class="pmp-field-toggle" data-action="flee"><i class="fa-solid fa-person-running"></i> {{localize "PMP.Trap.flee"}}</button>{{/if}}{{/if}}</div>
       {{#if canLevelUp}}<div class="wide pmp-levelup"><button type="button" data-action="levelUp"><i class="fa-solid fa-arrow-up"></i> {{localize "PMP.Pokemon.canLevelUp" level=nextLevel}}</button></div>{{/if}}
     </div>
   </div>

@@ -25,7 +25,7 @@ import {
 import { heldKeys, heldName, consumeHeld, heldChat, applyStageMap } from "../helpers/held-items.mjs";
 import {
   effectiveMoveType, attackerAbilityMods, defenderAbilityMods, effectiveDefenderKeys, abilityEffectiveness, attackPairMods,
-  damagePairMods, auraAttackMods, auraTargetMods, plusMinus, hasSecondaryEffect, moveTags
+  damagePairMods, auraAttackMods, auraTargetMods, plusMinus, hasSecondaryEffect, moveTags, SOUND_MOVES
 } from "../rules/abilities.mjs";
 import {
   abilityKeys, abilityName, abilityChat, nearbyPokemon, areAllies, faintedTeammates, battleFlags, afterDamageReactions,
@@ -38,6 +38,22 @@ import { stageReactionsAfterHit, stagesTo } from "../helpers/ability-battle.mjs"
 import { dueEffects, hasDue, mergeDue, isManual, needsRoll, rollPasses, envMatches, acupressurePick, acupressureMaxed } from "../rules/move-effects.mjs";
 import { moveEffects, moveEffectsEnabled, moveEffectsSync, currentEnv } from "../helpers/move-effects.mjs";
 import { formsBeforeMove, moveReminderText } from "../helpers/forms.mjs";
+import {
+  FIXED_HITS, fixedHitsDice, extraHits, multiHitDie, parentalBondDice, parseDice, fixedDamage, isFixedDamage, FIXED_DAMAGE,
+  OHKO, NON_LETHAL, PREP_STAGES
+} from "../rules/move-special.mjs";
+import { majestyBlocks, afterMoveUsed, afterMoveDamage } from "../helpers/extras.mjs";
+import { applyTrapMove, forcedSwitch, batonPassStore } from "../helpers/trapping.mjs";
+import { variableFor, variableDiceAt, variableFails, afterVariableMove, terrainBlocks } from "../helpers/variable-moves.mjs";
+import { sunAccuracyPenalty } from "../rules/variable-moves.mjs";
+import {
+  limitsBlock, recordLastMove, fieldEffectsOnUse, fieldEffectsOnSaveFail, fieldEffectsOnHit, barrierDamageFactor,
+  markHazardTemplate, curseAsGhost
+} from "../helpers/field-effects.mjs";
+import {
+  specialEnabled, priorityOf, chargeBeforeMove, markLockout, lockoutBlocks, activateProtection, protectionFilter, reportProtected,
+  recordReceived, recoilAndDrain, ohkoOnHit, selfSwitchPrompt
+} from "../helpers/move-special.mjs";
 import { berriesOnHit, leppaOnEmpty } from "../helpers/berries.mjs";
 import { ownerCall } from "../helpers/socket.mjs";
 import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
@@ -83,7 +99,9 @@ export function moveContext(actor, item, override = null) {
   const damaging = override ? !!override.dice : sys.hasDamage;
   // Passivas: tipo efetivo (Pixilate, Normalize, Liquid Voice…).
   const abilKeys = abilityKeys(actor);
-  const typed = effectiveMoveType(abilKeys, { moveType: sys.moveType, moveName: item.name, damaging: damaging && !sys.damage.healing, hangry: !!actor.getFlag?.(SYSTEM_ID, "hangry") });
+  // Tipo variável: Judgment (Placa), Techno Blast (Drive), Weather Ball, Terrain Pulse, Natural Gift (berry)…
+  const variable = !override && specialEnabled() ? variableFor(actor, item) : null;
+  const typed = effectiveMoveType(abilKeys, { moveType: variable?.type ?? sys.moveType, moveName: item.name, damaging: damaging && !sys.damage.healing, hangry: !!actor.getFlag?.(SYSTEM_ID, "hangry") });
   const moveType = typed.type;
   let stab = setting("autoStab") && damaging && !sys.damage.healing && hasStab(moveType, userTypes, tera);
   // Tera Tipo igual a um tipo original: +1 dado a cada 2 dados (2 Pontos de Amplificação extras).
@@ -108,12 +126,14 @@ export function moveContext(actor, item, override = null) {
   const abil = attackerAbilityMods(abilKeys, {
     moveType, moveName: item.name, melee, damaging: damaging && !sys.damage.healing,
     hp: asys.attributes?.hp?.value, hpMax: asys.attributes?.hp?.max, statuses: actor.statuses,
-    stab, teraBoost, diceAt17: override ? null : sys.diceAt(17), dice: override?.dice ?? sys.diceAt(level), weather: weatherNow, terrain: terrainNow,
+    stab, teraBoost, diceAt17: override ? null : (variable?.dice ? variableDiceAt(item, 17) : sys.diceAt(17)), dice: override?.dice ?? variable?.dice ?? sys.diceAt(level), weather: weatherNow, terrain: terrainNow,
     flags: battleFlags(actor), lastInInitiative: !!game.combat?.started && game.combat.turns.at(-1)?.actor?.id === actor.id,
     faintedAllies: abilKeys.has("supreme-overlord") ? faintedTeammates(actor) : 0, prof,
     hasSecondary: hasSecondaryEffect(moveEffectsSync(item), item.name)
   });
   if (typed.ampPoints) { abil.ampPoints += typed.ampPoints; abil.sources.unshift(typed.source); }
+  // Weather Ball com clima e Terrain Pulse no terreno: dados dobrados.
+  if (variable?.doubleDice) abil.doubleDice = true;
   stab = abil.stab;
   teraBoost = abil.teraBoost;
   // Auras de quem está em campo (Battery, Power Spot, Steely Spirit, Plus/Minus, Dark/Fairy Aura, Ruin).
@@ -121,7 +141,7 @@ export function moveContext(actor, item, override = null) {
   const aura = damaging && !sys.damage.healing ? auraAttackMods(near, { moveType, melee, weather: weatherNow }) : { ampPoints: 0, redPoints: 0, sources: [] };
   // Clima e terreno de batalha no dano (Rain Dance, Sunny Day, Terrains…).
   const field = damaging && !sys.damage.healing
-    ? fieldDamageMods({ weather: battleWeather(), terrain: terrainNow, moveType, moveName: item.name, userGrounded: grounded(actor) })
+    ? fieldDamageMods({ weather: umbrellaWeather(actor, battleWeather()), terrain: terrainNow, moveType, moveName: item.name, userGrounded: grounded(actor) })
     : { ampPoints: 0, halvings: 0, noEffect: false, sources: [] };
   const pm = damaging && !sys.damage.healing ? plusMinus(abilKeys, aura.plusMinusPartner, { melee }) : 0;
   if (pm) { aura.ampPoints += pm; aura.sources.push(abilKeys.has("plus") ? "plus" : "minus"); }
@@ -145,14 +165,19 @@ export function moveContext(actor, item, override = null) {
     moveType, abil, aura, field, abilKeys: [...abilKeys],
     special: sys.category !== "standard", baseName: override?.baseName ?? null,
     attackBonus: mod + prof + acc + held.attackBonus + classFx.attack + enhancedAttack + featAttackBonus(actor) + options.attack
-      + abil.attackBonus + star,
+      + abil.attackBonus + star + (fieldEnabled() ? sunAccuracyPenalty(sys.identifier, battleWeather()) : 0),
     accuracy: acc,
     classFx,
     trainerOptions: options,
     critMin: Math.min(critRange(stages), sys.effects.crit19 ? 19 : 20) - held.critBonus - abil.critBonus,
     held,
     saveFumbleMax: saveFumbleRange(stages),
-    dice: override?.dice ?? sys.diceAt(level)
+    dice: override?.dice ?? variable?.dice ?? sys.diceAt(level),
+    variable: variable ? { source: variable.source, berry: variable.berry ?? null, fail: variable.fail ?? null } : null,
+    // Efeitos especiais: identificador, prioridade e dano fixo (Seismic Toss, Counter…).
+    id: sys.identifier || "",
+    priority: priorityOf(item),
+    fixed: !override && isFixedDamage(sys.identifier) && specialEnabled()
   };
 }
 
@@ -198,6 +223,13 @@ async function chooseBaseMove(actor, item) {
 /** Verificações antes do Move (paralisia → confusão → encanto; lealdade). Retorna false se falhar. */
 async function preMoveChecks(actor, item) {
   if (actor.type !== "pokemon") return true;
+  // Recarga (Hyper Beam…) e ação perdida (Protect, Counter…).
+  // Dazzling / Queenly Majesty de inimigos próximos: sem Moves de ação bônus ou reação.
+  const locked = lockoutBlocks(actor, item) ?? majestyBlocks(actor, item) ?? limitsBlock(actor, item) ?? terrainBlocks(actor, item) ?? variableFails(actor, item);
+  if (locked) {
+    await chat(actor, `<p class="pmp-fail">${T("PMP.Move.failedStatus", { name: actor.name, reason: locked })}</p>`);
+    return false;
+  }
   const statuses = actor.statuses ?? new Set();
   const turns = actor.system.attributes.statusTurns ?? {};
 
@@ -299,7 +331,8 @@ export async function useMove(item, { event } = {}) {
   if (!actor) return item.toChat();
   const sys = item.system;
 
-  if (setting("autoPP") && sys.pp.max > 0 && sys.pp.value <= 0) {
+  const releasing = actor.getFlag?.(SYSTEM_ID, "charging")?.id === sys.identifier && !!sys.identifier;
+  if (setting("autoPP") && sys.pp.max > 0 && sys.pp.value <= 0 && !releasing) {
     ui.notifications.warn(T("PMP.Move.noPP", { name: item.name }));
     return null;
   }
@@ -317,9 +350,20 @@ export async function useMove(item, { event } = {}) {
   }
   if (!(await heldMoveChecks(actor, item))) return null;
   if (!(await preMoveChecks(actor, item))) return null;
+  // Moves de dois turnos (Solar Beam, Fly…): o primeiro uso prepara e termina aqui.
+  const charge = await chargeBeforeMove(actor, item);
+  if (!charge.go) {
+    if (charge.prepared && PREP_STAGES.has(sys.identifier) && moveEffectsEnabled()) {
+      const eff = await moveEffects(item);
+      const due = dueEffects(eff, "use", [], dueOptions(actor));
+      due.targets = [];
+      await applyEffectsDue(actor, item, eff, due);
+    }
+    return null;
+  }
   // Pressure: Move com alvo direto (sem área) num Pokémon com Pressure gasta 2 PP.
   const pressure = !sys.area.shape && currentTargets().some(({ actor: t }) => abilityKeys(t).has("pressure") && !areAllies(actor, t));
-  if (setting("autoPP") && sys.pp.max > 0) {
+  if (setting("autoPP") && sys.pp.max > 0 && !charge.skipPP) {
     await item.update({ "system.pp.value": Math.max(0, sys.pp.value - (pressure ? 2 : 1)) });
     // Leppa Berry: o Move ficou sem PP.
     if (item.system.pp.value <= 0 && actor.type === "pokemon") await leppaOnEmpty(actor, item);
@@ -374,11 +418,27 @@ export async function useMove(item, { event } = {}) {
     content,
     flags: { [SYSTEM_ID]: { move: { itemUuid: item.uuid, actorUuid: actor.uuid, targets, ctx, override } } }
   });
+  // Os estágios da preparação (Meteor Beam, Skull Bash) já foram aplicados.
+  if (charge.release && PREP_STAGES.has(sys.identifier)) await message.setFlag(SYSTEM_ID, "useEffectsDone", true);
+  // Recarga / ação perdida, proteções (Protect, Wide Guard, Endure) e troca do usuário (U-turn).
+  await markLockout(actor, item);
+  await recordLastMove(actor, item);
+  // Natural Gift consome a berry.
+  await afterVariableMove(actor, item);
+  await activateProtection(actor, item);
+  // Barreiras, Substitute/Shed Tail, Rapid Spin/Defog/Tidy Up.
+  await fieldEffectsOnUse(actor, item);
+  await selfSwitchPrompt(actor, item, "use");
+  // Dancer (lembrete) e Throat Spray.
+  await afterMoveUsed(actor, item);
+  // Prender ao usar (Block, Fairy Lock, Ingrain, No Retreat) e Baton Pass.
+  await applyTrapMove(actor, item, "use", protectionFilter(actor, item, ctx, currentTargets().map(({ actor: a }) => a)).allowed, ctx);
+  await batonPassStore(actor, item);
   // Rain Dance, Sunny Day, Terrains…: o campo de batalha muda.
   await fieldFromMove(actor, item);
   // Efeitos "ao usar" (Swords Dance, Yawn…). Nos Moves de dano, saem depois da rolagem de dano (Overheat, Close Combat).
-  if (autoEffects && !ctx.dice) {
-    const targetActorsNow = currentTargets().map(({ actor: a }) => ({ uuid: a.uuid }));
+  if (autoEffects && !ctx.dice && !curseAsGhost(actor, item)) {
+    const targetActorsNow = protectionFilter(actor, item, ctx, currentTargets().map(({ actor: a }) => a)).allowed.map(a => ({ uuid: a.uuid }));
     await applyEffectsDue(actor, item, effects, dueEffects(effects, "use", targetActorsNow, dueOptions(actor)));
     if (sys.identifier === "acupressure") await acupressure(actor);
   }
@@ -439,12 +499,158 @@ async function targetActors(data) {
   return out;
 }
 
+/** Alvos alcançáveis: sem os protegidos (Protect, Wide Guard…) e os invulneráveis (Fly, Dig…). */
+async function reachableTargets(data, actor, item, ctx, { report = false, punish = false } = {}) {
+  const all = await targetActors(data);
+  const { allowed, blocked } = protectionFilter(actor, item, ctx, all);
+  if (report) await reportProtected(actor, blocked, { melee: ctx.melee, punish });
+  // Magic Bounce: Moves de Status contra o portador voltam para quem usou.
+  const status = !ctx.dice && !ctx.fixed && !item.system.damage?.healing;
+  if (!status || !actor) return allowed;
+  const out = [];
+  for (const t of allowed) {
+    const bounce = t !== actor && !areAllies(actor, t) && defenderKeysFor(t, new Set(ctx.abilKeys ?? [])).has("magic-bounce")
+      && !abilityKeys(actor).has("magic-bounce");
+    if (!bounce) { out.push(t); continue; }
+    if (report) await abilityChat(t, "magic-bounce", "PMP.Extra.magicBounce", { move: item.name, target: actor.name });
+    if (!out.includes(actor)) out.push(actor);
+  }
+  return out;
+}
+
+/**
+ * Golpes extras no dano: Moves de golpes múltiplos (d8/d20, Skill Link, Loaded Dice), de vários ataques
+ * (Double Kick: os dados de cada acerto depois do primeiro; MOVE só se o primeiro acertar) e Parental Bond.
+ * Cada golpe extra rola um d20 para o crítico.
+ * @returns {Promise<{total:number, note:string, rolls:Roll[]}>}
+ */
+async function extraHitDamage(actor, item, ctx, data, t, { single = false } = {}) {
+  const out = { total: 0, note: "", rolls: [] };
+  if (!specialEnabled() || item.system.damage.healing || data.override) return out;
+  const dice = parseDice(ctx.dice);
+  if (!dice) return out;
+  const id = ctx.id;
+  const keys = new Set(ctx.abilKeys ?? []);
+  const row = data.attack?.rows?.find(r => r.uuid === t.uuid);
+  const landed = row ? row.hit : true;
+  const critChecks = async n => {
+    let c = 0;
+    for (let i = 0; i < n; i++) {
+      const r = await quickRoll("1d20");
+      out.rolls.push(r);
+      if (r.total >= ctx.critMin) c++;
+    }
+    return c;
+  };
+  let count = 0, minusMod = false;
+  const notes = [];
+  const die = multiHitDie(id);
+  if (die && landed) {
+    const r = await quickRoll(`1d${die}`);
+    out.rolls.push(r);
+    const n = extraHits(id, r.total, { skillLink: keys.has("skill-link"), loadedDice: heldKeys(actor).has("loaded-dice") });
+    const crits = await critChecks(n);
+    count = (n + crits) * dice.count;
+    notes.push(T("PMP.Special.extraHits", { n, die, roll: r.total, crits }));
+  } else if (FIXED_HITS[id] && row?.hitSeq) {
+    const spec = FIXED_HITS[id];
+    const res = fixedHitsDice(spec, row.hitSeq, { skillLink: keys.has("skill-link") });
+    const crits = spec.allCrit ? res.extraMult : (row.extraCrits ?? 0);
+    count = (res.extraMult + crits) * dice.count;
+    minusMod = !res.firstHit && res.landed > 0 && item.system.damage.addMod;
+    if (res.landed > 1 || minusMod) notes.push(T("PMP.Special.landedHits", { n: res.landed }));
+  } else if (keys.has("parental-bond") && single && landed && !item.system.area?.shape) {
+    const n = parentalBondDice(dice.count);
+    const crits = await critChecks(1);
+    count = n * (crits ? 2 : 1);
+    notes.push(T("PMP.Special.parentalBond", { ability: abilityName(actor, "parental-bond"), n }));
+  }
+  if (count > 0) {
+    const r = await quickRoll(`${count}d${dice.faces}`);
+    out.rolls.push(r);
+    out.total += r.total;
+    notes.push(`+${count}d${dice.faces} = ${r.total}`);
+  }
+  if (minusMod) out.total -= ctx.mod;
+  out.note = notes.join(" ");
+  return out;
+}
+
+/** Testes de resistência deste card (último rolado): alvos que falharam. */
+function failedSaveTargets(message) {
+  const saves = game.messages.contents.findLast(m => {
+    const f = m.getFlag(SYSTEM_ID, "move");
+    return f?.saves && f.cardId === message.id;
+  })?.getFlag(SYSTEM_ID, "move").saves;
+  return saves ? new Set(saves.rows.filter(r => !r.success).map(r => r.uuid)) : null;
+}
+
+/**
+ * Dano fixo (Seismic Toss, Night Shade, Dragon Rage, Psywave, Super Fang, Counter, Final Gambit, Endeavor):
+ * não aumenta nem diminui; só a imunidade de tipo anula.
+ */
+async function rollFixedDamage(message, data, item, actor, ctx) {
+  const id = ctx.id;
+  const spec = FIXED_DAMAGE[id];
+  let targets = await reachableTargets(data, actor, item, ctx);
+  if (data.attack) {
+    const hitSet = new Set(data.attack.rows.filter(r => r.hit).map(r => r.uuid));
+    targets = targets.filter(t => hitSet.has(t.uuid));
+  } else if (item.system.save.ability) {
+    const failed = failedSaveTargets(message);
+    if (!failed) return ui.notifications.warn(T("PMP.Special.rollSavesFirst"));
+    targets = targets.filter(t => failed.has(t.uuid));
+  }
+  const rolls = [];
+  let d6 = 0;
+  if (spec.kind === "psywave") {
+    const r = await quickRoll("1d6");
+    d6 = r.total;
+    rolls.push(r);
+  }
+  const lastHit = actor.getFlag(SYSTEM_ID, "lastHit");
+  const received = lastHit && (!lastHit.combat || lastHit.combat === game.combat?.id) ? lastHit : null;
+  const userHp = actor.system.attributes.hp.value;
+  const rows = [];
+  for (const t of targets) {
+    const hp = t.system.attributes?.hp ?? { value: 0 };
+    let amount = fixedDamage(id, { level: ctx.level, prof: ctx.prof, d6, userHp, targetHp: hp.value, received }) ?? 0;
+    const defTypes = t.system.defensiveTypes ?? t.system.typeList ?? [];
+    const immune = defTypes.length && effectiveness(ctx.moveType, defTypes) === 0;
+    if (immune) amount = 0;
+    rows.push({
+      uuid: t.uuid, name: t.name, damage: amount, mult: immune ? 0 : 1, multLabel: T(effectivenessLabel(immune ? 0 : 1)),
+      steps: [], half: Math.floor(amount / 2), heldNotes: "", abilityNotes: "", rolled: ""
+    });
+  }
+  const formula = spec.kind === "counter" ? T("PMP.Special.counterFormula", { n: received?.amount ?? 0 })
+    : spec.kind === "psywave" ? `1d6 = ${d6}` : T("PMP.Special.fixedFormula");
+  const content = await renderTemplate(tpl("chat/move-damage.hbs"), {
+    item, total: rows[0]?.damage ?? 0, formula, rows, healing: false, crit: false, stab: false, halvings: 0,
+    typeColor: CONFIG.PMP.types[ctx.moveType]?.color, note: T("PMP.Special.fixedNote")
+  });
+  const msg = await ChatMessage.implementation.create({
+    speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls,
+    flags: { [SYSTEM_ID]: { move: { ...data, damage: {
+      rows, healing: false, crit: false, moveType: ctx.moveType, fromAttack: !!data.attack, attackerUuid: actor.uuid,
+      melee: ctx.melee, lifeOrb: false, base: 0, formula, stab: false, halvings: 0, applied: setting("autoApplyDamage"), moveId: id
+    } } } }
+  }, messageOptions());
+  if (setting("autoApplyDamage")) await applyDamageRows(rows, { moveType: ctx.moveType, attackerUuid: actor.uuid, melee: ctx.melee, messageId: msg.id, fromAttack: !!data.attack, moveId: id });
+  // Final Gambit: o usuário desmaia.
+  if (spec.kind === "gambit" && rows.length && actor.isOwner) {
+    const hp = actor.system.attributes.hp;
+    await actor.applyDamage(hp.value + (hp.temp ?? 0), { typeless: true });
+  }
+  return msg;
+}
+
 /** Rolagem de ataque contra a CA de cada alvo. */
 export async function rollMoveAttack(message, { event, darkAdvantage = false, power = false } = {}) {
   const { data, item, actor } = await resolveFromMessage(message);
   if (!item) return;
   const ctx = moveContext(actor, item, data.override);
-  const targets = await targetActors(data);
+  const targets = await reachableTargets(data, actor, item, ctx, { report: true, punish: true });
   // Vantagem Sombria (Capanga 5): 3 Pontos Sombrios.
   if (darkAdvantage) {
     const p = pool(actor.system.trainerActor, "darkAdvantage");
@@ -474,7 +680,7 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   if (rainHit) optNotes.push(T(`PMP.Field.weather.${battleWeather()}`));
   const rows = targets.map(t => {
     const m = cls.rows.get(t.uuid) ?? { ac: 0, bonus: 0, crit: 0 };
-    const tk = effectiveDefenderKeys(abilityKeys(t), attKeys);
+    const tk = defenderKeysFor(t, attKeys);
     const ap = attackPairMods(attKeys, tk, {
       targetStatuses: t.statuses ?? [], attackerAccuracy: ctx.accuracy ?? 0,
       targetEvasion: t.system.attributes?.stages ? evasionBonus(t.system.attributes.stages) : 0, statusMove: !item.system.hasDamage
@@ -486,6 +692,33 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
     const hit = ap.autoHit || rainHit || (!fumble && (rowCrit || total >= ac));
     return { uuid: t.uuid, name: t.name, ac, hit, total, crit: rowCrit || (hit && ap.crit) };
   });
+  // Moves de vários ataques (Double Kick, Triple Kick…): com um alvo, rola os ataques seguintes.
+  const extraRolls = [];
+  const hitsSpec = specialEnabled() ? FIXED_HITS[ctx.id] : null;
+  if (hitsSpec && rows.length === 1 && !hitsSpec.oneRoll) {
+    const r0 = rows[0];
+    if (hitsSpec.autoHit) r0.hit = true;
+    r0.hitSeq = [r0.hit];
+    r0.extraCrits = 0;
+    const perTarget = r0.total - roll.total;
+    for (let i = 1; i < hitsSpec.hits; i++) {
+      if (hitsSpec.autoHit) { r0.hitSeq.push(true); continue; }
+      const rr = await quickRoll(`${d20Term(mode)} + ${ctx.attackBonus - (power ? POWER.penalty : 0)}`);
+      extraRolls.push(rr);
+      const nat = rr.dice[0].total;
+      const h = nat !== 1 && (nat >= ctx.critMin || rr.total + perTarget >= r0.ac);
+      r0.hitSeq.push(h);
+      if (h && nat >= ctx.critMin) r0.extraCrits += 1;
+    }
+    r0.hit = hitsSpec.escalate ? r0.hitSeq[0] : r0.hitSeq.some(Boolean);
+    optNotes.push(T("PMP.Special.hitsNote", { seq: r0.hitSeq.map(h => (h ? "✓" : "✗")).join(" ") }));
+  } else if (hitsSpec) {
+    for (const r of rows) {
+      if (hitsSpec.autoHit) r.hit = true;
+      r.hitSeq = hitsSpec.oneRoll && r.hit ? Array(hitsSpec.hits).fill(true) : [r.hit];
+      if (hitsSpec.allCrit && r.hit) r.crit = true;
+    }
+  }
   if (abilNotes.size) optNotes.push(`${T("PMP.Ability.label")}: ${[...abilNotes].join(", ")}`);
   if (cls.lessons.length) await consumeLessons(cls.lessons);
   if (fumble) await onFumble(actor, targets);
@@ -497,7 +730,7 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   const effects = moveEffectsEnabled() ? await moveEffects(item) : null;
   const due = effects ? dueEffects(effects, "attack", rows.map(r => ({ uuid: r.uuid, hit: r.hit, natural })), dueOptions(actor)) : null;
   const msg = await ChatMessage.implementation.create({
-    speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls: [roll],
+    speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls: [roll, ...extraRolls],
     flags: { [SYSTEM_ID]: { move: { ...data, cardId: data.cardId ?? message.id, attack: {
       natural, total: roll.total, crit: crit || rows.some(r => r.crit), fumble, rows, power,
       effects: due && moveDealsDamage(ctx) ? due : null
@@ -505,6 +738,17 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   }, messageOptions());
   if (due && !moveDealsDamage(ctx)) await applyEffectsDue(actor, item, effects, due);
   await heldAfterAttack(actor, ctx, { natural, rows, targets });
+  // Nocaute instantâneo (Guillotine, Fissure…) e Flip Turn (troca ao acertar).
+  const hitTargets = targets.filter(t => rows.find(r => r.uuid === t.uuid)?.hit);
+  if (specialEnabled() && OHKO.has(ctx.id) && hitTargets.length) await ohkoOnHit(actor, hitTargets);
+  if (hitTargets.length) {
+    await selfSwitchPrompt(actor, item, "hit");
+    // Anchor Shot, Jaw Lock, Snap Trap… prendem; Dragon Tail e Circle Throw forçam a troca.
+    await applyTrapMove(actor, item, "hit", hitTargets, ctx);
+    // Brick Break quebra barreiras; Ceaseless Edge, Stone Axe e Fire Spin criam áreas.
+    await fieldEffectsOnHit(actor, item, hitTargets);
+    await forcedSwitch(actor, item, "hit", hitTargets);
+  }
   // Stench: natural 19–20 corpo a corpo atordoa os atingidos.
   if (moveDealsDamage(ctx) && ctx.melee) {
     await stenchOnAttack(actor, targets.filter(t => rows.find(r => r.uuid === t.uuid)?.hit), { melee: true, natural, heldStun: !!ctx.held?.stunOnNatural });
@@ -547,7 +791,7 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
   const ability = item.system.save.ability;
   const rows = [];
   const hailBlizzard = fieldEnabled() && fieldNoSave({ weather: battleWeather(), moveName: item.name });
-  for (const t of await targetActors(data)) {
+  for (const t of await reachableTargets(data, actor, item, ctx, { report: true })) {
     if (!t.isOwner) continue;
     // Somos Uma Equipe (Comandante 15): alvos dos Moves danosos resistem com desvantagem.
     const disadvantage = ctx.classFx.saveDisadvantage && item.system.hasDamage;
@@ -557,7 +801,7 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
     if (await guidanceOnSave(t, actor)) cls.advantage = true;
     const mode = cls.advantage && !disadvantage ? 1 : disadvantage && !cls.advantage ? -1 : (cls.advantage ? 0 : undefined);
     // Wonder Skin: +5 contra Moves de Status.
-    const tk = effectiveDefenderKeys(abilityKeys(t), new Set(ctx.abilKeys ?? []));
+    const tk = defenderKeysFor(t, new Set(ctx.abilKeys ?? []));
     const wonder = !item.system.hasDamage && tk.has("wonder-skin") ? 5 : 0;
     const r = await t.rollSavingThrow(ability, { event, mode, bonus: cls.bonus + wonder });
     if (!r) continue;
@@ -578,6 +822,16 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
   const due = effects ? dueEffects(effects, "save", rows, dueOptions(actor)) : null;
   const deferSave = !!due && moveDealsDamage(ctx) && !ctx.attackKind;
   if (due && !deferSave) await applyEffectsDue(actor, item, effects, due);
+  if (rows.some(r => !r.success)) {
+    await selfSwitchPrompt(actor, item, "saveFail");
+    // Mean Look, Bind, Octolock… prendem; Roar e Whirlwind forçam a troca.
+    const failed = [];
+    for (const r of rows.filter(x => !x.success)) { const a = await fromUuid(r.uuid); if (a) failed.push(a); }
+    await applyTrapMove(actor, item, "saveFail", failed, ctx);
+    await forcedSwitch(actor, item, "saveFail", failed);
+    // Taunt, Encore, Disable, Leech Seed, Nightmare, Curse…
+    await fieldEffectsOnSaveFail(actor, item, failed);
+  }
   const list = rows.map(r => `<li class="${r.success ? "hit" : "miss"}"><span>${r.name}</span> <small>${r.total} (d20 = ${r.natural})</small> <strong>${T(r.success ? "PMP.Move.saved" : (r.critFail ? "PMP.Move.critFailed" : "PMP.Move.failed"))}</strong></li>`).join("");
   return ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }),
@@ -622,6 +876,7 @@ export async function rollMoveDamage(message, { event } = {}) {
   const { data, item, actor } = await resolveFromMessage(message);
   if (!item) return;
   const ctx = moveContext(actor, item, data.override);
+  if (ctx.fixed) return rollFixedDamage(message, data, item, actor, ctx);
   if (!ctx.dice) return;
   const held = ctx.held ?? {};
   const gemName = held.gem ? heldName(actor, held.gem) : null;
@@ -700,7 +955,7 @@ export async function rollMoveDamage(message, { event } = {}) {
   if (abil.consumeCharge && actor.isOwner) await actor.unsetFlag(SYSTEM_ID, "charged");
 
   const hitSet = data.attack ? new Set(data.attack.rows.filter(r => r.hit).map(r => r.uuid)) : null;
-  const targets = await targetActors(data);
+  const targets = await reachableTargets(data, actor, item, ctx);
   const burned = actor.statuses?.has("burned") && ctx.melee && !abil.noBurnPenalty;
   const atkStages = actor.system.attributes?.stages ?? {};
   const attKeys = new Set(ctx.abilKeys ?? []);
@@ -717,7 +972,7 @@ export async function rollMoveDamage(message, { event } = {}) {
       evolvable: (t.system.details?.evolutionStage ?? 1) < (t.system.details?.evolutionStages ?? 1)
     });
     // Passivas do alvo (Mold Breaker ignora a maioria).
-    const tk = effectiveDefenderKeys(abilityKeys(t), attKeys);
+    const tk = defenderKeysFor(t, attKeys);
     const hp = t.system.attributes?.hp ?? { value: 1, max: 1 };
     const da = defenderAbilityMods(tk, {
       moveType: ctx.moveType, moveName: item.name, melee: ctx.melee, damaging: true, ally: areAllies(actor, t),
@@ -749,9 +1004,12 @@ export async function rollMoveDamage(message, { event } = {}) {
       noCrit: da.noCrit && opts.crit
     });
     const useStages = setting("autoStages");
+    // Golpes extras (Bullet Seed, Double Kick, Parental Bond).
+    const extra = await extraHitDamage(actor, item, ctx, data, t, { single: targets.length === 1 });
+    rolls.push(...extra.rolls);
     const args = {
       // Preparação Estratégica: +2 de dano contra o alvo estudado.
-      total: g.roll.total + damageBonusAgainst(actor, t) + (powerTargets?.has(t.uuid) ? POWER.damage : 0),
+      total: g.roll.total + extra.total + damageBonusAgainst(actor, t) + (powerTargets?.has(t.uuid) ? POWER.damage : 0),
       halvings: g.built.halvings + def.halvings + da.halvings + (abil.halvings ?? 0) + field.halvings,
       flatReduction: def.flatReduction + da.flatReduction + fieldRed,
       // Unaware: ignora os estágios do outro lado.
@@ -762,18 +1020,24 @@ export async function rollMoveDamage(message, { event } = {}) {
       effectiveness: mult
     };
     const res = resolveDamage(args);
+    // False Swipe e Hold Back: nunca derrubam.
+    // Reflect, Light Screen, Aurora Veil: ½ (ou ⅔ ampliado); crítico e Infiltrator ignoram.
+    const barrier = barrierDamageFactor(actor, item, t, { melee: ctx.melee, crit: opts.crit && !da.noCrit });
+    if (barrier.factor < 1) res.damage = Math.floor(res.damage * barrier.factor);
+    if (specialEnabled() && NON_LETHAL.has(ctx.id)) res.damage = Math.min(res.damage, Math.max(0, (hp.value ?? 0) + (hp.temp ?? 0) - 1));
     const heldNotes = def.sources.map(k => heldName(t, k)).join(", ");
     const abilityNotes = [...new Set([
       ...[...da.sources, ...multSources].map(k => abilityName(t, k)),
       ...pair.sources.map(k => abilityName(actor, k)),
       ...(stakeout ? [abilityName(actor, "stakeout")] : []),
       ...(tk.has("grass-pelt") && fieldTerrain === "grassy" && ctx.melee ? [abilityName(t, "grass-pelt")] : []),
-      ...auraT.sources.map(k => T(`PMP.Ability.aura.${k}`))
+      ...auraT.sources.map(k => T(`PMP.Ability.aura.${k}`)),
+      ...barrier.names
     ])].join(", ");
     rows.push({
       uuid: t.uuid, name: t.name, damage: res.damage, mult, multLabel: T(effectivenessLabel(mult)), steps: res.steps,
       half: Math.floor(res.damage / 2), heldNotes, abilityNotes, args,
-      rolled: g.roll.total !== roll.total || g.formula !== formula ? `${g.formula} = ${g.roll.total}` : "",
+      rolled: [g.roll.total !== roll.total || g.formula !== formula ? `${g.formula} = ${g.roll.total}` : "", extra.note].filter(Boolean).join(" · "),
       absorb: da.absorb, charge: da.chargeOnHit
     });
   }
@@ -792,10 +1056,10 @@ export async function rollMoveDamage(message, { event } = {}) {
     flags: { [SYSTEM_ID]: { move: { ...data, damage: {
       rows, healing, crit: opts.crit, moveType: ctx.moveType, fromAttack: !!data.attack,
       attackerUuid: actor.uuid, melee: ctx.melee, lifeOrb: !healing && !!held.lifeOrb,
-      base: roll.total, formula, stab: ctx.stab, halvings: built.halvings, applied: setting("autoApplyDamage")
+      base: roll.total, formula, stab: ctx.stab, halvings: built.halvings, applied: setting("autoApplyDamage"), moveId: ctx.id
     } } } }
   }, messageOptions());
-  if (setting("autoApplyDamage")) await applyDamageRows(rows, { healing, crit: opts.crit, moveType: ctx.moveType, attackerUuid: actor.uuid, melee: ctx.melee, lifeOrb: !healing && !!held.lifeOrb, messageId: msg.id, fromAttack: !!data.attack });
+  if (setting("autoApplyDamage")) await applyDamageRows(rows, { healing, crit: opts.crit, moveType: ctx.moveType, attackerUuid: actor.uuid, melee: ctx.melee, lifeOrb: !healing && !!held.lifeOrb, messageId: msg.id, fromAttack: !!data.attack, moveId: ctx.id, base: roll.total });
   if (!healing) await effectsAfterDamage(message, data, item, actor, targets);
   return msg;
 }
@@ -849,11 +1113,14 @@ function powerTargetsFor(message, data) {
 /** Aplica o dano de linhas (todas ou uma). */
 export async function applyDamageRows(rows, {
   healing = false, crit = false, moveType = null, factor = 1, attackerUuid = null, melee = false, lifeOrb = false, messageId = null,
-  fromAttack = true
+  fromAttack = true, moveId = null, base = 0
 } = {}) {
   const attacker = attackerUuid ? await fromUuid(attackerUuid) : null;
   const attackerKeys = attacker ? [...abilityKeys(attacker)] : [];
+  // O Move (Substitute: som e "ignora Substitute" atravessam).
+  const moveItem = moveId ? attacker?.items?.find(i => i.system.identifier === moveId) ?? null : null;
   let dealt = false;
+  const dealtList = [];
   for (const r of rows) {
     const a = await fromUuid(r.uuid);
     if (!a) continue;
@@ -866,9 +1133,14 @@ export async function applyDamageRows(rows, {
     // Ataques Disciplinados (Colecionador 15): pode deixar o Pokémon com 1 PV.
     const amount = healing ? Math.floor(r.damage * factor) : await disciplinedAmount(attacker, a, Math.floor(r.damage * factor));
     const hpBefore = a.system.attributes?.hp?.value ?? 0;
-    await a.applyDamage(healing ? -amount : amount, { critical: crit, moveType, fromMove: !healing, attackerKeys, melee });
+    const tempBefore = a.system.attributes?.hp?.temp ?? 0;
+    await a.applyDamage(healing ? -amount : amount, { critical: crit, moveType, fromMove: !healing, attackerKeys, melee, moveName: moveItem?.name ?? "", ignoresSub: !!moveItem?.system.ignoresSubstitute });
     if (!healing && amount > 0) {
       dealt = true;
+      // Dano de fato (dreno, recuo) e o último golpe recebido (Counter, Mirror Coat).
+      const lost = Math.max(0, hpBefore + tempBefore - (a.system.attributes?.hp?.value ?? 0) - (a.system.attributes?.hp?.temp ?? 0));
+      dealtList.push({ actor: a, amount: lost });
+      if (lost > 0) await recordReceived(a, { amount: lost, melee, attackerUuid });
       await heldOnDamaged(a, attacker, { moveType, mult: r.mult ?? 1, damage: amount, melee });
       // Enigma (super efetivo), Kee (corpo a corpo), Maranga (ataque à distância).
       await berriesOnHit(a, { melee: fromAttack && melee, ranged: fromAttack && !melee, mult: r.mult ?? 1 });
@@ -879,9 +1151,13 @@ export async function applyDamageRows(rows, {
       });
       // Stamina, Justified, Anger Point, Seed Sower, Cotton Down… e Moxie de quem derrubou.
       await stageReactionsAfterHit(a, attacker, { moveType, crit, hpBefore, fainted });
+      // Spicy Spray, Emergency Exit/Wimp Out, Eject Button, Magician/Thief/Covet.
+      await afterMoveDamage(a, attacker, { hpBefore, melee, moveId, fromAttack });
     }
   }
   if (dealt && attacker) await heldOnDealtDamage(attacker, { lifeOrb, messageId });
+  // Dreno (Giga Drain…) e recuo (Double-Edge…).
+  if (!healing && attacker && moveId) await recoilAndDrain(attacker, moveId, { dealt: dealtList, rolled: base, messageId });
 }
 
 /** Passiva que absorve o Move: cura pelo nível, estágios (Sap Sipper, Motor Drive…) ou Flash Fire. */
@@ -948,13 +1224,35 @@ async function heldOnDealtDamage(attacker, { lifeOrb, messageId }) {
  * imunidades a Moves de status (Volt Absorb, Soundproof, Good as Gold…). Retorna a chave ou null.
  */
 function abilityBlocksEffect(actor, item, target) {
+  if (target === actor) return null;
+  // Covert Cloak: ignora os efeitos adicionais dos Moves de dano de outros.
+  if (item.system.hasDamage && heldKeys(target).has("covert-cloak")) return "covert-cloak";
   const attKeys = abilityKeys(actor);
-  const tk = effectiveDefenderKeys(abilityKeys(target), attKeys);
-  if (!tk.size || target === actor) return null;
+  // Mycelium Might: Moves de Status ignoram as Passivas de quem recebe.
+  if (!item.system.hasDamage && attKeys.has("mycelium-might")) return null;
+  const tk = defenderKeysFor(target, attKeys);
+  if (!tk.size) return null;
   if (item.system.hasDamage) return tk.has("shield-dust") ? "shield-dust" : null;
   const type = effectiveMoveType(attKeys, { moveType: item.system.moveType, moveName: item.name, damaging: false, hangry: !!actor.getFlag?.(SYSTEM_ID, "hangry") }).type;
   const da = defenderAbilityMods(tk, { moveType: type, moveName: item.name, damaging: false, self: false, ally: areAllies(actor, target) });
   return da.immune ? da.sources[0] : null;
+}
+
+/** Utility Umbrella: os Moves do portador ignoram chuva e sol. */
+function umbrellaWeather(actor, weather) {
+  return ["rain", "sun", "primalRain", "primalSun"].includes(weather) && heldKeys(actor).has("utility-umbrella") ? "" : weather;
+}
+
+/** Passivas do defensor, com Mold Breaker (Ability Shield protege). */
+function defenderKeysFor(target, attackerKeys) {
+  const keys = abilityKeys(target);
+  return heldKeys(target).has("ability-shield") ? keys : effectiveDefenderKeys(keys, attackerKeys);
+}
+
+/** Mensagem de efeito barrado por Passiva ou pelo Covert Cloak. */
+async function blockedChat(target, key, item) {
+  if (key === "covert-cloak") return heldChat(target, key, "PMP.Extra.covertCloak", { move: item.name });
+  return abilityChat(target, key, "PMP.Ability.blocksEffect", { move: item.name });
 }
 
 /** Sheer Force: Moves de dano com efeito adicional não provocam o efeito. */
@@ -981,7 +1279,7 @@ export async function applyMoveStages(message) {
     for (const a of list) {
       if (a?.type !== "pokemon") continue;
       const block = s.target === "self" ? null : abilityBlocksEffect(actor, item, a);
-      if (block) { await abilityChat(a, block, "PMP.Ability.blocksEffect", { move: item.name }); continue; }
+      if (block) { await blockedChat(a, block, item); continue; }
       await stagesTo(a, { [s.stat]: s.value }, actor);
     }
   }
@@ -998,14 +1296,16 @@ export async function applyMoveCondition(message, index) {
   for (const a of list) {
     if (!a) continue;
     const block = actor && cond.target !== "self" ? abilityBlocksEffect(actor, item, a) : null;
-    if (block) { await abilityChat(a, block, "PMP.Ability.blocksEffect", { move: item.name }); continue; }
-    await giveCondition(a, cond.status, cond.target === "self" ? null : actor);
+    if (block) { await blockedChat(a, block, item); continue; }
+    await giveCondition(a, cond.status, cond.target === "self" ? null : actor, item);
   }
 }
 
 /** Condição a quem for: dono aplica (com imunidades); senão, pelo Mestre. */
-async function giveCondition(a, status, source = null) {
+async function giveCondition(a, status, source = null, item = null) {
   const opts = source ? { source: source.uuid } : {};
+  // Moves de som e os que ignoram Substitute atravessam o escudo.
+  if (item && (item.system.ignoresSubstitute || SOUND_MOVES.has(item.name.toLowerCase()))) opts.bypassSub = true;
   if (a.isOwner) return a.applyCondition(status, opts);
   await ownerCall(a, "applyCondition", status, opts);
   return true;
@@ -1041,14 +1341,14 @@ export async function applyEffectsDue(actor, item, effects, due) {
     };
     const block = isSelf ? null : abilityBlocksEffect(actor, item, who);
     if (block) {
-      await abilityChat(who, block, "PMP.Ability.blocksEffect", { move: item.name });
+      await blockedChat(who, block, item);
       return;
     }
     if (useConditions) {
       for (const i of idx.conditions) {
         const c = effects.conditions[i];
         if (!c || (sheer && !isSelf) || !(await passes(c))) continue;
-        if (await giveCondition(who, c.status, actor)) parts.push(condLabel(c));
+        if (await giveCondition(who, c.status, actor, item)) parts.push(condLabel(c));
       }
     }
     if (useStages && who.type === "pokemon") {
@@ -1122,6 +1422,8 @@ export async function placeMoveArea(message) {
     flags: { [SYSTEM_ID]: { itemUuid: item.uuid } }
   };
   const [doc] = await canvas.scene.createEmbeddedDocuments("MeasuredTemplate", [data]);
+  // Spikes, Stealth Rock, Toxic Spikes, Sticky Web: a área vira armadilha.
+  await markHazardTemplate(doc, actor, item);
   ui.notifications.info(T("PMP.Move.areaPlaced"));
   return doc;
 }

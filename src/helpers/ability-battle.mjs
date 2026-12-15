@@ -12,6 +12,8 @@ import {
 } from "../rules/abilities.mjs";
 import { FIELD_ABILITIES, weatherTurnDamage, terrainTurnHeal } from "../rules/battlefield.mjs";
 import { NON_VOLATILE, paralyzedInitiative } from "../rules/conditions.mjs";
+import { quickFeet, quickClawActs, itemInitiative } from "../rules/extras.mjs";
+import { seedsOnTerrain } from "./extras.mjs";
 import { effectiveness } from "../rules/types.mjs";
 import { maxOf } from "../rules/damage.mjs";
 import { emptyStages } from "../rules/stages.mjs";
@@ -119,6 +121,8 @@ export async function onEnterBattle(actor, combat) {
   for (const [k, f] of Object.entries(FIELD_ABILITIES)) {
     if (keys.has(k) && fieldEnabled()) await setBattleField({ ...f, actorUuid: actor.uuid, source: abilityName(actor, k) });
   }
+  // Seeds: entrou num terreno ativo.
+  await seedsOnTerrain(battleTerrain(), [actor]);
   // Intimidate: inimigos a até 9 m, teste de SAB.
   if (keys.has("intimidate")) {
     const sys = actor.system;
@@ -351,9 +355,11 @@ export async function abilityEndOfTurn(actor) {
 export async function adjustFieldInitiative(combat) {
   const abil = abilitiesEnabled();
   const statusOn = game.settings.get(SYSTEM_ID, "autoStatusTurnEffects");
-  if (!abil && !statusOn) return false;
+  const heldOn = game.settings.get(SYSTEM_ID, "autoHeldItems");
+  if (!abil && !statusOn && !heldOn) return false;
   const weather = abilityWeather(), terrain = battleTerrain();
   const updates = [];
+  const plan = [];
   for (const c of combat.combatants) {
     const a = c.actor;
     if (a?.type !== "pokemon" || c.initiative === null || c.initiative === undefined) continue;
@@ -363,9 +369,36 @@ export async function adjustFieldInitiative(combat) {
     const base = c.initiative - applied;
     const m = abil ? fieldStatMods(abilityKeys(a), { weather, terrain, prof: a.system.attributes.prof, slowStart: battleFlags(a).slowStart })
       : { initBonus: 0, initDouble: false, initHalf: false };
+    // Quick Feet: com status não volátil, iniciativa ×1,5 e sem a redução da paralisia.
+    const qf = quickFeet(abilityKeys(a), a.statuses);
     // Paralisado: iniciativa pela metade (para baixo), atualizada no início da rodada seguinte.
-    const half = m.initHalf || (statusOn && a.statuses.has("paralyzed"));
-    const want = m.initBonus + (m.initDouble ? base : 0) - (half ? base - paralyzedInitiative(base) : 0);
+    const half = m.initHalf || (statusOn && a.statuses.has("paralyzed") && !qf.ignorePenalty);
+    let want = m.initBonus + (m.initDouble ? base : 0) - (half ? base - paralyzedInitiative(base) : 0)
+      + (qf.active ? Math.floor(base / 2) : 0)
+      // Unburden: +2×Prof depois de perder o item.
+      + (abil && battleFlags(a).unburden ? 2 * a.system.attributes.prof : 0);
+    plan.push({ c, a, base, applied, want });
+  }
+  // Quick Claw (d20 ≥ 17: primeiro na rodada) e Lagging Tail (sempre o último).
+  if (heldOn) {
+    for (const p of plan) {
+      const hk = heldKeys(p.a);
+      if (!hk.has("quick-claw") && !hk.has("lagging-tail")) continue;
+      const others = combat.combatants.filter(o => o.id !== p.c.id && Number.isFinite(o.initiative)).map(o => {
+        const q = plan.find(x => x.c.id === o.id);
+        return q ? q.base + q.want : o.initiative;
+      });
+      let claw = false;
+      if (hk.has("quick-claw") && !hk.has("lagging-tail")) {
+        const r = await d("1d20");
+        claw = quickClawActs(r.total);
+        await r.toMessage({ speaker: ChatMessage.implementation.getSpeaker({ actor: p.a }), flavor: `${heldName(p.a, "quick-claw")}: ${T(claw ? "PMP.Extra.quickClawOk" : "PMP.Extra.quickClawFail")}` });
+      }
+      const value = itemInitiative({ value: p.base + p.want, others, quickClaw: claw, laggingTail: hk.has("lagging-tail") });
+      p.want = value - p.base;
+    }
+  }
+  for (const { c, base, applied, want } of plan) {
     if (want === applied) continue;
     updates.push({ _id: c.id, initiative: base + want, [`flags.${SYSTEM_ID}.fieldInit`]: { applied: want, at: base + want } });
   }

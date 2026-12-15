@@ -606,7 +606,7 @@ export function hasSecondaryEffect(effects = {}, moveName = "") {
 /** Passivas que impedem reduções impostas por outros: todas ou só um atributo. */
 const STAGE_GUARDS = Object.freeze({
   "clear-body": null, "white-smoke": null, "full-metal-body": null,
-  "hyper-cutter": "atk", "big-pecks": "def", "keen-eye": "acc"
+  "hyper-cutter": "atk", "big-pecks": "def", "keen-eye": "acc", "illuminate": "acc"
 });
 
 /**

@@ -10,6 +10,7 @@ import {
   POKEMON_XP, MAX_KNOWN_MOVES
 } from "../rules/pokemon.mjs";
 import { razzBonus } from "../helpers/berries.mjs";
+import { ballFetch } from "../helpers/extras.mjs";
 import { captureDC, captureBonus, captureHasAdvantage, ballBonusFromText, captureXP } from "../rules/capture.mjs";
 import { d20Term } from "../rules/core.mjs";
 import { XP_BY_SR, xpForDefeat } from "../rules/xp.mjs";
@@ -329,6 +330,8 @@ export async function throwPokeball(trainer, { target = null } = {}) {
     if (notes.length) await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor: trainer }), content: `<p>${esc(target.name)}: ${notes.join(" · ")}</p>` });
     // Alola (Uma Conexão Diferente): teste de CAR contra a mesma CD = +1 de Lealdade.
     await alolaBond(trainer, target, dc);
+  } else if (!success && await ballFetch(trainer, ball)) {
+    // Ball Fetch: o Pokémon em campo busca a Pokébola.
   } else if (!success && fx.ballRecovery) {
     // Tenho que Pegar Todos (Colecionador 5): d4 = 4 recupera a Pokébola.
     const d4 = await roll("1d4");

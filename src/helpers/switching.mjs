@@ -7,6 +7,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import { gmRun, registerGMHandler } from "./socket.mjs";
 import { endDynamax } from "./battle-forms.mjs";
 import { clearBattleFlags, releaseCharms } from "./abilities.mjs";
+import { canBeSwitched, batonPassApply, releaseTrapsBy } from "./trapping.mjs";
 import { RECALL_RANGE_M, RELEASE_RANGE_M, toMeters, recallWarnings, switchPlan, freeCellNear, tokenCells } from "../rules/switching.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -71,13 +72,13 @@ function quickSwitchItem(trainer) {
 /* -------------------------------------------- */
 
 /** Recolher o Pokémon para a Pokébola. */
-export async function recallPokemon(pokemon, { replacing = false } = {}) {
+export async function recallPokemon(pokemon, { replacing = false, forced = false } = {}) {
   const token = fieldToken(pokemon);
   if (!token) {
     ui.notifications.warn(T("PMP.Switch.notOnField", { name: pokemon.name }));
     return false;
   }
-  if (!(await confirmRecall(pokemon, token))) return false;
+  if (!(await confirmRecall(pokemon, token, { forced }))) return false;
   await gmRun("switch", { sceneId: token.parent.id, actorId: pokemon.id, recallTokenId: token.id });
   if (!replacing) await announce(pokemon.system.trainerActor, { out: pokemon, plan: switchPlan({ inCombat: !!combatantOf(game.combat, token) }) });
   return true;
@@ -113,24 +114,29 @@ export async function releasePokemon(pokemon) {
     recallTokenId: replace ? fieldToken(replace)?.id : null,
     release: { x: spot.x, y: spot.y }, entry: auto() ? plan.entry : "now"
   });
+  // Baton Pass: quem entra recebe estágios e confusão.
+  await batonPassApply(trainer, pokemon);
   if (plan.action === "bonus" && quickItem) {
     await quickItem.update({ "system.uses.value": Math.max(0, quickItem.system.uses.value - 1) });
   }
   await announce(trainer, { out: replace, into: pokemon, plan });
 }
 
-async function confirmRecall(pokemon, token) {
+async function confirmRecall(pokemon, token, { forced = false } = {}) {
   const trainer = pokemon.system.trainerActor;
   const combat = game.combat;
   const entered = pokemon.getFlag(SYSTEM_ID, "entered");
   const firstTurnDone = combat && entered?.combat === combat.id ? !!entered.done : null;
-  const warns = recallWarnings({
+  const warns = forced ? [] : recallWarnings({
     distance: distanceM(token, fieldToken(trainer)),
     fainted: pokemon.system.attributes.hp.value <= 0,
     firstTurnDone
   });
-  if (!warns.length) return true;
-  const lines = warns.map(w => `<li>${T(`PMP.Switch.warn.${w}`, { name: esc(pokemon.name), range: RECALL_RANGE_M })}</li>`).join("");
+  // Preso (Mean Look, Arena Trap…): o Treinador não pode trocar (Shed Shell deixa).
+  const trap = !forced && combat?.started && pokemon.system.attributes.hp.value > 0 ? canBeSwitched(pokemon) : { can: true };
+  const extra = trap.can ? [] : [T("PMP.Trap.warnTrapped", { name: esc(pokemon.name), reason: esc(trap.reason) })];
+  if (!warns.length && !extra.length) return true;
+  const lines = [...warns.map(w => `<li>${T(`PMP.Switch.warn.${w}`, { name: esc(pokemon.name), range: RECALL_RANGE_M })}</li>`), ...extra.map(e => `<li>${e}</li>`)].join("");
   return Dialog().confirm({
     window: { title: T("PMP.Switch.recall") },
     content: `<ul>${lines}</ul><p>${T("PMP.Switch.continue")}</p>`,
@@ -219,6 +225,8 @@ export async function onRecalled(actor) {
   if (actor.statuses.has("charmed")) await actor.removeCondition("charmed", { grace: false });
   if (actor.getFlag(SYSTEM_ID, "charmedBy")) await actor.unsetFlag(SYSTEM_ID, "charmedBy");
   await releaseCharms(actor);
+  // Quem saiu solta quem prendeu e sai das próprias prisões.
+  await releaseTrapsBy(actor);
   // Flash Fire e carga elétrica valem enquanto o Pokémon está em batalha; Disguise vale pelo combate todo.
   await clearBattleFlags(actor, { keepDisguise: true });
   Hooks.callAll("pmp.pokemonRecalled", actor);

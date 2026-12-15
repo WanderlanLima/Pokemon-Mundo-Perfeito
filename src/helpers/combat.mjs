@@ -13,11 +13,16 @@ import { tickDynamax, revertMega, endDynamax } from "./battle-forms.mjs";
 import { endOfTurnEffects, battleStartStages } from "../rules/held-items.mjs";
 import { heldKeys, heldChat, applyStageMap } from "./held-items.mjs";
 import { abilityKeys, abilityEndOfTurnCures, clearBattleFlags, abilityChat } from "./abilities.mjs";
+import { specialStartOfTurn, specialEndOfTurn } from "./move-special.mjs";
+import { extrasEndOfTurn, extrasStartOfTurn, honeyGather } from "./extras.mjs";
+import { trapsStartOfTurn, trapsEndOfTurn, releaseTrapsBy } from "./trapping.mjs";
+import { fieldEffectsEndOfTurn, fieldEffectsNewRound, fieldEffectsCombatEnd } from "./field-effects.mjs";
+import { earlyBird } from "../rules/extras.mjs";
 import { poisonHealAmount } from "../rules/abilities.mjs";
 import { abilityCuresBeforeStatus, abilityEndOfTurn, weatherStartOfTurn, abilitiesOnCombatEnd } from "./ability-battle.mjs";
 import { formsStartOfTurn, formsEndOfTurn, formsOnCombatEnd } from "./forms.mjs";
 import { harvestEndOfTurn, berriesOnCombatEnd } from "./berries.mjs";
-import { clearBattleField } from "./battlefield.mjs";
+import { clearBattleField, battleWeather } from "./battlefield.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -86,8 +91,10 @@ export async function endOfTurn(actor) {
   if (actor.system.attributes.hp.value <= 0) return;
 
   if (st.has("asleep")) {
-    turns.asleep = (turns.asleep ?? 0) + 1;
-    const r = await d("1d6");
+    // Early Bird: o sono conta uma rodada a mais e a rolagem tem vantagem.
+    const eb = earlyBird(keys);
+    turns.asleep = (turns.asleep ?? 0) + eb.step;
+    const r = await d(eb.formula);
     if (wakeCheck(turns.asleep, r.total)) {
       await actor.setStatusTurns(turns);
       await actor.removeCondition("asleep");
@@ -197,15 +204,31 @@ export function registerCombatHooks() {
       const e = starting.getFlag(SYSTEM_ID, "exposed");
       if (!(e.round === combat.round && e.turn === combat.turn)) await starting.unsetFlag(SYSTEM_ID, "exposed");
     }
+    // Efeitos especiais dos Moves: proteções, Endure, recarga e ação perdida.
+    {
+      const prev = options?.pmpPrevious?.combatantId ?? combat.previous?.combatantId;
+      if (prev && (prev !== combat.combatant?.id || "round" in changed)) {
+        await specialEndOfTurn(combat.combatants.get(prev)?.actor);
+        await trapsEndOfTurn(combat.combatants.get(prev)?.actor);
+        // Leech Seed, Nightmare, Curse, redemoinhos, contagem de Taunt/Encore/Disable.
+        await fieldEffectsEndOfTurn(combat.combatants.get(prev)?.actor);
+      }
+      // Barreiras e redemoinhos vencidos.
+      if ("round" in changed) await fieldEffectsNewRound(combat);
+      await specialStartOfTurn(combat.combatant?.actor);
+      await trapsStartOfTurn(combat.combatant?.actor);
+    }
     if (!game.settings.get(SYSTEM_ID, "autoStatusTurnEffects")) return;
     // Combatente que terminou o turno: pelas opções (mesmo cliente) ou por combat.previous.
     const prevId = options?.pmpPrevious?.combatantId ?? combat.previous?.combatantId;
     if (prevId && (prevId !== combat.combatant?.id || "round" in changed)) {
       const c = combat.combatants.get(prevId);
       if (c?.actor) await endOfTurn(c.actor);
+      if (c?.actor) await extrasEndOfTurn(c.actor);
     }
     const current = combat.combatant;
     if (current?.actor) await startOfTurn(current.actor);
+    if (current?.actor) await extrasStartOfTurn(current.actor, battleWeather());
   });
   // Guarda o combatente anterior antes da mudança.
   Hooks.on("preUpdateCombat", (combat, changed, options) => {
@@ -243,14 +266,18 @@ export function registerCombatHooks() {
       if (a.system.battle.dynamax.active) await endDynamax(a);
       if (a.system.battle.terastal) await a.update({ "system.battle.terastal": false });
       if (a.getFlag(SYSTEM_ID, "choiceLock")) await a.unsetFlag(SYSTEM_ID, "choiceLock");
+      // Prisões (e a condição de agarrão que vinha delas).
+      await releaseTrapsBy(a);
       // Passivas: Flash Fire, carga elétrica e Disguise valem por combate. Natural Cure cura ao fim do combate.
       await clearBattleFlags(a);
       if (a.getFlag(SYSTEM_ID, "abilityOnce")) await a.unsetFlag(SYSTEM_ID, "abilityOnce");
       await abilitiesOnCombatEnd(a);
       await formsOnCombatEnd(a);
       await berriesOnCombatEnd(a);
+      await honeyGather(a);
     }
-    // O clima e o terreno de batalha acabam com o combate.
+    // O clima e o terreno de batalha acabam com o combate; barreiras e armadilhas também.
     await clearBattleField();
+    await fieldEffectsCombatEnd();
   });
 }

@@ -9,6 +9,7 @@ import { moveContext } from "../../documents/move-workflow.mjs";
 import { learnableMoves, loyaltyInfo } from "../../rules/pokemon.mjs";
 import { megaEvolve, toggleDynamax, toggleTerastal } from "../../helpers/battle-forms.mjs";
 import { canSwitch, onField, recallPokemon, releasePokemon } from "../../helpers/switching.mjs";
+import { attemptFlee } from "../../helpers/trapping.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -26,6 +27,7 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
     actions: {
       littleBigFinal: PokemonSheet.#onLittleBigFinal,
       fieldToggle: PokemonSheet.#onFieldToggle,
+      flee: PokemonSheet.#onFlee,
       rollAbility: PokemonSheet.#onRollAbility,
       rollSave: PokemonSheet.#onRollSave,
       rollSkill: PokemonSheet.#onRollSkill,
@@ -132,6 +134,9 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
       evWarning: system.ev.spent > system.ev.available,
       canLevelUp: system.details.canLevelUp,
       field: canSwitch(actor) ? { out: onField(actor) } : null,
+      // Fugir: Pokémon selvagem num combate iniciado.
+      canFlee: !!game.combat?.started && (actor.system.details.wild || !actor.system.details.trainer)
+        && !!game.combat.combatants.find(c => c.actor?.uuid === actor.uuid),
       nextLevel: system.details.level + 1,
       xpPct: system.details.nextXP ? Math.clamp((system.details.xp / system.details.nextXP) * 100, 0, 100) : 100
     });
@@ -248,6 +253,9 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
   static async #onFieldToggle() {
     return onField(this.document) ? recallPokemon(this.document) : releasePokemon(this.document);
   }
+
+  /** Tentar fugir (teste de DES contestado). */
+  static async #onFlee() { return attemptFlee(this.document); }
 
   static async #onRollInitiative() { return this.document.rollInitiative({ createCombatants: true, rerollInitiative: true }); }
 

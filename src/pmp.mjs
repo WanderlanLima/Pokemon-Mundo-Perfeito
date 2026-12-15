@@ -14,6 +14,10 @@ import PMPItem from "./documents/item.mjs";
 import TrainerSheet from "./applications/sheets/trainer-sheet.mjs";
 import PokemonSheet from "./applications/sheets/pokemon-sheet.mjs";
 import { onRenderChatMessage } from "./documents/move-workflow.mjs";
+import { onRenderSpecialMessage } from "./helpers/move-special.mjs";
+import { onHeldConsumed, registerExtras } from "./helpers/extras.mjs";
+import { attemptFlee } from "./helpers/trapping.mjs";
+import { registerFieldEffects, onRenderFieldFxMessage } from "./helpers/field-effects.mjs";
 import * as moveWorkflow from "./documents/move-workflow.mjs";
 import { registerCombatHooks } from "./helpers/combat.mjs";
 import * as wizards from "./applications/wizards.mjs";
@@ -37,7 +41,7 @@ Hooks.once("init", () => {
   console.log(`${SYSTEM_ID} | Inicializando Pokémon Mundo Perfeito`);
 
   CONFIG.PMP = PMP;
-  globalThis.pmp = game.pmp = { config: PMP, rules, documents: { PMPActor, PMPItem }, moves: moveWorkflow, wizards, tools: gmTools, forms: battleForms, levelUp: wizards.levelUp, levelUpTrainer };
+  globalThis.pmp = game.pmp = { config: PMP, rules, documents: { PMPActor, PMPItem }, moves: moveWorkflow, wizards, tools: gmTools, forms: battleForms, levelUp: wizards.levelUp, levelUpTrainer, flee: attemptFlee };
 
   // Documentos
   CONFIG.Actor.documentClass = PMPActor;
@@ -89,6 +93,8 @@ Hooks.once("init", () => {
 
   registerCombatHooks();
   registerSwitching();
+  registerExtras();
+  registerFieldEffects();
   registerBattleField();
   registerAbilityBattle();
   registerForms();
@@ -143,6 +149,9 @@ Hooks.once("init", () => {
     return false;
   });
   Hooks.on("renderChatMessageHTML", onRenderChatMessage);
+  Hooks.on("renderChatMessageHTML", onRenderSpecialMessage);
+  Hooks.on("renderChatMessageHTML", onRenderFieldFxMessage);
+  Hooks.on("pmp.heldConsumed", onHeldConsumed);
   // Reações das Habilidades de Classe (Mestre de Batalha, Sabotagem, Apoiador…).
   Hooks.on("renderChatMessageHTML", addReactionButtons);
   // Terreno da cena (talento Adepto de Terreno).

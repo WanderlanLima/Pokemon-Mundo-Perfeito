@@ -48,6 +48,7 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       fieldPokemon: TrainerSheet.#onFieldPokemon,
       healTeam: TrainerSheet.#onHealTeam,
       throwPokeball: TrainerSheet.#onThrowPokeball,
+      flee: TrainerSheet.#onFlee,
       fishing: TrainerSheet.#onFishing,
       breed: TrainerSheet.#onBreed,
       incubate: TrainerSheet.#onIncubate,
@@ -404,6 +405,11 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
 
   static async #onThrowPokeball() {
     return game.pmp.wizards.throwPokeball(this.document);
+  }
+
+  /** Fuga do grupo de Treinadores (teste de DES contestado; a maioria precisa passar). */
+  static async #onFlee() {
+    return game.pmp.flee(this.document);
   }
 
   /** Soltar um item de fora segue as regras do Treinador (Região única, rank de Especialização…). */

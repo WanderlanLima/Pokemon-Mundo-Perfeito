@@ -19,6 +19,7 @@ export const BATTLE_TERRAINS = Object.freeze(["electric", "grassy", "misty", "ps
 export const FIELD_MOVES = Object.freeze({
   "rain-dance": { weather: "rain" }, "sunny-day": { weather: "sun" }, sandstorm: { weather: "sand" }, hail: { weather: "hail" },
   snowscape: { weather: "snow" },
+  "chilly-reception": { weather: "snow" },
   "electric-terrain": { terrain: "electric" }, "grassy-terrain": { terrain: "grassy" },
   "misty-terrain": { terrain: "misty" }, "psychic-terrain": { terrain: "psychic" }
 });

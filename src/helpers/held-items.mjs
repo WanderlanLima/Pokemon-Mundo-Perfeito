@@ -52,6 +52,8 @@ export async function consumeHeld(actor, key) {
   } else if (itemKey(actor.system.details?.heldItem) === key) {
     await actor.update({ "system.details.heldItem": "" });
   }
+  // Unburden, Pickup, Symbiosis (helpers/extras.mjs).
+  Hooks.callAll("pmp.heldConsumed", actor, key);
   return name;
 }
 

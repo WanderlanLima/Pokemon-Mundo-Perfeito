@@ -13,6 +13,8 @@ import { SECRET_POWER_ENVS } from "../rules/move-effects.mjs";
 import { registerGMHandler, gmRun } from "./socket.mjs";
 import { abilityKeys } from "./abilities.mjs";
 import { heldKeys } from "./held-items.mjs";
+import { fieldExtension } from "../rules/extras.mjs";
+import { seedsOnTerrain } from "./extras.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -132,6 +134,7 @@ async function gmSetField({ weather = null, terrain = null, actorUuid = null, so
   if (clear === "weather" || clear === "all") s.weather = null;
   if (clear === "terrain" || clear === "all") s.terrain = null;
   const lines = [];
+  let newTerrain = null;
   if (clear) lines.push(T("PMP.Field.cleared"));
   if (weather && BATTLE_WEATHER[weather]) {
     const current = s.weather && !fieldExpired(s.weather, round ?? 0) && holderPresent(s.weather) ? s.weather : null;
@@ -140,7 +143,9 @@ async function gmSetField({ weather = null, terrain = null, actorUuid = null, so
     else if (change === "blocked") lines.push(T("PMP.Field.blocked", { source: esc(source), field: weatherLabel(current.key) }));
     else {
       const isPrimal = !!BATTLE_WEATHER[weather].primal || primal;
-      s.weather = { key: weather, until: isPrimal || manual ? null : until, holder: isPrimal ? actorUuid : null, source };
+      // Damp/Heat/Icy/Smooth Rock: +3 rodadas no clima criado pelo portador.
+      const ext = until !== null && actor ? fieldExtension(heldKeys(actor), { weather }) : 0;
+      s.weather = { key: weather, until: isPrimal || manual ? null : (until === null ? null : until + ext), holder: isPrimal ? actorUuid : null, source };
       lines.push(T("PMP.Field.weatherSet", { name: who, source: esc(source), field: weatherLabel(weather) })
         + (s.weather.until ? ` ${T("PMP.Field.until", { round: s.weather.until })}` : ""));
     }
@@ -149,13 +154,18 @@ async function gmSetField({ weather = null, terrain = null, actorUuid = null, so
     const current = s.terrain && !fieldExpired(s.terrain, round ?? 0) ? s.terrain : null;
     if (current?.key === terrain) lines.push(T("PMP.Field.same", { field: terrainLabel(terrain) }));
     else {
-      s.terrain = { key: terrain, until: manual ? null : until, source };
+      // Terrain Extender: +3 rodadas no terreno criado pelo portador.
+      const ext = until !== null && actor ? fieldExtension(heldKeys(actor), { terrain }) : 0;
+      s.terrain = { key: terrain, until: manual ? null : (until === null ? null : until + ext), source };
+      newTerrain = terrain;
       lines.push(T("PMP.Field.terrainSet", { name: who, source: esc(source), field: terrainLabel(terrain) })
         + (s.terrain.until ? ` ${T("PMP.Field.until", { round: s.terrain.until })}` : ""));
     }
   }
   await game.settings.set(SYSTEM_ID, STATE, s);
   if (lines.length) await announce(lines.join("<br>"));
+  // Seeds: quem está no campo consome a do terreno novo.
+  if (newTerrain) await seedsOnTerrain(newTerrain, fieldPokemon());
   // Electric Terrain acorda quem está no chão.
   if (terrain === "electric" && s.terrain?.key === "electric") {
     for (const a of fieldPokemon()) {

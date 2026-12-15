@@ -12,6 +12,8 @@
     {{#if ctx.attackKind}}<li><span>{{localize "PMP.Move.attackRoll"}}</span> <strong>{{pmpSigned ctx.attackBonus}}</strong></li>{{/if}}
     {{#if ctx.dc}}<li><span>{{localize "PMP.Move.dc"}} {{saveLabel}}</span> <strong>{{ctx.dc}}</strong>{{#if system.save.half}} <em>({{localize "PMP.Move.halfOnSave"}})</em>{{/if}}</li>{{/if}}
     {{#if ctx.dice}}<li><span>{{#if system.damage.healing}}{{localize "PMP.Move.healing"}}{{else}}{{localize "PMP.Move.damage"}}{{/if}}</span> <strong>{{ctx.dice}}{{#if system.damage.addMod}} + MOVE{{/if}}</strong>{{#if ctx.stab}} <span class="pmp-tag">STAB</span>{{/if}}{{#if ctx.teraBoost}} <span class="pmp-tag">Tera</span>{{/if}}{{#if ctx.weatherBoost}} <span class="pmp-tag" data-tooltip="PMP.Weather.boost"><i class="fa-solid fa-cloud-sun"></i></span>{{/if}}</li>{{/if}}
+    {{#if ctx.priority}}<li><span>{{localize "PMP.Special.priority"}}</span> <strong>{{ctx.priority}}</strong></li>{{/if}}
+    {{#if ctx.fixed}}<li><span>{{localize "PMP.Move.damage"}}</span> <strong>{{localize "PMP.Special.fixedFormula"}}</strong></li>{{/if}}
     {{#if system.duration}}<li><span>{{localize "PMP.Move.duration"}}</span> {{system.duration}}{{#if system.concentration}} ({{localize "PMP.Move.concentration"}}){{/if}}</li>{{/if}}
     {{#if (gt system.pp.max 0)}}<li><span>PP</span> {{system.pp.value}} / {{system.pp.max}}</li>{{/if}}
   </ul>
@@ -28,7 +30,7 @@
     {{#if (eq feats.power "attack")}}<button type="button" data-pmp-action="attackPower" data-tooltip="{{localize 'PMP.PokeFeat.powerHint'}}"><i class="fa-solid fa-hand-fist"></i> {{localize "PMP.PokeFeat.powerAttack"}} (−{{power.penalty}} / +{{power.damage}})</button>{{/if}}
     {{#if ctx.dc}}<button type="button" data-pmp-action="save"><i class="fa-solid fa-shield-halved"></i> {{localize "PMP.Move.rollSaves"}}</button>{{/if}}
     {{#if (eq feats.power "save")}}<button type="button" data-pmp-action="savePower" data-tooltip="{{localize 'PMP.PokeFeat.powerSaveHint'}}"><i class="fa-solid fa-crosshairs"></i> {{localize "PMP.PokeFeat.powerSave"}} (−{{power.penalty}} / +{{power.damage}})</button>{{/if}}
-    {{#if ctx.dice}}<button type="button" data-pmp-action="damage"><i class="fa-solid fa-burst"></i> {{#if system.damage.healing}}{{localize "PMP.Move.healing"}}{{else}}{{localize "PMP.Move.damageRoll"}}{{/if}}</button>{{/if}}
+    {{#if (or ctx.dice ctx.fixed)}}<button type="button" data-pmp-action="damage"><i class="fa-solid fa-burst"></i> {{#if system.damage.healing}}{{localize "PMP.Move.healing"}}{{else}}{{localize "PMP.Move.damageRoll"}}{{/if}}</button>{{/if}}
     {{#if hasArea}}<button type="button" data-pmp-action="area"><i class="fa-solid fa-ruler-combined"></i> {{localize "PMP.Move.placeArea"}}</button>{{/if}}
     {{#if (and autoStages stages.length)}}<button type="button" data-pmp-action="stages"><i class="fa-solid fa-arrows-up-down"></i> {{localize "PMP.Move.applyStages"}}: {{#each stages}}{{this.label}} {{this.signed}}{{#unless @last}}, {{/unless}}{{/each}}</button>{{/if}}
     {{#if autoConditions}}{{#each conditions}}

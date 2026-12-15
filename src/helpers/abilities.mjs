@@ -31,7 +31,13 @@ export function abilityKeys(actor, { force = false, ignoreGas = false } = {}) {
   const keys = new Set();
   if (actor?.type !== "pokemon" || (!force && !abilitiesEnabled())) return keys;
   for (const i of abilityDocs(actor)) keys.add(i.system.identifier || itemKey(i.name));
-  if (!ignoreGas && !keys.has("neutralizing-gas") && gasActive(actor)) return new Set();
+  // Receiver / Power of Alchemy: a Passiva copiada do aliado desmaiado.
+  const copied = actor.flags?.[SYSTEM_ID]?.copiedAbility;
+  if (copied?.key && keys.has(copied.from)) { keys.delete(copied.from); keys.add(copied.key); }
+  // Ability Shield: a Passiva não é suprimida.
+  const shielded = actor.items?.some(i => i.type === "gear" && (i.system.identifier || itemKey(i.name)) === "ability-shield")
+    && game.settings.get(SYSTEM_ID, "autoHeldItems");
+  if (!ignoreGas && !shielded && !keys.has("neutralizing-gas") && gasActive(actor)) return new Set();
   return keys;
 }
 
@@ -47,6 +53,8 @@ function gasActive(actor) {
 
 /** Nome da Passiva no idioma do item. */
 export function abilityName(actor, key) {
+  const copied = actor?.flags?.[SYSTEM_ID]?.copiedAbility;
+  if (copied?.key === key) return copied.name ?? key;
   return abilityDocs(actor).find(i => (i.system.identifier || itemKey(i.name)) === key)?.name ?? key;
 }
 
@@ -64,7 +72,7 @@ export async function abilityChat(actor, key, i18nKey, data = {}, rolls = []) {
 /*  Posição                                     */
 /* -------------------------------------------- */
 
-function tokenOf(actor) {
+export function tokenOf(actor) {
   const scene = canvas?.scene;
   if (!scene || !actor) return null;
   if (actor.token && actor.token.parent === scene) return actor.token;
@@ -76,7 +84,7 @@ function centerOf(td) {
   return { x: td.x + (td.width * size) / 2, y: td.y + (td.height * size) / 2 };
 }
 
-function meters(a, b) {
+export function meters(a, b) {
   if (!a || !b) return null;
   if (a === b) return 0;
   try {
@@ -109,6 +117,21 @@ export function nearbyPokemon(actor) {
 }
 
 /** O atacante é aliado do alvo (mesma disposição de token)? */
+/** Pokémon na cena com a distância (sem depender das Passivas). */
+export function pokemonAround(actor) {
+  const scene = canvas?.scene;
+  const me = tokenOf(actor);
+  if (!scene || !me) return [];
+  const out = [], seen = new Set();
+  for (const t of scene.tokens) {
+    const a = t.actor;
+    if (!a || a.type !== "pokemon" || seen.has(a.uuid) || t === me) continue;
+    seen.add(a.uuid);
+    out.push({ actor: a, distance: meters(me, t) ?? Infinity, ally: t.disposition === me.disposition });
+  }
+  return out;
+}
+
 export function areAllies(a, b) {
   const ta = tokenOf(a), tb = tokenOf(b);
   return !!ta && !!tb && ta !== tb && ta.disposition === tb.disposition;
@@ -127,13 +150,14 @@ export function faintedTeammates(actor) {
 /* -------------------------------------------- */
 
 // typeOverride/proteanUsed/hangry/truant (formas): valem enquanto o Pokémon está em campo.
-const BATTLE_FLAGS = ["flashFire", "charged", "disguiseBroken", "slowStart", "typeOverride", "proteanUsed", "hangry", "truant", "boosterEnergy"];
+const BATTLE_FLAGS = ["flashFire", "charged", "disguiseBroken", "slowStart", "typeOverride", "proteanUsed", "hangry", "truant", "boosterEnergy",
+  "charging", "lockout", "protection", "protectChain", "enduring", "lastHit", "recoilPaid", "selfSwitchAsked", "unburden", "copiedAbility", "traps", "limits", "substitute", "leechSeed", "nightmare", "cursed", "lastMove", "naturalGift"];
 
 export function battleFlags(actor) {
   const f = actor?.flags?.[SYSTEM_ID] ?? {};
   const slow = f.slowStart;
   return {
-    flashFire: !!f.flashFire, charged: !!f.charged, disguiseBroken: !!f.disguiseBroken, boosterEnergy: !!f.boosterEnergy,
+    flashFire: !!f.flashFire, charged: !!f.charged, disguiseBroken: !!f.disguiseBroken, boosterEnergy: !!f.boosterEnergy, unburden: !!f.unburden,
     slowStart: !!slow && slow.turns < 5 && (!globalThis.game?.combat || slow.combat === game.combat.id)
   };
 }
