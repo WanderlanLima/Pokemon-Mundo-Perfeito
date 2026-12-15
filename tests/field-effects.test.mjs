@@ -55,7 +55,9 @@ test("Substitute, Leech Seed, Nightmare e Curse", () => {
   assert.equal(curseCost({ userLevel: 1, targetLevel: 1 }), 4);
 });
 
-test("Identificadores existem no compêndio", async () => {
+import { existsSync } from "node:fs";
+
+test("Identificadores existem no compêndio", { skip: !existsSync("packs-src/moves") && "packs-src fora do repositório" }, async () => {
   const fs = await import("node:fs");
   const ids = new Set(fs.readdirSync("packs-src/moves").map(f => { try { return JSON.parse(fs.readFileSync(`packs-src/moves/${f}`)).system.identifier; } catch { return null; } }));
   const all = [...Object.keys(HAZARDS), ...Object.keys(HAZARD_CLEARERS), ...VORTEX_MOVES, ...Object.keys(LIMIT_MOVES),

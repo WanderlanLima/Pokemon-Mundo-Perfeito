@@ -43,7 +43,9 @@ test("Thunder/Hurricane no sol e Psychic Terrain", () => {
   assert.equal(psychicTerrainBlocks({ terrain: "psychic", activation: "bonus", grounded: false }), false);
 });
 
-test("Berries e Moves existem no compêndio", async () => {
+import { existsSync } from "node:fs";
+
+test("Berries e Moves existem no compêndio", { skip: !existsSync("packs-src/items") && "packs-src fora do repositório" }, async () => {
   const fs = await import("node:fs");
   const read = dir => new Set(fs.readdirSync(dir).map(f => { try { return JSON.parse(fs.readFileSync(`${dir}/${f}`)).system.identifier; } catch { return null; } }));
   const items = read("packs-src/items");
