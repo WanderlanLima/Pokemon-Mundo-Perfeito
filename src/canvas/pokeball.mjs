@@ -100,12 +100,21 @@ function pickPosition(actor) {
       const rect = view.getBoundingClientRect();
       return canvas.stage.worldTransform.applyInverse(new PIXI.Point(ev.clientX - rect.left, ev.clientY - rect.top));
     };
-    const onMap = ev => ev.target === view || ev.target?.id === "board";
+    // "No mapa" = o ponto está sobre o elemento do mapa e não num botão/janela/barra do Foundry ou do sistema.
+    // (Não depende de qual elemento recebeu o evento: no Foundry pode haver camadas transparentes por cima.)
+    const UI = "button, a, input, select, textarea, .app, .application, .window-app, #sidebar, #hotbar, #controls, #scene-controls, #navigation, #scene-navigation, #players, #chat-notifications, #notifications, .pmp-throw-bar, .pmp-tm-bar, .pmp-radial-overlay";
+    const onMap = ev => {
+      if (ev.target === view || ev.target?.id === "board") return true;
+      if (ev.target?.closest?.(UI)) return false;
+      return document.elementsFromPoint(ev.clientX, ev.clientY).includes(view);
+    };
     // Os cliques são ouvidos direto no elemento do mapa, na fase de captura: chegam antes do Foundry
     // (que poderia consumi-los para selecionar/arrastar) e funcionam igual com mouse e toque.
     const move = ev => { if (onMap(ev)) safe(() => place(toWorld(ev))); };
     const down = ev => {
-      if (!onMap(ev)) return;
+      const hit = onMap(ev);
+      console.info("PMP | Pokébola: toque", { alvo: ev.target, noMapa: hit, botao: ev.button, tipo: ev.pointerType });
+      if (!hit) return;
       ev.preventDefault();
       ev.stopPropagation();
       ev.stopImmediatePropagation();
@@ -113,6 +122,8 @@ function pickPosition(actor) {
       if (ev.button > 0) return;
       let at = null;
       safe(() => { at = snap(toWorld(ev)); });
+      if (!at) ui.notifications.error(T("PMP.TokenFx.placeFailed"));
+      console.info("PMP | Pokébola: posição escolhida", at);
       done(at);
     };
     const block = ev => { if (onMap(ev)) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } };
@@ -169,12 +180,14 @@ async function summon(actor, { replacing = null } = {}) {
     if (!at) return;
   }
   let ok = false;
+  console.info("PMP | Pokébola: liberando", actor.name, at);
   if (actor.system.details.trainer) ok = await releasePokemon(actor, replacing ? { at, replace: replacing } : { at });
   else {
     // Selvagem ("Outros"): só o Mestre põe em campo.
     await gmRun("pokeballPlace", { sceneId: scene.id, actorId: actor.id, x: at.x, y: at.y });
     ok = true;
   }
+  console.info("PMP | Pokébola: resultado", ok);
   if (!ok) return;
   if (actor.isOwner && !revealed(actor)) await actor.setFlag(SYSTEM_ID, "revealed", true);
   else if (!revealed(actor)) await gmRun("pokeballReveal", { actorId: actor.id });
@@ -404,7 +417,14 @@ function pickTarget(trainer, ball) {
       const rect = view.getBoundingClientRect();
       return canvas.stage.worldTransform.applyInverse(new PIXI.Point(ev.clientX - rect.left, ev.clientY - rect.top));
     };
-    const onMap = ev => ev.target === view || ev.target?.id === "board";
+    // "No mapa" = o ponto está sobre o elemento do mapa e não num botão/janela/barra do Foundry ou do sistema.
+    // (Não depende de qual elemento recebeu o evento: no Foundry pode haver camadas transparentes por cima.)
+    const UI = "button, a, input, select, textarea, .app, .application, .window-app, #sidebar, #hotbar, #controls, #scene-controls, #navigation, #scene-navigation, #players, #chat-notifications, #notifications, .pmp-throw-bar, .pmp-tm-bar, .pmp-radial-overlay";
+    const onMap = ev => {
+      if (ev.target === view || ev.target?.id === "board") return true;
+      if (ev.target?.closest?.(UI)) return false;
+      return document.elementsFromPoint(ev.clientX, ev.clientY).includes(view);
+    };
     const tokenAt = p => [...(canvas.tokens?.placeables ?? [])].reverse().find(t => t.visible && t.actor?.type === "pokemon"
       && p.x >= t.x && p.y >= t.y && p.x <= t.x + t.w && p.y <= t.y + t.h) ?? null;
     const reticle = new PIXI.Graphics();

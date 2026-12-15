@@ -1935,7 +1935,8 @@
       "auraFine": "Ajustes finos da aura",
       "hpControl": "Controle de pontos de vida",
       "saveDone": "Salvar & Concluir",
-      "summonFailed": "Não foi possível invocar {name}. Veja o console (F12) para detalhes."
+      "summonFailed": "Não foi possível invocar {name}. Veja o console (F12) para detalhes.",
+      "placeFailed": "Não foi possível ler a posição no mapa. Veja o console (F12) para detalhes."
     },
     "Balls": {
       "pokebola": "+0",

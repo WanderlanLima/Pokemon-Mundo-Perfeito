@@ -470,6 +470,9 @@ Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só vis
 - Animação "throw" (summon-fx.mjs): voo em arco, abre e puxa o Pokémon, cai, balança 0–3 vezes (`captureShakes`) e prende (estrelas) ou estoura.
 - Configuração nova `autoBallEffects` (desligada: só o "+N" fixo do texto do item). Testes em tests/capture.test.mjs.
 
+### Invocar pela Pokébola, 2ª tentativa (15/12/2026, v0.3.20)
+- Usuário relatou na v0.3.19 que ainda não invoca ao tocar no mapa. Não reproduz fora do Foundry. Mudanças: "no mapa" agora = o ponto está sobre o #board (`document.elementsFromPoint`) e não sobre botão/janela/barra, sem depender do `ev.target` (camadas transparentes por cima do mapa); mesma regra no arremesso. Sem Mestre conectado, releasePokemon avisa e para. Registros `PMP | Pokébola: …` no console (toque, posição, liberando, resultado) para diagnosticar no Foundry real.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

@@ -116,6 +116,7 @@ export async function releasePokemon(pokemon, { at = null, replace: direct = und
   const replacedFainted = !!replace && replace.system.attributes.hp.value <= 0;
   const plan = switchPlan({ inCombat, replacing: !!replace, replacedFainted, quick: quick && !replacedFainted });
   const spot = at ?? releaseSpot(pokemon, trainer, replace);
+  if (!game.users.activeGM) { ui.notifications.warn(T("PMP.Chat.needGM")); return false; }
   await gmRun("switch", {
     sceneId: scene.id, actorId: pokemon.id,
     recallTokenId: replace ? fieldToken(replace)?.id : null,
