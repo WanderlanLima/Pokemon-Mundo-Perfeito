@@ -25,7 +25,7 @@ export function fxDefaults(actor) {
     showHpText: true,
     borderColor: "",
     aura: { enabled: false, preset: "", engine: "ki-aura", scale: 1, intensity: 1, speed: 1, opacity: 0.8, particles: 40, color: "#38bdf8", color2: "#ffffff" },
-    link: { enabled: false, style: "electric", intensity: 1, width: 3, color: "#facc15" }
+    link: { enabled: false, style: "electric", intensity: 1, width: 3, color: "" }
   };
 }
 
@@ -54,7 +54,7 @@ export function hpOf(actor) {
 export const levelOf = actor => actor?.system?.details?.level ?? 1;
 
 /** Abreviações dos estágios para as pílulas. */
-export const STAGE_ABBR = { atk: "Ata", spa: "AtE", def: "Def", spd: "DfE", spe: "Vel", acc: "Pre", eva: "Eva", crit: "Crí" };
+export const STAGE_ABBR = { atk: "Ata", spa: "AtE", def: "Def", spd: "DfE", spe: "Vel", acc: "Pre", eva: "Eva", crit: "Mar" };
 
 /** Estágios diferentes de 0. */
 export function activeStages(actor) {
@@ -123,3 +123,36 @@ export function sceneTokenOf(actor) {
   if (!actor || !canvas?.scene) return null;
   return canvas.scene.tokens.find(t => t.actorId === actor.id) ?? null;
 }
+
+/* -------------------------------------------- */
+/*  Avisos no topo (estilo do protótipo)        */
+/* -------------------------------------------- */
+
+/**
+ * Mostra um aviso no topo da tela. Devolve o elemento (remova com .dismiss()).
+ * @param {string} text
+ * @param {object} o {sticky: não some sozinho, ms: duração}
+ */
+export function fxToast(text, { sticky = false, ms = 2800 } = {}) {
+  let box = document.querySelector(".pmp-toasts");
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "pmp-toasts";
+    document.body.appendChild(box);
+  }
+  const el = document.createElement("div");
+  el.className = "pmp-toast";
+  el.innerHTML = `<span class="i"><i class="fa-solid fa-info"></i></span><span class="t">${esc(text)}</span>`;
+  box.appendChild(el);
+  el.dismiss = () => {
+    if (el._gone) return;
+    el._gone = true;
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 300);
+  };
+  if (!sticky) setTimeout(el.dismiss, ms);
+  return el;
+}
+
+/** Ícone de Pokébola em SVG (botões). */
+export const BALL_ICON = `<svg class="pmp-ball-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M2 12a10 10 0 0 1 20 0z" fill="#ef4444" stroke="currentColor" stroke-width="2"/><line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="currentColor" stroke-width="2"/></svg>`;

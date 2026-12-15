@@ -87,7 +87,7 @@ export function clampAura(a = {}) {
 
 /** Estilos de vínculo: id → [nome, padrão de desenho, cor padrão]. */
 export const LINK_STYLES = Object.freeze({
-  "electric": ["Raio Elétrico", "zigzag", "#facc15"],
+  "electric": ["Raio Elétrico", "zigzag", "#f43f5e"],
   "blue-plasma": ["Plasma Azul", "wave", "#38bdf8"],
   "chakra": ["Chakra", "braid", "#3b82f6"],
   "spirit-aura": ["Aura Espiritual", "glow", "#a5b4fc"],

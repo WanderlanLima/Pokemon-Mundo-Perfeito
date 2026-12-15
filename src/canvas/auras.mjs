@@ -246,9 +246,16 @@ function drawLink(g, a, b, link, t) {
   g.lineStyle(w * 3, color, 0.12 * I).moveTo(a.x, a.y).lineTo(b.x, b.y);
   switch (kind) {
     case "zigzag": {
+      // Raio: brilho largo, traço colorido e núcleo branco, com faíscas nas pontas.
       const frame = Math.floor(t * 14);
-      g.lineStyle(w, color, 0.9);
-      path(q => at(q, q === 0 || q === 1 ? 0 : Math.sin((q * 37 + frame) * 12.9898) * 10 * I));
+      const off = q => (q === 0 || q === 1 ? 0 : (((Math.sin((q * 37 + frame) * 12.9898) * 43758.5453) % 1) - 0.5) * 14 * I);
+      g.lineStyle(w * 2.6, color, 0.22); path(q => at(q, off(q)));
+      g.lineStyle(w, color, 0.95); path(q => at(q, off(q)));
+      g.lineStyle(Math.max(1, w * 0.35), 0xffffff, 0.9); path(q => at(q, off(q)));
+      for (const q of [0, 1]) {
+        const p = at(q);
+        g.lineStyle(0).beginFill(color, 0.35 + 0.35 * Math.sin(t * 20 + q * 3)).drawCircle(p.x, p.y, w * 1.6).endFill();
+      }
       break;
     }
     case "wave": g.lineStyle(w, color, 0.85); path(q => at(q, Math.sin(q * 14 - t * 5) * 8 * I)); break;
@@ -301,11 +308,33 @@ function drawLink(g, a, b, link, t) {
   }
 }
 
-function linkLabel(text) {
-  const label = new PIXI.Text(text, { fontFamily: "Signika, sans-serif", fontSize: 14, fontWeight: "700", fill: 0xffffff, stroke: 0x000000, strokeThickness: 4 });
-  label.resolution = 2;
-  label.anchor.set(0.5, 1);
-  return label;
+/** Etiqueta da distância: pílula escura com ponto vermelho (como no protótipo). */
+function linkLabel() {
+  const c = new PIXI.Container();
+  c.bg = c.addChild(new PIXI.Graphics());
+  c.dot = c.addChild(new PIXI.Graphics());
+  c.txt = c.addChild(new PIXI.Text("", { fontFamily: "Signika, 'Segoe UI', sans-serif", fontSize: 12, fontWeight: "700", fill: 0xffffff }));
+  c.txt.resolution = 3;
+  c.txt.anchor.set(0, 0.5);
+  c.setText = (text, color) => {
+    if (c._t === text && c._c === color) return;
+    c._t = text; c._c = color;
+    c.txt.text = text;
+    const w = c.txt.width + 26, h = 20;
+    c.bg.clear().beginFill(0x120a14, 0.92).lineStyle(1, color, 0.55).drawRoundedRect(-w / 2, -h / 2, w, h, h / 2).endFill();
+    c.dot.clear().beginFill(color, 1).drawCircle(-w / 2 + 10, 0, 3.5).endFill();
+    c.txt.position.set(-w / 2 + 18, 0);
+  };
+  return c;
+}
+
+/** Distância pela régua da cena (regras de diagonal do Foundry); sem ela, pelo catálogo. */
+function measure(a, b) {
+  try {
+    const r = canvas.grid.measurePath?.([a, b]);
+    if (r && Number.isFinite(r.distance)) return Math.round(r.distance * 10) / 10;
+  } catch { /* régua indisponível */ }
+  return gridDistance(a, b, { size: canvas.grid.size, distance: canvas.scene.grid.distance });
 }
 
 function drawLinks(t) {
@@ -313,26 +342,36 @@ function drawLinks(t) {
   const g = linkLayer.g;
   g.clear();
   const used = new Set();
+  const k = Math.min(2.4, Math.max(0.75, 1 / (canvas.stage.scale.x || 1)));
   for (const tok of canvas.tokens.placeables) {
     if (!isPokemon(tok.actor) || !tok.visible) continue;
     const fx = fxOf(tok.document);
     if (!fx.link.enabled) continue;
     const tr = trainerTokenOf(tok);
     if (!tr || !tr.visible) continue;
-    const a = tok.center, b = tr.center;
+    const pc = tok.center, tc = tr.center;
+    const dx = pc.x - tc.x, dy = pc.y - tc.y, len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    // Da borda do Treinador até a borda do Pokémon.
+    const rT = Math.max(tr.w, tr.h) / 2, rP = Math.max(tok.w, tok.h) / 2;
+    if (len <= rT + rP) continue;
+    const a = { x: tc.x + ux * rT, y: tc.y + uy * rT }, b = { x: pc.x - ux * rP, y: pc.y - uy * rP };
     drawLink(g, a, b, fx.link, t);
-    // Etiqueta com a distância, girada na direção da linha.
     let label = linkLayer.labels.get(tok.id);
-    if (!label) { label = linkLayer.addChild(linkLabel("")); linkLayer.labels.set(tok.id, label); }
-    const d = gridDistance(a, b, { size: canvas.grid.size, distance: canvas.scene.grid.distance });
-    label.text = `${d} ${canvas.scene.grid.units ?? ""}`.trim();
-    label.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 - 4);
-    let ang = Math.atan2(b.y - a.y, b.x - a.x);
+    if (!label) { label = linkLayer.addChild(linkLabel()); linkLayer.labels.set(tok.id, label); }
+    const [, , def] = LINK_STYLES[fx.link.style] ?? LINK_STYLES.electric;
+    const d = measure(tc, pc);
+    label.setText(`${d.toLocaleString(game.i18n.lang)} ${canvas.scene.grid.units ?? ""}`.trim(), hexToNum(fx.link.color || def));
+    // Perto do Treinador (≈30% da linha), girada na direção da linha e sempre legível.
+    const q = 0.3;
+    label.position.set(a.x + (b.x - a.x) * q, a.y + (b.y - a.y) * q);
+    let ang = Math.atan2(uy, ux);
     if (ang > Math.PI / 2 || ang < -Math.PI / 2) ang += Math.PI;
     label.rotation = ang;
+    label.scale.set(k);
     used.add(tok.id);
   }
-  for (const [id, label] of linkLayer.labels) if (!used.has(id)) { label.destroy(); linkLayer.labels.delete(id); }
+  for (const [id, label] of linkLayer.labels) if (!used.has(id)) { label.destroy({ children: true }); linkLayer.labels.delete(id); }
 }
 
 /* -------------------------------------------- */

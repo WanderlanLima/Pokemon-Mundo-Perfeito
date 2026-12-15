@@ -39,10 +39,33 @@ export function sliceCenter(cx, cy, r, a0, a1) {
   return { x: cx + r * Math.sin(a), y: cy - r * Math.cos(a) };
 }
 
-/** Fatias iguais: [{a0, a1}] começando no topo. */
-export function slices(n, gap = 0.02) {
+/**
+ * Fatias iguais: [{a0, a1}] começando no topo (sentido horário).
+ * offset desloca o início (−step/2 centraliza a 1ª fatia no topo).
+ */
+export function slices(n, gap = 0.02, offset = 0) {
   const step = (Math.PI * 2) / n;
-  return Array.from({ length: n }, (_, i) => ({ a0: i * step + gap, a1: (i + 1) * step - gap }));
+  return Array.from({ length: n }, (_, i) => ({ a0: offset + i * step + gap, a1: offset + (i + 1) * step - gap }));
+}
+
+/** Rótulo do tamanho do token pela escala. */
+export function scaleLabel(s) {
+  const v = Number(s) || 1;
+  if (v < 0.8) return "small";
+  if (v < 1.25) return "medium";
+  if (v < 2.5) return "large";
+  return "huge";
+}
+
+/** Posição de um menu (largura w, altura h, já em px de tela) acima de um ponto, sem sair da janela. */
+export function fitMenu({ x, top, bottom }, { w, h }, { vw, vh, margin = 8 }) {
+  const scale = Math.min(1, (vw - margin * 2) / Math.max(1, w));
+  const sw = w * scale, sh = h * scale;
+  const left = Math.max(margin, Math.min(vw - margin - sw, x - sw / 2));
+  let y = top - margin - sh;
+  let below = false;
+  if (y < margin) { y = Math.min(vh - margin - sh, bottom + margin); below = true; }
+  return { left, top: y, scale, below };
 }
 
 /** Página de uma lista (6 por página na Pokébola). */

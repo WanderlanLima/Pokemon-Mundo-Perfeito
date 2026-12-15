@@ -164,7 +164,9 @@ export function toggleCombatCard(actor) {
   if (cards.has(actor.uuid)) return closeCard(actor);
   const el = document.createElement("div");
   el.className = "pmp-tcg-wrap";
-  const pos = { x: Math.max(20, window.innerWidth - 400), y: 80 + cards.size * 30 };
+  // Cabe na tela: no celular fica centralizado, no computador à direita.
+  const cw = Math.min(340, window.innerWidth * 0.94);
+  const pos = { x: Math.max(window.innerWidth * 0.03, Math.min(window.innerWidth - cw - 20, window.innerWidth - 400)), y: Math.min(80 + cards.size * 30, Math.max(8, window.innerHeight * 0.08)) };
   el.style.left = `${pos.x}px`; el.style.top = `${pos.y}px`;
   document.body.appendChild(el);
   cards.set(actor.uuid, { el, tab: "moves", pos });

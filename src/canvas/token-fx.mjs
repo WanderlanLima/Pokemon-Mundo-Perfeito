@@ -6,8 +6,10 @@
  */
 import {
   fxEnabled, fxOf, isPokemon, hpOf, levelOf, STAGE_ABBR, activeStages, activeConditions, conditionHint,
-  dispositionColor, hexToNum, T
+  dispositionColor, hexToNum, canvasScale, T
 } from "./fx-common.mjs";
+import { hasMenu } from "./token-menus.mjs";
+import { CONDITION_COLOR } from "./radial-status.mjs";
 
 const CYAN = 0x22d3ee, AMBER = 0xf59e0b, EMERALD = 0x10b981, GREEN = 0x22c55e, RED = 0xef4444, SKY = 0x38bdf8;
 const FONT = "Signika, 'Segoe UI', sans-serif";
@@ -37,9 +39,12 @@ class TokenFx {
     this.below = this.root.addChild(new PIXI.Container());
     this.hpBar = this.below.addChild(new PIXI.Graphics());
     this.hpText = this.below.addChild(new PIXI.Text("", { fontFamily: FONT, fontSize: 13, fill: 0xffffff, stroke: 0x000000, strokeThickness: 3, fontWeight: "700" }));
-    this.ribbon = this.below.addChild(new PIXI.Container());
-    this.name = this.root.addChild(new PIXI.Text("", { fontFamily: FONT, fontSize: 15, fill: 0xffffff, stroke: 0x000000, strokeThickness: 4, fontWeight: "700" }));
-    for (const t of [this.hpText, this.name]) { t.resolution = 2; t.anchor.set(0.5, 0); }
+    // Acima do token: etiqueta do nome e caixa de status (tamanho constante na tela).
+    this.above = this.root.addChild(new PIXI.Container());
+    this.ribbon = this.above.addChild(new PIXI.Container());
+    this.namePill = this.above.addChild(new PIXI.Container());
+    this.hpText.resolution = 2;
+    this.hpText.anchor.set(0.5, 0);
     this.root.zIndex = 100;
     token.addChild(this.root);
     this.time = 0;
@@ -113,18 +118,15 @@ class TokenFx {
       y += this.hpText.height;
     }
 
-    // Fita de condições e estágios (Pokémon).
+    // Acima do token: caixa de status (Pokémon) e o nome por cima.
     this.ribbon.removeChildren().forEach(c => c.destroy({ children: true }));
-    if (isPokemon(actor)) y = this.drawRibbon(actor, cx, y + 2);
-
-    // Nome: acima quando livre; abaixo de tudo quando selecionado (o menu fica em cima).
+    this.namePill.removeChildren().forEach(c => c.destroy({ children: true }));
+    this.above.position.set(cx, -6);
+    let top = 0;
+    if (isPokemon(actor)) top = this.drawRibbon(actor);
     const canName = this.canView(doc.displayName);
-    this.name.visible = canName;
-    if (canName) {
-      this.name.text = isPokemon(actor) ? `${doc.name}  Nv. ${levelOf(actor)}` : doc.name;
-      if (token.controlled) this.name.position.set(cx, y + 2);
-      else this.name.position.set(cx, -this.name.height - 4);
-    }
+    this.namePill.visible = canName;
+    if (canName) this.drawName(doc.name, isPokemon(actor) ? `Nv.${levelOf(actor)}` : "", top - (top ? 6 : 0));
     this.updateState();
   }
 
@@ -135,50 +137,78 @@ class TokenFx {
     return game.user.isGM || token.document.isOwner;
   }
 
-  drawRibbon(actor, cx, y) {
-    const items = [];
+  /** Etiqueta escura "Nome Nv.X" com a base em y. */
+  drawName(name, sub, y) {
+    const c = this.namePill;
+    const t1 = new PIXI.Text(name, { fontFamily: FONT, fontSize: 14, fill: 0xffffff, fontWeight: "700" });
+    const t2 = sub ? new PIXI.Text(sub, { fontFamily: FONT, fontSize: 10, fill: 0x94a3b8, fontWeight: "700" }) : null;
+    for (const t of [t1, t2]) if (t) t.resolution = 3;
+    const w = t1.width + (t2 ? t2.width + 6 : 0) + 16, h = 22;
+    const g = c.addChild(new PIXI.Graphics());
+    g.beginFill(0x0b1020, 0.92).lineStyle(1, 0x334155, 0.9).drawRoundedRect(-w / 2, y - h, w, h, 6).endFill();
+    t1.position.set(-w / 2 + 8, y - h + (h - t1.height) / 2);
+    c.addChild(t1);
+    if (t2) { t2.position.set(t1.x + t1.width + 6, y - h + (h - t2.height) / 2 + 1); c.addChild(t2); }
+  }
+
+  /**
+   * Caixa de status acima do token (como no protótipo): ícones das condições e pílulas dos estágios
+   * (2 por linha), fundo escuro com brilho vermelho. Devolve o topo da caixa (y negativo) ou 0.
+   */
+  drawRibbon(actor) {
+    const icons = [], pills = [];
     for (const c of activeConditions(actor)) {
       const icon = new PIXI.Container();
       const bg = icon.addChild(new PIXI.Graphics());
-      bg.beginFill(0x090b0e, 0.85).lineStyle(1, 0xf472b6, 0.9).drawRoundedRect(0, 0, 20, 20, 5).endFill();
+      bg.beginFill(0x0b0f19, 0.9).lineStyle(1, 0x334155, 1).drawRoundedRect(0, 0, 24, 24, 6).endFill();
       const sp = icon.addChild(PIXI.Sprite.from(c.img));
-      sp.width = sp.height = 16;
-      sp.position.set(2, 2);
+      sp.width = sp.height = 18;
+      sp.position.set(3, 3);
+      // Ícones do Foundry são brancos: pinta com a cor da condição (como no protótipo).
+      if (CONDITION_COLOR[c.key]) sp.tint = hexToNum(CONDITION_COLOR[c.key]);
       icon.eventMode = "static";
       icon.cursor = "help";
       icon.on("pointerover", ev => showTooltip(ev, `<strong>${c.name}</strong>${conditionHint(c.key) ? `<br>${conditionHint(c.key)}` : ""}`));
       icon.on("pointerout", hideTooltip);
-      items.push(icon);
+      icons.push(icon);
     }
-    for (const s of activeStages(actor)) {
+    for (const st of activeStages(actor)) {
+      const up = st.value > 0;
       const pill = new PIXI.Container();
-      const txt = new PIXI.Text(`${STAGE_ABBR[s.key] ?? s.key} ${s.value > 0 ? "+" : ""}${s.value}`, { fontFamily: FONT, fontSize: 11, fill: 0xffffff, fontWeight: "700" });
-      txt.resolution = 2;
+      const txt = new PIXI.Text(`${(STAGE_ABBR[st.key] ?? st.key).toUpperCase()} ${up ? "+" : ""}${st.value}`, { fontFamily: "'Roboto Mono', 'Courier New', monospace", fontSize: 11, fill: up ? 0x4ade80 : 0xf87171, fontWeight: "700" });
+      txt.resolution = 3;
       const g = pill.addChild(new PIXI.Graphics());
-      g.beginFill(s.value > 0 ? 0x15803d : 0xb91c1c, 0.92).drawRoundedRect(0, 0, txt.width + 10, 20, 10).endFill();
-      txt.position.set(5, 3);
+      g.beginFill(up ? 0x052e16 : 0x450a0a, 0.85).lineStyle(1, up ? 0x16a34a : 0xdc2626, 0.8).drawRoundedRect(0, 0, txt.width + 12, 20, 4).endFill();
+      txt.position.set(6, (20 - txt.height) / 2);
       pill.addChild(txt);
       pill.eventMode = "static";
-      pill.on("pointerover", ev => showTooltip(ev, `${T(CONFIG.PMP.stages[s.key] ?? s.key)}: ${s.value > 0 ? "+" : ""}${s.value}`));
+      pill.on("pointerover", ev => showTooltip(ev, `${T(CONFIG.PMP.stages[st.key] ?? st.key)}: ${up ? "+" : ""}${st.value}`));
       pill.on("pointerout", hideTooltip);
-      items.push(pill);
+      pills.push(pill);
     }
-    if (!items.length) return y;
-    // Linhas centralizadas abaixo do token.
-    const maxW = Math.max(this.token.w * 1.4, 120);
-    let row = [], rowW = 0;
-    const flush = () => {
-      let x = cx - (rowW - 3) / 2;
-      for (const it of row) { it.position.set(x, y); x += it.width + 3; this.ribbon.addChild(it); }
-      y += 23;
-      row = []; rowW = 0;
-    };
-    for (const it of items) {
-      if (rowW + it.width > maxW && row.length) flush();
-      row.push(it); rowW += it.width + 3;
+    if (!icons.length && !pills.length) return 0;
+    // Linhas: ícones juntos; pílulas de 2 em 2, centralizadas.
+    const rows = [];
+    if (icons.length) for (let i = 0; i < icons.length; i += 5) rows.push(icons.slice(i, i + 5));
+    for (let i = 0; i < pills.length; i += 2) rows.push(pills.slice(i, i + 2));
+    const gap = 5, pad = 8;
+    const rowW = r => r.reduce((w, it) => w + it.width, 0) + gap * (r.length - 1);
+    const rowH = r => Math.max(...r.map(it => it.height));
+    const W = Math.max(...rows.map(rowW)) + pad * 2;
+    const H = rows.reduce((h, r) => h + rowH(r), 0) + gap * (rows.length - 1) + pad * 2;
+    const glow = this.ribbon.addChild(new PIXI.Graphics());
+    glow.beginFill(0xef4444, 0.45).drawRoundedRect(-W / 2 - 4, -H - 4, W + 8, H + 8, 12).endFill();
+    try { glow.filters = [new PIXI.BlurFilter(10, 2)]; } catch { /* sem desfoque */ }
+    const box = this.ribbon.addChild(new PIXI.Graphics());
+    box.beginFill(0x170d1a, 0.94).lineStyle(1, 0x7f1d1d, 0.9).drawRoundedRect(-W / 2, -H, W, H, 8).endFill();
+    let y = -H + pad;
+    for (const r of rows) {
+      let x = -rowW(r) / 2;
+      const h = rowH(r);
+      for (const it of r) { it.position.set(x, y + (h - it.height) / 2); x += it.width + gap; this.ribbon.addChild(it); }
+      y += h + gap;
     }
-    if (row.length) flush();
-    return y;
+    return -H;
   }
 
   applyMirror(fx) {
@@ -207,6 +237,8 @@ class TokenFx {
 
   updateState() {
     this.selRing.visible = this.token.controlled;
+    // Com o menu aberto em cima do token, o nome e a caixa de status saem da frente.
+    this.above.visible = !hasMenu(this.token);
     const combat = game.combat;
     this.turnRing.visible = !!combat?.started && combat.combatant?.tokenId === this.token.document.id;
   }
@@ -222,6 +254,11 @@ class TokenFx {
 
   tick(dt) {
     this.time += dt / 60;
+    // Etiquetas com tamanho constante na tela (legíveis com o mapa afastado ou aproximado).
+    const k = Math.min(2.4, Math.max(0.75, 1 / canvasScale()));
+    if (this.above.scale.x !== k) this.above.scale.set(k);
+    const vis = !hasMenu(this.token);
+    if (this.above.visible !== vis) this.above.visible = vis;
     if (this.selRing.visible) this.selRing.rotation += 0.02 * dt;
     if (this.turnRing.visible) {
       const p = (Math.sin(this.time * 4) + 1) / 2;

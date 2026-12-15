@@ -34,85 +34,85 @@ function animate(duration, build, step) {
 }
 
 const ease = t => 1 - Math.pow(1 - t, 3);
+const easeIn = t => t * t * t;
 
-/** Liberar: onda de choque vermelha + pilar de luz + flash + sprite subindo. */
+/** Filtro que deixa a sprite branca (silhueta). */
+function whiteFilter() {
+  const f = new PIXI.ColorMatrixFilter();
+  f.matrix = [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0];
+  return f;
+}
+
+function spriteOf(img, size) {
+  const sp = PIXI.Sprite.from(img);
+  sp.anchor.set(0.5);
+  sp._fit = () => (size * 0.9) / Math.max(sp.texture.width || size, sp.texture.height || size, 1);
+  return sp;
+}
+
+/** Liberar: anel vermelho expandindo com brilho + sprite surgindo branca e ganhando cor. */
 export function playSummon({ x, y, img, size = 100 }) {
   if (!fxEnabled() || !canvas?.ready) return;
-  let wave, pillar, flash, sprite;
-  animate(1.3, root => {
+  let glow, ring, sprite, white;
+  animate(1.4, root => {
     root.position.set(x, y);
-    wave = root.addChild(new PIXI.Graphics());
-    pillar = root.addChild(new PIXI.Graphics());
-    flash = root.addChild(new PIXI.Graphics());
+    glow = root.addChild(new PIXI.Graphics());
+    ring = root.addChild(new PIXI.Graphics());
     if (img) {
-      sprite = root.addChild(PIXI.Sprite.from(img));
-      sprite.anchor.set(0.5);
-      sprite.width = sprite.height = size;
+      sprite = root.addChild(spriteOf(img, size));
+      white = whiteFilter();
+      sprite.filters = [white];
     }
   }, t => {
     const r = size / 2;
-    // Onda de choque.
-    const tw = Math.min(1, t / 0.6);
-    wave.clear().lineStyle(8 * (1 - tw) + 2, RED, 1 - tw).drawCircle(0, 0, r * 0.3 + ease(tw) * r * 2.2);
-    wave.lineStyle(3, WHITE, (1 - tw) * 0.8).drawCircle(0, 0, r * 0.2 + ease(tw) * r * 1.8);
-    // Pilar de luz vertical.
-    const tp = Math.min(1, t / 0.9);
-    const ph = size * 3 * ease(Math.min(1, t / 0.35));
-    const pw = r * 0.7 * (1 - tp * 0.6);
-    pillar.clear();
-    for (let i = 0; i < 4; i++) {
-      pillar.beginFill(i === 3 ? WHITE : RED, (1 - tp) * (0.18 + i * 0.12)).drawRect(-pw / (i + 1), -ph, (pw * 2) / (i + 1), ph + r * 0.4).endFill();
-    }
-    // Flash.
-    const tf = Math.min(1, t / 0.25);
-    flash.clear().beginFill(WHITE, 0.85 * (1 - tf)).drawCircle(0, 0, r * (0.6 + tf)).endFill();
-    // Sprite surge subindo e some quando o token já está lá.
+    // Anel fino que cresce até ~3× o token, com um halo vermelho suave dentro.
+    const tw = Math.min(1, t / 0.75);
+    const R = r * (0.6 + ease(tw) * 2.6);
+    const a = 1 - easeIn(tw);
+    glow.clear().beginFill(RED, 0.22 * a).drawCircle(0, 0, R).endFill();
+    glow.beginFill(RED, 0.18 * a).drawCircle(0, 0, R * 0.6).endFill();
+    ring.clear().lineStyle(Math.max(2, size / 30), RED, a).drawCircle(0, 0, R);
+    ring.lineStyle(Math.max(6, size / 10), RED, 0.18 * a).drawCircle(0, 0, R);
     if (sprite) {
-      const ts = Math.min(1, Math.max(0, (t - 0.15) / 0.55));
-      sprite.alpha = t < 0.85 ? ease(ts) : 1 - (t - 0.85) / 0.15;
-      sprite.y = (1 - ease(ts)) * r;
-      sprite.scale.set((size / (sprite.texture.width || size)) * (0.4 + 0.6 * ease(ts)));
-      sprite.tint = ts < 1 ? RED : WHITE;
+      const ts = Math.min(1, t / 0.45);
+      const pop = ts < 1 ? 0.3 + 0.85 * ease(ts) : 1.15 - 0.15 * Math.min(1, (t - 0.45) / 0.2);
+      sprite.scale.set(sprite._fit() * pop);
+      // Branca no começo, cor normal depois; some no fim (o token real já está lá).
+      const k = Math.min(1, Math.max(0, (t - 0.35) / 0.35));
+      sprite.filters = k < 1 ? [white] : null;
+      sprite.alpha = t < 0.8 ? 1 - k * 0.15 : Math.max(0, (1 - t) / 0.2) * 0.85;
     }
   });
 }
 
-/** Recolher: vórtice vermelho colapsando a sprite. */
+/** Recolher: a sprite vira silhueta branca dentro de um círculo vermelho, cresce um pouco e encolhe até sumir. */
 export function playRecall({ x, y, img, size = 100 }) {
   if (!fxEnabled() || !canvas?.ready) return;
-  let vortex, sprite, beam;
-  animate(0.75, root => {
+  let halo, circle, sprite, flash;
+  animate(1.25, root => {
     root.position.set(x, y);
-    vortex = root.addChild(new PIXI.Graphics());
+    halo = root.addChild(new PIXI.Graphics());
+    circle = root.addChild(new PIXI.Graphics());
     if (img) {
-      sprite = root.addChild(PIXI.Sprite.from(img));
-      sprite.anchor.set(0.5);
-      sprite.width = sprite.height = size;
+      sprite = root.addChild(spriteOf(img, size));
+      sprite.filters = [whiteFilter()];
     }
-    beam = root.addChild(new PIXI.Graphics());
+    flash = root.addChild(new PIXI.Graphics());
   }, t => {
     const r = size / 2;
-    vortex.clear();
-    const arms = 5;
-    for (let a = 0; a < arms; a++) {
-      const base = (a / arms) * Math.PI * 2 + t * Math.PI * 6;
-      vortex.lineStyle(4 * (1 - t) + 1, RED, 0.9 * (1 - t * 0.7));
-      for (let s = 0; s <= 20; s++) {
-        const k = s / 20;
-        const rad = r * 1.4 * (1 - t) * (1 - k * 0.8);
-        const ang = base + k * Math.PI * 1.5;
-        const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
-        if (s === 0) vortex.moveTo(px, py); else vortex.lineTo(px, py);
-      }
-    }
+    // Fase 1 (0–35%): círculo abre e brilha. Fase 2: tudo encolhe até o centro.
+    const grow = Math.min(1, t / 0.35);
+    const shrink = t < 0.35 ? 1 : 1 - easeIn((t - 0.35) / 0.65);
+    const R = r * (0.75 + 0.45 * ease(grow)) * shrink;
+    halo.clear();
+    for (let i = 3; i >= 1; i--) halo.beginFill(0xfb7185, 0.09 * shrink).drawCircle(0, 0, R + i * size * 0.09).endFill();
+    circle.clear().beginFill(WHITE, 0.16 * shrink).lineStyle(Math.max(2, size / 35), RED, 0.95 * shrink).drawCircle(0, 0, Math.max(0.5, R)).endFill();
     if (sprite) {
-      const k = 1 - ease(t);
-      sprite.scale.set((size / (sprite.texture.width || size)) * Math.max(0.01, k));
-      sprite.rotation = t * Math.PI * 2;
-      sprite.tint = RED;
-      sprite.alpha = 1 - t * 0.3;
+      sprite.scale.set(sprite._fit() * Math.max(0.01, 0.95 * shrink));
+      sprite.alpha = Math.min(1, shrink * 1.3);
     }
-    beam.clear().beginFill(WHITE, t > 0.7 ? (1 - t) / 0.3 : 0).drawCircle(0, 0, r * 0.25).endFill();
+    const tf = t > 0.88 ? (t - 0.88) / 0.12 : 0;
+    flash.clear().beginFill(WHITE, tf ? 0.9 * (1 - tf) : 0).drawCircle(0, 0, r * 0.18 * (1 + tf)).endFill();
   });
 }
 

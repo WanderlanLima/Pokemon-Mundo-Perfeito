@@ -445,6 +445,18 @@ Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só vis
 - Vínculo: linha animada do Pokémon ao token do Treinador (`trainerActor`) no `canvas.interface`, com etiqueta girada mostrando a distância (unidade da cena). Opções: ligar, estilo, intensidade, espessura, cor.
 - Não testado no Foundry: a ordenação no grupo primário depende de `elevation/sortLayer/sort` do mesh no v13 — se a aura aparecer na frente ou atrás do mapa, ajustar `placeAura`.
 
+### Refinamento pelo vídeo do protótipo (15/12/2026, v0.3.17)
+- Menus refeitos para ficar iguais ao vídeo e caber em qualquer tela (tamanhos por `min()/clamp()` em vw/vh; o círculo usa o menor lado da janela). Conferido com capturas num navegador sem Foundry (stubs) em 320×568, 390×844, 844×390 e 1366×768.
+- Pokébola em tela cheia: cabeçalho (logo girando, "POKÉBOLA DE …", abas Treinador/Outros, engrenagem com cores), 6 fatias (verde = em campo com "Recolher", vermelha ao passar = disponível, índigo = vaga vazia), Pokébola grande no centro, "ESC ou centro para sair".
+- Posicionar: aviso no topo, fantasma vermelho tracejado com o sprite e etiqueta "NOME (NV. X) / Clique para Conjurar (ESC Cancelar)"; começa no centro da tela (toque no celular).
+- Summon: anel vermelho expandindo + sprite branca ganhando cor. Recall: silhueta branca num círculo vermelho que cresce e encolhe. Avisos "invocado com sucesso" / "recolhido de volta" (`fxToast`).
+- Estágios: cartão com título, 8 fatias com emoji (sentido horário a partir de Evasão), centro "ATIVO / NOME / STAGES", nível 2 com "← Voltar", positivos/negativos e "Remover modificador"; entrada com giro 3D.
+- Condições: círculo em duas metades (esquerda Não-voláteis, direita Voláteis) com as ativas em pílulas; "Outras" num botão abaixo; lista com ícone colorido, descrição e ponto verde na ativa.
+- Menus do token em barra (Treinador: tag, nome, HP, Pokébola, engrenagem, lixeira; Pokémon: tag pulsando, nome/nível, HP, Pokébola com 2 botões acima, espelhar, estágios, condições, card, engrenagem). `fitMenu` encolhe/realoca para não sair da tela.
+- Acima do token: etiqueta "Nome Nv.X" e caixa de status (ícones pintados na cor da condição + pílulas ATA +3 / DEF −6) com brilho vermelho; tamanho constante na tela; some enquanto o menu está aberto.
+- Vínculo: de borda a borda, raio com brilho e núcleo branco, etiqueta "● 25,3 ft" perto do Treinador (régua da cena).
+- Modal de configuração no layout do vídeo (coluna única, cartões, sanfonas Visibilidade/Vínculo, escolha de aura por categoria, controle de PV, "Salvar & Concluir").
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

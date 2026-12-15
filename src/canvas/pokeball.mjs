@@ -5,8 +5,8 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { page } from "../rules/token-fx.mjs";
-import { openOverlay, replacePanel, donutSVG, onSlices, closeOverlay } from "./radial.mjs";
-import { T, esc, hpOf, levelOf, teamOf } from "./fx-common.mjs";
+import { openOverlay, replacePanel, donutSVG, onSlices, closeOverlay, fadeOverlay } from "./radial.mjs";
+import { T, esc, hpOf, levelOf, teamOf, toScreen, fxToast } from "./fx-common.mjs";
 import { broadcastFx } from "./summon-fx.mjs";
 import { onField, fieldToken, releasePokemon, recallPokemon } from "../helpers/switching.mjs";
 import { gmRun, registerGMHandler } from "../helpers/socket.mjs";
@@ -38,36 +38,76 @@ export async function recallWithFx(actor) {
   if (!td) return ui.notifications.warn(T("PMP.Switch.notOnField", { name: actor.name }));
   const data = fxData(td);
   const ok = await recallPokemon(actor);
-  if (ok) broadcastFx("recall", data);
+  if (ok) {
+    broadcastFx("recall", data);
+    fxToast(T("PMP.TokenFx.recalled", { name: actor.name }));
+  }
   return ok;
 }
 
-/** Posição: o usuário clica no mapa (ESC ou botão direito cancela). */
+/** Posição: o usuário clica/toca no mapa (ESC ou botão direito cancela). Fantasma vermelho com o sprite. */
 function pickPosition(actor) {
   return new Promise(resolve => {
     const gs = canvas.grid.size;
     const w = Math.max(1, Math.round(actor.prototypeToken?.width ?? 1));
     const h = Math.max(1, Math.round(actor.prototypeToken?.height ?? 1));
-    const ghost = new PIXI.Graphics();
-    ghost.lineStyle(3, 0xef4444, 0.9).beginFill(0xef4444, 0.15).drawRoundedRect(0, 0, w * gs, h * gs, 10).endFill();
+    const size = Math.max(w, h) * gs;
+    const ghost = new PIXI.Container();
     ghost.eventMode = "none";
+    const ring = ghost.addChild(new PIXI.Graphics());
+    const r = size / 2;
+    ring.beginFill(0xef4444, 0.1).drawCircle(0, 0, r).endFill();
+    const dashes = 28;
+    for (let i = 0; i < dashes; i++) {
+      const a0 = (i / dashes) * Math.PI * 2, a1 = a0 + (Math.PI * 2 / dashes) * 0.55;
+      ring.lineStyle(Math.max(2, gs / 40), 0xef4444, 0.95).moveTo(Math.cos(a0) * r, Math.sin(a0) * r).arc(0, 0, r, a0, a1);
+    }
+    const img = actor.prototypeToken?.texture?.src || actor.img;
+    if (img) {
+      const sp = ghost.addChild(PIXI.Sprite.from(img));
+      sp.anchor.set(0.5);
+      sp.alpha = 0.75;
+      const fit = () => { const k = (size * 0.8) / Math.max(sp.texture.width || 1, sp.texture.height || 1); sp.scale.set(k); };
+      if (sp.texture.baseTexture.valid) fit(); else sp.texture.baseTexture.once("loaded", fit);
+    }
     canvas.interface.addChild(ghost);
+    const label = document.createElement("div");
+    label.className = "pmp-ghost";
+    label.innerHTML = `<b>${esc(`${actor.name} (${T("PMP.TokenFx.lv")} ${levelOf(actor)})`.toUpperCase())}</b><span>${esc(T("PMP.TokenFx.placeClick"))}</span>`;
+    document.body.appendChild(label);
+    const toast = fxToast(T("PMP.TokenFx.placeHint", { name: actor.name }), { sticky: true });
     const snap = p => {
       const tl = canvas.grid.getTopLeftPoint ? canvas.grid.getTopLeftPoint({ x: p.x - ((w - 1) * gs) / 2, y: p.y - ((h - 1) * gs) / 2 }) : { x: Math.floor(p.x / gs) * gs, y: Math.floor(p.y / gs) * gs };
       return { x: tl.x, y: tl.y };
     };
-    const move = ev => { const p = snap(ev.getLocalPosition(canvas.stage)); ghost.position.set(p.x, p.y); };
+    let last = null;
+    const place = p => {
+      last = snap(p);
+      ghost.position.set(last.x + (w * gs) / 2, last.y + (h * gs) / 2);
+      const sc = toScreen({ x: ghost.x, y: ghost.y + r });
+      label.style.left = `${sc.x}px`;
+      label.style.top = `${sc.y}px`;
+    };
+    // Começa no centro da tela (no celular não há "passar o mouse").
+    const view = canvas.app.view.getBoundingClientRect();
+    place(canvas.stage.worldTransform.applyInverse(new PIXI.Point(view.width / 2, view.height / 2)));
+    const move = ev => place(ev.getLocalPosition(canvas.stage));
+    const pan = () => last && place({ x: ghost.x, y: ghost.y });
+    const panHook = Hooks.on("canvasPan", pan);
     const done = val => {
       canvas.stage.off("pointermove", move);
       canvas.stage.off("pointerdown", down);
       document.removeEventListener("keydown", key, true);
-      ghost.destroy();
+      Hooks.off("canvasPan", panHook);
+      ghost.destroy({ children: true });
+      label.remove();
+      toast.dismiss();
       document.body.classList.remove("pmp-placing");
       resolve(val);
     };
     const down = ev => {
       if (ev.button === 2) return done(null);
-      if (ev.button !== 0) return;
+      if (ev.button !== 0 && ev.button !== undefined) return;
       ev.stopPropagation();
       done(snap(ev.getLocalPosition(canvas.stage)));
     };
@@ -76,7 +116,6 @@ function pickPosition(actor) {
     canvas.stage.on("pointerdown", down);
     document.addEventListener("keydown", key, true);
     document.body.classList.add("pmp-placing");
-    ui.notifications.info(T("PMP.TokenFx.placeHint", { name: actor.name }));
   });
 }
 
@@ -91,7 +130,7 @@ async function summon(actor, { replacing = null } = {}) {
     if (!old) return;
     at = { x: old.x, y: old.y };
     broadcastFx("recall", fxData(old));
-    await new Promise(r => setTimeout(r, 350));
+    await new Promise(r => setTimeout(r, 700));
   } else {
     at = await pickPosition(actor);
     if (!at) return;
@@ -109,24 +148,29 @@ async function summon(actor, { replacing = null } = {}) {
   const gs = canvas.grid.size;
   const size = Math.max(actor.prototypeToken?.width ?? 1, actor.prototypeToken?.height ?? 1) * gs;
   broadcastFx("summon", { x: at.x + size / 2, y: at.y + size / 2, img: actor.prototypeToken?.texture?.src || actor.img, size, sceneId: scene.id });
+  fxToast(T("PMP.TokenFx.summoned", { name: actor.name }));
 }
 
 /* -------------------------------------------- */
 /*  Roda                                        */
 /* -------------------------------------------- */
 
-function ballSVG(colors) {
-  const band = colors.band ?? "#0f172a";
+/** Pokébola desenhada com as cores do Treinador. */
+export function ballSVG(colors, { cx = 210, cy = 210, r = 64, id = "c" } = {}) {
+  const band = colors.band ?? "#0b0f19";
   return `<g class="pmp-ball-core" data-close="1">
-    <clipPath id="pmp-ball-clip"><circle cx="210" cy="210" r="70"/></clipPath>
-    <g clip-path="url(#pmp-ball-clip)">
-      <rect x="140" y="140" width="140" height="70" fill="${esc(colors.top)}"/>
-      <rect x="140" y="210" width="140" height="70" fill="${esc(colors.bottom)}"/>
-      <rect x="140" y="203" width="140" height="14" fill="${esc(band)}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r + 16}" class="hole"/>
+    <g class="ball">
+      <clipPath id="pmp-ball-${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
+      <g clip-path="url(#pmp-ball-${id})">
+        <rect x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r}" fill="${esc(colors.top)}"/>
+        <rect x="${cx - r}" y="${cy}" width="${r * 2}" height="${r}" fill="${esc(colors.bottom)}"/>
+        <rect x="${cx - r}" y="${cy - r * 0.09}" width="${r * 2}" height="${r * 0.18}" fill="${esc(band)}"/>
+      </g>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#0b0f19" stroke-width="${r * 0.07}"/>
+      <circle cx="${cx}" cy="${cy}" r="${r * 0.33}" fill="#f8fafc" stroke="#0b0f19" stroke-width="${r * 0.09}"/>
+      <circle cx="${cx}" cy="${cy}" r="${r * 0.17}" class="pmp-ball-button"/>
     </g>
-    <circle cx="210" cy="210" r="70" fill="none" stroke="#0f172a" stroke-width="5"/>
-    <circle cx="210" cy="210" r="22" fill="#f8fafc" stroke="#0f172a" stroke-width="6"/>
-    <circle cx="210" cy="210" r="11" class="pmp-ball-button"/>
   </g>`;
 }
 
@@ -134,28 +178,38 @@ function pokemonSlice(a, { others = false } = {}) {
   const hidden = others && !revealed(a);
   const hp = hpOf(a);
   const out = onField(a);
-  const loyalty = a.system.details.effectiveLoyalty ?? a.system.details.loyalty ?? 0;
-  const label = hidden ? (game.user.isGM ? `??? (${a.name})` : "???") : a.name;
-  const sub = hidden ? "" : `Nv. ${levelOf(a)}${others ? "" : ` · ♥ ${loyalty > 0 ? "+" : ""}${loyalty}`}`;
+  const name = hidden ? (game.user.isGM ? `??? (${a.name})` : "???") : a.name;
   return {
-    id: a.id, label: label.slice(0, 16), sub, img: a.img, silhouette: hidden, color: out ? "#16a34a" : "#ef4444", active: out,
+    id: a.id, cls: `poke ${out ? "out" : ""} ${hidden ? "hidden" : ""}`, active: out,
     disabled: !a.isOwner && !game.user.isGM,
     extra: mid => {
       const pct = Math.max(0, Math.min(1, hp.value / hp.max));
-      const bar = hidden ? "" : `<rect x="${mid.x - 30}" y="${mid.y + 36}" width="60" height="5" rx="2" fill="#000" opacity=".7"/><rect x="${mid.x - 30}" y="${mid.y + 36}" width="${60 * pct}" height="5" rx="2" fill="${pct >= 0.35 ? "#22c55e" : "#ef4444"}"/>`;
-      const dot = out ? `<circle cx="${mid.x + 28}" cy="${mid.y - 40}" r="6" class="pmp-onfield-dot"/>
-        <g class="pmp-recall-chip" data-recall="${a.id}"><rect x="${mid.x - 32}" y="${mid.y + 46}" width="64" height="18" rx="9"/><text x="${mid.x}" y="${mid.y + 59}">${esc(T("PMP.TokenFx.recallShort"))}</text></g>` : "";
-      return bar + dot;
+      const x = mid.x, y = mid.y;
+      const nm = name.length > 14 ? `${name.slice(0, 13)}…` : name;
+      return `<image href="${esc(a.img)}" x="${x - 22}" y="${y - 64}" width="44" height="44" class="${hidden ? "silhouette" : ""}" preserveAspectRatio="xMidYMid meet"/>
+        ${out ? `<circle cx="${x + 36}" cy="${y - 58}" r="5" class="pmp-onfield-dot"/>` : ""}
+        <text x="${x}" y="${y - 6}" class="name">${esc(nm.toUpperCase())}</text>
+        ${hidden ? "" : `<text x="${x}" y="${y + 8}" class="lv">${esc(T("PMP.TokenFx.lv"))} ${levelOf(a)}</text>
+        <text x="${x - 38}" y="${y + 24}" class="hpk">HP</text><text x="${x + 38}" y="${y + 24}" class="hpv">${hp.value}/${hp.max}</text>
+        <rect x="${x - 38}" y="${y + 28}" width="76" height="3" rx="1.5" class="bar-bg"/>
+        <rect x="${x - 38}" y="${y + 28}" width="${76 * pct}" height="3" rx="1.5" class="bar ${pct >= 0.35 ? "ok" : "low"}"/>`}
+        ${out ? `<g class="pmp-recall-chip" data-recall="${a.id}"><rect x="${x - 30}" y="${y + 38}" width="60" height="15" rx="3"/><text x="${x}" y="${y + 49}">⟲ ${esc(T("PMP.TokenFx.recallShort").toUpperCase())}</text></g>`
+          : `<text x="${x}" y="${y + 50}" class="avail">${esc(T("PMP.TokenFx.available").toUpperCase())}</text>`}`;
     }
   };
 }
 
+const emptySlice = i => ({
+  id: `empty-${i}`, cls: "empty",
+  extra: mid => `<text x="${mid.x}" y="${mid.y - 2}" class="plus">+</text><text x="${mid.x}" y="${mid.y + 16}" class="add">${esc(T("PMP.TokenFx.addPokemon").toUpperCase())}</text>`
+});
+
 /**
  * Abre a Pokébola do Treinador.
  * @param {Actor} trainer
- * @param {object} o {at: ponto na tela, replacing: Pokémon em campo a substituir}
+ * @param {object} o {replacing: Pokémon em campo a substituir}
  */
-export function openPokeballWheel(trainer, { at = null, replacing = null } = {}) {
+export function openPokeballWheel(trainer, { replacing = null } = {}) {
   if (!trainer) return ui.notifications.warn(T("PMP.TokenFx.noTrainer"));
   const state = { tab: "trainer", page: 0, config: false };
 
@@ -174,22 +228,25 @@ export function openPokeballWheel(trainer, { at = null, replacing = null } = {})
     const pg = page(all, state.page, 6);
     state.page = pg.index;
     const list = pg.items.map(a => pokemonSlice(a, { others: state.tab === "others" }));
-    // Fatias vazias completam a equipe de 6 (abrem a aba da equipe).
-    if (state.tab === "trainer") while (list.length < 6) list.push({ id: `empty-${list.length}`, label: T("PMP.TokenFx.addPokemon"), color: "#334155", cls: "empty" });
-    if (!list.length) list.push({ id: "none", label: T("PMP.TokenFx.noneHere"), color: "#334155", disabled: true });
-    const tabs = `<div class="pmp-ball-top">
-      <button type="button" data-tab="trainer" class="${state.tab === "trainer" ? "on" : ""}">${esc(T("PMP.TokenFx.trainer"))}</button>
-      <button type="button" data-tab="others" class="${state.tab === "others" ? "on" : ""}">${esc(T("PMP.TokenFx.others"))}</button>
-      ${pg.pages > 1 ? `<button type="button" data-page="-1"><i class="fa-solid fa-chevron-left"></i></button><span>${pg.index + 1}/${pg.pages}</span><button type="button" data-page="1"><i class="fa-solid fa-chevron-right"></i></button>` : ""}
-      ${trainer.isOwner ? `<button type="button" data-config class="gear"><i class="fa-solid fa-gear"></i></button>` : ""}
-    </div>`;
-    const title = replacing ? `<div class="pmp-ball-title">${esc(T("PMP.TokenFx.replacing", { name: replacing.name }))}</div>` : `<div class="pmp-ball-title">${esc(trainer.name)}</div>`;
-    const config = state.config ? configHTML(colors) : "";
-    return `<div class="pmp-radial pmp-pokeball">${tabs}${title}${donutSVG(list, { center: ballSVG(colors) })}${config}</div>`;
+    // Vagas vazias completam a equipe de 6 (abrem a aba da equipe na ficha).
+    if (state.tab === "trainer") while (list.length < 6) list.push(emptySlice(list.length));
+    while (list.length < 6) list.push({ id: `none-${list.length}`, cls: "none", disabled: true, extra: () => "" });
+    const tab = (id, key) => `<button type="button" data-tab="${id}" class="${state.tab === id ? "on" : ""}">${esc(T(key).toUpperCase())}</button>`;
+    const pager = pg.pages > 1 ? `<div class="pager"><button type="button" data-page="-1">‹</button><span>${pg.index + 1}/${pg.pages}</span><button type="button" data-page="1">›</button></div>` : "";
+    const sub = replacing ? T("PMP.TokenFx.replacing", { name: replacing.name }) : T("PMP.TokenFx.ballSub");
+    const head = `<header class="pmp-ball-head">
+      <span class="logo"><svg viewBox="0 0 120 120">${ballSVG(colors, { cx: 60, cy: 60, r: 44, id: "logo" }).replace('data-close="1"', "")}</svg></span>
+      <div class="ttl"><b>${esc(T("PMP.TokenFx.ballTitle", { name: trainer.name }).toUpperCase())}</b><small>${esc(sub.toUpperCase())}</small></div>
+      <div class="tabs">${tab("trainer", "PMP.TokenFx.trainer")}${tab("others", "PMP.TokenFx.others")}</div>
+      ${trainer.isOwner ? `<button type="button" data-config class="gear ${state.config ? "on" : ""}"><i class="fa-solid fa-gear"></i></button>` : ""}
+      ${state.config ? configHTML(colors) : ""}
+    </header>`;
+    const empty = !all.length && state.tab === "others" ? `<div class="pmp-ball-empty">${esc(T("PMP.TokenFx.noneHere"))}</div>` : "";
+    const svg = donutSVG(list, { r0: 86, r1: 206, labelR: 148, gap: 0.012, offset: -Math.PI / 6, center: ballSVG(colors) });
+    return `${head}<div class="pmp-ring pmp-ring-ball">${svg}${empty}</div>${pager}`;
   };
 
   const bind = panel => {
-    panel.querySelector("[data-close]")?.addEventListener("click", closeOverlay);
     panel.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; state.page = 0; bind(replacePanel(draw())); }));
     panel.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => { state.page += Number(b.dataset.page); bind(replacePanel(draw())); }));
     panel.querySelector("[data-config]")?.addEventListener("click", () => { state.config = !state.config; bind(replacePanel(draw())); });
@@ -211,12 +268,12 @@ export function openPokeballWheel(trainer, { at = null, replacing = null } = {})
       const a = game.actors.get(id);
       if (!a) return;
       if (onField(a)) return ui.notifications.info(T("PMP.Switch.alreadyOut", { name: a.name }));
-      closeOverlay();
+      fadeOverlay();
       await summon(a, { replacing });
     });
   };
 
-  bind(openOverlay(draw(), { at, className: "pmp-theme-ball" }));
+  bind(openOverlay(draw(), { className: "pmp-theme-ball" }));
 }
 
 function configHTML(colors) {

@@ -37,3 +37,23 @@ test("Catálogo de auras e vínculos", () => {
   assert.equal(c.opacity, 1);
   assert.equal(gridDistance({ x: 0, y: 0 }, { x: 300, y: 100 }, { size: 100, distance: 1.5 }), 4.5);
 });
+
+import { slices as sl, scaleLabel, fitMenu } from "../src/rules/token-fx.mjs";
+
+test("Fatias com deslocamento, rótulo de escala e encaixe do menu na tela", () => {
+  const s = sl(6, 0, -Math.PI / 6);
+  assert.ok(Math.abs(s[0].a0 + s[0].a1) < 1e-9);
+  assert.equal(scaleLabel(1.5), "large");
+  assert.equal(scaleLabel(1), "medium");
+  assert.equal(scaleLabel(0.5), "small");
+  assert.equal(scaleLabel(3), "huge");
+  // Menu mais largo que um celular: encolhe e fica dentro da tela.
+  const m = fitMenu({ x: 20, top: 300, bottom: 360 }, { w: 600, h: 60 }, { vw: 360, vh: 700 });
+  assert.ok(m.scale < 1);
+  assert.ok(m.left >= 8 && m.left + 600 * m.scale <= 352 + 1e-9);
+  assert.equal(m.below, false);
+  // Sem espaço em cima: vai para baixo do token.
+  const b = fitMenu({ x: 180, top: 20, bottom: 80 }, { w: 200, h: 50 }, { vw: 360, vh: 700 });
+  assert.equal(b.below, true);
+  assert.equal(b.top, 88);
+});
