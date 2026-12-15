@@ -103,12 +103,11 @@ function pickPosition(actor) {
     // "No mapa" = o ponto está sobre o elemento do mapa e não num botão/janela/barra do Foundry ou do sistema.
     // (Não depende de qual elemento recebeu o evento: no Foundry pode haver camadas transparentes por cima.)
     const onMap = ev => mapHit(ev, view);
-    // Os cliques são ouvidos direto no elemento do mapa, na fase de captura: chegam antes do Foundry
-    // (que poderia consumi-los para selecionar/arrastar) e funcionam igual com mouse e toque.
+    // Os toques chegam pelo interceptador global (installPicker): ponteiro, toque e mouse.
     const move = ev => { if (onMap(ev)) safe(() => place(toWorld(ev))); };
     const down = ev => {
       const hit = mapHit(ev, view, { log: true });
-      console.info("PMP | Pokébola: toque", { alvo: ev.target, noMapa: hit, botao: ev.button, tipo: ev.pointerType });
+      console.info("PMP | Pokébola: toque", { evento: ev.type, alvo: ev.target, noMapa: hit, botao: ev.button, tipo: ev.pointerType });
       if (!hit) return;
       ev.preventDefault();
       ev.stopPropagation();
@@ -129,9 +128,7 @@ function pickPosition(actor) {
     const done = val => {
       if (finished) return;
       finished = true;
-      window.removeEventListener("pointermove", move, true);
-      window.removeEventListener("pointerdown", down, true);
-      window.removeEventListener("contextmenu", block, true);
+      setPicker(null);
       document.removeEventListener("keydown", key, true);
       Hooks.off("canvasPan", panHook);
       safe(() => ghost.destroy({ children: true }));
@@ -140,9 +137,7 @@ function pickPosition(actor) {
       document.body.classList.remove("pmp-placing");
       resolve(val);
     };
-    window.addEventListener("pointermove", move, true);
-    window.addEventListener("pointerdown", down, true);
-    window.addEventListener("contextmenu", block, true);
+    setPicker({ move, down, block });
     document.addEventListener("keydown", key, true);
     document.body.classList.add("pmp-placing");
     // Começa no centro da tela (no celular não há "passar o mouse").
@@ -182,6 +177,62 @@ export function mapHit(ev, view = canvas?.app?.view, { log = false } = {}) {
   // O mapa não apareceu na pilha (algo cobre o canvas inteiro): vale a área do mapa.
   return true;
 }
+
+/* -------------------------------------------- */
+/*  Interceptador de toques no mapa             */
+/* -------------------------------------------- */
+
+/*
+ * No celular/tablet o Foundry ou módulos de toque (ex.: Touch VTT) ouvem os toques do canvas na janela,
+ * em fase de captura, e os consomem: nossos ouvintes, registrados depois, nunca recebiam o toque (só os
+ * toques sobre elementos nossos, como as etiquetas do Treinador, chegavam). Por isso os ouvintes ficam
+ * registrados uma única vez, no carregamento do sistema (antes dos módulos), e ouvem ponteiro, toque e
+ * mouse: o primeiro que chegar vale.
+ */
+let picker = null;
+let swallowUntil = 0;
+function setPicker(p) { picker = p; }
+
+/** Normaliza toque/mouse/ponteiro para { clientX, clientY, button, pointerType, target, type }. */
+function norm(ev) {
+  const t = ev.changedTouches?.[0] ?? ev.touches?.[0];
+  if (t) return wrap(ev, { clientX: t.clientX, clientY: t.clientY, button: 0, pointerType: "touch" });
+  return wrap(ev, { clientX: ev.clientX, clientY: ev.clientY, button: ev.button ?? 0, pointerType: ev.pointerType ?? "mouse" });
+}
+function wrap(ev, o) {
+  return Object.assign(o, {
+    type: ev.type, target: ev.target, consumed: false,
+    preventDefault() { if (ev.cancelable) ev.preventDefault(); },
+    stopPropagation() { ev.stopPropagation(); },
+    stopImmediatePropagation() { o.consumed = true; ev.stopImmediatePropagation(); }
+  });
+}
+function onDownEvent(ev) {
+  // Um toque gera vários eventos (pointerdown, touchstart, mousedown…): depois que um deles foi usado,
+  // os seguintes do mesmo toque são engolidos (não chegam ao Foundry, nem depois que o seletor fechou).
+  if (performance.now() < swallowUntil) {
+    if (ev.cancelable) ev.preventDefault();
+    ev.stopImmediatePropagation();
+    return;
+  }
+  if (!picker) return;
+  const e = norm(ev);
+  picker.down(e);
+  if (e.consumed) swallowUntil = performance.now() + 450;
+}
+function onMoveEvent(ev) { if (picker?.move) picker.move(norm(ev)); }
+function onBlockEvent(ev) { if (picker?.block) picker.block(norm(ev)); }
+let installed = false;
+function installPicker() {
+  if (installed || typeof window === "undefined") return;
+  installed = true;
+  const opt = { capture: true, passive: false };
+  // Também o fim do toque, caso o início seja consumido por outro ouvinte registrado antes.
+  for (const t of ["pointerdown", "touchstart", "mousedown", "pointerup", "touchend", "mouseup"]) window.addEventListener(t, onDownEvent, opt);
+  for (const t of ["pointermove", "touchmove", "mousemove"]) window.addEventListener(t, onMoveEvent, opt);
+  window.addEventListener("contextmenu", onBlockEvent, opt);
+}
+installPicker();
 
 /** Roda sem derrubar a escolha de posição (um erro de desenho não pode travar o clique). */
 function safe(fn) {
@@ -486,16 +537,14 @@ function pickTarget(trainer, ball) {
     const done = val => {
       if (finished) return;
       finished = true;
-      window.removeEventListener("pointermove", move, true);
-      window.removeEventListener("pointerdown", down, true);
+      setPicker(null);
       document.removeEventListener("keydown", key, true);
       safe(() => reticle.destroy());
       bar.remove();
       document.body.classList.remove("pmp-placing");
       resolve(val);
     };
-    window.addEventListener("pointermove", move, true);
-    window.addEventListener("pointerdown", down, true);
+    setPicker({ move, down });
     document.addEventListener("keydown", key, true);
     document.body.classList.add("pmp-placing");
   });
@@ -522,6 +571,7 @@ async function throwFlow(trainer, ball) {
 /* -------------------------------------------- */
 
 export function registerPokeball() {
+  installPicker();
   // Pokémon selvagem: o Mestre cria o token (sem duplicar na cena).
   registerGMHandler("pokeballPlace", async ({ sceneId, actorId, x, y }, userId) => {
     const scene = game.scenes.get(sceneId), actor = game.actors.get(actorId);

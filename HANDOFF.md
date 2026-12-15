@@ -477,6 +477,11 @@ Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só vis
 - Usuário relatou na v0.3.20: invoca só tocando em cima do token do Treinador (onde há etiquetas nossas); em outro ponto do mapa não. Provável: camada transparente de tela cheia do Foundry/módulo com classe da lista de UI (`.app`/`.application`…) recusava o toque pelo `ev.target.closest(UI)`.
 - Agora `mapHit` (pokeball.mjs, usada na invocação e no arremesso): percorre `elementsFromPoint` de cima para baixo, ignora elementos que cobrem ≥ 90% da tela e só recusa se um elemento de UI menor que a tela vier antes do mapa; loga `PMP | Pokébola: toque fora do mapa` com o elemento e a pilha.
 
+### Invocar pela Pokébola, 4ª tentativa (15/12/2026, v0.3.22)
+- v0.3.21 ainda falhava. Usuário testa no **celular/tablet**: tocar longe do Treinador não faz nada; perto dele (sobre as nossas etiquetas DOM) funciona; o fantasma não se move (normal no toque).
+- Diagnóstico: no toque, o Foundry ou um módulo de toque (ex.: Touch VTT) ouve os eventos do canvas na janela em captura e os consome antes de nós; só toques fora do canvas (nossas etiquetas) chegavam.
+- Correção (pokeball.mjs): interceptador global `installPicker` registrado uma vez no carregamento do módulo; ouve pointerdown/touchstart/mousedown e pointerup/touchend/mouseup (+ move e contextmenu), normaliza toque/mouse (`norm`) e repassa ao seletor ativo (`setPicker`); o primeiro evento usado engole os demais do mesmo toque por 450 ms. Usado na invocação e no arremesso. Simulado com bloqueador antes/depois e com todo o início do toque bloqueado: invoca no ponto tocado.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
