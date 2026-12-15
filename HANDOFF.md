@@ -457,6 +457,11 @@ Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só vis
 - Vínculo: de borda a borda, raio com brilho e núcleo branco, etiqueta "● 25,3 ft" perto do Treinador (régua da cena).
 - Modal de configuração no layout do vídeo (coluna única, cartões, sanfonas Visibilidade/Vínculo, escolha de aura por categoria, controle de PV, "Salvar & Concluir").
 
+### Correção: invocar pela Pokébola (15/12/2026, v0.3.18)
+- Ao tocar/clicar no mapa nada acontecia: o clique era ouvido em `canvas.stage` (PIXI) e podia ser consumido pelo Foundry antes. Agora é ouvido direto no elemento do mapa (`#board`), na fase de captura da janela, com `canvas.canvasCoordinatesFromClient`; o fantasma é montado sem poder travar a escolha (`safe`).
+- A animação de Summon/Recall é isolada (erro nela não interrompe a invocação); falha na invocação mostra aviso de erro.
+- Testado na página de stubs: escolher Pokémon → toque no mapa → `releasePokemon` com a casa certa → aviso "invocado com sucesso".
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

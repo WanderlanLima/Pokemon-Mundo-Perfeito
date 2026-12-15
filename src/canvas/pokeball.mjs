@@ -63,14 +63,15 @@ function pickPosition(actor) {
       ring.lineStyle(Math.max(2, gs / 40), 0xef4444, 0.95).moveTo(Math.cos(a0) * r, Math.sin(a0) * r).arc(0, 0, r, a0, a1);
     }
     const img = actor.prototypeToken?.texture?.src || actor.img;
-    if (img) {
+    if (img) safe(() => {
       const sp = ghost.addChild(PIXI.Sprite.from(img));
       sp.anchor.set(0.5);
       sp.alpha = 0.75;
       const fit = () => { const k = (size * 0.8) / Math.max(sp.texture.width || 1, sp.texture.height || 1); sp.scale.set(k); };
-      if (sp.texture.baseTexture.valid) fit(); else sp.texture.baseTexture.once("loaded", fit);
-    }
-    canvas.interface.addChild(ghost);
+      const base = sp.texture.baseTexture;
+      if (!base || base.valid) fit(); else base.once?.("loaded", fit);
+    });
+    safe(() => canvas.interface.addChild(ghost));
     const label = document.createElement("div");
     label.className = "pmp-ghost";
     label.innerHTML = `<b>${esc(`${actor.name} (${T("PMP.TokenFx.lv")} ${levelOf(actor)})`.toUpperCase())}</b><span>${esc(T("PMP.TokenFx.placeClick"))}</span>`;
@@ -88,35 +89,63 @@ function pickPosition(actor) {
       label.style.left = `${sc.x}px`;
       label.style.top = `${sc.y}px`;
     };
-    // Começa no centro da tela (no celular não há "passar o mouse").
-    const view = canvas.app.view.getBoundingClientRect();
-    place(canvas.stage.worldTransform.applyInverse(new PIXI.Point(view.width / 2, view.height / 2)));
-    const move = ev => place(ev.getLocalPosition(canvas.stage));
-    const pan = () => last && place({ x: ghost.x, y: ghost.y });
+    // Ponto do mapa sob o cursor/dedo (coordenadas da janela → do canvas).
+    const view = canvas.app.view;
+    const toWorld = ev => {
+      if (typeof canvas.canvasCoordinatesFromClient === "function") return canvas.canvasCoordinatesFromClient({ x: ev.clientX, y: ev.clientY });
+      const rect = view.getBoundingClientRect();
+      return canvas.stage.worldTransform.applyInverse(new PIXI.Point(ev.clientX - rect.left, ev.clientY - rect.top));
+    };
+    const onMap = ev => ev.target === view || ev.target?.id === "board";
+    // Os cliques são ouvidos direto no elemento do mapa, na fase de captura: chegam antes do Foundry
+    // (que poderia consumi-los para selecionar/arrastar) e funcionam igual com mouse e toque.
+    const move = ev => { if (onMap(ev)) safe(() => place(toWorld(ev))); };
+    const down = ev => {
+      if (!onMap(ev)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+      if (ev.button === 2) return done(null);
+      if (ev.button > 0) return;
+      let at = null;
+      safe(() => { at = snap(toWorld(ev)); });
+      done(at);
+    };
+    const block = ev => { if (onMap(ev)) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); } };
+    const key = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); done(null); } };
+    const pan = () => last && safe(() => place({ x: ghost.x, y: ghost.y }));
     const panHook = Hooks.on("canvasPan", pan);
+    let finished = false;
     const done = val => {
-      canvas.stage.off("pointermove", move);
-      canvas.stage.off("pointerdown", down);
+      if (finished) return;
+      finished = true;
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("contextmenu", block, true);
       document.removeEventListener("keydown", key, true);
       Hooks.off("canvasPan", panHook);
-      ghost.destroy({ children: true });
+      safe(() => ghost.destroy({ children: true }));
       label.remove();
       toast.dismiss();
       document.body.classList.remove("pmp-placing");
       resolve(val);
     };
-    const down = ev => {
-      if (ev.button === 2) return done(null);
-      if (ev.button !== 0 && ev.button !== undefined) return;
-      ev.stopPropagation();
-      done(snap(ev.getLocalPosition(canvas.stage)));
-    };
-    const key = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); done(null); } };
-    canvas.stage.on("pointermove", move);
-    canvas.stage.on("pointerdown", down);
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("contextmenu", block, true);
     document.addEventListener("keydown", key, true);
     document.body.classList.add("pmp-placing");
+    // Começa no centro da tela (no celular não há "passar o mouse").
+    safe(() => {
+      const rect = view.getBoundingClientRect();
+      place(toWorld({ clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }));
+    });
   });
+}
+
+/** Roda sem derrubar a escolha de posição (um erro de desenho não pode travar o clique). */
+function safe(fn) {
+  try { fn(); } catch (err) { console.error("PMP | Pokébola", err); }
 }
 
 /** Libera na posição clicada (ou no lugar de quem é substituído) e anima. */
@@ -269,7 +298,12 @@ export function openPokeballWheel(trainer, { replacing = null } = {}) {
       if (!a) return;
       if (onField(a)) return ui.notifications.info(T("PMP.Switch.alreadyOut", { name: a.name }));
       fadeOverlay();
-      await summon(a, { replacing });
+      try {
+        await summon(a, { replacing });
+      } catch (err) {
+        console.error("PMP | Pokébola: falha ao invocar", err);
+        ui.notifications.error(T("PMP.TokenFx.summonFailed", { name: a.name }));
+      }
     });
   };
 

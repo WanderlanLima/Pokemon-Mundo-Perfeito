@@ -19,7 +19,7 @@ function animate(duration, build, step) {
   const root = new PIXI.Container();
   root.eventMode = "none";
   parent.addChild(root);
-  build(root);
+  try { build(root); } catch (err) { root.destroy({ children: true }); throw err; }
   let time = 0;
   const fn = () => {
     time += canvas.app.ticker.deltaMS / 1000;
@@ -38,7 +38,9 @@ const easeIn = t => t * t * t;
 
 /** Filtro que deixa a sprite branca (silhueta). */
 function whiteFilter() {
-  const f = new PIXI.ColorMatrixFilter();
+  const CMF = PIXI.ColorMatrixFilter ?? PIXI.filters?.ColorMatrixFilter;
+  if (!CMF) return null;
+  const f = new CMF();
   f.matrix = [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0];
   return f;
 }
@@ -61,7 +63,7 @@ export function playSummon({ x, y, img, size = 100 }) {
     if (img) {
       sprite = root.addChild(spriteOf(img, size));
       white = whiteFilter();
-      sprite.filters = [white];
+      sprite.filters = white ? [white] : null;
     }
   }, t => {
     const r = size / 2;
@@ -79,7 +81,7 @@ export function playSummon({ x, y, img, size = 100 }) {
       sprite.scale.set(sprite._fit() * pop);
       // Branca no começo, cor normal depois; some no fim (o token real já está lá).
       const k = Math.min(1, Math.max(0, (t - 0.35) / 0.35));
-      sprite.filters = k < 1 ? [white] : null;
+      sprite.filters = k < 1 && white ? [white] : null;
       sprite.alpha = t < 0.8 ? 1 - k * 0.15 : Math.max(0, (1 - t) / 0.2) * 0.85;
     }
   });
@@ -95,7 +97,8 @@ export function playRecall({ x, y, img, size = 100 }) {
     circle = root.addChild(new PIXI.Graphics());
     if (img) {
       sprite = root.addChild(spriteOf(img, size));
-      sprite.filters = [whiteFilter()];
+      const wf = whiteFilter();
+      sprite.filters = wf ? [wf] : null;
     }
     flash = root.addChild(new PIXI.Graphics());
   }, t => {
@@ -119,9 +122,12 @@ export function playRecall({ x, y, img, size = 100 }) {
 /** Toca aqui e nos outros clientes. */
 export function broadcastFx(kind, data) {
   if (!fxEnabled()) return;
-  if (kind === "summon") playSummon(data);
-  if (kind === "recall") playRecall(data);
-  game.socket.emit(CHANNEL, { action: "fx", kind, data });
+  // A animação é só enfeite: um erro nela nunca pode interromper a invocação/recolhida.
+  try {
+    if (kind === "summon") playSummon(data);
+    if (kind === "recall") playRecall(data);
+  } catch (err) { console.error("PMP | animação", err); }
+  try { game.socket.emit(CHANNEL, { action: "fx", kind, data }); } catch { /* sem socket */ }
 }
 
 export function registerSummonFx() {
@@ -129,8 +135,10 @@ export function registerSummonFx() {
     game.socket.on(CHANNEL, msg => {
       if (msg?.action !== "fx" || !msg.data) return;
       if (msg.data.sceneId && msg.data.sceneId !== canvas?.scene?.id) return;
-      if (msg.kind === "summon") playSummon(msg.data);
-      if (msg.kind === "recall") playRecall(msg.data);
+      try {
+        if (msg.kind === "summon") playSummon(msg.data);
+        if (msg.kind === "recall") playRecall(msg.data);
+      } catch (err) { console.error("PMP | animação", err); }
     });
   });
 }

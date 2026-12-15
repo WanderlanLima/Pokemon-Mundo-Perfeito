@@ -1914,7 +1914,8 @@
       "auraCustom": "Aura personalizada",
       "auraFine": "Ajustes finos da aura",
       "hpControl": "Controle de pontos de vida",
-      "saveDone": "Salvar & Concluir"
+      "saveDone": "Salvar & Concluir",
+      "summonFailed": "Não foi possível invocar {name}. Veja o console (F12) para detalhes."
     }
   }
 }
