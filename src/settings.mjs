@@ -51,6 +51,8 @@ export function registerSettings() {
   world("autoBattleField", Boolean, true);
   world("autoMoveEffects", Boolean, true);
   world("autoMoveSpecial", Boolean, true);
+  // --- Camada visual dos tokens (anéis, HP, menus, Pokébola, auras)
+  world("tokenFx", Boolean, true, { requiresReload: true });
   world("autoForms", Boolean, true);
   game.settings.register(SYSTEM_ID, "battleFieldState", {
     scope: "world", config: false, type: Object, default: {},

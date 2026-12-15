@@ -592,6 +592,10 @@
       "autoForms": {
         "name": "Automação: Formas e Tipos das Passivas",
         "hint": "Zen Mode, Shields Down, Schooling, Ice Face, Stance Change e Zero to Hero mudam a forma sozinhos (CA, atributos e tipos da forma); Forecast e Mimicry seguem o clima e o terreno; Protean, Libero e Color Change trocam o tipo; Hunger Switch alterna no fim do turno. Também mostra lembretes de Passivas narrativas (Prankster, Truant, Battle Bond…). Crie a ficha na forma padrão (Darmanitan, Wishiwashi Solo, Minior Meteoro, Eiscue Cara de Gelo, Palafin Zero)."
+      },
+      "tokenFx": {
+        "name": "Camada visual dos tokens",
+        "hint": "Anéis de seleção e turno, barra de HP, fita de condições e estágios, menus flutuantes, Pokébola, card de combate e auras. Substitui as barras e o nome padrão dos tokens. Recarrega a página."
       }
     },
     "Effect": {
@@ -1753,6 +1757,91 @@
     "Variable": {
       "noBerry": "Natural Gift precisa de uma berry segurada",
       "berryUsed": "{name} consome {item} para o Natural Gift (tipo {type})."
+    },
+    "TokenFx": {
+      "notOwner": "Você não controla esta criatura.",
+      "trainer": "Treinador",
+      "pokemon": "Pokémon",
+      "openSheet": "Abrir a ficha",
+      "hpPlaceholder": "30, +5, −10",
+      "hpHint": "Valor absoluto (30), cura (+5) ou dano (−10); Enter aplica pelas regras do sistema.",
+      "pokeball": "Pokébola",
+      "config": "Configuração visual do token",
+      "deleteToken": "Remover o token da cena",
+      "deleteConfirm": "Remover o token de {name} da cena?",
+      "recall": "Recolher Pokémon",
+      "replace": "Substituir Pokémon",
+      "mirror": "Espelhar",
+      "conditions": "Condições",
+      "card": "Card de combate",
+      "stageRemove": "Remover modificador (0)",
+      "cond": {
+        "nonVolatile": "Não-Voláteis",
+        "volatile": "Voláteis",
+        "other": "Outras"
+      },
+      "nonVolatileHint": "Só uma condição não-volátil por vez: escolher outra substitui a atual.",
+      "removeCondition": "Remover {condition} de {name}?",
+      "replaceCondition": "{name} está {old}. Substituir por {condition}?",
+      "placeHint": "Clique no mapa para liberar {name} (botão direito ou ESC cancela).",
+      "recallShort": "Recolher",
+      "noTrainer": "Este Pokémon não tem Treinador.",
+      "others": "Outros",
+      "addPokemon": "+ Adicionar Pokémon",
+      "noneHere": "Nenhum Pokémon aqui",
+      "replacing": "Substituir {name} por…",
+      "ballTop": "Cor superior",
+      "ballBottom": "Cor inferior",
+      "ball": {
+        "standard": "Padrão",
+        "great": "Super",
+        "ultra": "Ultra",
+        "master": "Master",
+        "safari": "Safari",
+        "premier": "Premier"
+      },
+      "noMoves": "Sem Moves.",
+      "save": "Salvar",
+      "weak": "Fraco",
+      "resist": "Resiste",
+      "immune": "Imune",
+      "cardPrefs": "Ajustes do card",
+      "intensity": "Intensidade",
+      "opacity": "Opacidade",
+      "talents": "Passivas e Talentos",
+      "tab": {
+        "moves": "Moves",
+        "combat": "Combate",
+        "stages": "Estágios"
+      },
+      "name": "Nome",
+      "image": "Imagem",
+      "scale": "Escala",
+      "color": "Cor",
+      "snap": "Ajustar ao grid",
+      "hpCurrent": "Atual",
+      "hpMax": "Máximo",
+      "hpTemp": "Adicional (azul)",
+      "hpMaxHint": "Calculado pela ficha.",
+      "visibility": "Visibilidade e aparência",
+      "showBorder": "Exibir aura/borda",
+      "showHpBar": "Exibir barra de vida",
+      "hideOutOfCombat": "Ocultar barra fora de combate",
+      "showHpText": "Exibir números de HP",
+      "transparency": "Permitir transparência PNG",
+      "aura": "Aura animada",
+      "auraOn": "Exibir aura animada",
+      "preset": "Preset",
+      "engine": "Motor",
+      "speed": "Velocidade",
+      "particles": "Partículas",
+      "color1": "Cor primária",
+      "color2": "Cor secundária",
+      "link": "Vínculo com o Treinador",
+      "linkOn": "Ativar conexão visual",
+      "linkStyle": "Estilo",
+      "width": "Espessura",
+      "saveThrow": "TR"
     }
   }
 }

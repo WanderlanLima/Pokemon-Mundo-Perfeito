@@ -84,11 +84,17 @@ export async function recallPokemon(pokemon, { replacing = false, forced = false
   return true;
 }
 
-/** Liberar o Pokémon (pergunta se é uma troca, quando há outro em campo). */
-export async function releasePokemon(pokemon) {
+/**
+ * Liberar o Pokémon (pergunta se é uma troca, quando há outro em campo).
+ * @param {object} [o]
+ * @param {{x:number,y:number}} [o.at]  posição do token (canto superior esquerdo), p.ex. pela Pokébola do canvas
+ * @param {Actor|null} [o.replace]       troca direta por este Pokémon em campo (sem a pergunta)
+ * @returns {Promise<boolean>} liberou?
+ */
+export async function releasePokemon(pokemon, { at = null, replace: direct = undefined } = {}) {
   const scene = canvas?.scene;
-  if (!scene) return ui.notifications.warn(T("PMP.Switch.noScene"));
-  if (onField(pokemon)) return ui.notifications.warn(T("PMP.Switch.alreadyOut", { name: pokemon.name }));
+  if (!scene) { ui.notifications.warn(T("PMP.Switch.noScene")); return false; }
+  if (onField(pokemon)) { ui.notifications.warn(T("PMP.Switch.alreadyOut", { name: pokemon.name })); return false; }
   const trainer = pokemon.system.trainerActor;
   const combat = game.combat?.scene?.id === scene.id || !game.combat?.scene ? game.combat : null;
   const inCombat = !!combat?.started;
@@ -96,19 +102,20 @@ export async function releasePokemon(pokemon) {
   const quickItem = inCombat ? quickSwitchItem(trainer) : null;
 
   let replace = null, quick = false;
-  if (out.length || quickItem) {
+  if (direct !== undefined) replace = direct && onField(direct) ? direct : null;
+  else if (out.length || quickItem) {
     const choice = await askRelease(pokemon, out, quickItem);
-    if (!choice) return;
+    if (!choice) return false;
     replace = choice.replace ? game.actors.get(choice.replace) : null;
     quick = !!choice.quick && !!replace;
   }
   if (replace) {
     const tok = fieldToken(replace);
-    if (!(await confirmRecall(replace, tok))) return;
+    if (!(await confirmRecall(replace, tok))) return false;
   }
   const replacedFainted = !!replace && replace.system.attributes.hp.value <= 0;
   const plan = switchPlan({ inCombat, replacing: !!replace, replacedFainted, quick: quick && !replacedFainted });
-  const spot = releaseSpot(pokemon, trainer, replace);
+  const spot = at ?? releaseSpot(pokemon, trainer, replace);
   await gmRun("switch", {
     sceneId: scene.id, actorId: pokemon.id,
     recallTokenId: replace ? fieldToken(replace)?.id : null,
@@ -120,6 +127,7 @@ export async function releasePokemon(pokemon) {
     await quickItem.update({ "system.uses.value": Math.max(0, quickItem.system.uses.value - 1) });
   }
   await announce(trainer, { out: replace, into: pokemon, plan });
+  return true;
 }
 
 async function confirmRecall(pokemon, token, { forced = false } = {}) {

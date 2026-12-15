@@ -411,6 +411,40 @@ Regras em `src/rules/extras.mjs` (testes `tests/extras.test.mjs`), Foundry em `s
 - **Campo**: Thunder/Hurricane sob sol intenso −5 em vez de −3; Psychic Terrain impede Moves de ação bônus de quem está no chão. Solar Beam/Blade imediatos no sol (etapa 1) e Blizzard no granizo já existiam.
 - Fora: Hidden Power (d20 do Mestre), Aura Wheel (Hangry já existia), dano dobrado da Arceus Plate nos Moves do tipo.
 
+## Camada visual dos tokens: etapas 1–5 (14/12/2026, v0.3.16)
+Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só visual + menus; HP/estágios/condições/troca passam pelos métodos do sistema (`applyDamage`, `changeStage`, `applyCondition`/`removeCondition`, `releasePokemon`/`recallPokemon`); dados só visuais em `flags.pokemon-mundo-perfeito.tokenFx` (token) e `revealed` (ator). Configuração `tokenFx` (mundo, recarrega). Código em `src/canvas/`, CSS em `styles/token-fx.css`. Adaptações combinadas: recolher pelo fluxo do sistema; tamanho do token mantido; menu de condições com todas as condições do sistema; alvo marcado no lugar do ping.
+
+### Etapa 1 — Visual base
+- `canvas/fx-common.mjs` (flags, padrões, HP/nível/estágios/condições lidos do sistema, resumos das condições do livro) e `canvas/token-fx.mjs` (filhos PIXI do Token + um ticker).
+- Anel ciano tracejado girando (selecionado), anel âmbar pulsando (turno no combate), onda esmeralda (token marcado como alvo).
+- Sem transparência: borda circular 3,5 px (cor configurada ou da disposição). Com transparência (padrão nos Pokémon): brilho na silhueta pelo `GlowOverlayFilter` do Foundry (sem filtro, nada).
+- Espelhar inverte o mesh (respeita o `texture.scaleX` do documento).
+- Nome (+ "Nv. X" no Pokémon) acima do token; abaixo quando selecionado. Barra de HP (verde ≥ 35%, vermelha < 35%, azul para PV temporários), números, opções `showHpBar`, `hideHpBarOutOfCombat`, `showHpText`; respeita `displayBars`/`displayName` do token. Fita de condições (com tooltip do livro) e pílulas de estágios ≠ 0 nos Pokémon.
+- Barras, nome e ícones padrão do Foundry ficam ocultos com a camada ligada (ícones só nos Pokémon).
+
+### Etapa 2 — Menus flutuantes e radiais de Estágios/Condições
+- `canvas/token-menus.mjs`: menu acima do único token controlado (dono/Mestre), tema escuro, escala pelo zoom (0,6–1,4×), segue o pan/arraste. Treinador: tag, nome (abre a ficha; sem vínculo de ator, campo para renomear o token), HP, Pokébola, configuração, remover token (confirma). Pokémon: tag pulsante, nome + nível (ficha), HP, Pokébola (arco: Recolher/Substituir, só com Treinador), espelhar, estágios, condições, card, configuração.
+- HP rápido (`rules/token-fx.mjs#parseHpInput`, testado): "30" absoluto, "+5" cura, "−10" dano, sempre por `actor.applyDamage` (Substitute, Endure, berries, desmaio continuam valendo).
+- `canvas/radial.mjs` (sobreposição, ESC/clique fora/centro fecham, rosca SVG) e `canvas/radial-status.mjs`: Estágios em 8 fatias → grade +1…+6 / −1…−6 / remover (leva ao valor escolhido por `changeStage`); Condições em 3 grupos (Não-Voláteis, Voláteis, Outras) → lista com ícone e resumo do livro; confirma ao substituir não-volátil e ao remover; aplica por `applyCondition` (imunidades e carência do sistema valem).
+
+### Etapa 3 — Pokébola no canvas e animações
+- `canvas/pokeball.mjs`: roda de 6 fatias com a equipe (`details.trainer` + local "team"); fatias vazias "+ Adicionar Pokémon" abrem a aba Equipe da ficha. Fatia: sprite, nome, nível, lealdade, mini barra de HP, ponto verde + chip "Recolher" quando em campo. Abas Treinador/Outros (selvagens que o usuário vê; `revealed` falso = silhueta e "???"; o Mestre vê o nome). Páginas quando há mais de 6. Engrenagem: cores superior/inferior + 6 presets (flag `pokeball` no Treinador). Centro: Pokébola com botão ciano pulsante (fecha), ESC e clique fora também.
+- Escolher um Pokémon: modo posicionamento (fantasma no grid, clique confirma, botão direito/ESC cancela) → `releasePokemon(actor, {at})` (novo parâmetro de posição; tudo do sistema continua: troca, iniciativa, entrada, armadilhas) → `revealed = true` → animação Summon. Selvagem: o Mestre cria o token (`gmRun("pokeballPlace")`, sem duplicar na cena).
+- Substituir (menu do Pokémon): Recall no antigo, 350 ms, `releasePokemon(novo, {at: posição do antigo, replace: antigo})` (novo parâmetro de troca direta, sem a pergunta) e Summon.
+- Recolher: `recallPokemon` do sistema (avisos e confirmação continuam) e a animação Recall no lugar.
+- `canvas/summon-fx.mjs`: Summon (onda vermelha, pilar de luz, flash, sprite subindo) e Recall (vórtice vermelho colapsando a sprite) em PIXI no `canvas.interface`; sincronizados pelo socket do sistema com a ação "fx" (só visual).
+- Tamanho do token: o do protótipo do Pokémon (não força 2×).
+
+### Etapa 4 — Card de combate TCG e modal de configuração visual
+- `canvas/combat-card.mjs`: card arrastável por Pokémon (botão do menu abre/fecha; X ou clique fora fecha). Cores e brilho pelos tipos; borda foil e reflexo animados; ajustes (Foil, Intensidade, Opacidade) no `localStorage` (`pmp.tcgCard`). Sprite flutuante, tipos, barra de PV, 6 atributos, fita de condições/estágios, abas Moves (detalhes + PP −/+ gravado no Move), Combate (fraquezas/resistências/imunidades de `system.defense`, modificadores e TR) e Estágios (8 estágios + condições com o resumo do livro); rodapé com Passivas e Talentos. Atualiza ao mudar ator/itens/efeitos.
+- `canvas/token-config.mjs`: janela arrastável com prévia ao vivo num mini-grid (imagem, borda/PNG, aura aproximada em CSS). Nome, imagem (+ FilePicker), escala 0,25–5× (no `texture.scaleX/Y` do token, mantendo o sinal), cor do indicador, ajustar ao grid. PV: atual por `applyDamage`, temporário no campo do sistema, máximo só leitura (calculado pela ficha). 5 chaves de visibilidade. Seções de aura e de vínculo (catálogo da etapa 5). Salvar grava os campos do token + `flags.tokenFx`.
+
+### Etapa 5 — Auras animadas e vínculo com o Treinador
+- `rules/aura-catalog.mjs` (testado): 10 categorias × 10 presets = 100 auras, 10 motores (`ki-aura`, `chakra-flow`, `spiritual-pressure`, `living-shadow`, `elemental-fire`, `elemental-ice`, `elemental-lightning`, `elemental-wind`, `arcane-runes`, `divine-light`), limites dos controles; 20 estilos de vínculo; distância no grid.
+- `canvas/auras.mjs`: aura procedural em PIXI no grupo primário, ordenada logo abaixo do mesh do token (mesma elevação/camada, `sort − 1`); sem grupo primário, dentro do token. Escala, intensidade, velocidade, opacidade, partículas (0–120), cores primária e secundária. Some com o token oculto para jogadores.
+- Vínculo: linha animada do Pokémon ao token do Treinador (`trainerActor`) no `canvas.interface`, com etiqueta girada mostrando a distância (unidade da cena). Opções: ligar, estilo, intensidade, espessura, cor.
+- Não testado no Foundry: a ordenação no grupo primário depende de `elevation/sortLayer/sort` do mesh no v13 — se a aura aparecer na frente ou atrás do mapa, ajustar `placeAura`.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
