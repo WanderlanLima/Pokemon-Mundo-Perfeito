@@ -239,6 +239,30 @@ const GEAR_ICON = {
   held: "icons/svg/item-bag.svg", evolution: "icons/commodities/gems/gem-faceted-round-white.webp", fossil: "icons/commodities/bones/bone-fossil.webp",
   mint: "icons/consumables/plants/leaf-herb-green.webp", vitamin: "icons/consumables/potions/bottle-round-corked-yellow.webp", key: "icons/sundries/misc/key-steel.webp"
 };
+/**
+ * Imagem do item: sprite oficial (assets/items/<sprite>.png, lista em tools/item-sprites.json, id → sprite)
+ * ou um ícone próprio (assets/items/gear-*.svg) escolhido por palavras do nome / pela categoria.
+ */
+const ITEM_SPRITES = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/item-sprites.json"), "utf8"));
+const GEAR_ART_WORDS = [
+  [/lanterna|lampiao|acessorio de lanterna/, "lantern"], [/tenda|saco de dormir/, "tent"], [/corda|arpeu|escalada/, "rope"],
+  [/primeiros socorros|socorrista/, "medkit"], [/fogao|chaleira|cozinha|refeicao|racao/, "cook"], [/cantil|garrafa/, "flask"],
+  [/multi-ferramenta|canivete|jardinagem/, "tool"], [/bussola/, "compass"], [/binoculos/, "binoculars"], [/relogio/, "watch"],
+  [/oculos|respirador|filtro|mergulho/, "goggles"], [/celula de energia|carregador/, "battery"], [/mapa/, "map"], [/repelente/, "spray"],
+  [/algemas/, "cuffs"], [/mochila/, "backpack"], [/pacote/, "pack"], [/camis|calcas|casaco/, "shirt"], [/tenis/, "shoes"], [/luvas/, "gloves"],
+  [/colar|pingente|broche|pulseira/, "necklace"], [/livro|book/, "book"], [/cinto/, "belt"], [/capa|bandana/, "cape"],
+  [/stone/, "stone"], [/disk/, "disc"], [/soup/, "soup"]
+];
+const GEAR_ART_CATEGORY = { equipment: "backpack", clothing: "shirt", pack: "pack", evolution: "stone" };
+const fold = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function itemArt(it, category) {
+  const sprite = ITEM_SPRITES[it.id];
+  if (sprite && fs.existsSync(path.join(ROOT, "assets/items", `${sprite}.png`))) return `${SYS}/assets/items/${sprite}.png`;
+  const name = fold(it.name);
+  const hit = GEAR_ART_WORDS.find(([re]) => re.test(name))?.[1] ?? GEAR_ART_CATEGORY[category];
+  return hit ? `${SYS}/assets/items/gear-${hit}.svg` : null;
+}
+
 const seenItem = new Set();
 read("items.json").forEach((it, i) => {
   let key = it.id;
@@ -246,7 +270,7 @@ read("items.json").forEach((it, i) => {
   seenItem.add(key);
   const category = GEAR_CATEGORIES.has(it.category) ? it.category : "misc";
   const doc = add("items", itemDoc("items", key, {
-    name: it.name, type: "gear", img: GEAR_ICON[category] ?? "icons/svg/item-bag.svg", sort: i * 10,
+    name: it.name, type: "gear", img: itemArt(it, category) ?? GEAR_ICON[category] ?? "icons/svg/item-bag.svg", sort: i * 10,
     system: {
       description: `${para(it.effect)}${it.section ? `<p><em>${esc(it.section)}</em></p>` : ""}`,
       source: it.book ?? "", identifier: it.id,

@@ -1,10 +1,20 @@
 /**
  * Base dos menus em tela cheia (Pokébola, Estágios, Condições): fundo escuro, painel central que se
  * adapta à tela (o círculo usa o menor lado da janela), entrada com giro 3D, troca de nível animada.
- * Fecha com ESC, clique no fundo ou no centro do círculo.
+ * Fecha com ESC, com toque em qualquer área que não seja um controle (fatia, botão, painel) ou no centro.
+ * Escala: configuração do cliente "menuScale" (engrenagem dos menus), aplicada em --pmp-menu-scale.
  */
+import { SYSTEM_ID } from "../config.mjs";
 import { donutSlice, sliceCenter, slices } from "../rules/token-fx.mjs";
 import { esc, T } from "./fx-common.mjs";
+
+/** Toques nestes elementos não fecham o menu. */
+const KEEP_OPEN = ".pmp-slice:not(.none):not(.disabled), .pmp-ball-core, .pmp-radial-core, button, input, select, label, a, .pmp-ball-grid, .pmp-rcard, .pmp-scale-panel, .pmp-ball-head .tabs, .pager";
+
+export const SCALE = { min: 0.6, max: 1.6, step: 0.05 };
+export function menuScale() {
+  try { return Number(game.settings.get(SYSTEM_ID, "menuScale")) || 1; } catch { return 1; }
+}
 
 let current = null;
 
@@ -29,7 +39,8 @@ export function openOverlay(html, { className = "", onClose = null, footer = tru
   const el = document.createElement("div");
   el.className = `pmp-radial-overlay ${className}`;
   el.innerHTML = `<div class="pmp-radial-panel">${html}</div>${footer ? exitHint(typeof footer === "string" ? footer : undefined) : ""}`;
-  el.addEventListener("pointerdown", ev => { if (ev.target === el) closeOverlay(); });
+  el.style.setProperty("--pmp-menu-scale", menuScale());
+  el.addEventListener("pointerdown", ev => { if (!ev.target.closest(KEEP_OPEN)) closeOverlay(); });
   for (const ev of ["wheel", "contextmenu"]) el.addEventListener(ev, e => e.stopPropagation());
   const onKey = ev => { if (ev.key === "Escape") { ev.stopPropagation(); ev.preventDefault(); closeOverlay(); } };
   document.addEventListener("keydown", onKey, true);
@@ -74,7 +85,7 @@ export function donutSVG(list, { size = 420, r0 = 80, r1 = 200, center = "", gap
     const mid = sliceCenter(c, c, rr, a0, a1);
     const cls = ["pmp-slice", s.active ? "active" : "", s.disabled ? "disabled" : "", s.cls ?? ""].join(" ");
     const inner = typeof s.extra === "function" ? s.extra(mid, s) : defaultContent(mid, s);
-    return `<g class="${cls}" data-id="${esc(s.id)}"><path d="${donutSlice(c, c, r0, r1, a0, a1)}"/>${inner}</g>`;
+    return `<g class="${cls}" data-id="${esc(s.id)}"${s.style ? ` style="${esc(s.style)}"` : ""}><path d="${donutSlice(c, c, r0, r1, a0, a1)}"/>${inner}</g>`;
   }).join("");
   return `<svg class="pmp-donut" viewBox="0 0 ${size} ${size}" preserveAspectRatio="xMidYMid meet">${parts}${center}</svg>`;
 }
@@ -86,9 +97,20 @@ function defaultContent(mid, s) {
 }
 
 /** Centro do círculo: "ATIVO / nome / legenda" (clicar fecha). */
-export function coreSVG(name, caption, { size = 420, r = 74 } = {}) {
+export function coreSVG(name, caption, { size = 420, r = 74, img = "" } = {}) {
   const c = size / 2;
   const nm = String(name ?? "").length > 14 ? `${String(name).slice(0, 13)}…` : name;
+  if (img) {
+    // Com retrato: imagem no alto do disco, nome e legenda embaixo.
+    return `<g class="pmp-radial-core" data-close="1">
+      <circle cx="${c}" cy="${c}" r="${r + 10}" class="halo"/>
+      <circle cx="${c}" cy="${c}" r="${r}" class="disc"/>
+      <image href="${esc(img)}" x="${c - 30}" y="${c - 58}" width="60" height="60" preserveAspectRatio="xMidYMid meet"/>
+      <text x="${c}" y="${c + 18}" class="n">${esc(String(nm).toUpperCase())}</text>
+      <line x1="${c - 34}" y1="${c + 28}" x2="${c + 34}" y2="${c + 28}"/>
+      <text x="${c}" y="${c + 44}" class="c">${esc(caption)}</text>
+    </g>`;
+  }
   return `<g class="pmp-radial-core" data-close="1">
     <circle cx="${c}" cy="${c}" r="${r + 10}" class="halo"/>
     <circle cx="${c}" cy="${c}" r="${r}" class="disc"/>
@@ -107,4 +129,50 @@ export function onSlices(panel, fn) {
     fn(g.dataset.id, ev, g);
   }));
   panel.querySelector("[data-close]")?.addEventListener("click", closeOverlay);
+}
+
+/**
+ * Cabeçalho comum (estilo da Pokébola): logo, título/legenda, abas e engrenagem.
+ * o: {logo: SVG/HTML, title, sub, tabs: [{id, label, on, badge}], gear: bool, gearOn: bool, extra: HTML depois do cabeçalho}
+ */
+export function menuHead({ logo = "", title = "", sub = "", tabs = [], gear = true, gearOn = false, extra = "" } = {}) {
+  const tab = t => `<button type="button" data-tab="${esc(t.id)}" class="${t.on ? "on" : ""}">${esc(String(t.label).toUpperCase())}${t.badge ? ` <b class="badge">${esc(t.badge)}</b>` : ""}</button>`;
+  return `<header class="pmp-ball-head">
+    <span class="logo">${logo}</span>
+    <div class="ttl"><b>${esc(String(title).toUpperCase())}</b>${sub ? `<small>${esc(String(sub).toUpperCase())}</small>` : ""}</div>
+    ${tabs.length ? `<div class="tabs">${tabs.map(tab).join("")}</div>` : ""}
+    ${gear ? `<button type="button" data-gear class="gear ${gearOn ? "on" : ""}" data-tooltip="${esc(T("PMP.TokenFx.menuScale"))}"><i class="fa-solid fa-gear"></i></button>` : ""}
+    ${gearOn ? scalePanelHTML() : ""}${extra}
+  </header>`;
+}
+
+/** Painel da engrenagem: escala dos menus. */
+export function scalePanelHTML() {
+  const v = menuScale();
+  return `<div class="pmp-scale-panel">
+    <div class="hd"><b>${esc(T("PMP.TokenFx.menuScale").toUpperCase())}</b><small>${esc(T("PMP.TokenFx.menuScaleHint"))}</small></div>
+    <div class="row"><button type="button" data-scale-step="-1">−</button>
+      <input type="range" min="${SCALE.min}" max="${SCALE.max}" step="${SCALE.step}" value="${v}" data-scale>
+      <button type="button" data-scale-step="1">+</button><output>${Math.round(v * 100)}%</output></div>
+    <button type="button" class="reset" data-scale-reset>${esc(T("PMP.TokenFx.menuScaleReset"))}</button>
+  </div>`;
+}
+
+/** Liga a engrenagem (abre/fecha o painel via `toggle`) e o controle de escala (aplica ao vivo e grava). */
+export function bindHead(panel, { toggle } = {}) {
+  panel.querySelector("[data-gear]")?.addEventListener("click", ev => { ev.stopPropagation(); toggle?.(); });
+  const range = panel.querySelector("[data-scale]");
+  if (!range) return;
+  const out = panel.querySelector(".pmp-scale-panel output");
+  const apply = (v, save) => {
+    v = Math.round(Math.min(SCALE.max, Math.max(SCALE.min, Math.round(Number(v) / SCALE.step) * SCALE.step)) * 100) / 100;
+    range.value = v;
+    if (out) out.textContent = `${Math.round(v * 100)}%`;
+    current?.el.style.setProperty("--pmp-menu-scale", v);
+    if (save) game.settings.set(SYSTEM_ID, "menuScale", v);
+  };
+  range.addEventListener("input", () => apply(range.value, false));
+  range.addEventListener("change", () => apply(range.value, true));
+  panel.querySelectorAll("[data-scale-step]").forEach(b => b.addEventListener("click", () => apply(Number(range.value) + Number(b.dataset.scaleStep) * SCALE.step, true)));
+  panel.querySelector("[data-scale-reset]")?.addEventListener("click", () => apply(1, true));
 }

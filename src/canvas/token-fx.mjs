@@ -228,7 +228,9 @@ class TokenFx {
     try {
       const color = fx.borderColor ? hexToNum(fx.borderColor) : dispositionColor(this.token.document);
       const rgb = [((color >> 16) & 255) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255, 1];
-      const f = Glow.create({ glowColor: rgb, outerStrength: 3, innerStrength: 0 });
+      // knockout: false — com o padrão do Foundry (true) o filtro apaga a imagem e só sobra o contorno (silhueta).
+      const f = Glow.create({ glowColor: rgb, outerStrength: 3, innerStrength: 0, knockout: false });
+      if (f.uniforms && "knockout" in f.uniforms) f.uniforms.knockout = false;
       f._pmpGlow = true;
       this._glow = f;
       mesh.filters = [...(mesh.filters ?? []), f];

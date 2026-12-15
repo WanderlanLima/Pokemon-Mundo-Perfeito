@@ -5,7 +5,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { page } from "../rules/token-fx.mjs";
-import { openOverlay, replacePanel, donutSVG, onSlices, closeOverlay, fadeOverlay } from "./radial.mjs";
+import { openOverlay, replacePanel, donutSVG, onSlices, closeOverlay, fadeOverlay, menuHead, bindHead } from "./radial.mjs";
 import { T, esc, hpOf, levelOf, teamOf, toScreen, fxToast } from "./fx-common.mjs";
 import { broadcastFx } from "./summon-fx.mjs";
 import { onField, fieldToken, releasePokemon, recallPokemon } from "../helpers/switching.mjs";
@@ -368,56 +368,52 @@ const emptySlice = i => ({
  */
 export function openPokeballWheel(trainer, { replacing = null } = {}) {
   if (!trainer) return ui.notifications.warn(T("PMP.TokenFx.noTrainer"));
-  const state = { tab: "trainer", page: 0, config: false };
+  // Abas: "Treinador" (a equipe, na roda) e "Pokébolas" (escolher a Pokébola do arremesso). Engrenagem: escala.
+  const state = { tab: "trainer", page: 0, gear: false };
 
-  const listFor = () => {
-    if (state.tab === "trainer") {
-      return teamOf(trainer).filter(a => a.id !== replacing?.id && (!replacing || !onField(a)))
-        .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || a.name.localeCompare(b.name));
-    }
-    return game.actors.filter(a => a.type === "pokemon" && !a.system.details.trainer && a.testUserPermission(game.user, "LIMITED"))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  };
+  const listFor = () => teamOf(trainer).filter(a => a.id !== replacing?.id && (!replacing || !onField(a)))
+    .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || a.name.localeCompare(b.name));
 
   const draw = () => {
     const inv = ballInventory(trainer);
     const current = selectedBall(trainer, inv);
     const qty = ballCount(inv, current);
+    const sub = replacing ? T("PMP.TokenFx.replacing", { name: replacing.name }) : T("PMP.TokenFx.ballSub");
+    const head = menuHead({
+      logo: `<svg viewBox="0 0 120 120">${ballSVG(STANDARD, { cx: 60, cy: 60, r: 44, id: "logo" })}</svg>`,
+      title: T("PMP.TokenFx.ballTitle", { name: trainer.name }), sub,
+      tabs: [
+        { id: "trainer", label: T("PMP.TokenFx.trainer"), on: state.tab === "trainer" },
+        { id: "balls", label: T("PMP.TokenFx.ballsTab"), on: state.tab === "balls" }
+      ],
+      gearOn: state.gear
+    });
+    if (state.tab === "balls") return `${head}${pickerHTML(inv, current, trainer.isOwner)}`;
     const all = listFor();
     const pg = page(all, state.page, 6);
     state.page = pg.index;
-    const list = pg.items.map(a => pokemonSlice(a, { others: state.tab === "others" }));
+    const list = pg.items.map(a => pokemonSlice(a));
     // Vagas vazias completam a equipe de 6 (abrem a aba da equipe na ficha).
-    if (state.tab === "trainer") while (list.length < 6) list.push(emptySlice(list.length));
-    while (list.length < 6) list.push({ id: `none-${list.length}`, cls: "none", disabled: true, extra: () => "" });
-    const tab = (id, key) => `<button type="button" data-tab="${id}" class="${state.tab === id ? "on" : ""}">${esc(T(key).toUpperCase())}</button>`;
+    while (list.length < 6) list.push(emptySlice(list.length));
     const pager = pg.pages > 1 ? `<div class="pager"><button type="button" data-page="-1">‹</button><span>${pg.index + 1}/${pg.pages}</span><button type="button" data-page="1">›</button></div>` : "";
-    const sub = replacing ? T("PMP.TokenFx.replacing", { name: replacing.name }) : T("PMP.TokenFx.ballSub");
-    const head = `<header class="pmp-ball-head">
-      <span class="logo"><svg viewBox="0 0 120 120">${ballSVG(STANDARD, { cx: 60, cy: 60, r: 44, id: "logo" })}</svg></span>
-      <div class="ttl"><b>${esc(T("PMP.TokenFx.ballTitle", { name: trainer.name }).toUpperCase())}</b><small>${esc(sub.toUpperCase())}</small></div>
-      <div class="tabs">${tab("trainer", "PMP.TokenFx.trainer")}${tab("others", "PMP.TokenFx.others")}</div>
-      ${trainer.isOwner ? `<button type="button" data-config class="gear ${state.config ? "on" : ""}" title="${esc(T("PMP.Capture.pickerTitle"))}"><i class="fa-solid fa-gear"></i></button>` : ""}
-      ${state.config ? pickerHTML(inv, current) : ""}
-    </header>`;
-    const empty = !all.length && state.tab === "others" ? `<div class="pmp-ball-empty">${esc(T("PMP.TokenFx.noneHere"))}</div>` : "";
     // Centro: a Pokébola escolhida; tocar nela arremessa num Pokémon do mapa (captura).
     const name = ballChoices(inv).find(b => b.id === current)?.name ?? "";
     const center = ballSVG(lookOf(current), { action: `data-throw="${esc(current)}"`, badge: `×${qty}` })
       .replace('class="pmp-ball-core"', `class="pmp-ball-core ${qty ? "" : "empty"}"`)
       .replace("<g class=\"ball\">", `<title>${esc(T(qty ? "PMP.Capture.centerHint" : "PMP.Capture.noneOf", { ball: name }))}</title><g class="ball">`);
     const svg = donutSVG(list, { r0: 86, r1: 206, labelR: 148, gap: 0.012, offset: -Math.PI / 6, center });
-    return `${head}<div class="pmp-ring pmp-ring-ball">${svg}${empty}</div>${pager}`;
+    return `${head}<div class="pmp-ring pmp-ring-ball">${svg}</div>${pager}`;
   };
 
   const bind = panel => {
     panel.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; state.page = 0; bind(replacePanel(draw())); }));
     panel.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => { state.page += Number(b.dataset.page); bind(replacePanel(draw())); }));
-    panel.querySelector("[data-config]")?.addEventListener("click", () => { state.config = !state.config; bind(replacePanel(draw())); });
+    bindHead(panel, { toggle: () => { state.gear = !state.gear; bind(replacePanel(draw())); } });
+    // Aba Pokébolas: escolher volta para a roda, com a nova Pokébola no centro.
     panel.querySelectorAll("[data-ball]").forEach(b => b.addEventListener("click", async () => {
-      if (b.disabled) return;
+      if (b.disabled || !trainer.isOwner) return;
       await trainer.setFlag(SYSTEM_ID, "ballType", b.dataset.ball);
-      state.config = false;
+      state.tab = "trainer";
       bind(replacePanel(draw()));
     }));
     panel.querySelector("[data-throw]")?.addEventListener("click", ev => {
@@ -464,7 +460,7 @@ export function openPokeballWheel(trainer, { replacing = null } = {}) {
 }
 
 /** Seletor de Pokébolas: todas as do jogo; só as que o Treinador tem ficam habilitadas (com a quantidade). */
-function pickerHTML(inv, current) {
+function pickerHTML(inv, current, editable = true) {
   const cards = ballChoices(inv).map((b, i) => {
     const n = ballCount(inv, b.id);
     const fx = b.custom ? "" : T(`PMP.Balls.${b.id}`);
@@ -474,8 +470,8 @@ function pickerHTML(inv, current) {
       <span class="fx">${esc(fx)}</span>
     </button>`;
   }).join("");
-  return `<div class="pmp-ball-picker">
-    <div class="hd"><b>${esc(T("PMP.Capture.pickerTitle").toUpperCase())}</b><small>${esc(T("PMP.Capture.pickerHint"))}</small></div>
+  return `<div class="pmp-ball-grid">
+    <div class="hd"><b>${esc(T("PMP.Capture.pickerTitle").toUpperCase())}</b><small>${esc(T(editable ? "PMP.Capture.pickerHint" : "PMP.TokenFx.notOwner"))}</small></div>
     <div class="grid">${cards}</div>
   </div>`;
 }

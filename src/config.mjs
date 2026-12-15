@@ -269,6 +269,8 @@ PMP.conditions = {
   gracePeriod: { label: "PMP.Condition.gracePeriod", img: "icons/svg/shield.svg" },
   fainted: { label: "PMP.Condition.fainted", img: "icons/svg/unconscious.svg" }
 };
+/** Arte colorida de cada condição (menus da camada visual): assets/icons/conditions/<chave>.svg. */
+for (const [k, c] of Object.entries(PMP.conditions)) c.art = `systems/${SYSTEM_ID}/assets/icons/conditions/${k}.svg`;
 
 /** Opções de PV do Dynamax (Geração 8). */
 PMP.dynamaxHPModes = {

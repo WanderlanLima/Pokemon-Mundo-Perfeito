@@ -2,7 +2,34 @@
  * Card flutuante de combate (estilo TCG) de um Pokémon: só leitura, exceto o ajuste rápido de PP
  * (gravado no próprio Move). Arrastável; fecha no X ou ao clicar fora. Ajustes do brilho no localStorage.
  */
+import { SYSTEM_ID } from "../config.mjs";
 import { T, esc, hpOf, levelOf, STAGE_ABBR, activeConditions, conditionHint } from "./fx-common.mjs";
+
+/** Escala escolhida pelo jogador (configuração do cliente "cardScale"). */
+function cardScale() {
+  try { return Number(game.settings.get(SYSTEM_ID, "cardScale")) || 1; } catch { return 1; }
+}
+/**
+ * Ajuste automático à tela: 85% do tamanho original, menor ainda se o card (≈340 × 640 px) passar de
+ * 85% da largura ou 80% da altura da tela. A escala do jogador multiplica este valor.
+ */
+const screenFit = () => 0.85 * Math.min(1, (window.innerWidth * 0.85) / 340, (window.innerHeight * 0.8) / 640);
+
+/** Aplica a escala (zoom) e mantém o card inteiro dentro da tela. */
+function fitCard(c) {
+  const el = c.el;
+  const z = Math.max(0.35, screenFit() * cardScale());
+  el.style.zoom = z;
+  const r = el.getBoundingClientRect();
+  const w = r.width, h = r.height;
+  const x = Math.max(4, Math.min(window.innerWidth - w - 4, c.pos.x));
+  const y = Math.max(4, Math.min(window.innerHeight - h - 4, c.pos.y));
+  c.pos = { x, y };
+  // Com zoom, left/top são medidos na escala do elemento.
+  el.style.left = `${x / z}px`;
+  el.style.top = `${y / z}px`;
+  el.style.maxHeight = `${(window.innerHeight - 8) / z}px`;
+}
 
 const STORE = "pmp.tcgCard";
 const cards = new Map();   // actor.uuid → { el, tab, pos }
@@ -88,6 +115,7 @@ function cardHTML(actor, tab, p) {
       <label><input type="checkbox" data-pref="foil" ${p.foil ? "checked" : ""}> Foil</label>
       <label>${esc(T("PMP.TokenFx.intensity"))} <input type="range" min="0" max="1" step="0.05" data-pref="intensity" value="${p.intensity}"></label>
       <label>${esc(T("PMP.TokenFx.opacity"))} <input type="range" min="0" max="1" step="0.05" data-pref="opacity" value="${p.opacity}"></label>
+      <label>${esc(T("PMP.TokenFx.cardScale"))} <span class="sc"><input type="range" min="0.6" max="1.6" step="0.05" data-scale value="${cardScale()}"><output>${Math.round(cardScale() * 100)}%</output></span></label>
     </div>
     <div class="art"><img src="${esc(actor.img)}" alt=""></div>
     <div class="types">${types.map(typeBadge).join("")}</div>
@@ -108,6 +136,7 @@ function render(actor) {
   c.el.innerHTML = cardHTML(actor, c.tab, prefs());
   for (const id of open) c.el.querySelector(`[data-pp="${id}"]`)?.closest("details")?.setAttribute("open", "");
   bind(actor, c);
+  fitCard(c);
 }
 
 function bind(actor, c) {
@@ -123,6 +152,12 @@ function bind(actor, c) {
     card.style.setProperty("--foil", p.intensity);
     card.style.setProperty("--foil-op", p.opacity);
   }));
+  const sc = el.querySelector("[data-scale]");
+  sc?.addEventListener("input", () => {
+    sc.nextElementSibling.textContent = `${Math.round(Number(sc.value) * 100)}%`;
+    el.style.zoom = Math.max(0.35, screenFit() * Number(sc.value));
+  });
+  sc?.addEventListener("change", async () => { await game.settings.set(SYSTEM_ID, "cardScale", Number(sc.value)); fitCard(c); });
   el.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { c.tab = b.dataset.tab; render(actor); }));
   el.querySelectorAll("[data-ppd]").forEach(b => b.addEventListener("click", async ev => {
     ev.preventDefault(); ev.stopPropagation();
@@ -136,10 +171,11 @@ function bind(actor, c) {
   const head = el.querySelector("[data-drag]");
   head.addEventListener("pointerdown", ev => {
     if (ev.target.closest("button")) return;
-    const sx = ev.clientX - el.offsetLeft, sy = ev.clientY - el.offsetTop;
+    const z = Number(el.style.zoom) || 1;
+    const sx = ev.clientX - c.pos.x, sy = ev.clientY - c.pos.y;
     const move = e => {
       c.pos = { x: Math.max(0, Math.min(window.innerWidth - 60, e.clientX - sx)), y: Math.max(0, Math.min(window.innerHeight - 40, e.clientY - sy)) };
-      el.style.left = `${c.pos.x}px`; el.style.top = `${c.pos.y}px`;
+      el.style.left = `${c.pos.x / z}px`; el.style.top = `${c.pos.y / z}px`;
     };
     const up = () => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); };
     document.addEventListener("pointermove", move);
@@ -165,15 +201,15 @@ export function toggleCombatCard(actor) {
   const el = document.createElement("div");
   el.className = "pmp-tcg-wrap";
   // Cabe na tela: no celular fica centralizado, no computador à direita.
-  const cw = Math.min(340, window.innerWidth * 0.94);
-  const pos = { x: Math.max(window.innerWidth * 0.03, Math.min(window.innerWidth - cw - 20, window.innerWidth - 400)), y: Math.min(80 + cards.size * 30, Math.max(8, window.innerHeight * 0.08)) };
-  el.style.left = `${pos.x}px`; el.style.top = `${pos.y}px`;
+  const cw = 340 * screenFit() * cardScale();
+  const pos = { x: Math.max(window.innerWidth * 0.03, Math.min(window.innerWidth - cw - 20, window.innerWidth - cw - 60)), y: Math.min(80 + cards.size * 30, Math.max(8, window.innerHeight * 0.08)) };
   document.body.appendChild(el);
   cards.set(actor.uuid, { el, tab: "moves", pos });
   render(actor);
   if (!hooked) {
     hooked = true;
     document.addEventListener("pointerdown", outside, true);
+    window.addEventListener("resize", () => { for (const c of cards.values()) fitCard(c); });
     Hooks.on("updateActor", a => { if (cards.has(a.uuid)) render(a); });
     for (const h of ["updateItem", "createItem", "deleteItem"]) Hooks.on(h, i => { if (i.parent && cards.has(i.parent.uuid)) render(i.parent); });
     for (const h of ["createActiveEffect", "deleteActiveEffect"]) Hooks.on(h, e => { if (e.parent && cards.has(e.parent.uuid)) render(e.parent); });

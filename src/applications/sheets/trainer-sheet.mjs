@@ -6,6 +6,7 @@ import { nurseTempHP, teamBuff, clearTeamBuff } from "../../helpers/trainer-clas
 import { onField, recallPokemon, releasePokemon } from "../../helpers/switching.mjs";
 import { levelUpTrainer } from "../trainer-level-up.mjs";
 import { PICKER_PACKS, addTrainerItems, pickCompendiumItem, enrichSummaries } from "../../helpers/trainer-items.mjs";
+import { openItemShop } from "../../helpers/item-shop.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -285,7 +286,11 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
   static async #onCreateItem(event, target) {
     if (!this.isEditable) return;
     const type = target.dataset.type;
-    if (PICKER_PACKS[type]) {
+    // Inventário: loja com todos os itens do compêndio (compra ou ganho, com quantidade).
+    if (type === "gear") {
+      const res = await openItemShop(this.document, { category: target.dataset.category ?? "" });
+      if (res !== "blank") return;
+    } else if (PICKER_PACKS[type]) {
       const choice = await pickCompendiumItem(type, this.document);
       if (!choice) return;
       if (choice !== "blank") {

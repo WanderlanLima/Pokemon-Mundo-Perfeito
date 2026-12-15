@@ -53,6 +53,13 @@ export function registerSettings() {
   world("autoMoveSpecial", Boolean, true);
   // --- Camada visual dos tokens (anéis, HP, menus, Pokébola, auras)
   world("tokenFx", Boolean, true, { requiresReload: true });
+  // Escala dos menus da Pokébola/Estágios/Condições e do card de combate (cada jogador ajusta a sua).
+  for (const key of ["menuScale", "cardScale"]) {
+    game.settings.register(SYSTEM_ID, key, {
+      name: `PMP.Settings.${key}.name`, hint: `PMP.Settings.${key}.hint`,
+      scope: "client", config: true, type: Number, default: 1, range: { min: 0.6, max: 1.6, step: 0.05 }
+    });
+  }
   world("autoForms", Boolean, true);
   game.settings.register(SYSTEM_ID, "battleFieldState", {
     scope: "world", config: false, type: Object, default: {},

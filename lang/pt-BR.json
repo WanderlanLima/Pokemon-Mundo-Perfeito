@@ -600,6 +600,14 @@
       "tokenFx": {
         "name": "Camada visual dos tokens",
         "hint": "Anéis de seleção e turno, barra de HP, fita de condições e estágios, menus flutuantes, Pokébola, card de combate e auras. Substitui as barras e o nome padrão dos tokens. Recarrega a página."
+      },
+      "menuScale": {
+        "name": "Escala dos menus da Pokébola",
+        "hint": "Tamanho dos menus em tela cheia (Pokébola, Estágios, Condições) neste dispositivo. Também ajustável pela engrenagem dos menus."
+      },
+      "cardScale": {
+        "name": "Escala do card de combate",
+        "hint": "Tamanho do card de combate (estilo TCG) neste dispositivo. Também ajustável no botão de ajustes do card."
       }
     },
     "Effect": {
@@ -1872,7 +1880,7 @@
       "exitHintBall": "Toque na Pokébola para arremessar · ESC para sair",
       "ballTitle": "Pokébola de {name}",
       "ballSub": "Menu radial de invocação",
-      "stagesTitle": "Alterar estágio de atributos",
+      "stagesTitle": "Estágios de atributos",
       "stagesSub": "Modificadores de combate temporários variando de −6 a +6 estágios.",
       "stagesCaption": "STAGES",
       "backStages": "Voltar para atributos",
@@ -1880,7 +1888,7 @@
       "currentStage": "Estágio atual:",
       "positive": "Modificadores positivos",
       "negative": "Modificadores negativos",
-      "condTitle": "Alterar condição de status",
+      "condTitle": "Condições de status",
       "condSub": "Aplica ou remove condições voláteis e não-voláteis do Pokémon.",
       "condCaption": "STATUS ID",
       "condPick": "Selecione uma opção para aplicar ou remover a condição do Pokémon.",
@@ -1936,7 +1944,22 @@
       "hpControl": "Controle de pontos de vida",
       "saveDone": "Salvar & Concluir",
       "summonFailed": "Não foi possível invocar {name}. Veja o console (F12) para detalhes.",
-      "placeFailed": "Não foi possível ler a posição no mapa. Veja o console (F12) para detalhes."
+      "placeFailed": "Não foi possível ler a posição no mapa. Veja o console (F12) para detalhes.",
+      "ballsTab": "Pokébolas",
+      "menuScale": "Escala dos menus",
+      "menuScaleHint": "Aumenta ou diminui a Pokébola, os Estágios e as Condições (só nesta tela).",
+      "menuScaleReset": "Voltar ao padrão (100%)",
+      "cardScale": "Escala",
+      "stagesFoot": "Toque num atributo para escolher o valor; − e + ajustam 1 estágio.",
+      "stagesReset": "Zerar todos",
+      "condOn": "Ativa",
+      "condActive": "{n} ATIVA(S)",
+      "condFoot": "Toque numa condição para aplicar ou remover.",
+      "condTabHint": {
+        "nonVolatile": "Somente 1 ativa por vez",
+        "volatile": "Podem coexistir; terminam fora de combate",
+        "other": "Condições gerais"
+      }
     },
     "Balls": {
       "pokebola": "+0",
@@ -1959,6 +1982,22 @@
       "love-ball": "+30 contra mesma espécie e gênero oposto ao seu Pokémon",
       "moon-ball": "+20 contra quem evolui com Moon Stone",
       "beast-ball": "+20 contra Ultra Beast"
+    },
+    "Shop": {
+      "title": "Loja de itens — {name}",
+      "all": "Todas",
+      "free": "Grátis",
+      "pickHint": "Escolha um item da lista para ver a descrição, a quantidade e o preço.",
+      "owned": "você tem {n}",
+      "quantity": "Quantidade",
+      "total": "Total:",
+      "pay": "Descontar do dinheiro (você tem {have})",
+      "after": "Depois da compra: {money}",
+      "notEnough": "Dinheiro insuficiente (você tem {have})",
+      "notEnoughWarn": "{name}: custa {total}, mas o Treinador só tem {have}.",
+      "add": "Adicionar ao inventário",
+      "bought": "Comprado: {n}× {name} por {total}.",
+      "added": "Adicionado: {n}× {name}."
     }
   }
 }

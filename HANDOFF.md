@@ -482,6 +482,15 @@ Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só vis
 - Diagnóstico: no toque, o Foundry ou um módulo de toque (ex.: Touch VTT) ouve os eventos do canvas na janela em captura e os consome antes de nós; só toques fora do canvas (nossas etiquetas) chegavam.
 - Correção (pokeball.mjs): interceptador global `installPicker` registrado uma vez no carregamento do módulo; ouve pointerdown/touchstart/mousedown e pointerup/touchend/mouseup (+ move e contextmenu), normaliza toque/mouse (`norm`) e repassa ao seletor ativo (`setPicker`); o primeiro evento usado engole os demais do mesmo toque por 450 ms. Usado na invocação e no arremesso. Simulado com bloqueador antes/depois e com todo o início do toque bloqueado: invoca no ponto tocado.
 
+### Ajustes pedidos após o teste no celular (15/12/2026, v0.3.23)
+- Silhueta do selvagem: `applySilhouette` (token-fx.mjs) usava o GlowOverlayFilter com `knockout` padrão (true), que apaga a imagem; agora `knockout: false`.
+- Menus (radial.mjs): fecham com toque em qualquer área que não seja controle (`KEEP_OPEN`); cabeçalho comum `menuHead` (logo, título, abas, engrenagem) + painel de escala (`scalePanelHTML`/`bindHead`), configuração do cliente `menuScale` (0,6–1,6) em `--pmp-menu-scale`; círculo maior (até 700 px) e sempre dentro da tela; no celular as abas vão para uma segunda linha.
+- Pokébola: abas "Treinador" e "Pokébolas" (a aba "Outros" saiu; selvagens agora só arrastando da barra de Atores); a escolha da Pokébola virou a aba (grade `.pmp-ball-grid`); engrenagem = escala.
+- Estágios e Condições reescritos no estilo da Pokébola (radial-status.mjs): Estágios com − / + em cada fatia, "Zerar todos" e o nível 2 de valor exato; Condições com abas Não-voláteis/Voláteis/Outras (contadores), uma fatia por condição com imagem própria (assets/icons/conditions/*.svg, `CONFIG.PMP.conditions[k].art`), toque aplica/remove, retrato no centro, páginas de 9.
+- Card de combate: escala no painel de ajustes (configuração `cardScale`), ajuste automático à tela (85% e menor se não couber), `zoom` CSS; o painel de ajustes ficava sempre aberto (CSS sobrepunha `hidden`), corrigido.
+- Inventário: loja (helpers/item-shop.mjs, `openItemShop`) no "+" do inventário: todos os itens do compêndio com imagem, filtro por categoria e busca, quantidade, "Descontar do dinheiro" (padrão marcado; bloqueia sem dinheiro), soma à pilha existente; "Criar em branco" mantém o fluxo antigo.
+- Imagens dos itens: 387 sprites oficiais PokeAPI em assets/items/*.png (mapa id → sprite em tools/item-sprites.json) + 27 ícones próprios gear-*.svg (equipamentos, roupas, pacotes e 6 sem sprite); build-packs.mjs `itemArt`. Itens já existentes nas fichas mantêm a imagem antiga.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
