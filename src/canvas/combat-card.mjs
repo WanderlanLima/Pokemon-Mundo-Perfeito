@@ -47,21 +47,24 @@ function typeBadge(t) {
   return `<span class="pmp-tcg-type" style="--c:${typeColor(t)}">${esc(typeLabel(t))}</span>`;
 }
 
+/** Fatos curtos de um Move (ativação, alcance, dados). */
+function moveFacts(actor, m) {
+  const s = m.system;
+  const dice = s.hasDamage ? s.diceAt(levelOf(actor)) : "";
+  const act = T(CONFIG.PMP.activationTypes?.[s.activation?.type] ?? "");
+  return [act, s.range?.text, dice ? `${dice} + MOVE` : ""].filter(Boolean);
+}
+
 function movesTab(actor) {
-  const level = levelOf(actor);
   const moves = actor.items.filter(i => i.type === "move").sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
   if (!moves.length) return `<p class="empty">${esc(T("PMP.TokenFx.noMoves"))}</p>`;
-  return moves.map(m => {
+  return `<p class="pmp-tcg-hint">${esc(T("PMP.TokenFx.moveHint"))}</p>` + moves.map(m => {
     const s = m.system;
-    const dice = s.hasDamage ? s.diceAt(level) : "";
-    const act = T(CONFIG.PMP.activationTypes?.[s.activation?.type] ?? "");
-    const desc = s.description?.value ?? s.description ?? "";
-    return `<details class="pmp-tcg-move" style="--c:${typeColor(s.moveType)}">
-      <summary><span class="nm">${esc(m.name)}</span>${typeBadge(s.moveType)}
-        <span class="pp" data-pp="${m.id}"><button type="button" data-ppd="-1">−</button><b>${s.pp?.value ?? 0}/${s.pp?.max ?? 0}</b><button type="button" data-ppd="1">+</button></span></summary>
-      <div class="facts">${act ? `<span>${esc(act)}</span>` : ""}${s.range?.text ? `<span>${esc(s.range.text)}</span>` : ""}${dice ? `<span>${esc(dice)} + MOVE</span>` : ""}</div>
-      <div class="desc">${desc}</div>
-    </details>`;
+    return `<div class="pmp-tcg-move" style="--c:${typeColor(s.moveType)}" data-move="${m.id}">
+      <div class="row"><span class="nm">${esc(m.name)}</span>${typeBadge(s.moveType)}
+        <span class="pp" data-pp="${m.id}"><button type="button" data-ppd="-1">−</button><b>${s.pp?.value ?? 0}/${s.pp?.max ?? 0}</b><button type="button" data-ppd="1">+</button></span></div>
+      <div class="facts">${moveFacts(actor, m).map(f => `<span>${esc(f)}</span>`).join("")}</div>
+    </div>`;
   }).join("");
 }
 
@@ -132,9 +135,7 @@ function cardHTML(actor, tab, p) {
 function render(actor) {
   const c = cards.get(actor.uuid);
   if (!c) return;
-  const open = [...c.el.querySelectorAll("details.pmp-tcg-move[open]")].map(d => d.querySelector("[data-pp]")?.dataset.pp);
   c.el.innerHTML = cardHTML(actor, c.tab, prefs());
-  for (const id of open) c.el.querySelector(`[data-pp="${id}"]`)?.closest("details")?.setAttribute("open", "");
   bind(actor, c);
   fitCard(c);
 }
@@ -153,10 +154,8 @@ function bind(actor, c) {
     card.style.setProperty("--foil-op", p.opacity);
   }));
   const sc = el.querySelector("[data-scale]");
-  sc?.addEventListener("input", () => {
-    sc.nextElementSibling.textContent = `${Math.round(Number(sc.value) * 100)}%`;
-    el.style.zoom = Math.max(0.35, screenFit() * Number(sc.value));
-  });
+  // A escala só é aplicada ao soltar o controle (ao vivo o card saía do lugar enquanto se arrastava).
+  sc?.addEventListener("input", () => { sc.nextElementSibling.textContent = `${Math.round(Number(sc.value) * 100)}%`; });
   sc?.addEventListener("change", async () => { await game.settings.set(SYSTEM_ID, "cardScale", Number(sc.value)); fitCard(c); });
   el.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { c.tab = b.dataset.tab; render(actor); }));
   el.querySelectorAll("[data-ppd]").forEach(b => b.addEventListener("click", async ev => {
@@ -167,20 +166,119 @@ function bind(actor, c) {
     const v = Math.max(0, Math.min(pp.max, pp.value + Number(b.dataset.ppd)));
     if (v !== pp.value) await item.update({ "system.pp.value": v });
   }));
-  // Arrastar pelo cabeçalho.
-  const head = el.querySelector("[data-drag]");
-  head.addEventListener("pointerdown", ev => {
-    if (ev.target.closest("button")) return;
-    const z = Number(el.style.zoom) || 1;
-    const sx = ev.clientX - c.pos.x, sy = ev.clientY - c.pos.y;
-    const move = e => {
-      c.pos = { x: Math.max(0, Math.min(window.innerWidth - 60, e.clientX - sx)), y: Math.max(0, Math.min(window.innerHeight - 40, e.clientY - sy)) };
-      el.style.left = `${c.pos.x / z}px`; el.style.top = `${c.pos.y / z}px`;
+  // Arrastar com o dedo ou o mouse: pelo cabeçalho, arte, tipos, PV e atributos (o resto rola ou tem botões).
+  el.querySelectorAll("[data-drag], .art, .types, .hp, .attrs").forEach(h => h.addEventListener("pointerdown", ev => startDrag(ev, c)));
+  // Moves: toque = descrição; toque duplo = escolher o alvo no mapa e atacar.
+  el.querySelectorAll(".pmp-tcg-move").forEach(row => row.addEventListener("click", ev => {
+    if (ev.target.closest(".pp")) return;
+    const item = actor.items.get(row.dataset.move);
+    if (!item) return;
+    if (c.tap?.id === item.id) {
+      clearTimeout(c.tap.timer);
+      c.tap = null;
+      return attackWith(actor, item);
+    }
+    clearTimeout(c.tap?.timer);
+    c.tap = { id: item.id, timer: setTimeout(() => { c.tap = null; openMoveInfo(actor, item); }, 300) };
+  }));
+}
+
+/** Arrasta o card (posição guardada em pixels da tela; o zoom converte para left/top). */
+function startDrag(ev, c) {
+  if (ev.button > 0 || ev.target.closest("button, input, select, label, a")) return;
+  const el = c.el;
+  ev.preventDefault();
+  const z = Number(el.style.zoom) || 1;
+  const r = el.getBoundingClientRect();
+  const sx = ev.clientX - r.left, sy = ev.clientY - r.top;
+  const target = ev.currentTarget;
+  try { target.setPointerCapture(ev.pointerId); } catch { /* sem captura */ }
+  el.classList.add("dragging");
+  const move = e => {
+    if (e.pointerId !== ev.pointerId) return;
+    c.pos = {
+      x: Math.max(-r.width + 60, Math.min(window.innerWidth - 60, e.clientX - sx)),
+      y: Math.max(0, Math.min(window.innerHeight - 40, e.clientY - sy))
     };
-    const up = () => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); };
-    document.addEventListener("pointermove", move);
-    document.addEventListener("pointerup", up);
-  });
+    el.style.left = `${c.pos.x / z}px`;
+    el.style.top = `${c.pos.y / z}px`;
+  };
+  const up = e => {
+    if (e.pointerId !== ev.pointerId) return;
+    target.removeEventListener("pointermove", move);
+    target.removeEventListener("pointerup", up);
+    target.removeEventListener("pointercancel", up);
+    el.classList.remove("dragging");
+  };
+  target.addEventListener("pointermove", move);
+  target.addEventListener("pointerup", up);
+  target.addEventListener("pointercancel", up);
+}
+
+/* -------------------------------------------- */
+/*  Moves: descrição e ataque rápido            */
+/* -------------------------------------------- */
+
+let targeting = false;
+
+/** Janela no centro da tela com a descrição do Move; toque fora da caixa fecha. */
+async function openMoveInfo(actor, item) {
+  document.querySelector(".pmp-move-modal")?.remove();
+  const s = item.system;
+  const enrich = foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
+  const raw = s.description?.value ?? s.description ?? "";
+  const desc = raw ? await enrich.enrichHTML(raw, { relativeTo: item }) : `<p class="hint">${esc(T("PMP.Pick.noDescription"))}</p>`;
+  const wrap = document.createElement("div");
+  wrap.className = "pmp-move-modal";
+  wrap.innerHTML = `<div class="box" style="--c:${typeColor(s.moveType)}">
+    <header><b>${esc(item.name)}</b>${typeBadge(s.moveType)}<span class="pp">PP ${s.pp?.value ?? 0}/${s.pp?.max ?? 0}</span></header>
+    <div class="facts">${moveFacts(actor, item).map(f => `<span>${esc(f)}</span>`).join("")}</div>
+    <div class="desc">${desc}</div>
+    ${item.isOwner ? `<footer><button type="button" data-attack><i class="fa-solid fa-crosshairs"></i> ${esc(T("PMP.TokenFx.moveAttack"))}</button></footer>` : ""}
+  </div>`;
+  wrap.addEventListener("pointerdown", ev => { if (!ev.target.closest(".box")) wrap.remove(); });
+  wrap.querySelector("[data-attack]")?.addEventListener("click", () => { wrap.remove(); attackWith(actor, item); });
+  document.addEventListener("keydown", function esc_(ev) { if (ev.key === "Escape") { wrap.remove(); document.removeEventListener("keydown", esc_, true); } }, true);
+  document.body.appendChild(wrap);
+}
+
+/**
+ * Toque duplo num Move: escolhe o alvo no mapa e usa o Move pelo fluxo do sistema (PP, verificações,
+ * card no chat), rola o ataque (ou os testes de resistência) e, nos atingidos, o dano — sem perguntas.
+ * A aplicação do dano segue a configuração "Aplicar dano automaticamente".
+ */
+async function attackWith(actor, item) {
+  if (!item.isOwner) return ui.notifications.warn(T("PMP.TokenFx.notOwner"));
+  if (targeting) return;
+  const { pickMapToken } = await import("./pokeball.mjs");
+  const own = canvas.tokens?.placeables.find(t => t.actor === actor);
+  targeting = true;
+  let td;
+  try {
+    td = await pickMapToken({
+      icon: `<span class="pmp-tb-ico" style="--c:${typeColor(item.system.moveType)}"><i class="fa-solid fa-crosshairs"></i></span>`,
+      text: T("PMP.TokenFx.pickMoveTarget", { move: item.name }),
+      accept: t => t !== own
+    });
+  } finally { targeting = false; }
+  if (!td?.object) return;
+  td.object.setTarget(true, { releaseOthers: true, groupSelection: false });
+  const wf = await import("../documents/move-workflow.mjs");
+  const card = await item.use();
+  if (!card) return;
+  const fast = { shiftKey: true };
+  const ctx = wf.moveContext(actor, item, card.getFlag(SYSTEM_ID, "move")?.override ?? null);
+  const damages = !!(ctx.dice || ctx.fixed);
+  if (ctx.attackKind) {
+    const atk = await wf.rollMoveAttack(card, { event: fast });
+    const hit = atk?.getFlag(SYSTEM_ID, "move")?.attack?.rows?.some(r => r.hit);
+    if (atk && hit && damages) await wf.rollMoveDamage(atk, { event: fast });
+  } else if (item.system.save?.ability) {
+    const sv = await wf.rollMoveSaves(card, { event: fast });
+    if (sv && damages) await wf.rollMoveDamage(card, { event: fast });
+  } else if (damages) {
+    await wf.rollMoveDamage(card, { event: fast });
+  }
 }
 
 function closeCard(actor) {
@@ -191,7 +289,7 @@ function closeCard(actor) {
 
 /** Fecha ao clicar fora de qualquer card (e fora do menu do token, que abre o card). */
 function outside(ev) {
-  if (ev.target.closest?.(".pmp-tcg-wrap, .pmp-token-menu, .pmp-fx-tooltip")) return;
+  if (targeting || ev.target.closest?.(".pmp-tcg-wrap, .pmp-token-menu, .pmp-fx-tooltip, .pmp-move-modal, .pmp-throw-bar, .app, .application")) return;
   for (const [uuid, c] of cards) { c.el.remove(); cards.delete(uuid); }
 }
 

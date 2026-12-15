@@ -301,7 +301,7 @@
 /* Barra "toque no Pokémon" durante o arremesso */
 .pmp-throw-bar { position: fixed; z-index: 90; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: 94vw; padding: 8px 10px 8px 8px; border-radius: 999px; background: rgba(11, 16, 32, .94); border: 1px solid #ef4444; color: #f8fafc; font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, .55); animation: pmp-arc-in .2s ease-out; }
 .pmp-throw-bar svg { width: 30px; height: 30px; flex: 0 0 30px; animation: pmp-spin-once .8s cubic-bezier(.2, .9, .3, 1.1); }
-.pmp-throw-bar span { flex: 1; }
+.pmp-throw-bar span:not(.pmp-tb-ico) { flex: 1; }
 .pmp-throw-bar button { flex: 0 0 auto; width: auto; height: 30px; padding: 0 14px; border-radius: 999px; background: #1e293b; border: 1px solid #475569; color: #fff; font-weight: 700; }
 
 /* Posicionar no mapa */
@@ -354,8 +354,6 @@ body.pmp-placing #board { cursor: crosshair; }
 .pmp-tcg .body { max-height: min(260px, 34vh); overflow-y: auto; }
 .pmp-tcg .empty { opacity: .7; }
 .pmp-tcg-move { margin: 3px 0; border-radius: 8px; background: rgba(0,0,0,.4); border-left: 4px solid var(--c); }
-.pmp-tcg-move summary { display: flex; align-items: center; gap: 5px; padding: 4px 6px; cursor: pointer; list-style: none; }
-.pmp-tcg-move summary .nm { flex: 1; font-weight: 700; }
 .pmp-tcg-move .pp { display: flex; align-items: center; gap: 3px; }
 .pmp-tcg-move .pp button { width: 18px; height: 18px; padding: 0; line-height: 1; border-radius: 4px; background: #1e293b; color: #fff; border: 1px solid #475569; }
 .pmp-tcg-move .facts { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 6px; }
@@ -564,3 +562,28 @@ body.pmp-placing #board { cursor: crosshair; }
   .pmp-theme-stages .pmp-ring, .pmp-theme-cond .pmp-ring { margin-top: 70px; }
   .pmp-ball-grid { margin-top: 100px; max-height: calc(100dvh - 190px); }
 }
+
+/* Card: arrastar, Moves (toque/toque duplo) e janela da descrição */
+.pmp-tcg header, .pmp-tcg .art, .pmp-tcg .types, .pmp-tcg .hp, .pmp-tcg .attrs { touch-action: none; user-select: none; -webkit-user-select: none; }
+.pmp-tcg .art, .pmp-tcg .attrs { cursor: grab; }
+.pmp-tcg-wrap.dragging { opacity: .92; }
+.pmp-tcg-wrap.dragging .pmp-tcg, .pmp-tcg-wrap.dragging * { cursor: grabbing !important; }
+.pmp-tcg-hint { margin: 2px 0 4px; font-size: 10.5px; opacity: .7; text-align: center; }
+.pmp-tcg-move { touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.pmp-tcg-move .row { display: flex; align-items: center; gap: 5px; padding: 5px 6px; }
+.pmp-tcg-move .row .nm { flex: 1; font-weight: 700; }
+.pmp-tcg-move:hover { background: rgba(0, 0, 0, .55); }
+.pmp-tcg-move:active { transform: scale(.985); }
+.pmp-tcg-move .facts { padding-bottom: 5px; }
+.pmp-move-modal { position: fixed; inset: 0; z-index: 9800; display: grid; place-items: center; padding: 16px; background: rgba(2, 6, 23, .55); animation: pmp-fade-in .15s ease-out; }
+.pmp-move-modal .box { width: min(520px, 94vw); max-height: min(80vh, 640px); overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; border-radius: 16px; background: #0f1422; color: #e2e8f0; border: 1px solid color-mix(in srgb, var(--c) 70%, #1f2937); border-top: 5px solid var(--c); box-shadow: 0 24px 60px rgba(0, 0, 0, .7); font-size: 14px; line-height: 1.45; animation: pmp-arc-in .2s ease-out; }
+.pmp-move-modal header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pmp-move-modal header b { flex: 1; font-size: 18px; color: #fff; }
+.pmp-move-modal header .pp { font: 800 12px var(--pmp-mono, monospace); color: #22d3ee; }
+.pmp-move-modal .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pmp-move-modal .facts span { padding: 2px 8px; border-radius: 999px; background: #1a2132; font-size: 12px; }
+.pmp-move-modal .desc p { margin: 0 0 8px; }
+.pmp-move-modal footer { margin-top: 12px; display: flex; justify-content: flex-end; }
+.pmp-move-modal footer button { height: 38px; padding: 0 16px; border-radius: 10px; background: color-mix(in srgb, var(--c) 55%, #111827); border: 1px solid var(--c); color: #fff; font-weight: 800; }
+.pmp-tb-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--c) 60%, #0b1020); color: #fff; font-size: 15px; flex: 0 0 30px; }
+.pmp-throw-bar:has(.pmp-tb-ico) { border-color: #22d3ee; }

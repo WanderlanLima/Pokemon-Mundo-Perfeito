@@ -155,11 +155,78 @@ function sync() {
   render(token);
 }
 
+/* -------------------------------------------- */
+/*  Toque simples × segurar/arrastar            */
+/* -------------------------------------------- */
+
+/*
+ * O menu só abre num toque/clique simples no mapa. Segurar (o Foundry abre o HUD do token) ou arrastar
+ * (mover o token, selecionar em caixa) não abrem o menu e fecham o que estiver aberto.
+ */
+const TAP_MS = 450;     // mais que isso é "segurar"
+const MOVE_PX = 10;     // mais que isso é "arrastar"
+const gesture = { down: false, id: null, x: 0, y: 0, moved: false, long: false, timer: null, suppressUntil: 0 };
+
+const overBoard = ev => {
+  const view = canvas?.app?.view;
+  if (!view || ev.target?.closest?.(".pmp-token-menu, .pmp-radial-overlay, .pmp-tcg-wrap, .pmp-move-modal, .app, .application, #sidebar, #hotbar, #scene-controls, #controls, #navigation, #scene-navigation, #players")) return false;
+  return ev.target === view || document.elementsFromPoint(ev.clientX, ev.clientY).includes(view);
+};
+const pointOf = ev => { const t = ev.changedTouches?.[0] ?? ev.touches?.[0] ?? ev; return { x: t.clientX, y: t.clientY }; };
+
+function gestureDown(ev) {
+  if (gesture.down || ev.button > 0) return;
+  const p = pointOf(ev);
+  if (!overBoard({ target: ev.target, clientX: p.x, clientY: p.y })) return;
+  Object.assign(gesture, { down: true, id: ev.pointerId ?? "touch", x: p.x, y: p.y, moved: false, long: false });
+  clearTimeout(gesture.timer);
+  gesture.timer = setTimeout(() => { if (gesture.down) { gesture.long = true; closeTokenMenu(); } }, TAP_MS);
+}
+function gestureMove(ev) {
+  if (!gesture.down || gesture.moved) return;
+  const p = pointOf(ev);
+  if (Math.hypot(p.x - gesture.x, p.y - gesture.y) > MOVE_PX) {
+    gesture.moved = true;
+    clearTimeout(gesture.timer);
+    closeTokenMenu();
+  }
+}
+function gestureUp() {
+  if (!gesture.down) return;
+  gesture.down = false;
+  clearTimeout(gesture.timer);
+  if (gesture.moved || gesture.long) {
+    // O Foundry pode controlar o token logo depois de soltar: não abrir nesse instante.
+    gesture.suppressUntil = performance.now() + 400;
+    return closeTokenMenu();
+  }
+  // Toque simples: espera o Foundry terminar de selecionar o token.
+  setTimeout(sync, 60);
+}
+
+// Ouvintes registrados no carregamento do sistema (antes dos módulos de toque, que poderiam consumir o evento).
+if (typeof window !== "undefined") {
+  const opt = { capture: true, passive: true };
+  for (const t of ["pointerdown", "touchstart"]) window.addEventListener(t, gestureDown, opt);
+  for (const t of ["pointermove", "touchmove"]) window.addEventListener(t, gestureMove, opt);
+  for (const t of ["pointerup", "pointercancel", "touchend", "touchcancel"]) window.addEventListener(t, gestureUp, opt);
+}
+
+/** Seleção de token: fora de um gesto, abre/fecha normalmente; durante o gesto, decide ao soltar. */
+function onControl() {
+  if (gesture.down) return;
+  if (performance.now() < gesture.suppressUntil) return closeTokenMenu();
+  setTimeout(sync, 0);
+}
+
 /** O token tem menu aberto? (a camada visual esconde o nome/caixa de status embaixo dele) */
 export const hasMenu = token => menu?.token === token;
 
 export function registerTokenMenus() {
-  Hooks.on("controlToken", () => setTimeout(sync, 0));
+  Hooks.on("controlToken", onControl);
+  // HUD do Foundry (segurar no celular / botão direito): o menu do sistema sai da frente.
+  Hooks.on("renderTokenHUD", closeTokenMenu);
+
   Hooks.on("canvasPan", position);
   Hooks.on("refreshToken", token => { if (menu?.token === token) position(); });
   Hooks.on("updateToken", doc => { if (menu?.token?.document === doc) render(menu.token); });

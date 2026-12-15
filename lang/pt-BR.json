@@ -1959,7 +1959,10 @@
         "nonVolatile": "Somente 1 ativa por vez",
         "volatile": "Podem coexistir; terminam fora de combate",
         "other": "Condições gerais"
-      }
+      },
+      "moveHint": "Toque: descrição · Toque duplo: escolher o alvo e atacar",
+      "moveAttack": "Atacar (escolher o alvo)",
+      "pickMoveTarget": "Toque no alvo de {move}"
     },
     "Balls": {
       "pokebola": "+0",

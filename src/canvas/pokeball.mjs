@@ -482,6 +482,20 @@ function pickerHTML(inv, current, editable = true) {
 
 /** O usuário toca no Pokémon selvagem do mapa (ESC ou "Cancelar" desiste). Devolve o TokenDocument. */
 function pickTarget(trainer, ball) {
+  return pickMapToken({
+    icon: `<svg viewBox="0 0 60 60">${ballSVG(lookOf(selectedBall(trainer, ballInventory(trainer))), { cx: 30, cy: 30, r: 24, id: "bar", hole: false })}</svg>`,
+    text: T("PMP.Capture.pickTarget", { ball: ball.name }),
+    accept: t => t.actor?.type === "pokemon",
+    blocked: t => captureBlocker(trainer, t.actor)
+  });
+}
+
+/**
+ * O usuário toca num token do mapa (ESC ou "Cancelar" desiste). Retícula ciano sobre o token aceito
+ * (cinza se bloqueado); fora de um token aceito o mapa segue normal. Devolve o TokenDocument ou null.
+ * o: {icon: HTML, text, accept(token) → bool, blocked(token) → mensagem|null}
+ */
+export function pickMapToken({ icon = "", text = "", accept = () => true, blocked = () => null } = {}) {
   return new Promise(resolve => {
     const view = canvas.app.view;
     const toWorld = ev => {
@@ -490,9 +504,8 @@ function pickTarget(trainer, ball) {
       return canvas.stage.worldTransform.applyInverse(new PIXI.Point(ev.clientX - rect.left, ev.clientY - rect.top));
     };
     // "No mapa" = o ponto está sobre o elemento do mapa e não num botão/janela/barra do Foundry ou do sistema.
-    // (Não depende de qual elemento recebeu o evento: no Foundry pode haver camadas transparentes por cima.)
     const onMap = ev => mapHit(ev, view);
-    const tokenAt = p => [...(canvas.tokens?.placeables ?? [])].reverse().find(t => t.visible && t.actor?.type === "pokemon"
+    const tokenAt = p => [...(canvas.tokens?.placeables ?? [])].reverse().find(t => t.visible && t.actor && accept(t)
       && p.x >= t.x && p.y >= t.y && p.x <= t.x + t.w && p.y <= t.y + t.h) ?? null;
     const reticle = new PIXI.Graphics();
     reticle.eventMode = "none";
@@ -500,8 +513,7 @@ function pickTarget(trainer, ball) {
     const mark = t => safe(() => {
       reticle.clear();
       if (!t) return;
-      const ok = !captureBlocker(trainer, t.actor);
-      const c = ok ? 0x22d3ee : 0x64748b;
+      const c = blocked(t) ? 0x64748b : 0x22d3ee;
       const r = Math.max(t.w, t.h) * 0.62;
       reticle.lineStyle(Math.max(2, r / 18), c, 0.95).drawCircle(t.center.x, t.center.y, r);
       for (let i = 0; i < 4; i++) {
@@ -511,8 +523,7 @@ function pickTarget(trainer, ball) {
     });
     const bar = document.createElement("div");
     bar.className = "pmp-throw-bar";
-    bar.innerHTML = `<svg viewBox="0 0 60 60">${ballSVG(lookOf(selectedBall(trainer, ballInventory(trainer))), { cx: 30, cy: 30, r: 24, id: "bar", hole: false })}</svg>
-      <span>${esc(T("PMP.Capture.pickTarget", { ball: ball.name }))}</span><button type="button">${esc(T("PMP.Capture.cancel"))}</button>`;
+    bar.innerHTML = `${icon}<span>${esc(text)}</span><button type="button">${esc(T("PMP.Capture.cancel"))}</button>`;
     document.body.appendChild(bar);
     bar.querySelector("button").addEventListener("click", () => done(null));
     const move = ev => { if (onMap(ev)) safe(() => mark(tokenAt(toWorld(ev)))); };
@@ -520,12 +531,12 @@ function pickTarget(trainer, ball) {
       if (!onMap(ev) || ev.button !== 0) return;
       let t = null;
       safe(() => { t = tokenAt(toWorld(ev)); });
-      if (!t) return; // fora de um Pokémon: o mapa continua funcionando (arrastar, selecionar).
+      if (!t) return; // fora de um token aceito: o mapa continua funcionando (arrastar, selecionar).
       ev.preventDefault();
       ev.stopPropagation();
       ev.stopImmediatePropagation();
-      const blocked = captureBlocker(trainer, t.actor);
-      if (blocked) return ui.notifications.warn(blocked);
+      const why = blocked(t);
+      if (why) return ui.notifications.warn(why);
       done(t.document);
     };
     const key = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); done(null); } };

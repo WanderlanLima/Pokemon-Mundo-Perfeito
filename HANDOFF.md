@@ -494,6 +494,11 @@ Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só vis
 ### Imagens dos itens já nas fichas (15/12/2026, v0.3.24)
 - Migração `migrateItemArt` (helpers/item-shop.mjs), em `migrateWorld` para schema < 0.3.24 (roda uma vez, Mestre ativo): itens `gear` de Atores, tokens sem vínculo e da aba Itens com imagem vazia ou ícone do core (`icons/…`) recebem a imagem do compêndio (por identificador, senão pelo nome). Imagens personalizadas não são tocadas. Aviso com a contagem. Teste em tests/item-art.test.mjs.
 
+### Gestos do menu e card de combate (15/12/2026, v0.3.25)
+- Menu do token (token-menus.mjs): abre só em toque/clique simples (< 450 ms e < 10 px); segurar ou arrastar não abre e fecha o aberto; o HUD do Foundry (`renderTokenHUD`) fecha o menu; seleção sem gesto (teclado/lista) abre como antes. Ouvintes de ponteiro/toque registrados no carregamento.
+- Card: escala aplicada só ao soltar o controle; arrastar com dedo ou mouse pelo cabeçalho, arte, tipos, PV e atributos (`setPointerCapture`, `touch-action: none`).
+- Moves no card: toque = janela central com a descrição (fecha ao tocar fora; botão "Atacar"); toque duplo = `pickMapToken` (pokeball.mjs, seletor genérico de token, também usado no arremesso) → alvo marcado → `item.use()` (PP e verificações) → `rollMoveAttack`/`rollMoveSaves` sem diálogo → `rollMoveDamage` só nos atingidos (aplicação conforme "autoApplyDamage").
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
