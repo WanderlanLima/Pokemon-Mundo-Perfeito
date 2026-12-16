@@ -30,6 +30,7 @@ test("todos os módulos de src/ carregam", async () => {
   globalThis.game = stub("game");
   globalThis.Actor = class {};
   globalThis.Item = class {};
+  globalThis.Combat = class {};
   globalThis.ChatMessage = stub("ChatMessage");
   globalThis.Handlebars = stub("Handlebars");
   const files = [];

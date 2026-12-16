@@ -71,14 +71,17 @@ export function reductionPlan(points = 0) {
  * @param {boolean} [o.doubleDice] dobra os dados (Deep Sea Tooth), como o crítico
  * @param {number} [o.critMult=2]  multiplicador dos dados no crítico (Sniper = 3)
  */
-export function buildDamage({ dice, mod = 0, crit = false, critMult = 2, stab = false, ampPoints = 0, redPoints = 0, prof = 2, stabMode = "point", lifeOrb = false, doubleDice = false, extraDice = 0 }) {
+export function buildDamage({ dice, mod = 0, crit = false, critMult = 2, stab = false, ampPoints = 0, redPoints = 0, prof = 2, stabMode = "point", lifeOrb = false, doubleDice = false, extraDice = 0, diceMult = 1 }) {
   const base = parseDice(dice);
   if (!base) return null;
   // Dados extras (Mestre do Tipo): somados antes da duplicação do crítico.
-  base.count += Math.max(0, Number(extraDice) || 0);
+  // (negativos: Low Kick/Grass Knot em alvos pequenos; mínimo de 1 dado)
+  base.count = Math.max(1, base.count + (Math.trunc(Number(extraDice)) || 0));
   // Crítico dobra os dados (Sniper: triplica).
   if (crit) base.count *= Math.max(2, Number(critMult) || 2);
   if (doubleDice) base.count *= 2;
+  // Efeitos contínuos (Stockpile, Charge, Fury Cutter, Echoed Voice…).
+  base.count *= Math.max(1, Math.trunc(Number(diceMult) || 1));
   let points = Number(ampPoints) || 0;
   if (stab && stabMode === "point") points += 1;
   let bestOfRest = 0;

@@ -2,6 +2,7 @@
  * Menus de Estágios e de Condições do Pokémon (tela cheia). Aplicam pelos métodos do sistema:
  * changeStage (sem origem = mudança manual) e applyCondition / removeCondition (imunidades valem).
  */
+import { promptExhaustion } from "../helpers/condition-effects.mjs";
 import { NON_VOLATILE, VOLATILE } from "../rules/conditions.mjs";
 import { stageDelta } from "../rules/token-fx.mjs";
 import { openOverlay, replacePanel, donutSVG, coreSVG, onSlices, closeOverlay, menuHead, bindHead } from "./radial.mjs";
@@ -115,7 +116,8 @@ export const CONDITION_COLOR = {
   infatuated: "#fb7185", frightened: "#a78bfa", restrained: "#a8a29e", grappled: "#d97706", prone: "#0ea5e9",
   blinded: "#64748b", nauseated: "#84cc16", exhausted: "#a8a29e", fascinated: "#06b6d4", incapacitated: "#dc2626",
   invisible: "#94a3b8", slowed: "#14b8a6", petrified: "#a8a29e", bleeding: "#dc2626", suffocating: "#0891b2",
-  deafened: "#78716c", fainted: "#64748b"
+  deafened: "#78716c", fainted: "#64748b", dodging: "#22d3ee", submerged: "#2563eb",
+  coverHalf: "#78716c", coverThreeQuarters: "#57534e", coverTotal: "#44403c"
 };
 
 const GROUPS = {
@@ -171,6 +173,11 @@ export function openConditionsRadial(actor) {
     }));
     onSlices(panel, async k => {
       const name = condName(k);
+      // Exaustão tem níveis (1–6): escolhe o nível (0 remove).
+      if (k === "exhausted") {
+        await promptExhaustion(actor);
+        return redraw();
+      }
       if (actor.statuses.has(k)) {
         if (!await confirm(T("PMP.TokenFx.removeCondition", { name: actor.name, condition: name }))) return;
         await actor.removeCondition(k);

@@ -4,6 +4,8 @@
  * Speed Boost, Shed Skin…), clima no início do turno, saída (Regenerator, Natural Cure) e iniciativa pelo clima
  * (Swift Swim, Chlorophyll…). Regras em rules/abilities.mjs e rules/battlefield.mjs. Configuração: autoAbilities.
  */
+import { tailwindDoubles, contEnabled } from "./continuous-moves.mjs";
+import { saveConditions } from "./condition-effects.mjs";
 import { formsOnRecall } from "./forms.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import {
@@ -16,7 +18,7 @@ import { quickFeet, quickClawActs, itemInitiative } from "../rules/extras.mjs";
 import { seedsOnTerrain } from "./extras.mjs";
 import { effectiveness } from "../rules/types.mjs";
 import { maxOf } from "../rules/damage.mjs";
-import { emptyStages } from "../rules/stages.mjs";
+import { emptyStages, speedModifiers } from "../rules/stages.mjs";
 import { abilitiesEnabled, abilityKeys, abilityName, abilityChat, nearbyPokemon, battleFlags } from "./abilities.mjs";
 import { heldKeys, heldName, consumeHeld } from "./held-items.mjs";
 import { ownerCall } from "./socket.mjs";
@@ -56,10 +58,14 @@ async function healActor(a, amount) {
 }
 
 /** Teste de resistência rolado pelo sistema (sem janela): d20 + resistência, desvantagem por condição. */
-async function quickSave(actor, ability) {
+async function quickSave(actor, ability, source = null) {
   const save = actor.system.abilities?.[ability]?.save ?? actor.system.abilities?.[ability]?.mod ?? 0;
-  const dis = actor.conditionDisadvantage?.("save", ability);
-  return d(`${dis ? "2d20kl" : "1d20"} + ${save}`);
+  const c = saveConditions(actor, ability, source);
+  const mode = c.adv && !c.dis ? 1 : c.dis && !c.adv ? -1 : 0;
+  const r = await d(`${mode > 0 ? "2d20kh" : mode < 0 ? "2d20kl" : "1d20"} + ${save}`);
+  // Falha automática (humano atordoado/inconsciente, Petrificado em FOR/DES): o total não alcança nenhuma CD.
+  if (c.autoFail) r.pmpAutoFail = true;
+  return r;
 }
 
 /**
@@ -76,9 +82,9 @@ async function areaStageSave(holder, list, { ability, dc, stages, rolls }) {
       lines.push(T("PMP.Ability.guardDog", { target: esc(a.name), ability: esc(abilityName(a, "guard-dog")) }));
       continue;
     }
-    const r = await quickSave(a, ability);
+    const r = await quickSave(a, ability, holder);
     rolls.push(r);
-    const ok = r.total >= dc;
+    const ok = !r.pmpAutoFail && r.total >= dc;
     if (!ok) await stagesTo(a, stages, holder);
     lines.push(T(ok ? "PMP.Ability.saveOk" : "PMP.Ability.saveFail", { target: esc(a.name), roll: r.total, dc, stages: stagesText(stages) }));
   }
@@ -307,9 +313,10 @@ export async function abilityCuresBeforeStatus(actor) {
 }
 
 /** Fim do turno, depois do dano de status: Rain Dish, Ice Body, Dry Skin, Solar Power, Speed Boost, Grassy Terrain, Slow Start. */
-export async function abilityEndOfTurn(actor) {
+export async function abilityEndOfTurn(actor, { phase = "all" } = {}) {
   if (!alive(actor)) return;
   const sys = actor.system;
+  const on = p => phase === "all" || phase === p;
   if (abilitiesEnabled()) {
     const keys = abilityKeys(actor);
     const entered = actor.getFlag(SYSTEM_ID, "entered");
@@ -319,6 +326,7 @@ export async function abilityEndOfTurn(actor) {
     });
     for (const e of list) {
       if (!alive(actor)) return;
+      if (!on({ heal: "heal", damage: "damage", stages: "counters" }[e.kind])) continue;
       if (e.kind === "heal") {
         if (await healActor(actor, e.amount)) await abilityChat(actor, e.key, "PMP.Ability.healed", { amount: e.amount });
       } else if (e.kind === "damage") {
@@ -330,7 +338,7 @@ export async function abilityEndOfTurn(actor) {
         await abilityChat(actor, e.key, "PMP.Ability.stagesSelf", { stages: stagesText(e.stages) });
       }
     }
-    const slow = actor.getFlag(SYSTEM_ID, "slowStart");
+    const slow = on("counters") ? actor.getFlag(SYSTEM_ID, "slowStart") : null;
     if (slow && slow.combat === game.combat?.id && slow.turns < 5) {
       const turns = slow.turns + 1;
       await actor.setFlag(SYSTEM_ID, "slowStart", { ...slow, turns });
@@ -338,6 +346,7 @@ export async function abilityEndOfTurn(actor) {
     }
   }
   // Grassy Terrain: cura Prof de quem está no chão.
+  if (!on("heal")) return;
   const heal = terrainTurnHeal({ terrain: battleTerrain(), grounded: grounded(actor), prof: sys.attributes.prof });
   if (heal && await healActor(actor, heal)) {
     await ChatMessage.implementation.create({
@@ -351,12 +360,27 @@ export async function abilityEndOfTurn(actor) {
 /*  Iniciativa pelo clima (próxima rodada)      */
 /* -------------------------------------------- */
 
-/** Swift Swim/Chlorophyll/Sand Rush/Slush Rush (+2×Prof), Surge Surfer (dobro), Slow Start (metade) na iniciativa. */
+/** Parte da iniciativa que vem do estágio de Velocidade (±Prof por estágio). */
+export function speedStageInitiative(actor) {
+  const sys = actor?.system;
+  if (!sys?.attributes?.stages) return 0;
+  return speedModifiers(sys.attributes.stages, sys.attributes.prof).initiative;
+}
+
+/**
+ * Iniciativa recalculada no início da rodada:
+ *  - estágio de Velocidade ganho/perdido depois da rolagem (vale a partir da rodada seguinte; sem o bônus, volta à original);
+ *  - Paralisado (metade);
+ *  - Swift Swim/Chlorophyll/Sand Rush/Slush Rush (+2×Prof), Surge Surfer (dobro), Slow Start (metade), Quick Feet, Unburden;
+ *  - Quick Claw e Lagging Tail.
+ */
 export async function adjustFieldInitiative(combat) {
   const abil = abilitiesEnabled();
   const statusOn = game.settings.get(SYSTEM_ID, "autoStatusTurnEffects");
   const heldOn = game.settings.get(SYSTEM_ID, "autoHeldItems");
-  if (!abil && !statusOn && !heldOn) return false;
+  const stageOn = game.settings.get(SYSTEM_ID, "autoStages");
+  const contOn = contEnabled();
+  if (!abil && !statusOn && !heldOn && !stageOn && !contOn) return false;
   const weather = abilityWeather(), terrain = battleTerrain();
   const updates = [];
   const plan = [];
@@ -367,14 +391,20 @@ export async function adjustFieldInitiative(combat) {
     // Iniciativa rolada de novo desde o último ajuste: recomeça da nova.
     const applied = f && f.at === c.initiative ? f.applied : 0;
     const base = c.initiative - applied;
+    // Estágio de Velocidade: diferença entre o de agora e o que valia quando a iniciativa foi rolada.
+    const rolledSpe = c.getFlag(SYSTEM_ID, "rollSpe");
+    const speDelta = stageOn && Number.isFinite(rolledSpe) ? speedStageInitiative(a) - rolledSpe : 0;
+    const eff = base + speDelta;
     const m = abil ? fieldStatMods(abilityKeys(a), { weather, terrain, prof: a.system.attributes.prof, slowStart: battleFlags(a).slowStart })
       : { initBonus: 0, initDouble: false, initHalf: false };
     // Quick Feet: com status não volátil, iniciativa ×1,5 e sem a redução da paralisia.
     const qf = quickFeet(abilityKeys(a), a.statuses);
     // Paralisado: iniciativa pela metade (para baixo), atualizada no início da rodada seguinte.
     const half = m.initHalf || (statusOn && a.statuses.has("paralyzed") && !qf.ignorePenalty);
-    let want = m.initBonus + (m.initDouble ? base : 0) - (half ? base - paralyzedInitiative(base) : 0)
-      + (qf.active ? Math.floor(base / 2) : 0)
+    // Tailwind: iniciativa dobrada para o lado do usuário (a partir da rodada seguinte).
+    const tail = contOn && tailwindDoubles(a, combat);
+    let want = speDelta + m.initBonus + (m.initDouble || tail ? eff : 0) - (half ? eff - paralyzedInitiative(eff) : 0)
+      + (qf.active ? Math.floor(eff / 2) : 0)
       // Unburden: +2×Prof depois de perder o item.
       + (abil && battleFlags(a).unburden ? 2 * a.system.attributes.prof : 0);
     plan.push({ c, a, base, applied, want });
@@ -403,7 +433,7 @@ export async function adjustFieldInitiative(combat) {
     updates.push({ _id: c.id, initiative: base + want, [`flags.${SYSTEM_ID}.fieldInit`]: { applied: want, at: base + want } });
   }
   if (!updates.length) return false;
-  await combat.updateEmbeddedDocuments("Combatant", updates);
+  await combat.updateEmbeddedDocuments("Combatant", updates, { pmpAdjust: true });
   return true;
 }
 
@@ -436,31 +466,22 @@ export function registerAbilityBattle() {
     const a = combatant.actor;
     if (a?.type === "pokemon") await onEnterBattle(a, combatant.combat);
   });
-  Hooks.on("preUpdateCombat", (combat, changed, options) => {
-    if (changed.round === 1 && (combat.round ?? 0) === 0) options.pmpStarting = true;
-  });
-  Hooks.on("updateCombat", async (combat, changed, options) => {
-    if (!isGM() || options?.pmpSkipTurnEffects || !("round" in changed)) return;
-    // Início do combate: todos entram, do mais rápido ao mais lento (o clima do mais lento fica).
-    const starting = options?.pmpStarting ?? (changed.round === 1 && (combat.previous?.round ?? 0) === 0);
-    if (starting) {
-      const seen = new Set();
-      for (const c of combat.turns) {
-        const a = c.actor;
-        if (a?.type !== "pokemon" || seen.has(a.id)) continue;
-        seen.add(a.id);
-        await onEnterBattle(a, combat);
-      }
-      return;
-    }
-    await expireBattleField(combat);
-    if (await adjustFieldInitiative(combat) && combat.turn !== 0) await combat.update({ turn: 0 }, { pmpSkipTurnEffects: true });
-  });
   Hooks.on("pmp.pokemonRecalled", async actor => {
     if (!isGM()) return;
     await abilitiesOnRecall(actor);
     await formsOnRecall(actor);
   });
+}
+
+/** Início do combate: todos entram, do mais rápido ao mais lento (o clima do mais lento fica). Motor de turnos. */
+export async function enterAllOnStart(combat) {
+  const seen = new Set();
+  for (const c of combat.turns) {
+    const a = c.actor;
+    if (a?.type !== "pokemon" || seen.has(a.id)) continue;
+    seen.add(a.id);
+    await onEnterBattle(a, combat);
+  }
 }
 
 /** Fim do combate: Natural Cure. */

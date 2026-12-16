@@ -1,0 +1,84 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { compareInitiative, untilNextTurnExpired } from "../src/rules/initiative.mjs";
+
+const sort = list => [...list].sort(compareInitiative).map(c => c.id);
+
+test("iniciativa: maior primeiro; empate pela Destreza; depois pelo sorteio", () => {
+  assert.deepEqual(sort([
+    { id: "a", initiative: 12, dex: 14, tiebreak: 0.1 },
+    { id: "b", initiative: 15, dex: 10, tiebreak: 0.1 },
+    { id: "c", initiative: 12, dex: 18, tiebreak: 0.1 },
+    { id: "d", initiative: 12, dex: 14, tiebreak: 0.9 },
+    { id: "e", initiative: null, dex: 20, tiebreak: 0.9 }
+  ]), ["b", "c", "d", "a", "e"]);
+});
+
+test("efeitos 'até o seu próximo turno' do Treinador vencem na mesma contagem da rodada seguinte", () => {
+  const mark = { combatId: "c1", round: 2, turn: 1, init: 14 };
+  const now = (round, init, turn = 0) => ({ started: true, combatId: "c1", round, turn, init });
+  assert.equal(untilNextTurnExpired(mark, now(2, 9)), false); // mesma rodada
+  assert.equal(untilNextTurnExpired(mark, now(3, 18)), false); // rodada seguinte, antes da contagem
+  assert.equal(untilNextTurnExpired(mark, now(3, 14)), true); // mesma contagem
+  assert.equal(untilNextTurnExpired(mark, now(3, 7)), true); // a contagem passou (o combatente saiu)
+  assert.equal(untilNextTurnExpired(mark, now(4, 20)), true); // duas rodadas depois
+  assert.equal(untilNextTurnExpired(mark, { ...now(3, 14), combatId: "c2" }), true); // outro combate
+  assert.equal(untilNextTurnExpired({ ...mark, init: null }, now(3, null, 1)), true); // sem iniciativa: pelo índice
+  assert.equal(untilNextTurnExpired(null, now(3, 1)), false);
+});
+
+import { actionOptions, needsBoth } from "../src/rules/actions.mjs";
+
+test("ações dos Moves pelo texto de ativação", () => {
+  assert.deepEqual(actionOptions({ text: "1 ação" }), ["std"]);
+  assert.deepEqual(actionOptions({ text: "1 reação" }), ["reaction"]);
+  assert.deepEqual(actionOptions({ text: "1 ação / reação" }), ["std", "reaction"]);
+  assert.deepEqual(actionOptions({ text: "1 reação / ação" }), ["std", "reaction"]);
+  assert.deepEqual(actionOptions({ text: "1 ação bônus" }), ["bonus"]);
+  assert.deepEqual(actionOptions({ text: "1 ação bônus / reação" }), ["bonus", "reaction"]);
+  assert.deepEqual(actionOptions({ text: "1 ação, recarga" }), ["std"]);
+  assert.deepEqual(actionOptions({ type: "bonus" }), ["bonus"]);
+  assert.deepEqual(actionOptions({ type: "move" }), []);
+  const quick = { text: "1 ação / reação", description: "<p>A partir do nível 10, você também pode utilizar este Move como uma ação bônus.</p>" };
+  assert.deepEqual(actionOptions({ ...quick, level: 9 }), ["std", "reaction"]);
+  assert.deepEqual(actionOptions({ ...quick, level: 10 }), ["std", "bonus", "reaction"]);
+  assert.equal(needsBoth("1 ação + ação bônus"), true);
+  assert.equal(needsBoth("1 ação / ação bônus"), false);
+});
+
+import * as C from "../src/rules/continuous-moves.mjs";
+
+test("Moves contínuos: janelas, multiplicadores e Perish Song", () => {
+  assert.deepEqual(C.roundWindow(3, { rounds: 5, nextRound: true }), { from: 4, until: 8 });
+  assert.deepEqual(C.roundWindow(3, { rounds: 5 }), { from: 3, until: 7 });
+  assert.ok(C.activeIn({ from: 4, until: 8 }, 8));
+  assert.ok(!C.activeIn({ from: 4, until: 8 }, 3));
+  assert.equal(C.stockpileMult(0), 1);
+  assert.equal(C.stockpileMult(5), 3);
+  assert.equal(C.furyCutterNow({ round: 2, mult: 2 }, 3), 4);
+  assert.equal(C.furyCutterNow({ round: 2, mult: 4 }, 3), 4);
+  assert.equal(C.furyCutterNow({ round: 1, mult: 4 }, 3), 1);
+  assert.equal(C.echoedVoiceMult({ round: 2, mult: 4 }, 3), 5);
+  assert.equal(C.echoedVoiceMult({ round: 2, mult: 5 }, 3), 5);
+  assert.equal(C.echoedVoiceMult({ round: 3, mult: 2 }, 3), 2);
+  assert.equal(C.echoedVoiceMult({ round: 1, mult: 3 }, 3), 1);
+  assert.deepEqual(C.perishOutcome({ userLevel: 5, targetLevel: 8 }), { faint: false, loss: 40 });
+  assert.equal(C.perishOutcome({ userLevel: 8, targetLevel: 8 }).faint, true);
+  assert.equal(C.continuousDiceMult({ id: "spit-up", stockpile: 2 }), 2);
+  assert.equal(C.continuousDiceMult({ id: "thunderbolt", moveType: "electric", damaging: true, charge: true }), 2);
+  assert.equal(C.continuousDiceMult({ id: "rollout", defenseCurl: true }), 2);
+  assert.equal(C.trickRoomInitiative(12), -12);
+  assert.equal(C.trickRoomInitiative(null), null);
+});
+
+import * as X from "../src/rules/x-items.mjs";
+
+test("Itens-X: estágios, não acumulam, Guard Spec 5 rodadas", () => {
+  assert.deepEqual(X.X_ITEMS["x-attack"], { stat: "atk", value: 2 });
+  assert.equal(X.X_ITEMS["dire-hit"].stat, "crit");
+  assert.equal(X.xItemBlocked("x-attack", ["x-attack"]), "stack");
+  assert.equal(X.xItemBlocked("x-attack", ["x-speed"]), null);
+  assert.equal(X.guardSpecUntil(3), 7);
+  assert.ok(X.guardSpecActive({ until: 7 }, 7));
+  assert.ok(!X.guardSpecActive({ until: 7 }, 8));
+});

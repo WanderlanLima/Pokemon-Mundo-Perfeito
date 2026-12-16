@@ -6,6 +6,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import { variableMoveType, naturalGiftDice, psychicTerrainBlocks, typeFromName, hiddenPowerType } from "../rules/variable-moves.mjs";
 import { heldKeys, heldName, consumeHeld, heldChat } from "./held-items.mjs";
 import { battleWeather, battleTerrain, grounded, fieldEnabled } from "./battlefield.mjs";
+import { abilityKeys } from "./abilities.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const enabled = () => game.settings.get(SYSTEM_ID, "autoMoveSpecial");
@@ -18,6 +19,8 @@ export function variableFor(actor, item) {
   const names = Object.fromEntries([...keys].map(k => [k, heldName(actor, k)]));
   let weather = "", terrain = "";
   try { weather = fieldEnabled() ? battleWeather() ?? "" : ""; terrain = fieldEnabled() ? battleTerrain() ?? "" : ""; } catch { /* sem campo */ }
+  // Mega Sol: os Moves do portador agem como sob luz solar intensa.
+  if (abilityKeys(actor).has("mega-sol")) weather = "sun";
   const sys = actor.system;
   // Natural Gift: a berry já foi consumida ao usar; o dano usa a que foi guardada.
   const ng = moveId(item) === "natural-gift" ? actor.getFlag(SYSTEM_ID, "naturalGift") : null;

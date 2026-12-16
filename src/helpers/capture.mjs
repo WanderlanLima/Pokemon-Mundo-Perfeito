@@ -5,6 +5,7 @@
  * sucesso o Mestre transfere o Pokémon ao Treinador (equipe ou PC) e o token sai do mapa.
  * Usado pelo menu da Pokébola (canvas/pokeball.mjs) e pelo botão da ficha (wizards.throwPokeball).
  */
+import { spendAction } from "./actions.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import {
   captureDC, captureBonus, captureHasAdvantage, ballBonusFromText, ballIdOf, ballInfo, ballModifier,
@@ -136,6 +137,8 @@ export async function performCapture(trainer, td, ball, { extra = 0, adv = false
   const mod = ballBonusFor(ballId, ball, ctx);
   const fx = effectsFor(trainer);
 
+  // Arremessar a Pokébola é uma ação padrão (na janela do Treinador).
+  if (game.combat?.started) await spendAction(trainer, "std");
   // A Pokébola sai do inventário no arremesso.
   await ball.update({ "system.quantity": ball.system.quantity - 1 });
   const gc = gotta ? gottaCatchItem(trainer) : null;

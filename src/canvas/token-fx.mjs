@@ -9,6 +9,7 @@ import {
   dispositionColor, hexToNum, canvasScale, T
 } from "./fx-common.mjs";
 import { hasMenu } from "./token-menus.mjs";
+import { windowEnabled, inWindow } from "../helpers/trainer-window.mjs";
 import { CONDITION_COLOR } from "./radial-status.mjs";
 
 const CYAN = 0x22d3ee, AMBER = 0xf59e0b, EMERALD = 0x10b981, GREEN = 0x22c55e, RED = 0xef4444, SKY = 0x38bdf8;
@@ -242,7 +243,9 @@ class TokenFx {
     // Com o menu aberto em cima do token, o nome e a caixa de status saem da frente.
     this.above.visible = !hasMenu(this.token);
     const combat = game.combat;
-    this.turnRing.visible = !!combat?.started && combat.combatant?.tokenId === this.token.document.id;
+    const actor = this.token.document.actor;
+    this.turnRing.visible = !!combat?.started && (combat.combatant?.tokenId === this.token.document.id
+      || (actor && actor.type !== "pokemon" && windowEnabled() && inWindow(actor, combat)));
   }
 
   /** Onda de foco (alvo marcado). */

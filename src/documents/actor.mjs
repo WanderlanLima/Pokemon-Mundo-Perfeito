@@ -1,3 +1,7 @@
+import { saveConditions, skillConditions } from "../helpers/condition-effects.mjs";
+import { guardSpecBlocks } from "../helpers/x-items.mjs";
+import { safeguardBlocks, mistBlocks } from "../helpers/continuous-moves.mjs";
+import { loseActions } from "../helpers/actions.mjs";
 import { heldKeys, heldName, consumeHeld, heldChat } from "../helpers/held-items.mjs";
 import { survivalItems } from "../rules/held-items.mjs";
 import { incomingDamage, effectiveDefenderKeys, stageChangeMods } from "../rules/abilities.mjs";
@@ -77,25 +81,31 @@ export default class PMPActor extends Actor {
    * Paralisado → resistência e perícias de DES; Envenenado → perícias e resistência de CON.
    */
   conditionDisadvantage(kind, ability) {
-    if (this.type !== "pokemon" || !game.settings.get(SYSTEM_ID, "autoStatusTurnEffects")) return false;
-    const st = this.statuses;
-    const poisoned = st.has("poisoned") || st.has("badlyPoisoned");
-    if (kind === "save") return st.has("asleep") || (st.has("paralyzed") && ability === "dex") || (poisoned && ability === "con");
-    if (kind === "skill") return poisoned || (st.has("paralyzed") && ability === "dex");
+    if (kind === "save") return saveConditions(this, ability).dis > 0;
+    if (kind === "skill") return skillConditions(this, ability).length > 0;
     return false;
   }
 
-  /** Teste de resistência. */
-  async rollSavingThrow(key, { event, mode, bonus = 0 } = {}) {
+  /**
+   * Teste de resistência.
+   * @param {string} key atributo
+   * @param {object} [o]
+   * @param {number} [o.mode]   vantagem (1) / desvantagem (−1) / as duas (0) vindas de quem pede o teste
+   * @param {Actor} [o.source]  quem causou o teste (Agarrado: o alvo resiste com vantagem)
+   */
+  async rollSavingThrow(key, { event, mode, bonus = 0, source = null } = {}) {
     const ability = this.system.abilities[key];
     const label = T(CONFIG.PMP.abilities[key].label);
-    mode = mode ?? (this.conditionDisadvantage("save", key) ? -1 : undefined);
+    // Condições (Dormindo, Paralisado, Envenenado, Impedido, Exaustão 3+, humanos atordoados…).
+    const cond = saveConditions(this, key, source);
+    const sources = { adv: cond.adv + (mode > 0 || mode === 0 ? 1 : 0), dis: cond.dis + (mode < 0 || mode === 0 ? 1 : 0), notes: [...cond.notes] };
     // Tempestade de areia de batalha: tipo Pedra resiste com vantagem.
     if (this.type === "pokemon" && fieldEnabled() && fieldSaveAdvantage({ weather: battleWeather(), types: this.system.typeList ?? [] })) {
-      mode = mode === -1 ? 0 : 1;
+      sources.adv += 1;
     }
+    if (cond.autoFail) sources.autoFail = T("PMP.CondFx.autoFail", { condition: T(CONFIG.PMP.conditions[cond.autoFail]?.label ?? cond.autoFail) });
     return d20Roll({
-      actor: this, event, mode,
+      actor: this, event, sources,
       parts: ["@save", bonus ? String(bonus) : ""], reroll: this.system.attributes?.rerollLow ?? 0,
       data: { ...this.getRollData(), save: ability.save ?? ability.mod },
       title: T("PMP.Roll.savingThrow", { ability: label }),
@@ -120,7 +130,8 @@ export default class PMPActor extends Actor {
     const typeDie = this.type === "pokemon" && (skill.effective ?? skill.value) >= 1 ? trainerOptionEffects(this).skillDie : null;
     if (typeDie) parts.push(typeDie);
     return d20Roll({
-      actor: this, event, parts, mode: this.conditionDisadvantage("skill", skill.ability) ? -1 : undefined,
+      actor: this, event, parts,
+      sources: (dis => ({ adv: 0, dis: dis.length, notes: dis.map(k => `${T(CONFIG.PMP.conditions[k]?.label ?? k)} (${T("PMP.CondFx.dis")})`) }))(skillConditions(this, skill.ability)),
       reroll: this.system.attributes?.rerollLow ?? 0,
       data: { ...this.getRollData(), mod: ability.mod, skillBonus: skill.bonus, specBonus: this.system.specializationBonus ?? 0, terrainBonus: terrain },
       title: T("PMP.Roll.skillCheck", {
@@ -481,6 +492,16 @@ export default class PMPActor extends Actor {
         ui.notifications.info(T("PMP.FieldFx.substituteStages", { name: this.name }));
         return this;
       }
+      // Guard Spec: outros não reduzem os estágios por 5 rodadas.
+      if (byOther && delta < 0 && guardSpecBlocks(this)) {
+        ui.notifications.info(T("PMP.XItem.guardBlocks", { name: this.name }));
+        return this;
+      }
+      // Mist: inimigos não reduzem os estágios do protegido.
+      if (byOther && mistBlocks(this, source, delta)) {
+        ui.notifications.info(T("PMP.Cont.mistBlocks", { name: this.name }));
+        return this;
+      }
       // Clear Amulet: outros não reduzem os estágios do portador.
       if (byOther && delta < 0 && heldKeys(this).has("clear-amulet")) {
         await heldChat(this, "clear-amulet", "PMP.Extra.clearAmulet", { stat: T(CONFIG.PMP.stages[stat]) });
@@ -562,6 +583,11 @@ export default class PMPActor extends Actor {
         ui.notifications.info(T("PMP.Field.blockedStatus", { name: this.name, field: label, condition: T(CONFIG.PMP.conditions[status].label) }));
         return false;
       }
+      // Safeguard: o lado protegido não recebe novas Condições de Status.
+      if (safeguardBlocks(this, check.becomes ?? status, source)) {
+        ui.notifications.info(T("PMP.Cont.safeguardBlocks", { name: this.name, condition: T(CONFIG.PMP.conditions[status].label) }));
+        return false;
+      }
       // Substitute: condições vindas de outros não passam.
       if (!bypassSub && substituteShields(this, source)) {
         ui.notifications.info(T("PMP.FieldFx.substituteBlocks", { name: this.name, condition: T(CONFIG.PMP.conditions[status].label) }));
@@ -576,6 +602,8 @@ export default class PMPActor extends Actor {
     const turns = { ...(this.system.attributes?.statusTurns ?? {}), [target]: 0 };
     // Atordoado no próprio turno (reação inimiga, falha da paralisia): dura até o início do próximo turno.
     if (target === "stunned" && game.combat?.started && game.combat.combatant?.actor?.id === this.id) turns.stunnedOwnTurn = 1;
+    // Atordoado: perde as ações restantes e a reação (o Treinador perde as compartilhadas com ele).
+    if (target === "stunned" && this.type === "pokemon") await loseActions(this);
     // Encantado: guarda por quem (o encanto acaba se um dos dois desmaiar ou sair de campo).
     if (target === "charmed" && source && this.type === "pokemon") await this.setFlag(SYSTEM_ID, "charmedBy", typeof source === "string" ? source : source.uuid);
     if (target === "confused") {

@@ -151,7 +151,7 @@ export function faintedTeammates(actor) {
 
 // typeOverride/proteanUsed/hangry/truant (formas): valem enquanto o Pokémon está em campo.
 const BATTLE_FLAGS = ["flashFire", "charged", "disguiseBroken", "slowStart", "typeOverride", "proteanUsed", "hangry", "truant", "boosterEnergy",
-  "charging", "lockout", "protection", "protectChain", "enduring", "lastHit", "recoilPaid", "selfSwitchAsked", "unburden", "copiedAbility", "traps", "limits", "substitute", "leechSeed", "nightmare", "cursed", "lastMove", "naturalGift"];
+  "charging", "lockout", "protection", "protectChain", "enduring", "lastHit", "recoilPaid", "selfSwitchAsked", "unburden", "copiedAbility", "traps", "limits", "substitute", "leechSeed", "nightmare", "cursed", "lastMove", "naturalGift", "cont", "xItems", "guardSpec"];
 
 export function battleFlags(actor) {
   const f = actor?.flags?.[SYSTEM_ID] ?? {};
@@ -177,14 +177,16 @@ export async function clearBattleFlags(actor, { keepDisguise = false } = {}) {
 
 /** Passiva que impede o status (ou null). */
 export function abilityBlocksStatus(actor, status) {
+  if (!abilitiesEnabled()) return null;
   const keys = abilityKeys(actor);
-  if (!keys.size) return null;
   const hp = actor.system.attributes.hp;
-  const map = abilityStatusImmunities(keys, { weather: abilityWeather(), hp: hp.value, max: hp.max, form: actor.system.form ?? null });
-  // Flower Veil (aliados do tipo Grama a até 6 m, inclusive ele) e Pastel Veil / Sweet Veil de aliados por perto.
+  const map = keys.size ? abilityStatusImmunities(keys, { weather: abilityWeather(), hp: hp.value, max: hp.max, form: actor.system.form ?? null }) : new Map();
+  // Flower Veil (aliados do tipo Grama a até 6 m, inclusive ele), Pastel Veil / Sweet Veil de aliados por perto
+  // e Aroma Veil (encantamento, a até 4,5 m) — valem mesmo para quem não tem Passiva.
   if (!map.has(status)) {
     for (const n of nearbyPokemon(actor)) {
       if (!(n.ally || n.self) || n.distance === null) continue;
+      if (n.keys.has("aroma-veil") && n.distance <= 4.5 && ["charmed", "infatuated"].includes(status)) return { key: "aroma-veil", holder: n.actor };
       if (n.keys.has("flower-veil") && n.distance <= 6 && (actor.system.typeList ?? []).includes("grass")) return { key: "flower-veil", holder: n.actor };
       if (n.keys.has("pastel-veil") && n.distance <= 9 && ["poisoned", "badlyPoisoned"].includes(status)) return { key: "pastel-veil", holder: n.actor };
       if (n.keys.has("sweet-veil") && n.distance <= 4.5 && ["drowsy", "asleep"].includes(status)) return { key: "sweet-veil", holder: n.actor };
@@ -192,6 +194,16 @@ export function abilityBlocksStatus(actor, status) {
     return null;
   }
   return { key: map.get(status), holder: actor };
+}
+
+/** Aroma Veil: o portador e aliados a até 4,5 m não sofrem Taunt, Torment, Encore, Disable, Heal Block. */
+export function aromaVeilHolder(actor) {
+  if (!abilitiesEnabled() || actor?.type !== "pokemon") return null;
+  for (const n of nearbyPokemon(actor)) {
+    if (!(n.ally || n.self) || n.distance === null) continue;
+    if (n.keys.has("aroma-veil") && n.distance <= 4.5) return n.actor;
+  }
+  return null;
 }
 
 /** Fim do turno: Immunity, Limber, Insomnia… curam o status de que são imunes. */

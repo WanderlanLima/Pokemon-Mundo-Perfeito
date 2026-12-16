@@ -3,6 +3,7 @@
  * "Em campo" = o Pokémon tem um token ligado na cena que está aberta.
  * Criar/apagar tokens e combatentes é feito pelo Mestre ativo (gmRun), porque jogadores não podem.
  */
+import { spendAction } from "./actions.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { gmRun, registerGMHandler } from "./socket.mjs";
 import { endDynamax } from "./battle-forms.mjs";
@@ -79,6 +80,8 @@ export async function recallPokemon(pokemon, { replacing = false, forced = false
     return false;
   }
   if (!(await confirmRecall(pokemon, token, { forced }))) return false;
+  // Recolher em combate gasta a ação do Treinador (padrão); trocado por efeito (forçado), não.
+  if (!replacing && !forced) await spendSwitchAction(pokemon.system.trainerActor, switchPlan({ inCombat: !!combatantOf(game.combat, token) }));
   await gmRun("switch", { sceneId: token.parent.id, actorId: pokemon.id, recallTokenId: token.id });
   if (!replacing) await announce(pokemon.system.trainerActor, { out: pokemon, plan: switchPlan({ inCombat: !!combatantOf(game.combat, token) }) });
   return true;
@@ -117,6 +120,8 @@ export async function releasePokemon(pokemon, { at = null, replace: direct = und
   const plan = switchPlan({ inCombat, replacing: !!replace, replacedFainted, quick: quick && !replacedFainted });
   const spot = at ?? releaseSpot(pokemon, trainer, replace);
   if (!game.users.activeGM) { ui.notifications.warn(T("PMP.Chat.needGM")); return false; }
+  // A troca gasta a ação do plano (padrão; bônus com o item rápido; livre depois de um desmaio).
+  await spendSwitchAction(trainer, plan);
   await gmRun("switch", {
     sceneId: scene.id, actorId: pokemon.id,
     recallTokenId: replace ? fieldToken(replace)?.id : null,
@@ -129,6 +134,12 @@ export async function releasePokemon(pokemon, { at = null, replace: direct = und
   }
   await announce(trainer, { out: replace, into: pokemon, plan });
   return true;
+}
+
+/** Ação compartilhada da troca, conforme o plano (switchPlan). */
+async function spendSwitchAction(trainer, plan) {
+  const kind = { action: "std", bonus: "bonus" }[plan?.action];
+  if (kind && trainer && game.combat?.started) await spendAction(trainer, kind);
 }
 
 async function confirmRecall(pokemon, token, { forced = false } = {}) {
@@ -251,6 +262,7 @@ async function gmSwitch({ sceneId, actorId, recallTokenId = null, release = null
 
   // Sai: guarda a iniciativa, apaga o combatente e o token.
   let initiative = null;
+  let actionsLeft = null;
   if (recallTokenId) {
     const td = scene.tokens.get(recallTokenId);
     const leaving = td?.actor;
@@ -258,6 +270,7 @@ async function gmSwitch({ sceneId, actorId, recallTokenId = null, release = null
       const c = combatantOf(combat, td);
       if (c) {
         initiative = c.initiative;
+        actionsLeft = c.getFlag(SYSTEM_ID, "actions") ?? null;
         wasCombatant = true;
         await c.delete();
       }
@@ -280,14 +293,21 @@ async function gmSwitch({ sceneId, actorId, recallTokenId = null, release = null
   const [c] = await combat.createEmbeddedDocuments("Combatant", [{
     tokenId: created.id, sceneId, actorId: actor.id,
     initiative: keep ? initiative : null,
-    flags: keep ? { [SYSTEM_ID]: { rerollRound: combat.round + 1 } } : {}
+    // Substituição: não ganha ações novas (mantém as gastas e a espera da reação de quem saiu).
+    flags: wasCombatant
+      ? { [SYSTEM_ID]: { ...(keep ? { rerollRound: combat.round + 1 } : {}), actions: { ...(actionsLeft ?? {}), from: null } } }
+      : {}
   }]);
   await actor.setFlag(SYSTEM_ID, "entered", { combat: combat.id, round: combat.round, done: false });
   if (c && !keep) await combat.rollInitiative([c.id], { updateTurn: true });
 }
 
-/** Início de rodada: entram os que esperavam e os que assumiram a iniciativa de outro rolam a própria. */
-async function onNewRound(combat) {
+/**
+ * Início de rodada: entram os que esperavam e os que assumiram a iniciativa de outro rolam a própria.
+ * Chamado pelo motor de turnos (helpers/combat.mjs). Devolve true se a ordem mudou.
+ */
+export async function switchingNewRound(combat) {
+  if (!auto()) return false;
   const pending = combat.getFlag(SYSTEM_ID, "pendingEntries") ?? [];
   const toRoll = [];
   if (pending.length) {
@@ -296,7 +316,8 @@ async function onNewRound(combat) {
     for (const p of pending) {
       const td = game.scenes.get(p.sceneId)?.tokens.get(p.tokenId);
       if (!td?.actor) continue;
-      data.push({ tokenId: td.id, sceneId: p.sceneId, actorId: td.actorId });
+      // Entra no início da rodada: já tem as ações desta rodada.
+      data.push({ tokenId: td.id, sceneId: p.sceneId, actorId: td.actorId, flags: { [SYSTEM_ID]: { actions: { from: combat.round } } } });
       await td.actor.setFlag(SYSTEM_ID, "entered", { combat: combat.id, round: combat.round, done: false });
     }
     const created = data.length ? await combat.createEmbeddedDocuments("Combatant", data) : [];
@@ -309,25 +330,19 @@ async function onNewRound(combat) {
       await c.unsetFlag(SYSTEM_ID, "rerollRound");
     }
   }
-  if (!toRoll.length) return;
+  if (!toRoll.length) return false;
   await combat.rollInitiative(toRoll, { updateTurn: false });
-  // A nova ordem vale já nesta rodada: volta ao primeiro da fila sem disparar efeitos de turno.
-  if (combat.turn !== 0) await combat.update({ turn: 0 }, { pmpSkipTurnEffects: true });
+  return true;
+}
+
+/** Fim do primeiro turno completo de quem entrou (motor de turnos). */
+export async function markEnteredDone(combat, prev) {
+  const entered = prev?.getFlag(SYSTEM_ID, "entered");
+  if (entered && entered.combat === combat.id && !entered.done) await prev.setFlag(SYSTEM_ID, "entered", { ...entered, done: true });
 }
 
 export function registerSwitching() {
   registerGMHandler("switch", gmSwitch);
-  Hooks.on("updateCombat", async (combat, changed, options) => {
-    if (!game.users.activeGM?.isSelf || options?.pmpSkipTurnEffects) return;
-    if ("round" in changed && auto()) await onNewRound(combat);
-    // Fim do primeiro turno completo de quem entrou.
-    const prevId = options?.pmpPrevious?.combatantId ?? combat.previous?.combatantId;
-    const prev = prevId ? combat.combatants.get(prevId)?.actor : null;
-    const entered = prev?.getFlag(SYSTEM_ID, "entered");
-    if (entered && entered.combat === combat.id && !entered.done && ("turn" in changed || "round" in changed)) {
-      await prev.setFlag(SYSTEM_ID, "entered", { ...entered, done: true });
-    }
-  });
   // Fichas abertas acompanham quem está em campo.
   const rerender = td => {
     const a = td.actor;

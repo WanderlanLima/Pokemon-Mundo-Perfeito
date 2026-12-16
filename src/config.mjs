@@ -267,6 +267,11 @@ PMP.conditions = {
   suffocating: { label: "PMP.Condition.suffocating", img: "icons/svg/windmill.svg" },
   deafened: { label: "PMP.Condition.deafened", img: "icons/svg/deaf.svg" },
   gracePeriod: { label: "PMP.Condition.gracePeriod", img: "icons/svg/shield.svg" },
+  dodging: { label: "PMP.Condition.dodging", img: "icons/svg/wingfoot.svg" },
+  submerged: { label: "PMP.Condition.submerged", img: "icons/svg/waterfall.svg" },
+  coverHalf: { label: "PMP.Condition.coverHalf", img: "icons/svg/wall.svg" },
+  coverThreeQuarters: { label: "PMP.Condition.coverThreeQuarters", img: "icons/svg/tower.svg" },
+  coverTotal: { label: "PMP.Condition.coverTotal", img: "icons/svg/castle.svg" },
   fainted: { label: "PMP.Condition.fainted", img: "icons/svg/unconscious.svg" }
 };
 /** Arte colorida de cada condição (menus da camada visual): assets/icons/conditions/<chave>.svg. */

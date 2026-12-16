@@ -47,6 +47,8 @@ export function registerSettings() {
   world("autoStages", Boolean, true);
   world("autoHeldItems", Boolean, true);
   world("autoSwitching", Boolean, true);
+  world("autoTrainerWindow", Boolean, true);
+  world("autoSharedActions", Boolean, true);
   world("autoAbilities", Boolean, true);
   world("autoBattleField", Boolean, true);
   world("autoMoveEffects", Boolean, true);

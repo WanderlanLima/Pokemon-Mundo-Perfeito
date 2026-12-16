@@ -19,7 +19,7 @@ import { isFixedDamage } from "../rules/move-special.mjs";
 import { SOUND_MOVES } from "../rules/abilities.mjs";
 import { toMeters } from "../rules/switching.mjs";
 import { ownerCall, gmRun, registerGMHandler } from "./socket.mjs";
-import { abilityKeys, abilityName, tokenOf } from "./abilities.mjs";
+import { abilityKeys, abilityName, tokenOf, aromaVeilHolder } from "./abilities.mjs";
 import { heldKeys, heldName } from "./held-items.mjs";
 import { grounded, battleWeather, weatherSuppressed } from "./battlefield.mjs";
 
@@ -464,6 +464,9 @@ async function applyLimit(user, item, target) {
   const id = moveId(item);
   const spec = LIMIT_MOVES[id];
   if (!spec || !alive(target)) return null;
+  // Aroma Veil: o portador e aliados a até 4,5 m não sofrem limitações de Moves.
+  const veil = aromaVeilHolder(target);
+  if (veil) return say(target, `<p>${T("PMP.Ability.aromaVeil", { name: esc(target.name), ability: esc(abilityName(veil, "aroma-veil")), move: esc(item.name) })}</p>`);
   const limits = { ...(flag(target, "limits") ?? {}) };
   const entry = { name: item.name, left: spec.turns };
   if (id === "disable") {
@@ -604,8 +607,9 @@ async function curse(user, item, target) {
 export const curseAsGhost = (actor, item) => moveId(item) === "curse" && isGhost(actor);
 
 /** Fim do turno: Leech Seed, Nightmare, Curse, limitações, redemoinho sob o Pokémon. */
-export async function fieldEffectsEndOfTurn(actor) {
+export async function fieldEffectsEndOfTurn(actor, { phase = "all" } = {}) {
   if (!fieldEffectsEnabled() || actor?.type !== "pokemon" || !alive(actor)) return;
+  if (phase === "counters") return limitsEndOfTurn(actor);
   const magicGuard = abilityKeys(actor).has("magic-guard");
   const level = actor.system.details.level;
   // Redemoinhos ativos sob o Pokémon.
@@ -647,7 +651,7 @@ export async function fieldEffectsEndOfTurn(actor) {
     await actor.applyDamage(dmg, { typeless: true });
     await say(actor, `<p>${T("PMP.FieldFx.curseDamage", { name: esc(actor.name), n: dmg })}</p>`);
   }
-  await limitsEndOfTurn(actor);
+  if (phase === "all") await limitsEndOfTurn(actor);
 }
 
 /** Nova rodada (Mestre): barreiras e redemoinhos vencidos somem. */

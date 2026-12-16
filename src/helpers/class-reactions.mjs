@@ -11,6 +11,7 @@ import { effectivenessLabel } from "../rules/types.mjs";
 import { missCost, passCost, failCost, stepResistance } from "../rules/trainer-classes.mjs";
 import { pool, spend } from "./class-actions.mjs";
 import { ownerCall } from "./socket.mjs";
+import { spendAction } from "./actions.mjs";
 import { trainerD20Reactions, trainerAttackReactions, trainerSaveReactions, trainerDamageReactions } from "./trainer-reactions.mjs";
 import { enabled as trainerOptionsOn } from "./trainer-options.mjs";
 
@@ -35,6 +36,11 @@ function available(actor, key, cost = null) {
   if (!p) return null;
   const need = cost ?? p.cost ?? 1;
   return p.value >= need ? { ...p, need, trainer } : null;
+}
+
+/** Sabotagem, Evasão Sinistra e Aumente Suas Defesas são "como reação": gastam a reação compartilhada (só aviso). */
+async function spendReaction(p) {
+  if (p?.trainer && game.combat?.started) await spendAction(p.trainer, "reaction");
 }
 
 async function d6() {
@@ -200,6 +206,7 @@ async function makeMiss(message, uuid, p, key) {
   const row = atk.rows.find(r => r.uuid === uuid);
   if (!row?.hit) return;
   if (!(await spend(p.item, p.need))) return;
+  await spendReaction(p);
   row.hit = false;
   row.crit = false;
   if (key === "raiseDefenses") row.ac += p.need;
@@ -264,6 +271,7 @@ async function sinisterEvasion(message, uuid, p) {
   const row = dmg.rows.find(r => r.uuid === uuid);
   if (!row?.args) return;
   if (!(await spend(p.item, p.need))) return;
+  await spendReaction(p);
   const rows = dmg.rows.map(r => (r.uuid === uuid ? recompute(r, { mult: stepResistance(r.mult) }) : r));
   await repostDamage(message, rows, { note: T("PMP.React.sinisterEvasionNote", { trainer: esc(p.trainer.name), name: esc(row.name) }) });
 }
@@ -317,6 +325,7 @@ async function passSave(message, uuid, p) {
   const saves = message.getFlag(SYSTEM_ID, "move").saves;
   const row = saves.rows.find(r => r.uuid === uuid);
   if (!row || !(await spend(p.item, p.need))) return;
+  await spendReaction(p);
   await sayLine(p.trainer, `<p class="pmp-capture-success">${T("PMP.React.raiseDefensesSaveNote", { trainer: esc(p.trainer.name), name: esc(row.name), cost: p.need, total: row.total + p.need })}</p>`);
 }
 

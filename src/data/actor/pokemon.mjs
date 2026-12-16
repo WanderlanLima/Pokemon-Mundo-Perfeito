@@ -2,6 +2,7 @@ import { heldKeys } from "../../helpers/held-items.mjs";
 import { abilityKeys, battleFlags } from "../../helpers/abilities.mjs";
 import { storedWeather, battleTerrain } from "../../helpers/battlefield.mjs";
 import { statusMovementMult } from "../../rules/conditions.mjs";
+import { conditionSpeedMult, exhaustionOf } from "../../rules/condition-effects.mjs";
 import { quickFeet } from "../../rules/extras.mjs";
 import { applyFormAbilities, battleTypes, FORM_ABILITY, highestAbility } from "../../rules/forms.mjs";
 import { fieldStatMods, weatherGroup } from "../../rules/abilities.mjs";
@@ -123,7 +124,13 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
 
   /** Tipos atuais (em batalha podem mudar: Forecast, Mimicry, Protean, Zen Mode…). */
   get typeList() {
-    return this.battleTypes ?? [this.types.primary, this.types.secondary].filter(Boolean);
+    const list = this.battleTypes ?? [this.types.primary, this.types.secondary].filter(Boolean);
+    // Roost: sem o tipo Voador até o início do próximo turno (Voador puro vira Normal).
+    if (list.includes("flying") && this.parent?.flags?.[SYSTEM_ID]?.cont?.roost && game.combat?.started) {
+      const rest = list.filter(t => t !== "flying");
+      return rest.length ? rest : ["normal"];
+    }
+    return list;
   }
 
   /** Tipos defensivos: com Terastalização ativa, vale só o Tera Tipo. */
@@ -242,6 +249,9 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
         + this.trainerOptions.hp; // Pequeno Grande
       if (this.battle.dynamax.active) hp.max = Math.floor(hp.max * dynamaxMultiplier(this));
     }
+    // Exaustão 4+: PV máximo pela metade.
+    const exhaustion = auto("autoStatusTurnEffects") ? exhaustionOf(actor) : 0;
+    if (exhaustion >= 4) hp.max = Math.floor(hp.max / 2);
     // Paper Thin (Shedinja): sempre 1 PV máximo.
     if (abilityKeys(actor, { ignoreGas: true }).has("paper-thin")) hp.max = 1;
     hp.value = Math.min(hp.value, hp.max);
@@ -279,7 +289,9 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     // Quick Feet: com status não volátil, +1,5 m e sem a redução.
     const myKeys = abilityKeys(actor, { ignoreGas: true });
     const qf = quickFeet(myKeys, actor.statuses ?? []);
-    const statusMoveMult = auto("autoStatusTurnEffects") && !qf.ignorePenalty ? statusMovementMult(actor.statuses ?? []) : 1;
+    // Agarrado/Impedido/Congelado/Dormindo/Atordoado: 0; Lento e Exaustão 2: metade (Quick Feet não tira estas).
+    const statusMoveMult = (auto("autoStatusTurnEffects") && !qf.ignorePenalty ? statusMovementMult(actor.statuses ?? []) : 1)
+      * (auto("autoStatusTurnEffects") ? conditionSpeedMult({ statuses: actor.statuses ?? [], exhaustion }) : 1);
     // Unburden: deslocamento dobrado depois de perder o item.
     const unburden = myKeys.has("unburden") && battleFlags(actor).unburden ? 2 : 1;
     this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init + ben.init;

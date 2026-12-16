@@ -141,7 +141,8 @@
         "quick-draw": "no início de cada rodada, {name} rola 1d20: com 15 ou mais, age primeiro.",
         "tera-shift": "{name} assume a Forma Terastal até o fim do combate (pode adiar e ativar com ação livre; troque a ficha à mão)."
       },
-      "boosterEnergy": "{name} consumiu {item}: +2 no atributo mais alto e dano rolado 2× (fica o maior) até sair de campo."
+      "boosterEnergy": "{name} consumiu {item}: +2 no atributo mais alto e dano rolado 2× (fica o maior) até sair de campo.",
+      "aromaVeil": "{ability} protege {name}: {move} não tem efeito."
     },
     "Skill": {
       "acr": "Acrobacia",
@@ -577,6 +578,14 @@
         "name": "Automação: recolher e liberar Pokémon",
         "hint": "Ao recolher, zera os estágios, solta a trava das Choice e encerra o Dynamax (a Mega continua). Na troca, o Pokémon que entra assume a iniciativa de quem saiu e rola a própria no início da próxima rodada; depois de um desmaio, ele só entra na próxima rodada. Desligado, os botões só criam/apagam o token e o combatente."
       },
+      "autoTrainerWindow": {
+        "name": "Automação: janela de atuação do Treinador",
+        "hint": "Regra do livro (p. 47): o Treinador não tem iniciativa nem turno próprio. Em cada rodada ele age na janela de um dos seus Pokémon, escolhida pelo botão no chat ou no tracker; sem escolha, a janela é o último turno dos seus Pokémon. Efeitos \"até o seu próximo turno\" do Treinador acabam na mesma contagem de iniciativa da rodada seguinte. Desligado, o Treinador volta a ser um combatente comum."
+      },
+      "autoSharedActions": {
+        "name": "Automação: ações compartilhadas",
+        "hint": "Regra do livro (p. 47): por rodada, 1 ação padrão, 1 bônus e 1 reação para cada Pokémon em campo, compartilhadas com o Treinador. Moves, itens, trocas e a Pokébola gastam a ação sozinhos e o tracker mostra P/B/R de cada Pokémon (o dono ou o Mestre clica para corrigir). Padrão e bônus voltam a cada rodada; a reação, no início do turno do Pokémon. Se faltar a ação, só avisa: o Mestre decide."
+      },
       "autoAbilities": {
         "name": "Automação: Habilidades Passivas",
         "hint": "Aplica as Passivas dos Pokémon nos Moves: dano (Blaze, Technician, Huge Power, Pixilate…), imunidades e absorção (Levitate, Volt Absorb, Flash Fire…), redução de dano (Thick Fat, Multiscale, Sturdy, Filter…), crítico (Super Luck, Sniper, Shell Armor), reações ao corpo a corpo (Static, Rough Skin, Flame Body…), imunidade a status (Immunity, Limber, Insomnia…) e auras de quem está em campo (Battery, Friend Guard, Ruin…)."
@@ -788,7 +797,12 @@
         "nonVolatile": "{name} já tem um status não-volátil; {condition} não se aplica.",
         "already": "{name} já está com {condition}.",
         "genderless": "{name} não pode ficar {condition} (sem gênero)."
-      }
+      },
+      "dodging": "Esquivando",
+      "submerged": "Submerso",
+      "coverHalf": "Meia-cobertura",
+      "coverThreeQuarters": "Cobertura de ¾",
+      "coverTotal": "Cobertura total"
     },
     "Pokemon": {
       "species": "Espécie",
@@ -1034,7 +1048,8 @@
         },
         "typesChanged": "Tipo mudado em batalha por Passiva ou clima.",
         "reset": "Clique para voltar à forma e aos tipos da ficha."
-      }
+      },
+      "embodyAspect": "Embody Aspect: {stat} +1."
     },
     "Encounter": {
       "title": "Gerar encontro",
@@ -2079,6 +2094,120 @@
     },
     "Migration": {
       "speciesArt": "Pokémon Mundo Perfeito: {n} Pokémon receberam a arte nova da espécie."
+    },
+    "Window": {
+      "offer": "Turno de {pokemon}. {name} pode usar esta vez como janela de atuação (só uma por rodada; sem escolha, vale o último turno dos seus Pokémon).",
+      "button": "Agir com {name} agora",
+      "opened": "Janela do Treinador: {name} age no turno de {pokemon}.",
+      "openedAuto": "Janela do Treinador: {name} age no turno de {pokemon} (último turno dos seus Pokémon nesta rodada).",
+      "notNow": "A janela de {name} só pode ser aberta no turno de um dos seus Pokémon.",
+      "used": "{name} já usou a janela de atuação nesta rodada.",
+      "deathSave": "{name} está com 0 PV: faça o teste de resistência contra a morte no início da janela.",
+      "noInitiative": "{name} não entra na iniciativa: o Treinador age na janela de um dos seus Pokémon.",
+      "removed": "{name} saiu da iniciativa: agora age na janela de um dos seus Pokémon.",
+      "tag": "Janela de atuação de {name} nesta rodada"
+    },
+    "Actions": {
+      "std": "Ação padrão",
+      "bonus": "Ação bônus",
+      "reaction": "Reação",
+      "short": {
+        "std": "P",
+        "bonus": "B",
+        "reaction": "R"
+      },
+      "freeShort": "disponível",
+      "usedShort": "gasta",
+      "waitingShort": "só na próxima rodada (entrou agora)",
+      "chooseTitle": "Reação compartilhada",
+      "choose": "De qual Pokémon sai a {kind}?",
+      "moveAs": "Usar {move} como:",
+      "warn": {
+        "used": "{name}: a <strong>{kind}</strong> desta rodada já foi gasta (compartilhada entre Treinador e Pokémon). O Mestre decide se vale.",
+        "waiting": "{name}: entrou durante a rodada e só tem a <strong>{kind}</strong> na rodada seguinte. O Mestre decide se vale.",
+        "notTurn": "{name}: <strong>{kind}</strong> fora do próprio turno. O Mestre decide se vale.",
+        "notWindow": "{name}: <strong>{kind}</strong> fora da janela de atuação do Treinador (ela fica no turno de um dos seus Pokémon). O Mestre decide se vale."
+      }
+    },
+    "CondFx": {
+      "adv": "vantagem",
+      "dis": "desvantagem",
+      "autoCrit": "acerto vira crítico",
+      "autoFail": "Falha automática: {condition}.",
+      "exhaustionLevel": "Nível de exaustão",
+      "exhaustion": {
+        "0": "sem exaustão (remove)",
+        "1": "desvantagem em perícias",
+        "2": "deslocamento pela metade",
+        "3": "desvantagem em ataques e testes de resistência",
+        "4": "PV máximo pela metade",
+        "5": "deslocamento 0",
+        "6": "morte"
+      },
+      "bleedOk": "{name} estancou o sangramento (CON {roll} contra CD 15).",
+      "bleedFail": "{name} continua sangrando (CON {roll} contra CD 15) e perde {damage} PV.",
+      "engaged": "Engajado",
+      "flying": "Em voo, além da metade do alcance",
+      "submergedTarget": "Alvo submerso",
+      "coverBlocks": "{name} tem cobertura total: só Moves de área o atingem.",
+      "dodgeEnds": "{name} parou de se esquivar."
+    },
+    "Cont": {
+      "aquaRing": "{name} se cerca de um véu de água: recupera PV iguais à proficiência no fim de cada turno.",
+      "ingrain": "{name} cria raízes: cura 1d6 + MOVE no fim de cada turno, fica no chão e não pode ser trocado.",
+      "wish": "{name} faz um desejo: no fim do próximo turno, cura 2d6 + MOVE.",
+      "laser": "{name} se concentra: o primeiro ataque no próximo turno será crítico.",
+      "charge": "{name} está carregado: o próximo Move Elétrico danoso até o fim do próximo turno dobra os dados.",
+      "rage": "{name} entra em fúria: até o início do próximo turno, cada dano de ataque de alvo único dá +1 de Ataque.",
+      "roost": "{name} pousa: sem voo e sem o tipo Voador até o início do próximo turno.",
+      "magnetRise": "{name} levita: imune a Moves de Terra até a rodada {until}.",
+      "stockpile": "{name} acumula energia: {n}/3 cargas de Stockpile.",
+      "stockpileFull": "{name} já tem 3 cargas de Stockpile: o Move falha.",
+      "stockpileEmpty": "{name} não tem cargas de Stockpile: {move} falha.",
+      "echoed": "{move} ecoa: dados ×{mult}.",
+      "lockOn": "{name} mira em {target}: o próximo ataque contra ele no próximo turno acerta.",
+      "yawn": "O alvo fica Sonolento e adormece no início da rodada {round} se continuar em batalha.",
+      "yawnSleep": "{name} não resistiu ao bocejo e adormeceu.",
+      "perish": "Perish Song: {list} desmaiam no fim do turno da rodada {round}, a menos que saiam da batalha.",
+      "perishFaint": "A contagem de Perish Song chegou ao fim: {name} desmaiou.",
+      "perishLoss": "A contagem de Perish Song chegou ao fim: {name} (nível maior) perde {amount} PV.",
+      "future": "{move}: o ataque atinge {target} no início do turno dele na rodada {round} (não role o dano agora).",
+      "doom": "Doom Desire: {target} sofre o dano no início do terceiro turno dele (não role o dano agora).",
+      "futureRoll": "Ataque: {total} contra CA {ac}.",
+      "futureHit": "Dano: {amount} ({dice} × {mult}).",
+      "rampage": "{name} entra em frenesi por mais {n} turno(s); depois fica Confuso.",
+      "rampageEnd": "O frenesi de {name} acabou: ficou Confuso.",
+      "embargo": "{name} sob Embargo: sem efeito de itens até a rodada {until}.",
+      "healed": "{name} recupera {amount} PV ({move}).",
+      "ended": "{name}: {list} acabou.",
+      "global": "{move} vale da rodada {from} à {until}.",
+      "globalNext": "{move} começa na próxima rodada ({from}) e vale até a rodada {until}.",
+      "globalEnded": "{move} foi desfeito.",
+      "side": "{move} protege {name} e aliados da rodada {from} à {until}.",
+      "sideNext": "{move} vale para {name} e aliados da rodada {from} à {until}.",
+      "fieldEnded": "Acabou: {list}.",
+      "safeguardBlocks": "Safeguard protege {name} de {condition}.",
+      "mistBlocks": "Mist protege os estágios de {name}.",
+      "aquaRingName": "Aqua Ring",
+      "ingrainName": "Ingrain",
+      "wishName": "Wish",
+      "laserName": "Laser Focus",
+      "throatChopName": "Throat Chop",
+      "magnetRiseName": "Magnet Rise",
+      "telekinesisName": "Telekinesis",
+      "embargoName": "Embargo",
+      "chargeName": "Charge",
+      "safeguardName": "Safeguard",
+      "mistName": "Mist",
+      "luckyChantName": "Lucky Chant",
+      "tailwindName": "Tailwind"
+    },
+    "XItem": {
+      "used": "{item}: {stat} de {name} +{value}.",
+      "guard": "{item}: {name} não sofre reduções de estágio até a rodada {until}.",
+      "guardBlocks": "Guard Spec protege os estágios de {name}.",
+      "stack": "{item} já está ativo em {name}: Itens-X iguais não acumulam.",
+      "range": "O Treinador precisa estar corpo a corpo de {name} para usar Itens-X."
     }
   }
 }

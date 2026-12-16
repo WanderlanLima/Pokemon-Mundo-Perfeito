@@ -1,3 +1,4 @@
+import { conditionSpeedMult, exhaustionOf } from "../../rules/condition-effects.mjs";
 import { SYSTEM_ID } from "../../config.mjs";
 import { abilityMod, proficiencyMultiplier } from "../../rules/core.mjs";
 import {
@@ -151,6 +152,10 @@ export default class TrainerData extends foundry.abstract.TypeDataModel {
     if (auto("autoTrainerHP")) {
       hp.max = trainerMaxHP(this.details.level, this.abilities.con.total) + ben.hpPerLevel * this.details.level + hp.bonus;
     }
+    // Exaustão 4+: PV máximo pela metade.
+    const condOn = auto("autoStatusTurnEffects");
+    const exhaustion = condOn ? exhaustionOf(actor) : 0;
+    if (exhaustion >= 4) hp.max = Math.floor(hp.max / 2);
     hp.value = Math.min(hp.value, hp.max);
     hp.pct = hp.max ? Math.clamp((hp.value / hp.max) * 100, 0, 100) : 0;
 
@@ -177,11 +182,14 @@ export default class TrainerData extends foundry.abstract.TypeDataModel {
     // Deslocamentos (metros): base da ficha + itens; "igual à caminhada" quando concedido.
     const mv = this.attributes.movement;
     const walk = mv.walk + ben.movement.walk;
+    // Condições: Agarrado/Impedido/Atordoado/Exaustão 5 → 0; Lento/Exaustão 2 → metade.
+    const sm = condOn ? conditionSpeedMult({ statuses: actor.statuses ?? [], exhaustion }) : 1;
+    const cut = v => (sm === 1 ? v : Math.floor((v * sm) / 1.5) * 1.5);
     this.attributes.speeds = {
-      walk,
-      swim: Math.max(mv.swim + ben.movement.swim, ben.swimWalk ? walk : 0),
-      climb: Math.max(mv.climb + ben.movement.climb, ben.climbWalk ? walk : 0),
-      fly: mv.fly + ben.movement.fly
+      walk: cut(walk),
+      swim: cut(Math.max(mv.swim + ben.movement.swim, ben.swimWalk ? walk : 0)),
+      climb: cut(Math.max(mv.climb + ben.movement.climb, ben.climbWalk ? walk : 0)),
+      fly: cut(mv.fly + ben.movement.fly)
     };
     this.attributes.rerollLow = ben.rerollLow;
 

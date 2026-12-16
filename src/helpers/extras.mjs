@@ -80,9 +80,10 @@ export async function onConditionGained(actor, status, source) {
 /* -------------------------------------------- */
 
 /** Fim do turno: Bad Dreams (de quem dorme) e Healer (aliados do portador). */
-export async function extrasEndOfTurn(actor) {
+export async function extrasEndOfTurn(actor, { phase = "all" } = {}) {
   if (actor?.type !== "pokemon" || !alive(actor)) return;
-  if (actor.statuses.has("asleep") && !abilityKeys(actor).has("magic-guard")) {
+  const on = p => phase === "all" || phase === p;
+  if (on("damage") && actor.statuses.has("asleep") && !abilityKeys(actor).has("magic-guard")) {
     for (const n of pokemonAround(actor)) {
       if (n.ally || n.distance > 15 || !alive(n.actor) || !abilityKeys(n.actor).has("bad-dreams")) continue;
       const dmg = badDreamsDamage(actor.system.details.level);
@@ -91,7 +92,7 @@ export async function extrasEndOfTurn(actor) {
       break;
     }
   }
-  if (abilityKeys(actor).has("healer")) {
+  if (on("counters") && alive(actor) && abilityKeys(actor).has("healer")) {
     for (const n of pokemonAround(actor)) {
       if (!n.ally || n.distance > 6 || !alive(n.actor)) continue;
       const cond = CURABLE.find(s => n.actor.statuses.has(s));

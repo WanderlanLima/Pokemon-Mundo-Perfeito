@@ -4,6 +4,7 @@
  * Configuração: autoMoveSpecial (Moves) e autoAbilities (Arena Trap, Shadow Tag, Magnet Pull, Run Away, Suction Cups).
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { combatTrainers } from "./trainer-window.mjs";
 import {
   TRAP_ABILITIES, abilityTraps, TRAP_MOVES, trapDamage, fleeCheck, switchCheck, forcedSwitchBlocked, fleeWins,
   groupFleeWins, FORCE_SWITCH, wildFlees, batonPassData
@@ -177,15 +178,18 @@ export async function trapsStartOfTurn(actor) {
 }
 
 /** Fim do turno: dano das prisões (Bind, Snap Trap, Thunder Cage) e estágios do Octolock. */
-export async function trapsEndOfTurn(actor) {
+export async function trapsEndOfTurn(actor, { phase = "all" } = {}) {
   if (actor?.type !== "pokemon" || !alive(actor)) return;
+  const dmgPhase = phase === "all" || phase === "damage";
+  const countPhase = phase === "all" || phase === "counters";
   for (const t of activeTraps(actor)) {
-    if (t.endDamage && !abilityKeys(actor).has("magic-guard")) {
+    if (!alive(actor)) return;
+    if (dmgPhase && t.endDamage && !abilityKeys(actor).has("magic-guard")) {
       const dmg = trapDamage(actor.system.details.level);
       await actor.applyDamage(dmg, { typeless: true });
       await say(actor, `<p>${T("PMP.Trap.damage", { name: esc(actor.name), move: esc(t.name), n: dmg })}</p>`);
     }
-    if (t.endStages) {
+    if (countPhase && t.endStages) {
       for (const [k, v] of Object.entries(t.endStages)) await actor.changeStage(k, v, { by: t.by });
     }
   }
@@ -242,8 +246,7 @@ async function pokemonFlee(actor) {
 async function trainerGroupFlee(actor) {
   const me = tokenOf(actor);
   const combat = game.combat;
-  const trainers = combat.combatants.map(c => c.actor).filter(a => a && a.type !== "pokemon" && alive(a)
-    && (!me || tokenOf(a)?.disposition === me.disposition));
+  const trainers = combatTrainers(combat).filter(a => alive(a) && (!me || tokenOf(a)?.disposition === me.disposition));
   if (!trainers.length) trainers.push(actor);
   const opp = bestOpponent(actor);
   const b = opp ? await roll(`1d20 + ${dexMod(opp)}`) : null;

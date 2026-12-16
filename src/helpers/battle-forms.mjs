@@ -212,6 +212,12 @@ export async function tickDynamax(actor) {
 
 /* ---------------------------------------------------------------- Tera */
 
+/** Embody Aspect (Ogerpon): estágio que a máscara aumenta ao terastalizar. */
+export function embodyAspectStat(speciesId = "") {
+  const masks = { "ogerpon-mascara-turquesa": "spe", "ogerpon": "spe", "ogerpon-mascara-nascente": "spd", "ogerpon-mascara-fornalha": "atk", "ogerpon-mascara-alicerce": "def" };
+  return masks[speciesId] ?? null;
+}
+
 export async function toggleTerastal(actor) {
   if (actor.type !== "pokemon") return;
   if (actor.system.battle.terastal) {
@@ -222,5 +228,11 @@ export async function toggleTerastal(actor) {
   if (!tera) return ui.notifications.warn(T("PMP.Forms.noTera", { name: actor.name }));
   if (actor.getFlag(SYSTEM_ID, "teraUsed")) return ui.notifications.warn(T("PMP.Forms.teraUsed", { name: actor.name }));
   await actor.update({ "system.battle.terastal": true, [`flags.${SYSTEM_ID}.teraUsed`]: true });
-  return announce(actor, "PMP.Forms.teraDone", { type: T(CONFIG.PMP.types[tera].label) });
+  await announce(actor, "PMP.Forms.teraDone", { type: T(CONFIG.PMP.types[tera].label) });
+  // Embody Aspect: Ogerpon terastalizado ganha +1 estágio conforme a máscara.
+  const stat = embodyAspectStat(actor.system.species?.identifier ?? "");
+  if (stat && game.settings.get(SYSTEM_ID, "autoAbilities")) {
+    await actor.changeStage(stat, 1);
+    await announce(actor, "PMP.Forms.embodyAspect", { stat: T(CONFIG.PMP.stages[stat]) });
+  }
 }

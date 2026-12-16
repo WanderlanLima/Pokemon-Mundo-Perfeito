@@ -99,10 +99,17 @@ export function charmFails(d4) {
 /** Ordem das verificações antes de usar um Move. */
 export const PRE_MOVE_ORDER = Object.freeze(["paralyzed", "confused", "charmed"]);
 
-/** Status que impedem usar Moves no turno (incapacitado). */
-export function blocksMoves(statuses = []) {
+/** Moves que podem ser usados Dormindo ("Moves que permitam expressamente sua execução durante o sono"). */
+export const SLEEP_MOVES = Object.freeze(["sleep-talk", "snore"]);
+
+/**
+ * Status que impedem usar Moves no turno (incapacitado): Congelado, Dormindo, Atordoado, Desmaiado,
+ * Fascinado, Petrificado e Incapacitado. Sleep Talk e Snore funcionam Dormindo.
+ */
+export function blocksMoves(statuses = [], moveId = "") {
   const s = new Set(statuses);
-  return ["frozen", "asleep", "stunned", "fainted"].find(k => s.has(k)) ?? null;
+  return ["frozen", "asleep", "stunned", "fainted", "fascinated", "petrified", "incapacitated"]
+    .find(k => s.has(k) && !(k === "asleep" && SLEEP_MOVES.includes(moveId))) ?? null;
 }
 
 /** Status que um golpe crítico remove. */

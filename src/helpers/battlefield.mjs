@@ -4,6 +4,8 @@
  * Dura 5 rodadas do combate; o clima Primal dura enquanto o portador estiver em campo; Cloud Nine/Air Lock suprimem o clima.
  * Configuração: autoBattleField. Regras em rules/battlefield.mjs.
  */
+import { groundedOverride } from "./continuous-moves.mjs";
+import { isFlying as isFlyingNow } from "./condition-effects.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import {
   BATTLE_WEATHER, BATTLE_TERRAINS, FIELD_MOVES, weatherChange, fieldUntil, fieldExpired, isGrounded
@@ -93,6 +95,11 @@ export function abilityWeather() {
 /** O Pokémon está no chão (terrenos)? */
 export function grounded(actor) {
   if (actor?.type !== "pokemon") return true;
+  // Gravity, Smack Down, Ingrain, Roost (no chão); Magnet Rise, Telekinesis (elevado).
+  const forced = groundedOverride(actor);
+  if (forced !== null) return forced;
+  // Em voo a mais de 3 m do chão: elevado (p. 52).
+  try { if (isFlyingNow(actor)) return false; } catch { /* sem cena */ }
   return isGrounded({ types: actor.system.typeList ?? [], abilityKeys: abilityKeys(actor), heldKeys: heldKeys(actor) });
 }
 

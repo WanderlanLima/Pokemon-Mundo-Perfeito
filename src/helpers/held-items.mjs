@@ -5,6 +5,7 @@
  * Um Pokémon segura: os itens da categoria "Segurável" no inventário dele e o item escrito no
  * campo "Item segurado" da aba Detalhes (pelo nome).
  */
+import { heldSuppressed } from "./continuous-moves.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { itemKey } from "../rules/held-items.mjs";
 import { abilityKeys } from "./abilities.mjs";
@@ -27,6 +28,8 @@ export function heldKeys(actor, { force = false } = {}) {
   // Klutz: o Pokémon não é afetado pelo item que segura.
   // Sem checar Neutralizing Gas: heldKeys roda no preparo dos dados e não deve percorrer os tokens da cena.
   if (!force && abilityKeys(actor, { ignoreGas: true }).has("klutz")) return keys;
+  // Magic Room e Embargo suprimem os itens segurados.
+  if (!force && heldSuppressed(actor)) return keys;
   for (const i of heldDocs(actor)) keys.add(i.system.identifier || itemKey(i.name));
   const text = actor.system.details?.heldItem;
   if (text) keys.add(itemKey(text));

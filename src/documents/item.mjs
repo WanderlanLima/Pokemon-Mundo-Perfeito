@@ -1,3 +1,5 @@
+import { spendAction } from "../helpers/actions.mjs";
+import { useXItem } from "../helpers/x-items.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { useTraitBerry } from "../helpers/berries.mjs";
 import { enrichHTML, renderTemplate, messageOptions } from "../helpers/compat.mjs";
@@ -35,6 +37,15 @@ export default class PMPItem extends Item {
     return img ? { img } : super.getDefaultArtwork(itemData);
   }
 
+  /** Ação compartilhada que usar este item gasta (pelo tipo de ativação; remédios, itens X e berries: padrão). */
+  get sharedActionKind() {
+    const map = { action: "std", bonus: "bonus", reaction: "reaction" };
+    const t = this.system.activation?.type;
+    if (map[t]) return map[t];
+    if (this.type === "gear" && ["medicine", "xItem", "berry", "consumable", "pokeball"].includes(this.system.category)) return "std";
+    return null;
+  }
+
   /** Usa o item: consome um uso (ou uma unidade, se consumível) e envia o card ao chat. */
   async use({ consume = true, event } = {}) {
     if (this.type === "move") return useMove(this, { event });
@@ -46,18 +57,31 @@ export default class PMPItem extends Item {
     }
     // Talentos e Habilidades do Treinador com ação própria (Curandeiro, Análise Estratégica, Rastreador…).
     const optionUse = await trainerOptionUse(this);
-    if (optionUse?.cancelled || optionUse?.handled) return null;
+    if (optionUse?.cancelled) return null;
+    if (optionUse?.handled) { await spendItemAction(this); return null; }
     // Habilidades de Classe com efeito (Mentor, Espírito, Somos Uma Equipe, Pokéchef…).
     const classUse = await onFeatureUse(this);
     if (classUse?.cancelled) return null;
-    if (classUse?.handled) return null;
+    if (classUse?.handled) { await spendItemAction(this); return null; }
     // Remédios: cura, revive, status, PV temporários e PP no Pokémon escolhido.
     if (this.type === "gear" && game.settings.get(SYSTEM_ID, "autoMedicine")) {
       // Berries de atributo (Pomeg, Kelpsy, Qualot, Hondew, Grepa, Tomato).
       const trait = this.system.category === "berry" ? await useTraitBerry(this) : null;
-      if (trait) return trait === "cancelled" ? null : trait;
+      if (trait) {
+        if (trait !== "cancelled") await spendItemAction(this);
+        return trait === "cancelled" ? null : trait;
+      }
+      // Itens-X: +2 estágios, Dire Hit (+1 crítico), Guard Spec (sem reduções por 5 rodadas).
+      const x = await useXItem(this);
+      if (x) {
+        if (x !== "cancelled") await spendItemAction(this);
+        return x === "cancelled" ? null : x;
+      }
       const med = await useMedicine(this, { consume });
-      if (med) return med === "cancelled" ? null : med;
+      if (med) {
+        if (med !== "cancelled") await spendItemAction(this);
+        return med === "cancelled" ? null : med;
+      }
     }
 
     if (consume && sys.uses?.hasUses) {
@@ -74,6 +98,7 @@ export default class PMPItem extends Item {
       updates["system.quantity"] = sys.quantity - 1;
     }
     if (!foundry.utils.isEmpty(updates)) await this.update(updates);
+    await spendItemAction(this);
     const message = await this.toChat();
     const formula = classUse?.formula ?? sys.formula;
     if (formula) {
@@ -141,4 +166,10 @@ export default class PMPItem extends Item {
     const granted = this.actor.items.some(i => i.flags?.[SYSTEM_ID]?.grantedBy === this.id);
     if (this.type === "trainerClass" || granted) syncClassFeatures(this.actor);
   }
+}
+
+/** Gasta a ação compartilhada do item, em combate (só avisa se faltar). */
+async function spendItemAction(item) {
+  const kind = item.sharedActionKind;
+  if (kind && item.actor && game.combat?.started) await spendAction(item.actor, kind);
 }

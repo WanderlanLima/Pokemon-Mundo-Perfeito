@@ -3,6 +3,12 @@
  * (STAB, crítico, amplificação, estágios, queimadura, efetividade) → aplicar dano, estágios, condições.
  * Cada passo automático pode ser desligado nas Configurações.
  */
+import { SIZE_MOVES, sizeMoveDice } from "../rules/size-moves.mjs";
+import { contOnUse, contOnAttack, contOnSaveFail, contOnDamaged, contBlocksMove, contDiceMult, contAfterDamageRoll, laserReady, lockedOn, luckyChantShields } from "../helpers/continuous-moves.mjs";
+import { attackConditions, attackPosition, savePosition, isFlying } from "../helpers/condition-effects.mjs";
+import { combineModes } from "../rules/condition-effects.mjs";
+import { submergedFireFactor } from "../rules/position.mjs";
+import { actionsEnabled, moveActionKind, spendAction } from "../helpers/actions.mjs";
 import { pokemonEffects } from "../helpers/trainer-classes.mjs";
 import {
   attackMods, consumeLessons, onFumble, saveMods, damageExtras, payDamageExtras, damageBonusAgainst, disciplinedAmount
@@ -226,7 +232,7 @@ async function preMoveChecks(actor, item) {
   if (actor.type !== "pokemon") return true;
   // Recarga (Hyper Beam…) e ação perdida (Protect, Counter…).
   // Dazzling / Queenly Majesty de inimigos próximos: sem Moves de ação bônus ou reação.
-  const locked = lockoutBlocks(actor, item) ?? majestyBlocks(actor, item) ?? limitsBlock(actor, item) ?? terrainBlocks(actor, item) ?? variableFails(actor, item);
+  const locked = lockoutBlocks(actor, item) ?? majestyBlocks(actor, item) ?? limitsBlock(actor, item) ?? contBlocksMove(actor, item) ?? terrainBlocks(actor, item) ?? variableFails(actor, item);
   if (locked) {
     await chat(actor, `<p class="pmp-fail">${T("PMP.Move.failedStatus", { name: actor.name, reason: locked })}</p>`);
     return false;
@@ -235,7 +241,7 @@ async function preMoveChecks(actor, item) {
   const turns = actor.system.attributes.statusTurns ?? {};
 
   if (setting("autoStatusTurnEffects")) {
-    const blocked = blocksMoves([...statuses]);
+    const blocked = blocksMoves([...statuses], item.system.identifier ?? "");
     if (blocked) {
       await chat(actor, `<p class="pmp-fail">${T("PMP.Move.failedStatus", { name: actor.name, reason: T(CONFIG.PMP.conditions[blocked]?.label ?? blocked) })}</p>`);
       return false;
@@ -258,7 +264,7 @@ async function preMoveChecks(actor, item) {
           await actor.applyCondition("stunned", { force: true });
           await actor.setStatusTurns({ ...(actor.system.attributes.statusTurns ?? {}), stunnedOwnTurn: 2 });
         }
-        return false;
+        return "lose";
       }
     }
     if (statuses.has("confused")) {
@@ -268,14 +274,14 @@ async function preMoveChecks(actor, item) {
         const dmg = confusionDamage(actor.system.details.level, actor.system.abilities.str.mod);
         await actor.applyDamage(dmg, { typeless: true });
         await chat(actor, `<p class="pmp-fail">${T("PMP.Move.confusedHit", { name: actor.name, roll: r.total, damage: dmg })}</p>`, [r]);
-        return false;
+        return "consume";
       }
     }
     if (statuses.has("charmed")) {
       const r = await quickRoll("1d4");
       if (charmFails(r.total)) {
         await chat(actor, `<p class="pmp-fail">${T("PMP.Move.failedStatus", { name: actor.name, reason: `${T("PMP.Condition.charmed")} (1d4 = ${r.total})` })}</p>`, [r]);
-        return false;
+        return "consume";
       }
     }
   }
@@ -286,7 +292,7 @@ async function preMoveChecks(actor, item) {
       const r = await quickRoll("1d20");
       if (r.total <= target) {
         await chat(actor, `<p class="pmp-fail">${T("PMP.Move.disobeyed", { name: actor.name, roll: r.total, target })}</p>`, [r]);
-        return false;
+        return "consume";
       }
     }
   }
@@ -350,7 +356,16 @@ export async function useMove(item, { event } = {}) {
     if (!override) return null;
   }
   if (!(await heldMoveChecks(actor, item))) return null;
-  if (!(await preMoveChecks(actor, item))) return null;
+  // Ação compartilhada que o Move gasta (padrão, bônus ou reação; Quick Attack 10+ pergunta).
+  const kinds = actor.type === "pokemon" && actionsEnabled() && game.combat?.started ? await moveActionKind(actor, item) : [];
+  if (kinds === null) return null;
+  const checks = await preMoveChecks(actor, item);
+  if (checks !== true) {
+    // Confusão, encanto e desobediência gastam a ação; a falha da paralisia já tirou todas (Atordoado).
+    if (checks === "consume") for (const k of kinds) await spendAction(actor, k);
+    return null;
+  }
+  for (const k of kinds) await spendAction(actor, k);
   // Moves de dois turnos (Solar Beam, Fly…): o primeiro uso prepara e termina aqui.
   const charge = await chargeBeforeMove(actor, item);
   if (!charge.go) {
@@ -430,6 +445,8 @@ export async function useMove(item, { event } = {}) {
   await activateProtection(actor, item);
   // Barreiras, Substitute/Shed Tail, Rapid Spin/Defog/Tidy Up.
   await fieldEffectsOnUse(actor, item);
+  // Efeitos contínuos (Trick Room, Aqua Ring, Wish, Perish Song, Yawn, Future Sight, Stockpile, frenesi…).
+  await contOnUse(actor, item, ctx, currentTargets().map(({ actor: a }) => a));
   await selfSwitchPrompt(actor, item, "use");
   // Dancer (lembrete) e Throat Spray.
   await afterMoveUsed(actor, item);
@@ -659,17 +676,37 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
     if (!p || !(await spend(p.item, p.cost))) return;
   }
   const cls = attackMods(actor, item, targets);
-  let mode = event?.altKey ? 1 : (event?.ctrlKey || event?.metaKey) ? -1 : 0;
-  if (ctx.weatherDisadvantage) mode = mode > 0 ? 0 : -1;
-  if (ctx.classFx.advantage || darkAdvantage || cls.mode > 0 || ctx.abil?.advantage) mode = mode < 0 ? 0 : 1;
-  if (cls.mode < 0) mode = mode > 0 ? 0 : -1;
+  // Fontes de vantagem/desvantagem: qualquer vantagem com qualquer desvantagem = rolagem normal.
+  let adv = 0, dis = 0;
+  if (event?.altKey) adv++;
+  else if (event?.ctrlKey || event?.metaKey) dis++;
+  if (ctx.weatherDisadvantage) dis++;
+  if (ctx.classFx.advantage || darkAdvantage || ctx.abil?.advantage) adv++;
+  if (cls.mode > 0) adv++;
+  if (cls.mode < 0) dis++;
   // Análise Estratégica (orientar) e Disputador: vantagem contra o alvo analisado / agarrado por você.
   const optNotes = [];
-  if (await guidanceOnAttack(actor, targets)) optNotes.push(T("PMP.TrainerOpt.guidedNote"));
-  if (grapplerAdvantage(actor, targets)) optNotes.push(T("PMP.TrainerOpt.grappleNote"));
-  if (optNotes.length) mode = mode < 0 ? 0 : 1;
+  if (await guidanceOnAttack(actor, targets)) { optNotes.push(T("PMP.TrainerOpt.guidedNote")); adv++; }
+  if (grapplerAdvantage(actor, targets)) { optNotes.push(T("PMP.TrainerOpt.grappleNote")); adv++; }
+  // Condições por alvo (Caído, Cego, Impedido, Congelado, Dormindo, Invisível…): cada modo rola o seu d20.
+  // Posição: cobertura, Esquivando, engajado, voo além da metade do alcance, submerso.
+  const posOpts = { melee: !!ctx.melee, area: !!item.system.area?.shape, range: item.system.range?.meters ?? 0 };
+  const condBy = new Map(targets.map(t => {
+    const c = attackConditions(actor, t), p = attackPosition(actor, t, posOpts);
+    return [t.uuid, { adv: c.adv + p.adv, dis: c.dis + p.dis, autoCrit: c.autoCrit, ac: p.ac, blocked: p.blocked, notes: [...c.notes, ...p.notes] }];
+  }));
+  const modeFor = t => { const c = condBy.get(t.uuid); return combineModes(adv + (c?.adv ?? 0), dis + (c?.dis ?? 0)); };
+  for (const c of condBy.values()) for (const n of c.notes) if (!optNotes.includes(n)) optNotes.push(n);
   // Mestres de Combate: −5 no ataque para +10 no dano.
-  const roll = await quickRoll(`${d20Term(mode)} + ${ctx.attackBonus - (power ? POWER.penalty : 0)}`);
+  const attackBonus = ctx.attackBonus - (power ? POWER.penalty : 0);
+  const rollsByMode = new Map();
+  const rollFor = async m => {
+    if (!rollsByMode.has(m)) rollsByMode.set(m, await quickRoll(`${d20Term(m)} + ${attackBonus}`));
+    return rollsByMode.get(m);
+  };
+  const mode = targets.length ? modeFor(targets[0]) : combineModes(adv, dis);
+  const roll = await rollFor(mode);
+  for (const t of targets) await rollFor(modeFor(t));
   const natural = roll.dice[0].total;
   const crit = natural >= ctx.critMin;
   const fumble = natural === 1;
@@ -679,20 +716,29 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   const abilNotes = new Set();
   // Thunder e Hurricane acertam com garantia na chuva.
   const rainHit = fieldAutoHit({ weather: battleWeather(), moveName: item.name });
+  // Laser Focus: o primeiro ataque no turno seguinte é crítico. Lock-On / Mind Reader: acerto garantido no alvo.
+  const laser = laserReady(actor);
+  if (laser) optNotes.push(T("PMP.Cont.laserName"));
   if (rainHit) optNotes.push(T(`PMP.Field.weather.${battleWeather()}`));
   const rows = targets.map(t => {
     const m = cls.rows.get(t.uuid) ?? { ac: 0, bonus: 0, crit: 0 };
+    const tRoll = rollsByMode.get(modeFor(t)) ?? roll;
+    const tNatural = tRoll.dice[0].total;
+    const tFumble = tNatural === 1;
+    const cond = condBy.get(t.uuid);
     const tk = defenderKeysFor(t, attKeys);
     const ap = attackPairMods(attKeys, tk, {
       targetStatuses: t.statuses ?? [], attackerAccuracy: ctx.accuracy ?? 0,
       targetEvasion: t.system.attributes?.stages ? evasionBonus(t.system.attributes.stages) : 0, statusMove: !item.system.hasDamage
     });
     for (const k of ap.sources) abilNotes.add(abilityName(attKeys.has(k) ? actor : t, k));
-    const ac = (t.system.attributes?.ac?.value ?? 10) + m.ac + ap.ac; // já inclui Evasão no Pokémon
-    const total = roll.total + m.bonus + ap.bonus;
-    const rowCrit = !fumble && natural >= ctx.critMin - m.crit;
-    const hit = ap.autoHit || rainHit || (!fumble && (rowCrit || total >= ac));
-    return { uuid: t.uuid, name: t.name, ac, hit, total, crit: rowCrit || (hit && ap.crit) };
+    const ac = (t.system.attributes?.ac?.value ?? 10) + m.ac + ap.ac + (cond?.ac ?? 0); // já inclui Evasão no Pokémon
+    const total = tRoll.total + m.bonus + ap.bonus;
+    const rowCrit = !tFumble && tNatural >= ctx.critMin - m.crit;
+    // Cobertura total: só Moves de área o atingem.
+    const hit = !cond?.blocked && (ap.autoHit || rainHit || lockedOn(actor, t) || (!tFumble && (rowCrit || total >= ac)));
+    // Humano paralisado/dormindo/inconsciente a até 1,5 m: todo acerto é crítico.
+    return { uuid: t.uuid, name: t.name, ac, hit, total, natural: tNatural, crit: rowCrit || (hit && (ap.crit || laser || !!cond?.autoCrit)) };
   });
   // Moves de vários ataques (Double Kick, Triple Kick…): com um alvo, rola os ataques seguintes.
   const extraRolls = [];
@@ -702,7 +748,7 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
     if (hitsSpec.autoHit) r0.hit = true;
     r0.hitSeq = [r0.hit];
     r0.extraCrits = 0;
-    const perTarget = r0.total - roll.total;
+    const perTarget = r0.total - (rollsByMode.get(modeFor(targets[0])) ?? roll).total;
     for (let i = 1; i < hitsSpec.hits; i++) {
       if (hitsSpec.autoHit) { r0.hitSeq.push(true); continue; }
       const rr = await quickRoll(`${d20Term(mode)} + ${ctx.attackBonus - (power ? POWER.penalty : 0)}`);
@@ -730,9 +776,9 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   });
   // Efeitos no acerto / natural do acerto. Nos Moves de dano, saem depois da rolagem de dano.
   const effects = moveEffectsEnabled() ? await moveEffects(item) : null;
-  const due = effects ? dueEffects(effects, "attack", rows.map(r => ({ uuid: r.uuid, hit: r.hit, natural })), dueOptions(actor)) : null;
+  const due = effects ? dueEffects(effects, "attack", rows.map(r => ({ uuid: r.uuid, hit: r.hit, natural: r.natural ?? natural })), dueOptions(actor)) : null;
   const msg = await ChatMessage.implementation.create({
-    speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls: [roll, ...extraRolls],
+    speaker: ChatMessage.implementation.getSpeaker({ actor }), content, rolls: [...new Set([roll, ...rollsByMode.values()]), ...extraRolls],
     flags: { [SYSTEM_ID]: { move: { ...data, cardId: data.cardId ?? message.id, attack: {
       natural, total: roll.total, crit: crit || rows.some(r => r.crit), fumble, rows, power,
       effects: due && moveDealsDamage(ctx) ? due : null
@@ -742,6 +788,8 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   await heldAfterAttack(actor, ctx, { natural, rows, targets });
   // Nocaute instantâneo (Guillotine, Fissure…) e Flip Turn (troca ao acertar).
   const hitTargets = targets.filter(t => rows.find(r => r.uuid === t.uuid)?.hit);
+  // Fury Cutter, Laser Focus e Lock-On gastos, Smack Down, Throat Chop, Doom Desire.
+  await contOnAttack(actor, item, { targets, hitTargets, ctx });
   if (specialEnabled() && OHKO.has(ctx.id) && hitTargets.length) await ohkoOnHit(actor, hitTargets);
   if (hitTargets.length) {
     await selfSwitchPrompt(actor, item, "hit");
@@ -795,17 +843,26 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
   const hailBlizzard = fieldEnabled() && fieldNoSave({ weather: battleWeather(), moveName: item.name });
   for (const t of await reachableTargets(data, actor, item, ctx, { report: true })) {
     if (!t.isOwner) continue;
+    // Cobertura total: só Moves de área o atingem.
+    if (setting("autoStatusTurnEffects") && !item.system.area?.shape && t.statuses?.has("coverTotal")) {
+      await chat(actor, `<p class="pmp-fail">${T("PMP.CondFx.coverBlocks", { name: t.name })}</p>`);
+      continue;
+    }
     // Somos Uma Equipe (Comandante 15): alvos dos Moves danosos resistem com desvantagem.
     const disadvantage = ctx.classFx.saveDisadvantage && item.system.hasDamage;
     // Analista (+2 contra o analisado) e Especialista em Aprendizado (vantagem no próximo teste).
     const cls = saveMods(actor, item, t);
     // Análise Estratégica (orientar): o aliado resiste com vantagem ao Move do alvo analisado.
     if (await guidanceOnSave(t, actor)) cls.advantage = true;
+    // Posição: cobertura (+DES), Esquivando (DES), submerso e voo além da metade do alcance (vantagem).
+    const pos = savePosition(t, ability, actor, { melee: !!ctx.melee, range: item.system.range?.meters ?? 0 });
+    if (pos.adv) cls.advantage = true;
+    cls.bonus = (cls.bonus ?? 0) + pos.bonus;
     const mode = cls.advantage && !disadvantage ? 1 : disadvantage && !cls.advantage ? -1 : (cls.advantage ? 0 : undefined);
     // Wonder Skin: +5 contra Moves de Status.
     const tk = defenderKeysFor(t, new Set(ctx.abilKeys ?? []));
     const wonder = !item.system.hasDamage && tk.has("wonder-skin") ? 5 : 0;
-    const r = await t.rollSavingThrow(ability, { event, mode, bonus: cls.bonus + wonder });
+    const r = await t.rollSavingThrow(ability, { event, mode, bonus: cls.bonus + wonder, source: actor });
     if (!r) continue;
     if (cls.lesson) await consumeLessons([{ target: t, lesson: cls.lesson }]);
     const natural = r.dice[0]?.total;
@@ -814,7 +871,8 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
     // No Guard (de quem usa ou do alvo): Moves de dano com teste causam dano total, como se o alvo falhasse.
     // Hail: Blizzard causa o dano total (o natural ainda decide o congelamento).
     const noGuard = item.system.hasDamage && (tk.has("no-guard") || (ctx.abilKeys ?? []).includes("no-guard") || hailBlizzard);
-    const success = !noGuard && (natural === 20 || (natural > fumbleMax && r.total >= ctx.dc));
+    // Falha automática por condição (humano atordoado/paralisado/inconsciente, Petrificado: FOR e DES).
+    const success = !noGuard && !r.pmpAutoFail && (natural === 20 || (natural > fumbleMax && r.total >= ctx.dc));
     rows.push({ uuid: t.uuid, name: t.name, total: r.total, natural, success, critFail: natural <= fumbleMax });
     if (item.system.hasDamage) await toxicChainOnSave(actor, t, natural);
   }
@@ -833,6 +891,7 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
     await forcedSwitch(actor, item, "saveFail", failed);
     // Taunt, Encore, Disable, Leech Seed, Nightmare, Curse…
     await fieldEffectsOnSaveFail(actor, item, failed);
+    await contOnSaveFail(actor, item, failed);
   }
   const list = rows.map(r => `<li class="${r.success ? "hit" : "miss"}"><span>${r.name}</span> <small>${r.total} (d20 = ${r.natural})</small> <strong>${T(r.success ? "PMP.Move.saved" : (r.critFail ? "PMP.Move.critFailed" : "PMP.Move.failed"))}</strong></li>`).join("");
   return ChatMessage.implementation.create({
@@ -899,14 +958,17 @@ export async function rollMoveDamage(message, { event } = {}) {
     + (abil.ampPoints ?? 0) + aura.ampPoints;
   const baseRed = opts.red + (abil.redPoints ?? 0) + aura.redPoints;
   const useTypeDie = typeDie && opts.typeDie;
+  // Stockpile (Spit Up/Swallow), Charge, Defense Curl, Fury Cutter, Echoed Voice.
+  const contMult = contDiceMult(actor, item, { damaging: !healing, moveType: ctx.moveType });
   /** Dados do Move; `amp`/`red`/`crit` mudam por alvo (Dry Skin, Rivalry, Friend Guard, Shell Armor…). */
-  const buildWith = ({ amp = 0, red = 0, crit = opts.crit } = {}) => buildDamage({
+  const buildWith = ({ amp = 0, red = 0, crit = opts.crit, size = 0 } = {}) => buildDamage({
     dice: ctx.dice, mod: item.system.damage.addMod ? ctx.mod : 0, crit, critMult: abil.critMult ?? 2, stab: ctx.stab && !healing,
     ampPoints: baseAmp + amp, redPoints: baseRed + red, prof: ctx.prof, stabMode: setting("stabMode"),
     lifeOrb: !healing && !!held.lifeOrb, doubleDice: !healing && (!!held.doubleDice || paid.double || !!abil.doubleDice),
-    extraDice: (useTypeDie ? 1 : 0) + (abil.extraDice ?? 0)
+    extraDice: (useTypeDie ? 1 : 0) + (abil.extraDice ?? 0) + size, diceMult: contMult
   });
   const built = buildWith();
+  await contAfterDamageRoll(actor, item, { moveType: ctx.moveType, damaging: !healing });
   if (useTypeDie) await markTypeMasterDie(actor);
   // Bônus fixos (somados depois dos dados): itens, Classes, opções do Treinador, Passivas, talentos.
   let tail = "";
@@ -943,10 +1005,10 @@ export async function rollMoveDamage(message, { event } = {}) {
   const roll = await rollFormula(formula);
   const rolls = [roll];
   const groups = new Map([["0|0|0", { roll, built, formula }]]);
-  const groupFor = async ({ amp = 0, red = 0, noCrit = false }) => {
-    const key = `${amp}|${red}|${noCrit ? 1 : 0}`;
+  const groupFor = async ({ amp = 0, red = 0, noCrit = false, size = 0 }) => {
+    const key = `${amp}|${red}|${noCrit ? 1 : 0}|${size}`;
     if (!groups.has(key)) {
-      const b = buildWith({ amp, red, crit: opts.crit && !noCrit });
+      const b = buildWith({ amp, red, crit: opts.crit && !noCrit, size });
       const f = damageFormula(b) + tail;
       const r = await rollFormula(f);
       rolls.push(r);
@@ -990,6 +1052,11 @@ export async function rollMoveDamage(message, { event } = {}) {
     if (def.immune || da.immune || field.noEffect) mult = 0;
     mult = windsEffectiveness(mult, { weather: fieldWeather, moveType: ctx.moveType, defTypes });
     mult *= da.multFactor ?? 1;
+    // Totalmente submerso: resistência a Fogo. Elevado (em voo a mais de 3 m): Moves de Terra não o afetam.
+    if (setting("autoStatusTurnEffects")) {
+      mult *= submergedFireFactor({ moveType: ctx.moveType, statuses: t.statuses ?? [] });
+      if (ctx.moveType === "ground" && ctx.id !== "thousand-arrows" && isFlying(t)) mult = 0;
+    }
     // Stakeout: dano dobrado contra quem acabou de entrar na troca (até o fim do primeiro turno dele).
     const entered = t.getFlag?.(SYSTEM_ID, "entered");
     const stakeout = attKeys.has("stakeout") && !!entered && entered.combat === game.combat?.id && !entered.done && !areAllies(actor, t);
@@ -1003,7 +1070,11 @@ export async function rollMoveDamage(message, { event } = {}) {
     const g = await groupFor({
       amp: da.ampPoints + pair.ampPoints + auraT.ampPoints,
       red: da.redPoints + pair.redPoints + auraT.redPoints,
-      noCrit: da.noCrit && opts.crit
+      noCrit: (da.noCrit || luckyChantShields(t)) && opts.crit,
+      // Heavy Slam, Heat Crash, Low Kick, Grass Knot (com Heavy/Light Metal).
+      size: specialEnabled() && SIZE_MOVES.has(ctx.id)
+        ? sizeMoveDice(ctx.id, { userSize: actor.system.attributes?.size, targetSize: t.system.attributes?.size ?? "medium", userKeys: attKeys, targetKeys: tk })
+        : 0
     });
     const useStages = setting("autoStages");
     // Golpes extras (Bullet Seed, Double Kick, Parental Bond).
@@ -1153,6 +1224,8 @@ export async function applyDamageRows(rows, {
       });
       // Stamina, Justified, Anger Point, Seed Sower, Cotton Down… e Moxie de quem derrubou.
       await stageReactionsAfterHit(a, attacker, { moveType, crit, hpBefore, fainted });
+      // Rage: +1 Ataque ao sofrer dano de um ataque de alvo único.
+      await contOnDamaged(a, attacker, { single: rows.length === 1, fromAttack });
       // Spicy Spray, Emergency Exit/Wimp Out, Eject Button, Magician/Thief/Covet.
       await afterMoveDamage(a, attacker, { hpBefore, melee, moveId, fromAttack });
     }
@@ -1242,6 +1315,8 @@ function abilityBlocksEffect(actor, item, target) {
 
 /** Utility Umbrella: os Moves do portador ignoram chuva e sol. */
 function umbrellaWeather(actor, weather) {
+  // Mega Sol: os Moves do portador agem como sob luz solar intensa.
+  if (abilityKeys(actor).has("mega-sol")) return "sun";
   return ["rain", "sun", "primalRain", "primalSun"].includes(weather) && heldKeys(actor).has("utility-umbrella") ? "" : weather;
 }
 

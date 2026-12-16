@@ -55,9 +55,16 @@ async function rollDialog(title, extras = []) {
  * @param {number} [options.reroll]  rola de novo d20 de 1 até este valor (uma vez)
  * @returns {Promise<Roll|null>}
  */
-export async function d20Roll({ actor, parts = [], data = {}, title, event, mode, flags = {}, chatMessage = true, reroll = 0 }) {
+export async function d20Roll({ actor, parts = [], data = {}, title, event, mode, flags = {}, chatMessage = true, reroll = 0, sources = null }) {
   const fromEvent = modeFromEvent(event);
   let rollMode = mode ?? fromEvent.mode;
+  // Fontes automáticas (condições, clima…): somam com a escolha do jogador; vantagem + desvantagem = normal.
+  const withSources = m => {
+    if (!sources) return m;
+    const adv = (sources.adv ?? 0) + (m > 0 ? 1 : 0);
+    const dis = (sources.dis ?? 0) + (m < 0 ? 1 : 0);
+    return adv && !dis ? 1 : dis && !adv ? -1 : 0;
+  };
   let bonus = "";
   let situ = { dice: [], floor10: false, notes: [] };
 
@@ -75,6 +82,7 @@ export async function d20Roll({ actor, parts = [], data = {}, title, event, mode
     situ = await paySituational(actor, situational, result.extras);
     if (situ.adv) rollMode = rollMode < 0 ? 0 : 1;
   }
+  rollMode = withSources(rollMode);
 
   const terms = [d20Term(rollMode, reroll), ...parts.filter(p => p !== "" && p !== null && p !== undefined)];
   if (bonus) terms.push(bonus);
@@ -97,6 +105,8 @@ export async function d20Roll({ actor, parts = [], data = {}, title, event, mode
     const flavor = `<div class="pmp-roll-flavor${isCrit ? " critical" : ""}${isFumble ? " fumble" : ""}">
       <strong>${title}</strong>${modeLabel ? ` <span class="pmp-roll-mode">(${modeLabel})</span>` : ""}
       ${situ.notes.length ? `<div class="pmp-roll-notes">${situ.notes.map(n => foundry.utils.escapeHTML?.(n) ?? n).join(" · ")}</div>` : ""}
+      ${sources?.notes?.length ? `<div class="pmp-roll-notes">${sources.notes.map(n => foundry.utils.escapeHTML?.(n) ?? n).join(" · ")}</div>` : ""}
+      ${sources?.autoFail ? `<div class="pmp-roll-notes pmp-fail">${foundry.utils.escapeHTML?.(sources.autoFail) ?? sources.autoFail}</div>` : ""}
       ${floored ? `<div class="pmp-roll-notes">${game.i18n.format("PMP.Situ.flooredNote", floored)}</div>` : ""}
     </div>`;
     await roll.toMessage({
@@ -105,6 +115,7 @@ export async function d20Roll({ actor, parts = [], data = {}, title, event, mode
       flags: { [SYSTEM_ID]: { roll: { natural, isCrit, isFumble, ...flags } } }
     }, messageOptions());
   }
+  if (sources?.autoFail) roll.pmpAutoFail = true;
   return roll;
 }
 

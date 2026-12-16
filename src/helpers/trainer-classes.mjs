@@ -5,6 +5,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { classEffects, buffOptions, TEMP_HP_FEATURES } from "../rules/trainer-classes.mjs";
 import { runUseHandler } from "./class-actions.mjs";
+import { combatMark } from "./trainer-window.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML?.(String(s ?? "")) ?? String(s ?? "");
@@ -102,7 +103,8 @@ async function chooseBuff(item, options) {
 /** Grava o efeito temporário no Treinador (dura até o início do próximo turno dele). */
 export async function setTeamBuff(trainer, buff) {
   const combat = game.combat;
-  await trainer.setFlag(SYSTEM_ID, "teamBuff", { ...buff, combatId: combat?.id ?? null, round: combat?.round ?? null, turn: combat?.turn ?? null });
+  // Dura até o início do próximo turno: a mesma contagem de iniciativa na rodada seguinte (p. 47).
+  await trainer.setFlag(SYSTEM_ID, "teamBuff", { ...buff, ...combatMark(combat) });
   await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor: trainer }),
     content: `<div class="pmp-chat-card"><p>${T("PMP.ClassFx.buffOn", { name: esc(trainer.name), effect: esc(buff.label) })}</p></div>`

@@ -1,6 +1,7 @@
 /**
  * Pokémon Mundo Perfeito — sistema para Foundry VTT v13+ (preparado para v14).
  */
+import { registerContinuousMoves } from "./helpers/continuous-moves.mjs";
 import { registerNarrative } from "./helpers/trainer-narrative.mjs";
 import { PMP, SYSTEM_ID } from "./config.mjs";
 import { registerSettings } from "./settings.mjs";
@@ -12,6 +13,9 @@ import { pokemonItemModels } from "./data/item/pokemon-items.mjs";
 import { itemDataModels } from "./data/item/types.mjs";
 import PMPActor from "./documents/actor.mjs";
 import PMPItem from "./documents/item.mjs";
+import PMPCombat from "./documents/combat.mjs";
+import { registerTrainerWindow } from "./helpers/trainer-window.mjs";
+import { registerActions } from "./helpers/actions.mjs";
 import TrainerSheet from "./applications/sheets/trainer-sheet.mjs";
 import PokemonSheet from "./applications/sheets/pokemon-sheet.mjs";
 import { onRenderChatMessage } from "./documents/move-workflow.mjs";
@@ -54,13 +58,14 @@ Hooks.once("init", () => {
   // Documentos
   CONFIG.Actor.documentClass = PMPActor;
   CONFIG.Item.documentClass = PMPItem;
+  CONFIG.Combat.documentClass = PMPCombat;
 
   // Modelos de dados
   Object.assign(CONFIG.Actor.dataModels, { trainer: TrainerData, npc: TrainerData, pokemon: PokemonData });
   Object.assign(CONFIG.Item.dataModels, itemDataModels, pokemonItemModels);
 
-  // Iniciativa: d20 + DES (+ bônus); desempate pelo valor de DES.
-  CONFIG.Combat.initiative = { formula: "1d20 + @attributes.init.value", decimals: 2 };
+  // Iniciativa: d20 + DES (+ bônus). Desempate pelo valor de DES e depois por sorteio (documents/combat.mjs).
+  CONFIG.Combat.initiative = { formula: "1d20 + @attributes.init.value", decimals: 0 };
 
   // Ícones de tipo de documento na barra lateral
   CONFIG.Actor.typeIcons = { trainer: "fa-solid fa-user", npc: "fa-solid fa-user-tie", pokemon: "fa-solid fa-paw" };
@@ -100,6 +105,9 @@ Hooks.once("init", () => {
   ]);
 
   registerCombatHooks();
+  registerTrainerWindow();
+  registerActions();
+  registerContinuousMoves();
   registerSwitching();
   registerNarrative();
   registerExtras();

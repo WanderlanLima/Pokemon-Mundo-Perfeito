@@ -80,7 +80,24 @@ export const CONDITION_HINTS = {
   stunned: "Incapacitado e impedido até o fim do próximo turno (ou até o início do próximo, se atordoado no próprio turno).",
   confused: "Dura 1d4+1 turnos; sem reações. Rola 1d6 ao usar Move: com 5–6 o Move falha e sofre dano.",
   charmed: "Encantado por um Pokémon de gênero oposto: rola 1d4 ao usar Move; com 1–2 o Move falha. Termina se um dos dois sair ou desmaiar.",
-  frightened: "Desvantagem em perícias e ataques com a fonte do medo à vista; não se aproxima dela."
+  frightened: "Desvantagem em perícias e ataques com a fonte do medo à vista; não se aproxima dela.",
+  restrained: "Impedido: deslocamento 0; ataques contra têm vantagem, os dele têm desvantagem; desvantagem em testes de DES.",
+  grappled: "Deslocamento 0. Desvantagem nos ataques contra quem não o agarra, e esses resistem aos Moves dele com vantagem.",
+  prone: "Caído: desvantagem nos ataques; ataques contra a até 1,5 m têm vantagem, de mais longe, desvantagem. Levantar custa metade do deslocamento.",
+  blinded: "Cego: ataques contra têm vantagem e os dele têm desvantagem; falha em perícias que dependem da visão.",
+  invisible: "Invisível: ataques contra têm desvantagem e os dele têm vantagem.",
+  exhausted: "Exaustão em níveis (toque para escolher): 1 perícias com desvantagem, 2 deslocamento ½, 3 ataques e resistências com desvantagem, 4 PV máximo ½, 5 deslocamento 0, 6 morte.",
+  slowed: "Lento: deslocamento pela metade e sem disparada.",
+  petrified: "Incapacitado; ataques contra têm vantagem; falha em testes de FOR e DES.",
+  incapacitated: "Não pode usar ação padrão, bônus nem reação (sem gastar as ações compartilhadas).",
+  fascinated: "Não pode agir, só observar; desvantagem em Percepção. Ações hostis contra ele encerram a condição.",
+  nauseated: "Só uma ação padrão ou de movimento por rodada; desvantagem em perícias.",
+  bleeding: "No início do turno, teste de CON CD 15: falha perde 1d6 PV e continua sangrando; sucesso encerra.",
+  dodging: "Esquivando até o início do próximo turno: ataques contra têm desvantagem e tem vantagem em testes de DES.",
+  submerged: "Submerso: sem natação, desvantagem nos ataques; ataques à distância contra têm desvantagem (testes, vantagem); resistência a Fogo.",
+  coverHalf: "Meia-cobertura: +2 na CA e nos testes de DES.",
+  coverThreeQuarters: "Três-quartos de cobertura: +5 na CA e nos testes de DES.",
+  coverTotal: "Cobertura total: não pode ser alvo de ataques diretos, só de Moves de área."
 };
 
 export function conditionHint(key) {

@@ -9,6 +9,7 @@ import { SENSES, sensePresence, SKILL_ACTIONS, skillActionResult, sunHours, NOTE
 import { pokemonAround } from "./abilities.mjs";
 import { pokemonOf, choosePokemon } from "./class-actions.mjs";
 import { messageOptions } from "./compat.mjs";
+import { combatTrainers } from "./trainer-window.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -125,7 +126,7 @@ export async function narrativeRest(actor, { long = false } = {}) {
 export function registerNarrative() {
   Hooks.on("combatStart", async combat => {
     if (!game.user.isGM) return;
-    const names = combat.combatants.map(c => c.actor).filter(a => a?.type === "trainer"
+    const names = combatTrainers(combat).filter(a => a?.type === "trainer"
       && a.items.some(i => i.system.identifier === "atencao-agucada") && a.system.attributes.hp.value > 0).map(a => a.name);
     if (!names.length) return;
     await ChatMessage.implementation.create({
