@@ -77,6 +77,11 @@ export function dragBudget(actor, speed) {
 function pickTarget(actor) {
   const t = [...(game.user.targets ?? [])].map(tk => tk.actor).find(a => a && a !== actor);
   if (!t) ui.notifications.warn(T("PMP.Grapple.needTarget"));
+  // Enfeitiçado não ataca quem o enfeitiçou.
+  if (t && actor.statuses?.has("bewitched") && actor.getFlag(SYSTEM_ID, "bewitchedBy") === t.uuid) {
+    ui.notifications.warn(T("PMP.Human.bewitchedBlocks", { name: actor.name, target: t.name }));
+    return null;
+  }
   return t ?? null;
 }
 function inReach(actor, target) {
@@ -270,7 +275,7 @@ export async function throwAction(actor) {
         const dmg = await new Roll(`${dice}d6 + ${str}`).evaluate();
         rolls.push(dmg);
         const amount = Math.max(0, dmg.total);
-        await call(target, "applyDamage", amount, { typeless: true });
+        await call(target, "applyDamage", amount, { typeless: true, nonMove: "object" });
         html += `<p class="pmp-success">${T("PMP.Grapple.throwHit", { target: esc(target.name), dice, amount })}</p>`;
       }
     } else html += `<p class="pmp-fail">${T("PMP.Grapple.throwMiss")}</p>`;
@@ -309,7 +314,7 @@ export async function unarmedAction(actor) {
     const dmg = await new Roll(`${nat === 20 ? "2d4" : UNARMED_DIE} + ${str}`).evaluate();
     rolls.push(dmg);
     const amount = Math.max(1, dmg.total);
-    await call(target, "applyDamage", amount, { typeless: true });
+    await call(target, "applyDamage", amount, { typeless: true, nonMove: "trainer" });
     html += `<p class="pmp-success">${T("PMP.Grapple.unarmedHit", { amount })}</p>`;
   } else html += `<p class="pmp-fail">${T("PMP.Grapple.throwMiss")}</p>`;
   return chat(actor, html, rolls);

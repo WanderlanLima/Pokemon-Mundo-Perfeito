@@ -30,6 +30,7 @@ export function registerSettings() {
   world("autoTrainerOptions", Boolean, true);
   world("autoMedicine", Boolean, true);
   world("autoDeathRules", Boolean, true);
+  world("optionalNoDeath", Boolean, false);
   world("lifestyleHitDice", Boolean, true);
 
   // --- Pokémon
@@ -45,6 +46,9 @@ export function registerSettings() {
   world("autoEffectiveness", Boolean, true);
   world("autoStab", Boolean, true);
   world("autoStages", Boolean, true);
+  world("autoBosses", Boolean, true);
+  world("doubleDice", Boolean, false);
+  world("stageStacking", String, "normal", { choices: { normal: "PMP.Settings.stageStacking.normal", sources: "PMP.Settings.stageStacking.sources", none: "PMP.Settings.stageStacking.none" } });
   world("autoHeldItems", Boolean, true);
   world("autoSwitching", Boolean, true);
   world("autoTrainerWindow", Boolean, true);

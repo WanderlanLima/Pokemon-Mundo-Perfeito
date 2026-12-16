@@ -185,3 +185,22 @@ export function pendingMegaAbility(id = "", delta = {}) {
   if (!pending && !(id in PENDING_MEGA_ABILITY)) return null;
   return [...(PENDING_MEGA_ABILITY[id] ?? [])];
 }
+
+/**
+ * Transformer (p. Passivas): formas Ataque, Defesa e Velocidade, trocadas com ação bônus.
+ *  - Ataque: +5 no ataque; ataques contra ele com vantagem; desvantagem nos testes de resistência dele.
+ *  - Defesa: +3 de CA; ataques dele com desvantagem; alvos dos Moves de teste com vantagem.
+ *  - Velocidade: uma ação de ataque a mais por turno; ataques dele com desvantagem; alvos com vantagem.
+ */
+export const TRANSFORMER_FORMS = Object.freeze(["attack", "defense", "speed"]);
+export function transformerMods(form) {
+  return {
+    attackBonus: form === "attack" ? 5 : 0,
+    attackedAdv: form === "attack" ? 1 : 0,
+    ownSaveDis: form === "attack" ? 1 : 0,
+    ac: form === "defense" ? 3 : 0,
+    ownAttackDis: form === "defense" || form === "speed" ? 1 : 0,
+    targetSaveAdv: form === "defense" || form === "speed" ? 1 : 0,
+    extraAttack: form === "speed" ? 1 : 0
+  };
+}

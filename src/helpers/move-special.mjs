@@ -4,6 +4,7 @@
  * Configuração: autoMoveSpecial.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { bossOhkoImmune } from "./bosses.mjs";
 import {
   chargeStep, CHARGE, RECHARGE, FORFEIT_ACTION, PROTECT, PROTECT_CHAIN, protectChainDice, protectChainPasses,
   protectionBlocks, protectContact, recoilAmount, drainAmount, isDrain, hasRecoil, ohkoResult, SELF_SWITCH, movePriority
@@ -331,6 +332,11 @@ export async function recoilAndDrain(attacker, id, { dealt = [], rolled = 0, mes
 export async function ohkoOnHit(attacker, hitTargets) {
   const level = attacker.system.details?.level ?? 1;
   for (const t of hitTargets) {
+    // Lendário/Mítico: imune a Moves de derrota instantânea.
+    if (bossOhkoImmune(t)) {
+      await say(attacker, `<p class="hint">${T("PMP.Boss.ohkoImmune", { target: t.name })}</p>`);
+      continue;
+    }
     if (abilityKeys(t).has("sturdy")) {
       await say(attacker, `<p class="hint">${T("PMP.Special.ohkoSturdy", { target: t.name, ability: abilityName(t, "sturdy") })}</p>`);
       continue;

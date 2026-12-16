@@ -276,6 +276,10 @@ PMP.conditions = {
   surprised: { label: "PMP.Condition.surprised", img: "icons/svg/hazard.svg" },
   concentrating: { label: "PMP.Condition.concentrating", img: "icons/svg/aura.svg" },
   burrowed: { label: "PMP.Condition.burrowed", img: "icons/svg/mole.svg" },
+  dispirited: { label: "PMP.Condition.dispirited", img: "icons/svg/downgrade.svg" },
+  weakened: { label: "PMP.Condition.weakened", img: "icons/svg/degen.svg" },
+  onFire: { label: "PMP.Condition.onFire", img: "icons/svg/fire.svg" },
+  bewitched: { label: "PMP.Condition.bewitched", img: "icons/svg/heart.svg" },
   fainted: { label: "PMP.Condition.fainted", img: "icons/svg/unconscious.svg" }
 };
 /** Arte colorida de cada condição (menus da camada visual): assets/icons/conditions/<chave>.svg. */

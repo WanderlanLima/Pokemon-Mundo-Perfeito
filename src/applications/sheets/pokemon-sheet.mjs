@@ -1,4 +1,5 @@
 import { SYSTEM_ID } from "../../config.mjs";
+import { configureBoss } from "../../helpers/bosses.mjs";
 import { isTM, teachTM } from "../../helpers/tm.mjs";
 import { pickCompendiumItem, addTrainerItems } from "../../helpers/trainer-items.mjs";
 import { knownMoves, talentStatus, offerTalents } from "../../helpers/pokemon-feats.mjs";
@@ -52,9 +53,17 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
       dynamax: PokemonSheet.#onDynamax,
       gigantamax: PokemonSheet.#onGigantamax,
       terastal: PokemonSheet.#onTera,
-      evolve: PokemonSheet.#onEvolve
+      evolve: PokemonSheet.#onEvolve,
+      configureBoss: PokemonSheet.#onConfigureBoss
     }
   };
+
+  /** Mestre: botão "Chefe/Lendário" no cabeçalho (p. 69). */
+  _getHeaderControls() {
+    const controls = super._getHeaderControls();
+    if (game.user.isGM) controls.push({ icon: "fa-solid fa-crown", label: "PMP.Boss.configure", action: "configureBoss" });
+    return controls;
+  }
 
   static PARTS = {
     header: { template: tpl("actor/pokemon/header.hbs") },
@@ -256,6 +265,8 @@ export default class PokemonSheet extends HandlebarsApplicationMixin(ActorSheetV
 
   /** Tentar fugir (teste de DES contestado). */
   static async #onFlee() { return attemptFlee(this.document); }
+
+  static async #onConfigureBoss() { return configureBoss(this.document); }
 
   static async #onRollInitiative() { return this.document.rollInitiative({ createCombatants: true, rerollInitiative: true }); }
 

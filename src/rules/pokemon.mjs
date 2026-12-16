@@ -80,11 +80,12 @@ export function hitDieAverage(faces) {
  * (metade do dado + 1 + mod. de CON), retroativo com a CON atual.
  * Lealdade +2 soma ⌈nível/2⌉; +3 soma o nível. Dado de vida 0 = PV fixo.
  */
-export function pokemonMaxHP({ baseHP, hitDie, minLevel = 1, level = 1, con = 10, loyalty = 0, bonus = 0 }) {
+export function pokemonMaxHP({ baseHP, hitDie, minLevel = 1, level = 1, con = 10, loyalty = 0, bonus = 0, maxDice = false }) {
   // Sem dado de vida (Shedinja): PV fixo do bloco, não cresce com nível, CON nem lealdade.
   if (!Number(hitDie)) return Math.max(1, Number(baseHP) || 1);
   const levels = Math.max(0, level - Math.max(1, minLevel));
-  let hp = Number(baseHP) + levels * (hitDieAverage(hitDie) + abilityMod(con));
+  // Resistência Lendária (vitalidade): o máximo do dado em cada nível.
+  let hp = Number(baseHP) + levels * ((maxDice ? Number(hitDie) : hitDieAverage(hitDie)) + abilityMod(con));
   hp += loyaltyHPBonus(loyalty, level);
   return Math.max(1, hp + (Number(bonus) || 0));
 }

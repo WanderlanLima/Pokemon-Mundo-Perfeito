@@ -5,6 +5,7 @@
  * Configuração: autoBattleField. Regras em rules/battlefield.mjs.
  */
 import { groundedOverride } from "./continuous-moves.mjs";
+import { teraformZeroActive } from "./transformer.mjs";
 import { isFlying as isFlyingNow } from "./condition-effects.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import {
@@ -55,7 +56,7 @@ export function battleWeather({ raw = false } = {}) {
   if (!fieldEnabled()) return "";
   const w = state().weather;
   if (!w?.key || fieldExpired(w, game.combat?.round ?? 0) || !holderPresent(w)) return "";
-  if (!raw && weatherSuppressed()) return "";
+  if (!raw && (weatherSuppressed() || teraformZeroActive())) return "";
   return w.key;
 }
 
@@ -64,6 +65,8 @@ export function battleTerrain() {
   if (!fieldEnabled()) return "";
   const t = state().terrain;
   if (!t?.key || fieldExpired(t, game.combat?.round ?? 0)) return "";
+  // Teraform Zero: o terreno criado em batalha não tem efeito.
+  if (teraformZeroActive()) return "";
   return t.key;
 }
 

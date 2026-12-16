@@ -1,4 +1,5 @@
 import { heldKeys } from "../../helpers/held-items.mjs";
+import { transformerOf } from "../../helpers/transformer.mjs";
 import { contSpeedMult } from "../../helpers/continuous-moves.mjs";
 import { abilityKeys, battleFlags } from "../../helpers/abilities.mjs";
 import { storedWeather, battleTerrain } from "../../helpers/battlefield.mjs";
@@ -20,6 +21,7 @@ import {
 } from "../../rules/pokemon.mjs";
 import { STAGE_KEYS, speedModifiers, evasionBonus } from "../../rules/stages.mjs";
 import { defensiveProfile } from "../../rules/types.mjs";
+import { bossMods, actionValue } from "../../rules/bosses.mjs";
 import { int, num, str, bool, html } from "../fields.mjs";
 
 const { fields } = foundry.data;
@@ -176,9 +178,13 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const skillsOn = auto("autoGrantedSkills");
     this.featBenefits = ben;
 
+    // Lendário (+10) / Mítico (+5) em todos os atributos enquanto não capturado (p. 69).
+    const boss = actor.flags?.[SYSTEM_ID]?.boss ?? null;
+    const bm = bossMods(boss, { captured: !!this.details.trainer });
+    this.boss = boss?.rank || Object.values(boss?.actions ?? {}).some(Boolean) ? { ...bm, rank: boss.rank || "" } : null;
     for (const [key, ability] of Object.entries(this.abilities)) {
       ability.nature = nature.abilities[key] ?? 0;
-      ability.bonus = ben.abilities[key] ?? 0;
+      ability.bonus = (ben.abilities[key] ?? 0) + bm.ability;
       ability.total = ability.value + ability.ev + ability.nature + ability.bonus + (berry.abilities?.[key] ?? 0);
     }
     // Formas de batalha (Zen Mode, Shields Down, Schooling, Ice Face, Zero to Hero, Stance Change) e tipos
@@ -245,9 +251,11 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     if (auto("autoPokemonHP")) {
       hp.max = pokemonMaxHP({
         baseHP: hp.base, hitDie: hp.hitDie, minLevel: this.details.minLevel, level: this.details.level,
-        con: this.abilities.con.total - formMods.conNoHP, loyalty, bonus: hp.bonus
+        con: this.abilities.con.total - formMods.conNoHP, loyalty, bonus: hp.bonus, maxDice: actionValue(boss, "vitality") > 0
       }) + ben.hpPerLevel * this.details.level // Robusto
         + this.trainerOptions.hp; // Pequeno Grande
+      // Lendário ×5 (ou × Treinadores) / Mítico ×2.
+      if (bm.hpMult > 1) hp.max *= bm.hpMult;
       if (this.battle.dynamax.active) hp.max = Math.floor(hp.max * dynamaxMultiplier(this));
     }
     // Exaustão 4+: PV máximo pela metade.
@@ -283,7 +291,8 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const ac = this.attributes.ac;
     // Aumento de CA no Pokémon: +1 (mantido ao evoluir, por ser calculado).
     ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac + fx.ac + ben.ac + (ben.acClassAbility ? 1 : 0)
-      + this.trainerOptions.ac + fieldMods.ac + formMods.ac + (berry.ac ?? 0);
+      + this.trainerOptions.ac + fieldMods.ac + formMods.ac + (berry.ac ?? 0)
+      + transformerOf(actor).ac; // Transformer: forma de Defesa +3
 
     const spe = speedModifiers(stages, prof);
     // Paralisado e Sonolento: deslocamento pela metade.

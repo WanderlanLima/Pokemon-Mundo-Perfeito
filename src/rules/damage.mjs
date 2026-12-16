@@ -150,6 +150,20 @@ export function applyHealing(current, max, amount) {
   return { value, healed: value - current };
 }
 
+/**
+ * Dano fora de Moves (p. 56): Fantasma é imune a ataques de Treinador, objetos e cenário; no cenário,
+ * o Pokémon é imune ao dano do próprio tipo (Fogo nas chamas, Elétrico nas descargas).
+ * @param {object} o {types, nonMove: "environment"|"object"|"trainer"|null, envType}
+ * @returns {"ghost"|"ownType"|null}
+ */
+export function nonMoveImmunity({ types = [], nonMove = null, envType = null } = {}) {
+  if (!nonMove) return null;
+  const t = new Set(types);
+  if (t.has("ghost")) return "ghost";
+  if (nonMove === "environment" && envType && t.has(envType)) return "ownType";
+  return null;
+}
+
 /** Morte instantânea do Treinador: o dano que sobra após 0 PV ≥ PV máximo. */
 export function isInstantDeath(currentHP, maxHP, damage) {
   return damage - currentHP >= maxHP;

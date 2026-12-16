@@ -196,7 +196,7 @@ export async function afterMove(doc, cost, state, setState) {
     await setState({ hazard: true });
     const level = actor.system?.details?.level ?? 1;
     const dmg = hazardDamage(level);
-    await call(actor, "applyDamage", dmg, cost.damageType === "hazard" ? { typeless: true } : { moveType: cost.damageType });
+    await call(actor, "applyDamage", dmg, { typeless: true, nonMove: "environment", envType: cost.damageType === "hazard" ? null : cost.damageType });
     await chat(actor, `<p class="pmp-fail">${T("PMP.Terrain.hazard", {
       name: esc(actor.name), amount: dmg, type: cost.damageType === "hazard" ? "—" : T(CONFIG.PMP.types?.[cost.damageType]?.label ?? cost.damageType)
     })}</p>`);
@@ -369,7 +369,7 @@ export async function fall(actor, height = null, { gentle = false } = {}) {
   const roll = await new Roll(`${dice}d6`).evaluate();
   const soft = td ? tokenTerrain(td).kinds.has("soft") : false;
   const dmg = soft ? Math.floor(roll.total / 2) : roll.total;
-  await call(actor, "applyDamage", dmg, { typeless: true });
+  await call(actor, "applyDamage", dmg, { typeless: true, nonMove: "environment" });
   const keys = new Set((actor.items ?? []).filter(i => i.type === "ability").map(i => i.system.identifier));
   const negate = keys.has("levitate") || groundedOverride(actor) === false;
   if (!negate && !actor.statuses.has("prone")) await call(actor, "toggleStatusEffect", "prone", { active: true });

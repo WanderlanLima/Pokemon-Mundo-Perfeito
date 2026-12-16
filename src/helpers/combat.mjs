@@ -9,7 +9,8 @@
  */
 import { contEndOfTurn, contStartOfTurn, contNewRound } from "./continuous-moves.mjs";
 import { clearTeamBuff } from "./trainer-classes.mjs";
-import { windowTurnStart, windowTurnEnd, windowCombatStart, combatTrainers, markExpired } from "./trainer-window.mjs";
+import { windowTurnStart, windowTurnEnd, windowCombatStart, combatTrainers, markExpired, windowEnabled } from "./trainer-window.mjs";
+import { humanStartOfTurn, humanEndOfTurn } from "./human-conditions.mjs";
 import { switchingNewRound, markEnteredDone } from "./switching.mjs";
 import { renewActions, renewReaction } from "./actions.mjs";
 import { economyStartOfTurn, economyEndOfTurn, surpriseAtStart, moveState } from "./combat-actions.mjs";
@@ -19,7 +20,7 @@ import { bleedingStart, endDodge } from "./condition-effects.mjs";
 import { adjustFieldInitiative, enterAllOnStart, speedStageInitiative } from "./ability-battle.mjs";
 import { clearCombatMarks } from "./class-combat.mjs";
 import { SYSTEM_ID } from "../config.mjs";
-import { burnDamage, poisonDamage, badPoisonDamage, thawCheck, wakeCheck } from "../rules/conditions.mjs";
+import { burnDamage, poisonDamage, badPoisonDamage, thawCheck, wakeCheck, drowsyCanUseMoves, drowsyTurn } from "../rules/conditions.mjs";
 import { tickDynamax, revertMega, endDynamax } from "./battle-forms.mjs";
 import { endOfTurnEffects, battleStartStages } from "../rules/held-items.mjs";
 import { heldKeys, heldChat, applyStageMap } from "./held-items.mjs";
@@ -129,8 +130,8 @@ async function statusEndOfTurn(actor, had) {
       await abilityChat(actor, "poison-heal", "PMP.Ability.healed", { amount: poisonHeal });
     }
     if (st.has("badlyPoisoned")) turns.badlyPoisoned = (turns.badlyPoisoned ?? 0) + 1;
-  } else if (keys.has("magic-guard")) {
-    // Magic Guard: sem dano de envenenamento.
+  } else if (keys.has("magic-guard") || actor.statuses.has("petrified")) {
+    // Magic Guard: sem dano de envenenamento. Petrificado: o veneno fica suspenso.
   } else if (st.has("badlyPoisoned") && alive(actor)) {
     turns.badlyPoisoned = (turns.badlyPoisoned ?? 0) + 1;
     const dmg = badPoisonDamage(prof, turns.badlyPoisoned);
@@ -145,7 +146,7 @@ async function statusEndOfTurn(actor, had) {
   // Contadores podem ter sido mudados pelos passos anteriores: parte do valor atual + o veneno grave.
   turns = { ...(actor.system.attributes.statusTurns ?? {}), ...(turns.badlyPoisoned ? { badlyPoisoned: turns.badlyPoisoned } : {}) };
 
-  if (actor.statuses.has("asleep")) {
+  if (actor.statuses.has("asleep") && !turns.sleepAtStart) {
     // Early Bird: o sono conta uma rodada a mais e a rolagem tem vantagem.
     const eb = earlyBird(keys);
     turns.asleep = (turns.asleep ?? 0) + eb.step;
@@ -227,6 +228,28 @@ export async function startOfTurn(actor) {
   // Sangrando: teste de CON CD 15.
   await bleedingStart(actor);
   if (actor.system.attributes.hp.value <= 0) return;
+  // Dormindo depois de um turno sem Moves pela sonolência: o teste de acordar é no início do turno (p. 72).
+  const st0 = actor.system.attributes.statusTurns ?? {};
+  if (actor.statuses.has("asleep") && st0.sleepAtStart) {
+    const eb = earlyBird(abilityKeys(actor));
+    const turns = { ...st0, asleep: (st0.asleep ?? 0) + eb.step };
+    const r = await d(eb.formula);
+    if (wakeCheck(turns.asleep, r.total)) {
+      delete turns.sleepAtStart;
+      await actor.setStatusTurns(turns);
+      await actor.removeCondition("asleep");
+      await say(actor, "PMP.Status.woke", { roll: r.total }, [r]);
+    } else {
+      await actor.setStatusTurns(turns);
+      await say(actor, "PMP.Status.stillAsleep", { roll: r.total }, [r]);
+    }
+  }
+  // Sonolento num turno sem Moves: o Move de preparação (Fly, Dig…) é interrompido.
+  const charging = actor.getFlag(SYSTEM_ID, "charging");
+  if (actor.statuses.has("drowsy") && charging && !drowsyCanUseMoves(drowsyTurn(st0.drowsy))) {
+    await actor.unsetFlag(SYSTEM_ID, "charging");
+    await ChatMessage.implementation.create({ speaker: ChatMessage.implementation.getSpeaker({ actor }), content: `<p class="pmp-fail">${game.i18n.format("PMP.Human.chargeInterrupted", { name: actor.name, move: charging.name ?? "" })}</p>` });
+  }
   // Schooling, Truant.
   await formsStartOfTurn(actor);
   if (actor.statuses.has("frozen")) {
@@ -264,6 +287,8 @@ async function endOfCombatantTurn(combat, c) {
   if (actor.type === "pokemon") await endOfTurn(actor);
   // Surpreso: acaba no fim do 1º turno.
   await economyEndOfTurn(combat, actor);
+  // Treinador com turno próprio (sem a regra da janela): Em Chamas, Envenenado.
+  if (actor.type !== "pokemon" && !windowEnabled()) await humanEndOfTurn(actor);
   // Terreno: movediço prende quem ficou parado; gelo solta; Disparada escorregadia.
   await terrainEndOfTurn(combat, actor, moveState(actor, combat).moved ?? 0);
   await windowTurnEnd(combat, c);
@@ -301,6 +326,8 @@ async function startOfCombatantTurn(combat, c) {
       await extrasStartOfTurn(actor, battleWeather());
     }
   }
+  // Treinador com turno próprio (sem a regra da janela): Confuso.
+  if (actor.type !== "pokemon" && !windowEnabled()) await humanStartOfTurn(actor);
   // Depois dos efeitos de início do turno: a janela do Treinador.
   await windowTurnStart(combat, c);
 }
@@ -361,6 +388,21 @@ async function onTurnChange(combat, snap) {
 
 /** Ganchos do combate: um só caminho para as trocas de turno. */
 export function registerCombatHooks() {
+  // Estágios fora de combate: duram 1 minuto de tempo de jogo; num combate, até o fim dele (p. 73).
+  Hooks.on("updateWorldTime", async worldTime => {
+    if (!game.users.activeGM?.isSelf) return;
+    const inCombat = a => game.combats.some(c => c.started && c.combatants.some(x => x.actor?.id === a.id));
+    const actors = new Set([...game.actors.filter(a => a.type === "pokemon"), ...(canvas.scene?.tokens ?? []).map(t => t.actor).filter(a => a?.type === "pokemon")]);
+    for (const a of actors) {
+      const until = a.getFlag(SYSTEM_ID, "stagesUntil");
+      if (!Number.isFinite(until)) continue;
+      if (inCombat(a)) { await a.unsetFlag(SYSTEM_ID, "stagesUntil"); continue; }
+      if (worldTime >= until) {
+        await a.resetStages();
+        await say(a, "PMP.Stage.expired");
+      }
+    }
+  });
   // Guarda o estado anterior antes da mudança.
   Hooks.on("preUpdateCombat", (combat, changed, options) => {
     if (("turn" in changed) || ("round" in changed)) {

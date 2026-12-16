@@ -1,6 +1,7 @@
 import { ItemDataBase } from "./base.mjs";
 import { int, num, str, bool, html } from "../fields.mjs";
 import { tierDice } from "../../rules/damage.mjs";
+import { bossMods, bossPPMax, actionValue } from "../../rules/bosses.mjs";
 
 const { fields } = foundry.data;
 
@@ -71,6 +72,19 @@ export class MoveData extends ItemDataBase {
       notes: str(""),
       known: bool(true)
     };
+  }
+
+  prepareDerivedData() {
+    super.prepareDerivedData?.();
+    // Lendário/Mítico não capturado: PP ilimitado ou em dobro; Energia Lendária 2: PP em dobro (p. 69).
+    const actor = this.parent?.actor;
+    const boss = actor?.type === "pokemon" ? actor.flags?.["pokemon-mundo-perfeito"]?.boss : null;
+    this.ppUnlimited = false;
+    if (boss) {
+      const m = bossMods(boss, { captured: !!actor.system?.details?.trainer });
+      this.pp.max = bossPPMax(this.pp.max, { pp: m.pp, energy: actionValue(boss, "energy") });
+      this.ppUnlimited = m.pp === "unlimited";
+    }
   }
 
   get hasDamage() {

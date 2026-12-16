@@ -10,6 +10,8 @@
  *  - Alcance de comando (30 m) e ordem de lançamento dos Treinadores.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { hasTransformer, transformerAction } from "./transformer.mjs";
+import { bossSpeedBonus, bossNoOpportunity, bossButtons, bossButton } from "./bosses.mjs";
 import {
   reachOf, COMMAND_RANGE_M, movementBudget, overBudget, leftReach, VOLUNTARY_METHODS, isSurprised, COMBAT_ACTIONS
 } from "../rules/turn-economy.mjs";
@@ -20,6 +22,7 @@ import { tokenOf } from "./abilities.mjs";
 import { actionsEnabled, spendAction } from "./actions.mjs";
 import { inWindow, trainerOfCombatant, combatTrainers, windowEnabled } from "./trainer-window.mjs";
 import { startConcentration, finishConcentration } from "./concentration.mjs";
+import { extinguishAction, shakeAction, frightenedMoveCheck, humanStartOfTurn, humanEndOfTurn } from "./human-conditions.mjs";
 import { grappleAction, escapeAction, releaseAction, dangerAction, shoveAction, throwAction, unarmedAction, grappleEntries, heldBy, dragBudget } from "./grapple.mjs";
 import { pathCost, afterMove, terrainEnabled, actorTerrain, dashOnSlippery, standUpCost, jumpInfo, toggleMount } from "./terrain.mjs";
 
@@ -67,7 +70,8 @@ export function actingNow(actor, combat = activeCombat()) {
 /** Deslocamento total do turno (com Disparadas; surpreso = 0). */
 export function moveBudget(actor) {
   const st = moveState(actor);
-  const total = movementBudget({ speed: speedOf(actor), dashes: st.dashes, surprised: actor?.statuses?.has("surprised") });
+  // Velocidade Lendária: o deslocamento dobra neste turno.
+  const total = movementBudget({ speed: speedOf(actor), dashes: st.dashes, surprised: actor?.statuses?.has("surprised") }) + bossSpeedBonus(actor);
   // Arrastando um agarrado: limite pelo tamanho (sem Disparada).
   const drag = dragBudget(actor, speedOf(actor));
   return drag === null ? total : Math.min(total, drag);
@@ -96,6 +100,9 @@ async function onMoveToken(doc, movement, operation, user) {
   const dist = cost.meters + (terrainEnabled() ? cost.extra : 0);
   if (!(dist > 0)) return;
   await afterMove(doc, cost, moveState(actor), patch => setMoveState(actor, patch));
+  // Amedrontado não se aproxima da fonte; Enjoado faz padrão OU movimento.
+  await frightenedMoveCheck(actor, movement.origin);
+  if (actor.statuses?.has("nauseated") && stdSpent(actor)) await warnGM(actor, T("PMP.Human.nauseated", { name: esc(actor.name) }));
   if (!actingNow(actor)) {
     if (!game.user.isGM) await warnGM(actor, T("PMP.Economy.notTurn", { name: esc(actor.name) }));
     return;
@@ -142,6 +149,8 @@ const hostile = (a, b) => {
 async function checkOpportunity(doc, movement) {
   const actor = doc.actor;
   if (moveState(actor).disengaged) return;
+  // Destreza Lendária: move sem provocar ataque de oportunidade.
+  if (bossNoOpportunity(actor)) return;
   const origin = movement.origin ?? { x: doc.x, y: doc.y };
   const combat = activeCombat();
   for (const c of combat.combatants) {
@@ -201,15 +210,60 @@ async function runOpportunity(foeUuid, targetUuid) {
 /*  Ações de Combate (p. 49–50)                 */
 /* -------------------------------------------- */
 
-const LABELS = ["dash", "disengage", "dodge", "help", "hide", "search", "ready"];
+const LABELS = ["dash", "disengage", "dodge", "help", "hide", "search", "ready", "aid"];
 /** Agarrão e afins: escapar só se agarrado; soltar e Perigo só se agarra alguém; desarmado no Treinador. */
+/** Std já gasto nesta rodada (Enjoado). */
+function stdSpent(actor) {
+  const combat = activeCombat();
+  if (!combat) return false;
+  const c = combat.combatants.find(x => x.actor?.id === actor.id);
+  return !!c?.getFlag(SYSTEM_ID, "actions")?.std;
+}
+const HUMAN_LABELS = actor => [
+  ...(actor.statuses?.has("onFire") ? ["extinguish"] : []),
+  ...((tokenOf(actor)?.parent?.tokens ?? []).some(t => t.actor?.statuses?.has("fascinated") && t.actor !== actor) ? ["shake"] : [])
+];
 const GRAPPLE_LABELS = actor => [
   "grapple", "shove", "throw",
   ...(grappleEntries(actor).length ? ["escape"] : []),
   ...(heldBy(actor).length ? ["release", "danger"] : []),
   ...(actor.type === "trainer" ? ["unarmed"] : [])
 ];
+/** Primeiros socorros (p. 59): Medicina CD 10 estabiliza um Treinador a 0 PV; o Curandeiro dá 1 PV. */
+async function firstAidAction(actor) {
+  const near = (tokenOf(actor)?.parent?.tokens ?? []).map(t => t.actor)
+    .filter(a => a && a !== actor && a.type !== "pokemon" && (a.system?.attributes?.hp?.value ?? 1) <= 0 && !a.system?.attributes?.death?.stable && !a.statuses?.has("dead"));
+  const reach = near.filter(a => { const d = tokenOf(a) && tokenOf(actor) ? edgeAt(tokenOf(actor), null, tokenOf(a)) : null; return d === null || d <= 1.5; });
+  if (!reach.length) return ui.notifications.warn(T("PMP.Economy.aidNone"));
+  let target = reach[0];
+  if (reach.length > 1) {
+    const uuid = await Dialog().prompt({
+      window: { title: T("PMP.Economy.action.aid") }, rejectClose: false,
+      content: `<div class="form-group"><select name="t">${reach.map(a => `<option value="${a.uuid}">${esc(a.name)}</option>`).join("")}</select></div>`,
+      ok: { callback: (ev, b) => b.form.elements.t.value }
+    });
+    target = uuid ? fromUuidSync(uuid) : null;
+  }
+  if (!target) return null;
+  if (activeCombat()) await spendAction(actor, "std");
+  const r = await actor.rollSkill("med");
+  if (!r) return null;
+  const ok = r.total >= 10;
+  const healer = (actor.items ?? []).some(i => i.type === "feat" && i.system.identifier === "curandeiro");
+  if (ok) {
+    const update = { "system.attributes.death.success": 0, "system.attributes.death.failure": 0 };
+    if (healer) Object.assign(update, { "system.attributes.hp.value": 1, "system.attributes.death.stable": false });
+    else update["system.attributes.death.stable"] = true;
+    await call(target, "update", update);
+  }
+  return ChatMessage.implementation.create({
+    speaker: ChatMessage.implementation.getSpeaker({ actor }),
+    content: `<p class="${ok ? "pmp-success" : "pmp-fail"}"><i class="fa-solid fa-kit-medical"></i> ${T(ok ? (healer ? "PMP.Economy.aidHealer" : "PMP.Economy.aidOk") : "PMP.Economy.aidFail", { name: esc(actor.name), target: esc(target.name), total: r.total })}</p>`
+  });
+}
+
 const GRAPPLE_HANDLERS = {
+  aid: firstAidAction, extinguish: extinguishAction, shake: shakeAction,
   grapple: grappleAction, escape: escapeAction, release: releaseAction, danger: dangerAction,
   shove: shoveAction, throw: throwAction, unarmed: unarmedAction
 };
@@ -223,12 +277,16 @@ export async function openCombatActions(actor) {
   const pick = await Dialog().wait({
     window: { title: T("PMP.Economy.title", { name: actor.name }) }, rejectClose: false,
     content: `<p class="hint">${T("PMP.Economy.moveLine", { used: st.used, budget: moveBudget(actor) })}</p>`,
-    buttons: [...[...LABELS, ...GRAPPLE_LABELS(actor)].map(k => ({ action: k, label: T(`PMP.Economy.action.${k}`) })),
-      ...EXTRAS(actor).map(k => ({ action: k, label: T(`PMP.Economy.extra.${k}`) }))]
+    buttons: [...[...LABELS, ...GRAPPLE_LABELS(actor), ...HUMAN_LABELS(actor)].map(k => ({ action: k, label: T(`PMP.Economy.action.${k}`) })),
+      ...EXTRAS(actor).map(k => ({ action: k, label: T(`PMP.Economy.extra.${k}`) })),
+      ...(hasTransformer(actor) ? [{ action: "transformer", label: T("PMP.Transformer.button"), icon: "fa-solid fa-gears" }] : []),
+      ...bossButtons(actor).map(k => ({ action: k, label: T(`PMP.Boss.button.${k}`), icon: "fa-solid fa-crown" }))]
   });
   if (!pick) return null;
   if (pick === "jump") return jumpInfo(actor);
   if (pick === "mount") return toggleMount(actor);
+  if (pick === "transformer") return transformerAction(actor, { spendAction });
+  if (pick.startsWith("leg")) return bossButton(actor, pick, { spendAction, speedOf });
   return combatAction(actor, pick);
 }
 
@@ -245,6 +303,8 @@ export async function combatAction(actor, key) {
   if (activeCombat()) await spendAction(actor, COMBAT_ACTIONS[key]);
   switch (key) {
     case "dash": {
+      // Lento não usa Disparada (p. 71).
+      if (actor.statuses?.has("slowed")) await warnGM(actor, T("PMP.Human.slowedDash", { name: esc(actor.name) }));
       // Arrastando um agarrado não dá para usar Disparada (p. 54).
       if (heldBy(actor).length) await warnGM(actor, T("PMP.Grapple.noDash", { name: esc(actor.name) }));
       await setMoveState(actor, { dashes: moveState(actor).dashes + 1, warned: false });
@@ -561,11 +621,17 @@ export function registerCombatActions() {
   Hooks.on("pmp.trainerWindowEnd", async (trainer, combatant, combat) => {
     if (!game.users.activeGM?.isSelf) return;
     await endSurprise(trainer);
+    // Efeitos de fim de turno do humano acontecem no fim da janela (Em Chamas, Envenenado).
+    await humanEndOfTurn(trainer);
     const { terrainEndOfTurn } = await import("./terrain.mjs");
     if (combat) await terrainEndOfTurn(combat, trainer, moveState(trainer, combat).moved ?? 0);
   });
   Hooks.on("pmp.trainerWindow", async (trainer, combatant, combat) => {
-    if (game.users.activeGM?.isSelf && combat) await economyStartOfTurn(combat, trainer);
+    if (game.users.activeGM?.isSelf && combat) {
+      await economyStartOfTurn(combat, trainer);
+      // Início da janela: Confuso (humano).
+      await humanStartOfTurn(trainer);
+    }
   });
   if (globalThis.pmp) Object.assign(globalThis.pmp, { combatAction, openCombatActions, launchOrder });
 }

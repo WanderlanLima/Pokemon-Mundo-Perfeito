@@ -66,7 +66,7 @@ export function attackConditionMods({
  * @param {boolean} [o.vsGrappled]      o Move/efeito vem de quem está agarrado por outro (o alvo não o agarra)
  * @returns {{adv:string[], dis:string[], autoFail:string|null}}
  */
-export function saveConditionMods({ statuses = [], ability, human = false, unconscious = false, exhaustion = 0, vsGrappled = false } = {}) {
+export function saveConditionMods({ statuses = [], ability, human = false, unconscious = false, exhaustion = 0, vsGrappled = false, sourceStatuses = null } = {}) {
   const adv = [], dis = [];
   let autoFail = null;
   const physical = ability === "str" || ability === "dex";
@@ -81,6 +81,11 @@ export function saveConditionMods({ statuses = [], ability, human = false, uncon
   if (ability === "dex") for (const k of RESTRAINED_LIKE) if (has(statuses, k) && !dis.includes(k)) dis.push(k);
   if (exhaustion >= 3) dis.push("exhausted");
   if (vsGrappled) adv.push("grappled");
+  // Alvos ocultos (p. 53): quem não é visto pela fonte (escondido, invisível ou fonte cega) resiste com vantagem.
+  if (sourceStatuses) {
+    const unseen = ["hidden", "invisible"].find(k => has(statuses, k)) ?? (has(sourceStatuses, "blinded") ? "blinded" : null);
+    if (unseen) adv.push(unseen);
+  }
   return { adv: [...new Set(adv)], dis: [...new Set(dis)], autoFail };
 }
 
@@ -88,8 +93,16 @@ export function saveConditionMods({ statuses = [], ability, human = false, uncon
  * Desvantagem em testes de perícia por condições.
  * @returns {string[]} fontes
  */
-export function skillConditionDis({ statuses = [], ability, human = false, exhaustion = 0 } = {}) {
+/** Desanimado (INT/SAB/CAR) e Fraco (FOR/DES/CON): desvantagem em testes desses atributos e nas perícias deles. */
+export function checkConditionDis({ statuses = [], ability } = {}) {
   const dis = [];
+  if (has(statuses, "dispirited") && ["int", "wis", "cha"].includes(ability)) dis.push("dispirited");
+  if (has(statuses, "weakened") && ["str", "dex", "con"].includes(ability)) dis.push("weakened");
+  return dis;
+}
+
+export function skillConditionDis({ statuses = [], ability, human = false, exhaustion = 0 } = {}) {
+  const dis = [...checkConditionDis({ statuses, ability })];
   for (const k of ["frightened", "nauseated"]) if (has(statuses, k)) dis.push(k);
   if (!human && (has(statuses, "poisoned") || has(statuses, "badlyPoisoned"))) dis.push("poisoned");
   if (!human && ability === "dex" && has(statuses, "paralyzed")) dis.push("paralyzed");

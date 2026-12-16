@@ -40,5 +40,5 @@ export const HELP_MODES = Object.freeze(["check", "attack"]);
 export const COMBAT_ACTIONS = Object.freeze({
   dash: "std", disengage: "std", dodge: "std", help: "std", hide: "std", search: "std", ready: "std",
   // Agarrão, Empurrão, Arremesso (p. 53–54); soltar é livre na própria vez (reação fora dela).
-  grapple: "std", escape: "std", danger: "std", shove: "std", throw: "std", unarmed: "std", release: "free"
+  aid: "std", extinguish: "std", shake: "std", grapple: "std", escape: "std", danger: "std", shove: "std", throw: "std", unarmed: "std", release: "free"
 });

@@ -222,6 +222,10 @@ function bestOpponent(actor) {
  */
 export async function attemptFlee(actor) {
   if (!game.combat?.started) return ui.notifications.warn(T("PMP.Trap.noCombat"));
+  // Falhou: sem nova tentativa até o próximo turno (p. 52).
+  const last = actor.getFlag(SYSTEM_ID, "fleeTried");
+  if (last && last.combat === game.combat.id && last.round === game.combat.round) return ui.notifications.warn(T("PMP.Trap.fleeAgain", { name: actor.name }));
+  if (actor.isOwner) await actor.setFlag(SYSTEM_ID, "fleeTried", { combat: game.combat.id, round: game.combat.round });
   if (actor.type === "pokemon") return pokemonFlee(actor);
   return trainerGroupFlee(actor);
 }

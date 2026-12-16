@@ -13,6 +13,7 @@
  * a partir da qual as ações valem). Só avisa quando falta a ação: o Mestre decide (autoSharedActions).
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { bossExtraAction } from "./bosses.mjs";
 import { ownerCall } from "./socket.mjs";
 import { inWindow, windowCombatant, trainerOfCombatant, windowEnabled } from "./trainer-window.mjs";
 import { actionOptions, needsBoth, KINDS } from "../rules/actions.mjs";
@@ -80,6 +81,11 @@ export async function spendAction(actor, kind) {
     await warn(actor, kind, "confused");
     return false;
   }
+  // Enjoado: ação padrão OU movimento na rodada (aviso).
+  if (kind === "std" && actor.statuses?.has("nauseated")) {
+    const mv = actor.getFlag(SYSTEM_ID, "turnMove");
+    if (mv && mv.combat === combat.id && mv.round === combat.round && (mv.moved ?? mv.used ?? 0) > 0) await warn(actor, kind, "nauseated");
+  }
   // Surpreso: não age no 1º turno e não reage até ele acabar (Livro de Regras, p. 48).
   if (actor.statuses?.has("surprised")) {
     await warn(actor, kind, "surprised");
@@ -104,6 +110,8 @@ export async function spendAction(actor, kind) {
   }
   const free = pools.filter(c => !actionState(c, combat)[kind]);
   if (!free.length) {
+    // Ataque Lendário 2/3 (segunda ação padrão) e Reflexos Lendários (segunda reação).
+    if (actor.type === "pokemon" && await bossExtraAction(actor, kind, combat)) return true;
     const waiting = pools.some(c => actionState(c, combat).waiting);
     await warn(actor, kind, waiting ? "waiting" : "used");
     return false;

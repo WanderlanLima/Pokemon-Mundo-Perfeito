@@ -632,6 +632,25 @@
       "autoTerrain": {
         "name": "Automação: movimento e terreno",
         "hint": "Regras do livro (p. 50–53, 62). Regiões com o comportamento “Terreno” marcam difícil, perigoso, macio, sólido, escorregadio, oculto, molhado, lamacento, movediço, água e escalada. O custo do caminho soma o terreno difícil, o rastejar, o nadar e escalar sem deslocamento próprio e o espaço de outras criaturas. Cobre também o dano do terreno perigoso, o movediço, o Elétrico e o Gelo no molhado, o Elétrico no lamacento, o Dig no sólido, o empurrão no escorregadio, a queda (com dano e Caído), o voo que fica sem sustentação, o Escavado, a montaria e o salto."
+      },
+      "optionalNoDeath": {
+        "name": "Regra opcional: sem morte",
+        "hint": "Regra opcional do livro (p. 59): o Treinador a 0 PV só fica inconsciente, sem testes contra a morte nem morte instantânea. Recupera 1 PV a cada 1d4 horas."
+      },
+      "stageStacking": {
+        "name": "Acúmulo de estágios (regra opcional)",
+        "hint": "Livro p. 73. Normal: acumula sempre até ±6. Fontes diferentes: Move de status repetido só repõe até o máximo que já deu; Moves de dano e Passivas acumulam. Sem acúmulo: cada Move ou Passiva só leva o estágio até o próprio valor.",
+        "normal": "Normal (acumula)",
+        "sources": "Fontes diferentes",
+        "none": "Sem acúmulo"
+      },
+      "autoBosses": {
+        "name": "Automatizar Lendários e Chefes",
+        "hint": "Livro p. 69. Lendário/Mítico não capturado: atributos, PV, PP, imunidades e acúmulos de status; Ações Lendárias (Determinação, Resistência, Armadura, Ataque, Energia, Reflexos, Destreza, Velocidade, Resiliência). Configure pelo botão da coroa no cabeçalho da ficha do Pokémon."
+      },
+      "doubleDice": {
+        "name": "Dados de dano e cura dobrados (regra opcional)",
+        "hint": "Livro p. 69 (combates em níveis altos): dobra os dados de dano e de cura base dos Moves, para batalhas mais curtas."
       }
     },
     "Effect": {
@@ -771,7 +790,9 @@
       "crit": "Margem de Crítico",
       "label": "Estágios",
       "reset": "Zerar estágios",
-      "changed": "{name}: {stat} agora em {value}."
+      "changed": "{name}: {stat} agora em {value}.",
+      "noStack": "{name}: {stat} não acumula mais por esta fonte (regra opcional de acúmulo).",
+      "expired": "Os estágios de {name} passaram de 1 minuto fora de combate e voltaram a 0."
     },
     "Condition": {
       "burned": "Queimado",
@@ -817,7 +838,11 @@
       "hidden": "Escondido",
       "surprised": "Surpreso",
       "concentrating": "Concentrando",
-      "burrowed": "Escavado"
+      "burrowed": "Escavado",
+      "dispirited": "Desanimado",
+      "weakened": "Fraco",
+      "onFire": "Em Chamas",
+      "bewitched": "Enfeitiçado"
     },
     "Pokemon": {
       "species": "Espécie",
@@ -1819,7 +1844,8 @@
       "forcedFlee": "{name} foge da batalha ({move}).",
       "forcedStay": "{name} resiste a {move}: o nível não permite que fuja.",
       "forcedSwitch": "{move}: {name} deve ser trocado por outro Pokémon do Treinador, se houver.",
-      "batonPass": "{name} recebe os estágios passados por {from} (Baton Pass)."
+      "batonPass": "{name} recebe os estágios passados por {from} (Baton Pass).",
+      "fleeAgain": "{name} já tentou fugir nesta rodada: só no próximo turno."
     },
     "FieldFx": {
       "auroraNeedsSnow": "{move} falha: só funciona com granizo ou neve.",
@@ -2189,7 +2215,8 @@
         "notTurn": "{name}: <strong>{kind}</strong> fora do próprio turno. O Mestre decide se vale.",
         "notWindow": "{name}: <strong>{kind}</strong> fora da janela de atuação do Treinador (ela fica no turno de um dos seus Pokémon). O Mestre decide se vale.",
         "confused": "{name} está <strong>confuso</strong> e não pode usar a {kind}. O Mestre decide se vale.",
-        "surprised": "{name} está <strong>surpreso</strong>: não age no 1º turno e não reage até ele acabar ({kind}). O Mestre decide se vale."
+        "surprised": "{name} está <strong>surpreso</strong>: não age no 1º turno e não reage até ele acabar ({kind}). O Mestre decide se vale.",
+        "nauseated": "{name} está <strong>Enjoado</strong> e já se moveu: só uma ação padrão ou de movimento por rodada ({kind}). O Mestre decide se vale."
       }
     },
     "CondFx": {
@@ -2295,7 +2322,10 @@
         "danger": "Perigo (erguer/levar)",
         "shove": "Empurrão",
         "throw": "Arremessar",
-        "unarmed": "Ataque desarmado"
+        "unarmed": "Ataque desarmado",
+        "aid": "Primeiros socorros",
+        "extinguish": "Apagar as chamas",
+        "shake": "Sacudir (Fascinado)"
       },
       "done": {
         "dash": "{name} usa <strong>Disparada</strong>: deslocamento do turno agora é {budget} m (em terreno escorregadio, Acrobacia CD 15).",
@@ -2341,7 +2371,11 @@
         "mount": "Montar/Desmontar"
       },
       "stand": "{name} se levanta: {cost} m do deslocamento.",
-      "standShort": "{name} precisa de {cost} m para se levantar e só tem {left} m. O Mestre decide se vale."
+      "standShort": "{name} precisa de {cost} m para se levantar e só tem {left} m. O Mestre decide se vale.",
+      "aidNone": "Nenhum Treinador a 0 PV (não estabilizado) a 1,5 m.",
+      "aidOk": "{name} estabiliza {target} (Medicina {total} contra CD 10).",
+      "aidHealer": "{name} estabiliza {target} e, com o Curandeiro, ele recupera 1 PV (Medicina {total}).",
+      "aidFail": "{name} não consegue estabilizar {target} (Medicina {total} contra CD 10)."
     },
     "Conc": {
       "start": "{name} se concentra em <strong>{move}</strong>.",
@@ -2405,6 +2439,121 @@
       "unarmedHit": "Acerta: {amount} de dano (1d4 + FOR).",
       "leftReach": "O agarrão em {name} termina: fora do alcance de {target}.",
       "noDash": "{name} arrasta um agarrado e não pode usar Disparada. O Mestre decide se vale."
+    },
+    "Damage": {
+      "nonMove": {
+        "ghost": "{name} é Fantasma: imune a dano que não vem de Move.",
+        "ownType": "{name} é imune ao dano do cenário do próprio tipo."
+      }
+    },
+    "Human": {
+      "petrifiedPoison": "{name} está Petrificado: imune a veneno.",
+      "senseFail": {
+        "blinded": "Cego: falha se depender da visão",
+        "deafened": "Surdo: falha se depender da audição"
+      },
+      "bewitchedAdv": "Enfeitiçado por você (vantagem)",
+      "bewitchedBlocks": "{name} está Enfeitiçado e não pode atacar nem mirar efeitos nocivos em {target}.",
+      "chargeInterrupted": "{name} está Sonolento e não usa Moves neste turno: {move} é interrompido.",
+      "confusedEnd": "{name} sai da confusão (1d6 = {roll}).",
+      "confusedIdle": "{name} está confuso e balbucia (1d6 = {roll}): não faz ações neste turno.",
+      "confusedWander": "{name} está confuso (1d6 = {roll}) e se move para <strong>{dir}</strong> (1d8). Pode provocar ataques de oportunidade.",
+      "fireWater": "{name} está na água: as chamas se apagam.",
+      "fireTick": "{name} está em chamas: {amount} de dano de fogo.",
+      "poisonTick": "{name} está envenenado: {amount} de dano (o Mestre pode trocar por outra condição).",
+      "notOnFire": "{name} não está em chamas.",
+      "extinguished": "{name} apaga as chamas.",
+      "noFascinated": "Nenhuma criatura Fascinada a 1,5 m.",
+      "shaken": "{name} sacode {target}, que deixa de estar Fascinado.",
+      "frightenedCloser": "{name} está Amedrontado e se aproximou de {source} (não pode, voluntariamente). O Mestre decide se vale.",
+      "nauseated": "{name} está Enjoado: só uma ação padrão ou de movimento por rodada, não as duas. O Mestre decide se vale.",
+      "slowedDash": "{name} está Lento e não pode usar Disparada. O Mestre decide se vale."
+    },
+    "Boss": {
+      "configure": "Chefe / Lendário",
+      "title": "Chefe / Lendário: {name}",
+      "save": "Salvar",
+      "rank": "Habilidade",
+      "rankHint": "Vale enquanto o Pokémon não for capturado (sem Treinador). Lendário: +10 em todos os atributos, PV ×5, PP ilimitado, 5 acúmulos para um status pegar. Mítico: +5, PV ×2, PP em dobro, 2 acúmulos. Ambos: imunes a Amedrontado e a derrota instantânea.",
+      "ranks": {
+        "none": "Nenhuma (só Ações Lendárias)",
+        "legendary": "Lendário",
+        "mythical": "Mítico"
+      },
+      "trainers": "Nº de Treinadores (opcional)",
+      "trainersHint": "Lendário: PV × este número em vez de ×5 (0 = ×5).",
+      "actionsHint": "Ações Lendárias: os números das X/dia são os usos por descanso longo (o Centro Pokémon renova). Ataque: 1 = troca a ação por dois ataques no próximo turno; 2 = dois ataques por turno; 3 = Move característico duas vezes. Energia: 1 = gasta a ação e recupera os PP de um Move; 2 = PP em dobro. Armadura: o número é o bônus de CA (1–3); os usos são os do Mestre.",
+      "perDay": "usos/dia",
+      "level": "nível",
+      "action": {
+        "determination": "Determinação Lendária",
+        "resilience": "Resiliência Lendária",
+        "resistance": "Resistência Lendária (dano)",
+        "attack": "Ataque Lendário",
+        "energy": "Energia Lendária",
+        "dexterity": "Destreza Lendária",
+        "speed": "Velocidade Lendária",
+        "vitality": "Resistência Lendária (PV máximos)",
+        "reflexes": "Reflexos Lendários",
+        "armor": "Armadura Lendária",
+        "knowledge": "Conhecimento Lendário"
+      },
+      "hint": {
+        "determination": "Se falhar num teste de resistência, pode ter sucesso.",
+        "resilience": "Sacrifica a ação para tirar um efeito negativo de si.",
+        "resistance": "Quando sofre dano de um ataque, pode reduzi-lo à metade.",
+        "attack": "Ataques extras por turno.",
+        "energy": "PP recuperados ou em dobro.",
+        "dexterity": "Move-se sem provocar ataques de oportunidade.",
+        "speed": "Dobra o deslocamento no turno.",
+        "vitality": "PV pelo valor máximo do dado de vida em cada nível.",
+        "reflexes": "Duas reações por rodada.",
+        "armor": "Como reação, +CA se isso fizer o ataque errar.",
+        "knowledge": "Aprende qualquer Move da sua lista, sem olhar o nível (fora do combate, à mão)."
+      },
+      "ask": {
+        "determination": "{name} falhou no teste contra {move}. Usar a Determinação Lendária para passar?",
+        "resistance": "{name} vai sofrer {amount} de dano de um ataque. Usar a Resistência Lendária para reduzir à metade?",
+        "armor": "O ataque de {move} acertou {name} por pouco. Usar a Armadura Lendária (+{bonus} de CA) para fazê-lo errar?"
+      },
+      "used": {
+        "determination": "{name} usa a <strong>Determinação Lendária</strong> e passa no teste.",
+        "resistance": "{name} usa a <strong>Resistência Lendária</strong>: o dano cai à metade.",
+        "armor": "{name} usa a <strong>Armadura Lendária</strong> (+{bonus} de CA): o ataque erra.",
+        "attack": "{name} sacrifica a ação: <strong>dois ataques</strong> no próximo turno.",
+        "energy": "{name} usa a <strong>Energia Lendária</strong>: os PP de {move} voltam ao máximo.",
+        "resilience": "{name} usa a <strong>Resiliência Lendária</strong> e se livra de {condition}.",
+        "speed": "{name} usa a <strong>Velocidade Lendária</strong>: +{m} m de deslocamento neste turno."
+      },
+      "extra": {
+        "std": "{name}: ação padrão extra (Ataque Lendário).",
+        "reaction": "{name}: segunda reação da rodada (Reflexos Lendários)."
+      },
+      "button": {
+        "legAttack": "Ataque Lendário (2 no próximo turno)",
+        "legEnergy": "Energia Lendária",
+        "legResilience": "Resiliência Lendária",
+        "legSpeed": "Velocidade Lendária"
+      },
+      "usesLeft": "Usos restantes: {n}.",
+      "noPP": "Nenhum Move com PP gasto.",
+      "noNegative": "{name} não tem efeito negativo para tirar.",
+      "frightImmune": "{name} é imune a Amedrontado (Lendário/Mítico).",
+      "stack": "{name} resiste a {condition}: acúmulo {n}/{need}.",
+      "ohkoImmune": "{target} é imune a Moves de derrota instantânea (Lendário/Mítico)."
+    },
+    "Transformer": {
+      "title": "Transformer: {name}",
+      "button": "Transformer (trocar forma)",
+      "changed": "{name} assume a {form} (ação bônus).",
+      "extra": "{name}: ação de ataque a mais (Transformer, forma Velocidade).",
+      "form": {
+        "normal": "Forma Normal",
+        "attack": "Forma de Ataque",
+        "defense": "Forma de Defesa",
+        "speed": "Forma de Velocidade"
+      },
+      "fifthGained": "{name} conhece {move} como quinto Move (forma atual)."
     }
   }
 }

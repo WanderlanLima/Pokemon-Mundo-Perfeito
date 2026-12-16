@@ -12,8 +12,10 @@ import { battleWeather, battleTerrain, grounded, fieldEnabled } from "../helpers
 import { SYSTEM_ID } from "../config.mjs";
 import { d20Roll } from "../dice/d20.mjs";
 import { hitDiceRecoveredOnLongRest } from "../rules/trainer.mjs";
-import { addStage, emptyStages } from "../rules/stages.mjs";
-import { canApplyStatus, NON_VOLATILE, VOLATILE, CRIT_REMOVES, CONFUSION_DURATION, hitDieFormula } from "../rules/conditions.mjs";
+import { addStage, emptyStages, stackedDelta, OUT_OF_COMBAT_STAGE_SECONDS } from "../rules/stages.mjs";
+import { canApplyStatus, NON_VOLATILE, VOLATILE, CRIT_REMOVES, CONFUSION_DURATION, hitDieFormula, drowsyCanUseMoves, petrifiedDamage, SOCIAL_SKILLS } from "../rules/conditions.mjs";
+import { checkConditionDis } from "../rules/condition-effects.mjs";
+import { bossConditionGate, bossDecide, bossHas, bossRest } from "../helpers/bosses.mjs";
 import { pokemonMaxHP } from "../rules/pokemon.mjs";
 import { messageOptions, renderTemplate } from "../helpers/compat.mjs";
 import { syncClassFeatures } from "../helpers/trainer-items.mjs";
@@ -30,6 +32,7 @@ import { releaseTrapsBy } from "../helpers/trapping.mjs";
 import { healingBlocked, substituteTakes, substituteShields } from "../helpers/field-effects.mjs";
 import { helpFor, consumeHelp } from "../helpers/combat-actions.mjs";
 import { uproarBlocks, breakConcentration } from "../helpers/concentration.mjs";
+import { nonMoveImmunity, isInstantDeath } from "../rules/damage.mjs";
 
 /** Ajudar (Ação de Combate): vantagem no próximo teste; consome a ajuda. */
 async function takeHelp(actor) {
@@ -77,8 +80,11 @@ export default class PMPActor extends Actor {
     const ability = this.system.abilities[key];
     const label = T(CONFIG.PMP.abilities[key].label);
     const helped = await takeHelp(this);
+    // Desanimado (INT/SAB/CAR) e Fraco (FOR/DES/CON).
+    const cdis = checkConditionDis({ statuses: this.statuses ?? [], ability: key });
+    const sources = { adv: helped ? 1 : 0, dis: cdis.length, notes: [...(helped?.notes ?? []), ...cdis.map(k => `${T(CONFIG.PMP.conditions[k]?.label ?? k)} (${T("PMP.CondFx.dis")})`)] };
     return d20Roll({
-      actor: this, event, sources: helped,
+      actor: this, event, sources,
       parts: ["@mod"],
       data: { ...this.getRollData(), mod: ability.mod },
       title: T("PMP.Roll.abilityCheck", { ability: label }),
@@ -140,9 +146,13 @@ export default class PMPActor extends Actor {
     const typeDie = this.type === "pokemon" && (skill.effective ?? skill.value) >= 1 ? trainerOptionEffects(this).skillDie : null;
     if (typeDie) parts.push(typeDie);
     const helped = await takeHelp(this);
+    // Enfeitiçado: quem enfeitiçou tem vantagem nas perícias sociais com a criatura (alvo marcado).
+    const bewitcher = SOCIAL_SKILLS.includes(key) && [...(game.user?.targets ?? [])].some(t => t.actor?.statuses?.has("bewitched") && t.actor.getFlag(SYSTEM_ID, "bewitchedBy") === this.uuid);
+    // Cego/Surdo: falha automática no que depender da visão/audição (o Mestre decide).
+    const senseNotes = ["prc", "inv"].includes(key) ? ["blinded", "deafened"].filter(k => this.statuses?.has(k)).map(k => T(`PMP.Human.senseFail.${k}`)) : [];
     return d20Roll({
       actor: this, event, parts,
-      sources: (dis => ({ adv: helped ? 1 : 0, dis: dis.length, notes: [...(helped?.notes ?? []), ...dis.map(k => `${T(CONFIG.PMP.conditions[k]?.label ?? k)} (${T("PMP.CondFx.dis")})`)] }))(skillConditions(this, skill.ability)),
+      sources: (dis => ({ adv: (helped ? 1 : 0) + (bewitcher ? 1 : 0), dis: dis.length, notes: [...(helped?.notes ?? []), ...(bewitcher ? [T("PMP.Human.bewitchedAdv")] : []), ...senseNotes, ...dis.map(k => `${T(CONFIG.PMP.conditions[k]?.label ?? k)} (${T("PMP.CondFx.dis")})`)] }))(skillConditions(this, skill.ability)),
       reroll: this.system.attributes?.rerollLow ?? 0,
       data: { ...this.getRollData(), mod: ability.mod, skillBonus: skill.bonus, specBonus: this.system.specializationBonus ?? 0, terrainBonus: terrain },
       title: T("PMP.Roll.skillCheck", {
@@ -330,9 +340,25 @@ export default class PMPActor extends Actor {
    * Dano sofrido a 0 PV conta como falha no teste contra a morte (2 se crítico);
    * dano igual ou maior que o PV máximo de uma vez mata instantaneamente.
    */
-  async applyDamage(amount, { critical = false, moveType = null, typeless = false, fromMove = false, attackerKeys = [], melee = false, moveName = "", ignoresSub = false } = {}) {
+  async applyDamage(amount, { critical = false, moveType = null, typeless = false, fromMove = false, attackerKeys = [], melee = false, moveName = "", ignoresSub = false, nonMove = null, envType = null } = {}) {
     amount = Math.trunc(Number(amount) || 0);
     if (!amount) return this;
+    if (amount > 0 && game.settings.get(SYSTEM_ID, "autoStatusTurnEffects")) {
+      // Petrificado: resistência a todo dano. Fascinado: uma ação hostil encerra.
+      if (this.statuses.has("petrified")) amount = petrifiedDamage(amount);
+      if (this.statuses.has("fascinated")) await this.toggleStatusEffect("fascinated", { active: false });
+      if (!amount) return this;
+    }
+    // Dano fora de Moves (p. 56): Fantasma imune a Treinador, objeto e cenário; o cenário do próprio tipo não fere.
+    if (amount > 0 && this.type === "pokemon" && nonMove) {
+      const imm = nonMoveImmunity({ types: this.system.typeList ?? [], nonMove, envType });
+      if (imm) {
+        ui.notifications.info(T(`PMP.Damage.nonMove.${imm}`, { name: this.name }));
+        return this;
+      }
+    }
+    // Resistência Lendária (X/dia): metade do dano de um ataque.
+    if (amount > 0 && fromMove && bossHas(this, "resistance") && await bossDecide(this, "resistance", { amount })) amount = Math.floor(amount / 2);
     if (this.type === "pokemon") return this._applyPokemonDamage(amount, { critical, moveType, fromMove, attackerKeys, melee, moveName, ignoresSub });
     const hp = this.system.attributes.hp;
     const updates = {};
@@ -352,8 +378,13 @@ export default class PMPActor extends Actor {
     updates["system.attributes.hp.temp"] = hp.temp - fromTemp;
     updates["system.attributes.hp.value"] = Math.max(0, hp.value - remaining);
 
-    const autoDeath = game.settings.get(SYSTEM_ID, "autoDeathRules") && this.system.attributes.death;
+    // Regra opcional (p. 59): sem testes contra a morte nem morte instantânea.
+    const autoDeath = game.settings.get(SYSTEM_ID, "autoDeathRules") && this.system.attributes.death && !game.settings.get(SYSTEM_ID, "optionalNoDeath");
     if (autoDeath && remaining > 0) {
+      // Morte instantânea: o dano que sobra depois de chegar a 0 PV é ≥ o PV máximo.
+      if (hp.value > 0 && remaining >= hp.value && isInstantDeath(hp.value, hp.max, remaining)) {
+        updates["system.attributes.death.failure"] = 3;
+      }
       if (hp.value === 0) {
         updates["system.attributes.death.failure"] = Math.min(3, this.system.attributes.death.failure + (critical ? 2 : 1));
         updates["system.attributes.death.stable"] = false;
@@ -490,7 +521,7 @@ export default class PMPActor extends Actor {
    * Muda um estágio (−6..+6). Com `by` (uuid de quem causou), valem as Passivas: Contrary, Simple, Clear Body e afins,
    * Mirror Armor (devolve a redução) e Defiant/Competitive. Sem `by` (botões da ficha), a mudança é a pedida.
    */
-  async changeStage(stat, delta, { by = null, reflected = false, opportunist = false } = {}) {
+  async changeStage(stat, delta, { by = null, reflected = false, opportunist = false, stack = null } = {}) {
     const current = this.system.attributes.stages?.[stat];
     if (current === undefined) return this;
     if (by && this.type === "pokemon") {
@@ -532,6 +563,22 @@ export default class PMPActor extends Actor {
       }
       if (m.delta !== delta) await abilityChat(this, m.sources.at(-1), "PMP.Ability.stageChanged", { stat: label, value: m.delta > 0 ? `+${m.delta}` : m.delta });
       delta = m.delta;
+      // Regras opcionais de acúmulo (p. 73): fontes diferentes / sem acúmulo.
+      const mode = game.settings.get(SYSTEM_ID, "stageStacking");
+      if (mode !== "normal" && delta) {
+        const kind = stack?.kind ?? "ability", key = stack?.key ?? null;
+        const caps = foundry.utils.deepClone(this.getFlag(SYSTEM_ID, "stageSources") ?? {});
+        const res = stackedDelta(mode, { current, delta, kind, cap: key ? caps[stat]?.[key] ?? null : null });
+        if (key && kind === "status" && res.cap !== null && res.cap !== caps[stat]?.[key]) {
+          (caps[stat] ??= {})[key] = res.cap;
+          await this.setFlag(SYSTEM_ID, "stageSources", caps);
+        }
+        if (!res.delta) {
+          ui.notifications.info(T("PMP.Stage.noStack", { name: this.name, stat: label }));
+          return this;
+        }
+        delta = res.delta;
+      }
       await this.#setStage(stat, current, delta);
       // Opportunist: oponentes a até 12 m copiam o aumento (não em cadeia).
       const gained = (this.system.attributes.stages?.[stat] ?? current) - current;
@@ -550,14 +597,17 @@ export default class PMPActor extends Actor {
 
   async #setStage(stat, current, delta) {
     const next = addStage(stat, current, delta);
-    await this.update({ [`system.attributes.stages.${stat}`]: next });
+    const patch = { [`system.attributes.stages.${stat}`]: next };
+    // Fora de combate: os estágios duram 1 minuto (e continuam se o combate começar antes).
+    if (!game.combat?.started && next !== 0) patch[`flags.${SYSTEM_ID}.stagesUntil`] = game.time.worldTime + OUT_OF_COMBAT_STAGE_SECONDS;
+    await this.update(patch);
     const label = T(CONFIG.PMP.stages[stat]);
     ui.notifications.info(T("PMP.Stage.changed", { name: this.name, stat: label, value: next > 0 ? `+${next}` : next }));
     return this;
   }
 
   async resetStages() {
-    return this.update({ "system.attributes.stages": emptyStages() });
+    return this.update({ "system.attributes.stages": emptyStages(), [`flags.${SYSTEM_ID}.-=stageSources`]: null, [`flags.${SYSTEM_ID}.-=stagesUntil`]: null });
   }
 
   /** Período de carência ativo para estes status. */
@@ -610,13 +660,33 @@ export default class PMPActor extends Actor {
         ui.notifications.info(T("PMP.FieldFx.substituteBlocks", { name: this.name, condition: T(CONFIG.PMP.conditions[status].label) }));
         return false;
       }
+      // Lendário/Mítico: imune a Amedrontado; o status só pega com 5/2 acúmulos (p. 69).
+      if (!(await bossConditionGate(this, check.becomes ?? status, { statusKeys: [...NON_VOLATILE, ...VOLATILE] }))) return false;
       if (check.becomes) {
         await this.toggleStatusEffect(status, { active: false });
         target = check.becomes;
       }
     }
+    // Humano: o Encantado dos Pokémon vira Enfeitiçado (p. 70).
+    if (this.type !== "pokemon" && ["charmed", "infatuated"].includes(target)) {
+      target = "bewitched";
+      if (source) await this.setFlag(SYSTEM_ID, "bewitchedBy", typeof source === "string" ? source : source.uuid);
+    }
+    // Petrificado: imune a veneno (p. 71).
+    if (this.statuses.has("petrified") && ["poisoned", "badlyPoisoned"].includes(target) && !force) {
+      ui.notifications.info(T("PMP.Human.petrifiedPoison", { name: this.name }));
+      return false;
+    }
+    const prevTurns = this.system.attributes?.statusTurns ?? {};
     await this.toggleStatusEffect(target, { active: true });
-    const turns = { ...(this.system.attributes?.statusTurns ?? {}), [target]: 0 };
+    const turns = { ...prevTurns, [target]: 0 };
+    const ownTurn = game.combat?.started && game.combat.combatant?.actor?.id === this.id;
+    // Sonolento ganho no próprio turno: o "1º turno depois" é o próximo (o fim deste não conta).
+    if (target === "drowsy" && ownTurn) turns.drowsy = -1;
+    // Sonolento de novo → Dormindo: se o turno anterior foi sem Moves pela sonolência, o teste de acordar passa ao início do turno.
+    if (target === "asleep" && status === "drowsy" && !drowsyCanUseMoves(Math.max(1, prevTurns.drowsy ?? 0))) turns.sleepAtStart = true;
+    // Amedrontado: guarda a fonte (não pode se aproximar dela).
+    if (target === "frightened" && source) await this.setFlag(SYSTEM_ID, "frightenedBy", typeof source === "string" ? source : source.uuid);
     // Atordoado no próprio turno (reação inimiga, falha da paralisia): dura até o início do próximo turno.
     if (target === "stunned" && game.combat?.started && game.combat.combatant?.actor?.id === this.id) turns.stunnedOwnTurn = 1;
     // Atordoado: perde as ações restantes e a reação (o Treinador perde as compartilhadas com ele).
@@ -642,12 +712,15 @@ export default class PMPActor extends Actor {
   async removeCondition(status, { grace = true } = {}) {
     if (!this.statuses.has(status)) return;
     await this.toggleStatusEffect(status, { active: false });
+    if (status === "bewitched" && this.getFlag(SYSTEM_ID, "bewitchedBy")) await this.unsetFlag(SYSTEM_ID, "bewitchedBy");
+    if (status === "frightened" && this.getFlag(SYSTEM_ID, "frightenedBy")) await this.unsetFlag(SYSTEM_ID, "frightenedBy");
     if (this.type !== "pokemon") return;
     const turns = { ...(this.system.attributes.statusTurns ?? {}) };
     delete turns[status];
     if (status === "confused") delete turns.confusedDuration;
     await this.setStatusTurns(turns);
     if (status === "charmed" && this.getFlag(SYSTEM_ID, "charmedBy")) await this.unsetFlag(SYSTEM_ID, "charmedBy");
+    if (status === "asleep" && turns.sleepAtStart) delete turns.sleepAtStart;
     if (status === "asleep" && this.statuses.has("drowsy")) await this.toggleStatusEffect("drowsy", { active: false });
     if (grace && game.settings.get(SYSTEM_ID, "autoGracePeriod") && [...NON_VOLATILE, ...VOLATILE].includes(status)) {
       await this.addGracePeriod(status);
@@ -722,6 +795,7 @@ export default class PMPActor extends Actor {
   async pokemonCenter() {
     if (this.type !== "pokemon") return this.longRest();
     await onPokemonRest(this);
+    await bossRest(this);
     await formsOnRest(this);
     // Fim dos efeitos "até o próximo descanso longo": Move ensinado/aprimorado pelo Tutor Mestre.
     const temp = this.items.filter(i => i.getFlag(SYSTEM_ID, "tempMove")?.until === "longRest").map(i => i.id);

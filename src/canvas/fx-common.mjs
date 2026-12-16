@@ -101,7 +101,11 @@ export const CONDITION_HINTS = {
   hidden: "Escondido: ataques dele têm vantagem e contra ele, desvantagem; atacar revela a posição.",
   surprised: "Surpreso: não se move nem age no 1º turno e não reage até esse turno acabar.",
   concentrating: "Concentrando: cada dano pede CON (CD 10 ou metade do dano). Incapacitado, 0 PV ou recolher quebram. Tire o ícone para encerrar.",
-  burrowed: "Escavado: vantagem nas resistências (exceto Moves de Terra), ataques contra com desvantagem; não usa Moves com linha de visão sem emergir."
+  burrowed: "Escavado: vantagem nas resistências (exceto Moves de Terra), ataques contra com desvantagem; não usa Moves com linha de visão sem emergir.",
+  dispirited: "Desanimado: desvantagem em testes de INT, SAB e CAR e nas perícias deles.",
+  weakened: "Fraco: desvantagem em testes de FOR, DES e CON e nas perícias deles.",
+  onFire: "Em Chamas: 1d6 de fogo no fim do turno. Ação padrão (ou água) apaga.",
+  bewitched: "Enfeitiçado: não ataca nem mira efeitos nocivos em quem o enfeitiçou; ele tem vantagem social com a criatura."
 };
 
 export function conditionHint(key) {

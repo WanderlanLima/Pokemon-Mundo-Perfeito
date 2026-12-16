@@ -89,7 +89,7 @@ function deathLine(trainer) {
   const death = trainer.system?.attributes?.death;
   if (!hp || hp.value > 0 || !death || death.stable || trainer.statuses?.has("dead")) return "";
   let on = false;
-  try { on = game.settings.get(SYSTEM_ID, "autoDeathRules"); } catch { /* */ }
+  try { on = game.settings.get(SYSTEM_ID, "autoDeathRules") && !game.settings.get(SYSTEM_ID, "optionalNoDeath"); } catch { /* */ }
   if (!on) return "";
   return `<p class="pmp-fail">${T("PMP.Window.deathSave", { name: esc(trainer.name) })}</p>
     <button type="button" data-pmp-window="death" data-uuid="${trainer.uuid}"><i class="fa-solid fa-skull"></i> ${T("PMP.Death.title")}</button>`;

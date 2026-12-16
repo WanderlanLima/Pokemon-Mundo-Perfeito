@@ -763,13 +763,17 @@ Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Trein
   - **Treinador desarmado**: FOR + proficiência; 1d4+FOR (crítico 2d4); aviso ao atacar Treinador ou Pokémon de Treinador.
 - ⬜ Capacidade de carga (Erguendo e Carregando): fica para a etapa 7.
 
-### Etapa 6 — Ataque, dano e cura: conferência (p. 53–59) (v0.3.34)
-- ✅ 20 acerta/crita, 1 erra; 20 no teste anula o dano, 1 vira crítico; crítico dobra os dados e ignora estágios negativos do atacante, positivos do alvo e barreiras; Pontos de Amplificação e de Redução; resistência/vulnerabilidade ×2/×4 depois dos modificadores; morte instantânea, testes contra a morte e estabilizado.
-- 🔎 Ordem de entrada de dano em 9 passos (p. 55) contra `rollMoveDamage`; golpes múltiplos (MOVE, STAB, itens, estágios e pontos só no 1º golpe; crítico e efetividade em todos); PV temporários (fica o maior, cura não repõe, não acorda); dano em 0 PV (1 falha, 2 no crítico); 20 no teste de morte = 1 PV.
-- ⬜ **Alvos ocultos**: atacar quem não se vê dá desvantagem (ou vantagem no teste do alvo); quem não vê o atacante dá vantagem a ele; atacar revela o escondido (tira "Escondido").
-- ⬜ **Dano sem tipo fora de Moves**: Fantasma imune a dano que não seja de Move; imunidade ao próprio tipo em dano ambiental.
-- ⬜ **Estabilizar**: botão "Primeiros socorros" (Medicina CD 10, ação; talento Curandeiro dá 1 PV).
-- ⬜ Pokémon com 0 PV não recebe cura até descanso longo, Centro ou Revive (bloquear cura comum).
+### Etapa 6 — Ataque, dano e cura: conferência (p. 53–59) (v0.3.34) ✅
+- ✅ 20 acerta/crita, 1 erra; 20 no teste anula o dano, 1 vira crítico; crítico dobra os dados e ignora estágios negativos do atacante, positivos do alvo e barreiras; Pontos de Amplificação e de Redução; resistência/vulnerabilidade ×2/×4 depois dos modificadores; testes contra a morte e estabilizado.
+- ✅ Ordem do dano (p. 55) conferida em `buildDamage` + `resolveDamage`: dados/crítico/efeitos e Pontos → estágio do atacante → queimado → estágio do alvo → redução fixa → efetividade.
+- ✅ Golpes múltiplos conferidos: os golpes extras somam dados ao mesmo dano. MOVE, STAB, itens, estágios e Pontos entram uma vez; o crítico dobra todos os dados e a efetividade vale para o total.
+- ✅ PV temporários conferidos: medicina e classes mantêm o maior; a cura (dano negativo) não mexe neles; a 0 PV eles não acordam (consciência = PV atual). 20 no teste contra a morte = 1 PV; dano a 0 PV = 1 falha (2 no crítico).
+- ✅ **Morte instantânea corrigida**: `isInstantDeath` não era usada. Agora, quando o dano leva o Treinador a 0 PV e a sobra é ≥ PV máximo, ele morre (3 falhas + condição Morto).
+- ✅ **Regra opcional de morte** (p. 59): configuração `optionalNoDeath` (desligada). Ligada, não há falhas, morte instantânea nem botão de teste na janela do Treinador.
+- ✅ **Alvos ocultos**: nos ataques já valia (escondido/invisível/cego). Na resistência, `saveConditionMods` com `sourceStatuses`: quem não é visto pela fonte (escondido, invisível, ou fonte cega) resiste com vantagem. Atacar e usar Move de teste revelam o escondido.
+- ✅ **Dano fora de Moves**: `applyDamage(..., {nonMove, envType})` + `nonMoveImmunity`. Fantasma imune a Treinador (desarmado), objeto (arremesso) e cenário (terreno perigoso, queda); imunidade ao cenário do próprio tipo (terreno perigoso com tipo).
+- ✅ **Estabilizar**: ação "Primeiros socorros" nas Ações de Combate (Treinador a 0 PV a 1,5 m; Medicina CD 10; Curandeiro: 1 PV). O Kit de Primeiros Socorros (sem teste) já existia.
+- ✅ Pokémon a 0 PV não recebe cura comum (já bloqueado em `_applyPokemonDamage`; Revive e Centro passam direto).
 
 ### Etapa 7 — Ambiente: queda, asfixia, luz e clima (p. 62–63, 68) (v0.3.35)
 - ⬜ **Queda**:
@@ -788,32 +792,37 @@ Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Trein
   - percepção às cegas e visão verdadeira veem o Invisível.
 - 🔎 **Clima natural** (✅ desvantagem à distância): granizo/areia naturais sem dano no fim do turno; vantagem nos testes de Gelo (granizo) e de Terra/Pedra/Aço (areia); visibilidade de 9/6/3 m; "vantagem nas rolagens de dano" dos tipos da tabela d100.
 
-### Etapa 8 — Condições e Status: o que falta (p. 70–72) (v0.3.36)
-- ⬜ Condições novas:
-  - **Desanimado/Frustrado**: desvantagem em INT, SAB, CAR e perícias deles;
-  - **Fraco/Debilitado**: desvantagem em FOR, DES, CON e perícias deles;
-  - **Em Chamas** (humano): 1d6 de fogo no fim do turno; ação padrão apaga; água apaga;
-  - **Enfeitiçado** (humano; o Encantado de Pokémon vira isto no humano): não ataca nem mira quem o enfeitiçou;
-  - **Envenenado humano**: 1d6 no fim do turno, ou outra condição à escolha do Mestre;
-  - **Escondido** e **Escavado** (etapas 4 e 6).
-- ⬜ **Confuso humano**: 1d6 no início do turno; 1–2 anda numa direção de 1d8; 3–4 não age; 5–6 a condição acaba.
-- ⬜ Petrificado com resistência a todo dano e imune a veneno; Fascinado acaba com ação hostil contra ele e com o botão "Sacudir" (gasta uma ação); Lento sem Disparada; Surdo e Cego falham nas perícias de audição/visão; Enjoado só faz padrão ou movimento.
-- 🔎 Status de Pokémon contra o livro:
-  - sono e confusão pausam na Pokébola;
+### Etapa 8 — Condições e Status: o que falta (p. 70–72) (v0.3.35) ✅
+- ✅ Condições novas:
+  - **Desanimado** (`dispirited`) e **Fraco** (`weakened`): `checkConditionDis` dá desvantagem nos testes de atributo (`rollAbilityCheck`, que antes não lia condições) e nas perícias desses atributos. Leitura: "testes" = testes de atributo e perícias, não os de resistência (o livro nomeia "resistência" quando é o caso).
+  - **Em Chamas** (`onFire`): 1d6 de fogo no fim do turno/janela; "Apagar as chamas" (ação padrão); terreno água ou Submerso apaga.
+  - **Enfeitiçado** (`bewitched`): o `applyCondition` converte o Encantado (charmed/infatuated) em Enfeitiçado no humano, com `flags.bewitchedBy`. Não usa Move nocivo nem agarrar, empurrar, arremessar ou desarmado contra quem enfeitiçou; quem enfeitiçou tem vantagem nas perícias sociais com o alvo marcado.
+  - **Envenenado humano**: 1d6 no fim do turno/janela (o Mestre pode trocar por outra condição).
+  - Escondido (etapa 2) e Escavado (etapa 4) já existiam.
+- ✅ **Confuso humano** (`helpers/human-conditions.mjs`): 1d6 no início do turno ou da janela. 1–2: anda para a direção do 1d8 (anunciado no chat). 3–4: fica Incapacitado até o fim do turno (`confusedIdle`). 5–6: acaba.
+- ✅ **Petrificado**: metade de todo dano (`petrifiedDamage`); imune a novo veneno; o veneno que já tinha fica suspenso (sem dano no fim do turno).
+- ✅ **Fascinado**: dano encerra (ação hostil); "Sacudir" nas Ações de Combate (ação padrão, a 1,5 m).
+- ✅ **Lento**: aviso na Disparada. **Enjoado**: aviso ao mover depois da ação padrão e ao gastar a padrão depois de mover. **Amedrontado**: `flags.frightenedBy` e aviso ao se aproximar da fonte.
+- ✅ **Surdo/Cego**: nota na Percepção/Investigação ("falha se depender da visão/audição"; o Mestre decide).
+- ✅ Status de Pokémon contra o livro:
+  - sono e confusão pausam na Pokébola (`onRecalled` só zera Sonolento e Gravemente Envenenado);
   - Gravemente Envenenado reinicia na troca e vira Envenenado no fim do combate;
-  - Sonolento: 1º turno normal, depois alterna (começa sem Moves); Sonolento de novo vira Dormindo; crítico remove; Fly é interrompido; recarga do Hyper Beam conta;
-  - Dormindo: as rolagens passam para o início do turno se não agiu por sonolência;
-  - a troca de tipo não cura;
-  - ordem paralisia → confusão → encanto;
-  - Encantado não pode trocar de alvo e não passa no Baton Pass.
+  - a troca de tipo não cura (`canApplyStatus` só na aplicação);
+  - ordem paralisia → confusão → encanto (`PRE_MOVE_ORDER`);
+  - Encantado não troca de alvo ("already") e não passa no Baton Pass;
+  - a recarga do Hyper Beam corre no turno sonolento.
+- ✅ **Sonolento corrigido**: o contador guarda turnos completos, mas `drowsyCanUseMoves` espera o número do turno (1-based). Agora usa `drowsyTurn(completos)`, e o 2º turno é o sem Moves (antes era o 3º). Sonolento ganho no próprio turno começa em −1 (o turno em que foi ganho não conta).
+- ✅ **Dormindo depois de um turno sem Moves pela sonolência**: `statusTurns.sleepAtStart`; o teste de acordar vai para o início do turno.
+- ✅ **Fly/Dig interrompidos**: no início de um turno sonolento sem Moves, a flag `charging` é tirada.
 
-### Etapa 9 — Mudanças de Status (p. 73) (v0.3.37)
+### Etapa 9 — Mudanças de Status (p. 73) (v0.3.35) ✅
 - ✅ Tabela dos estágios, ±6, crítico +3 por estágio (também nos testes), Velocidade na iniciativa na rodada seguinte.
-- ⬜ **Regras opcionais de acúmulo**: configuração nova `stageStacking` = normal / fontes diferentes / sem acúmulo.
-  - Fontes diferentes: Move de status repetido só repõe até o máximo que ele deu; Moves danosos e Passivas acumulam.
-  - Sem acúmulo: cada Move/Passiva só leva até o próprio valor.
-  - Guardar por estágio o máximo de cada fonte (`flags.stageSources`).
-- 🔎 Margem de Crítico não pode ser reduzida; estágios fora de combate duram 1 minuto (e continuam se o combate começar).
+- ✅ **Regras opcionais de acúmulo**: configuração `stageStacking` = normal / fontes diferentes / sem acúmulo, via `rules/stages.mjs` `stackedDelta`.
+  - Fontes diferentes: um Move de status repetido só repõe até o máximo que ele já levou. O máximo fica em `flags.stageSources[stat][nome do Move]`, que o `resetStages` limpa. Moves de dano e Passivas acumulam.
+  - Sem acúmulo: cada fonte só leva o estágio até o próprio valor (Swords Dance até +2).
+  - A fonte vem de `stagesTo(..., stack)`: `stackOf(item)` nos Moves. Sem `stack`, vale como Passiva. Mudança manual (ficha, radial) não passa pelas regras.
+- ✅ A Margem de Crítico não fica negativa (`addStage`).
+- ✅ Fora de combate, os estágios duram 1 minuto: `flags.stagesUntil` = tempo de jogo + 60 s, conferido no hook `updateWorldTime`. Num combate a flag sai, e os estágios ficam até o fim dele.
 
 ### Etapa 10 — Moves: reações, ordem e repetição (v0.3.38)
 - ⬜ **Reações de Move** (botões no card do inimigo/alvo, gastando a reação): Helping Hand, Follow Me, Rage Powder, Destiny Bond, Grudge, Electrify, Powder.
@@ -823,31 +832,44 @@ Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Trein
 - ⬜ **Outros**: Imprison, Spotlight, Minimize, Wonder Room (troca CA e SAB: confirmar a leitura).
 - ⬜ **Estágios condicionais**: aplicar sozinhos quando o gatilho já é conhecido (falha no teste, natural ≥ X, acerto); botão só nos ambíguos. Configuração `autoMoveStages`.
 
-### Etapa 11 — Lendários e Chefes (p. 69) (v0.3.39)
-- ⬜ **Habilidade Lendário/Mítico** (marcador no ator, enquanto não capturado):
-  - atributos +10/+5, PV ×5 (ou × nº de Treinadores) ou ×2;
-  - PP ilimitado ou em dobro;
-  - imune a Amedrontado e a Moves de derrota instantânea;
-  - **acúmulos de status** (5 ou 2 aplicações para o status pegar, contados por condição).
-- ⬜ **Ações lendárias**, escolhidas na ficha, com usos por dia:
-  - Determinação (passar num teste que falhou);
-  - Resiliência (gastar a ação para tirar um efeito);
-  - Resistência (metade do dano de um ataque);
-  - Ataque Lendário 1/2/3;
-  - Energia 1/2;
-  - Destreza (move sem ataque de oportunidade);
-  - Velocidade (dobra o deslocamento);
-  - PV pelo máximo dos dados;
-  - Reflexos (2 reações por rodada);
-  - Armadura (+1/2/3 de CA como reação para fazer errar).
-  - Botões no card, como as reações de Classe.
-- ⬜ **Regra opcional** "dados de dano e de cura dobrados" (configuração).
+### Etapa 11 — Lendários e Chefes (p. 69) (v0.3.35) ✅
+- ✅ **Configuração do chefe**: botão da coroa no cabeçalho da ficha do Pokémon, só para o Mestre (`helpers/bosses.mjs` `configureBoss`).
+  - Os dados ficam em `flags.boss` = { rank, trainers, actions, used, stacks, turn }. A regra pura está em `rules/bosses.mjs`.
+  - Configuração `autoBosses`.
+- ✅ **Rank Lendário/Mítico**, enquanto não capturado (sem `details.trainer`):
+  - +10/+5 nos atributos (em `ability.bonus`);
+  - PV ×5 (ou × Treinadores) / ×2;
+  - PP ilimitado (`MoveData.ppUnlimited`, o PP não gasta) / em dobro (`pp.max` derivado);
+  - imune a Amedrontado e a OHKO (`ohkoOnHit`);
+  - acúmulos de status (5/2, por condição) em `applyCondition`, via `bossConditionGate`.
+- ✅ **Ações Lendárias**:
+  - Determinação: na resistência do Move.
+  - Resistência: `applyDamage` com `fromMove`.
+  - Armadura: depois da rolagem de ataque, quando o total < CA + bônus.
+  - Nas três: o Mestre confirma se a rolagem é dele; na rolagem de um jogador, é usada sozinha enquanto houver usos.
+  - Ataque 1 (botão; dois ataques no próximo turno), Ataque 2/3 (segunda ação padrão no `spendAction`), Reflexos (segunda reação).
+  - Energia 1 (botão; recupera os PP de um Move), Energia 2 (PP em dobro).
+  - Destreza (sem ataque de oportunidade), Velocidade (botão, +deslocamento no turno), Resiliência (botão, tira uma condição).
+  - Vitalidade: PV pelo máximo do dado, `pokemonMaxHP` `maxDice`.
+  - Conhecimento fica à mão (é fora do combate).
+  - O Centro Pokémon (`bossRest`) renova os usos X/dia e os acúmulos.
+- ✅ **Regra opcional** `doubleDice`: dobra os dados de dano e de cura base dos Moves (`doubleDice(built)`).
 
-### Etapa 12 — Passivas restantes e varredura final (v0.3.40)
-- ⬜ Teraform Zero (anula clima e terreno a 24 m e impede novos); Transformer (formas como ação bônus).
-- ⬜ Passivas "quinto Move" (Air Slash, Hydro Pump, Leaf Storm, Overheat): corrigir a extração. **Perguntar antes** se mexer em muitos arquivos de dados.
-- ⬜ **Varredura**: script em tools/ (fora do pacote) que lista todo Move, Passiva, item segurado e Talento de efeito em combate sem tratamento no código. Cada item vira automação ou ferramenta assistida.
-- 🔎 Fuga (p. 52): teste de DES em grupo contra a DES do oponente, com a maioria precisando passar; empate favorece quem foge; sem nova tentativa até o próximo turno. Recolher (18 m) e liberar (4,5 m) já existem; desmaiado troca como ação livre e só entra na próxima rodada.
+### Etapa 12 — Passivas restantes e varredura final (v0.3.35) ✅ (com pendências da varredura)
+- ✅ **Teraform Zero** (`helpers/transformer.mjs` `teraformZeroActive`): com o portador vivo em campo, `battleWeather` e `battleTerrain` dão vazio, e o clima natural segue valendo. Simplificação: vale para o campo inteiro (sem medir os 24 m), porque o clima e o terreno de batalha do sistema são globais.
+- ✅ **Transformer**: botão nas Ações de Combate (ação bônus), com a forma em `flags.transformerForm`, via `rules/forms.mjs` `transformerMods`.
+  - Ataque: +5 no ataque; vantagem contra ele; desvantagem nas resistências dele.
+  - Defesa: +3 de CA; ataques com desvantagem; alvos dos testes com vantagem.
+  - Velocidade: ação padrão extra no `spendAction` (via `bossExtraAction`), ataque com desvantagem, alvos com vantagem.
+- ✅ **"Quinto Move"**: não era erro de extração. São as Passivas das formas do Rotom (Air Slash, Hydro Pump, Leaf Storm, Overheat). Ganhar a Passiva cria o Move do compêndio (`flags.fifthMove`); perder a Passiva (mudar de forma) apaga o Move. Nenhum arquivo de dados mudou.
+- ✅ **Fuga**: uma tentativa por rodada (`flags.fleeTried`). O resto já estava certo: a maioria passa, o empate favorece quem foge, Run Away e Smoke Ball fogem sozinhos.
+- ✅ **Varredura**: `node tools/sweep-combat.mjs [--list]`. Hoje mostra 0 Passivas, 0 itens segurados, 3 Talentos e 64 Moves sem efeito estruturado nem referência no código.
+  - **Pendências da varredura**: a lista abaixo hoje só posta o card e o Mestre resolve. Ela vira o backlog da etapa 13:
+    - Talentos: Mobilidade, Perceptivo, Sentinela (conferir: podem estar cobertos por outro nome).
+    - Moves: After You, Beat Up, Bide, Camouflage, Comeuppance, Copycat, Corrosive Gas, Destiny Bond, Doodle, Electrify, Entrainment, Fling, Follow Me, Foresight, Forest's Curse, Gastro Acid, Grudge, Guard Split, Guard Swap, Healing Wish, Heart Swap, Helping Hand, Hold Hands, Imprison, Instruct, Ion Deluge, Magic Coat, Magic Powder, Mimic, Miracle Eye, Mirror Move, Moonlight, Morning Sun, Mud Sport, Odor Sleuth, Pain Split, Poison Gas, Power Shift, Power Split, Power Swap, Power Trick, Present, Psych Up, Psycho Shift, Quash, Rage Powder, Refresh, Role Play, Simple Beam, Sketch, Skill Swap, Snatch, Soak, Speed Swap, Spite, Switcheroo, Synthesis, Teatime, Topsy-Turvy, Transform, Trick, Trick-or-Treat, Trump Card, Water Sport.
+
+### Etapa 13 — Moves e Talentos da varredura (a fazer)
+- ⬜ Cada nome da lista da etapa 12 vira automação ou botão assistido. Ao terminar, `tools/sweep-combat.mjs` deve dar 0.
 
 ### Critério de "concluído"
 Todo item acima está ✅. A varredura da etapa 12 não acusa nada sem tratamento. O usuário jogou uma sessão sem precisar fazer à mão nenhuma regra de combate.

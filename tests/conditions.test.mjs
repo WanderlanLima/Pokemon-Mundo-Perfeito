@@ -140,3 +140,73 @@ test("Moves de tamanho, Heavy/Light Metal e dados negativos", () => {
   assert.equal(buildDamage({ dice: "3d4", extraDice: -5 }).count, 1);
   assert.equal(buildDamage({ dice: "2d6", diceMult: 3 }).count, 6);
 });
+
+test("etapa 8: Sonolento 1-based, humanos, Desanimado/Fraco, Petrificado", async () => {
+  const R = await import("../src/rules/conditions.mjs");
+  const C = await import("../src/rules/condition-effects.mjs");
+  // 0 turnos completos = 1º turno (age); 1 completo = 2º turno (sem Moves).
+  assert.equal(R.drowsyCanUseMoves(R.drowsyTurn(0)), true);
+  assert.equal(R.drowsyCanUseMoves(R.drowsyTurn(1)), false);
+  assert.equal(R.drowsyCanUseMoves(R.drowsyTurn(2)), true);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(R.humanConfusion), ["wander", "wander", "idle", "idle", "end", "end"]);
+  assert.equal(R.compass(1), "N");
+  assert.equal(R.compass(8), "NO");
+  assert.deepEqual(C.checkConditionDis({ statuses: ["dispirited"], ability: "wis" }), ["dispirited"]);
+  assert.deepEqual(C.checkConditionDis({ statuses: ["dispirited"], ability: "str" }), []);
+  assert.deepEqual(C.checkConditionDis({ statuses: ["weakened"], ability: "con" }), ["weakened"]);
+  assert.ok(C.skillConditionDis({ statuses: ["weakened"], ability: "dex" }).includes("weakened"));
+  assert.equal(R.petrifiedDamage(25), 12);
+});
+
+test("etapa 9: regras opcionais de acúmulo de estágios", async () => {
+  const S = await import("../src/rules/stages.mjs");
+  const f = S.stackedDelta;
+  assert.equal(f("normal", { current: 2, delta: 2, kind: "status" }).delta, 2);
+  // Sem acúmulo: Swords Dance de novo não faz nada; 1 depois 2 → 2; reduzido a −2, volta a 0.
+  assert.equal(f("none", { current: 2, delta: 2, kind: "status" }).delta, 0);
+  assert.equal(f("none", { current: 1, delta: 2, kind: "status" }).delta, 1);
+  assert.equal(f("none", { current: 2, delta: 1, kind: "status" }).delta, 0);
+  assert.equal(f("none", { current: -2, delta: 2, kind: "ability" }).delta, 2);
+  assert.equal(f("none", { current: 0, delta: -1, kind: "damage" }).delta, -1);
+  assert.equal(f("none", { current: -1, delta: -1, kind: "damage" }).delta, 0);
+  // Fontes diferentes: Work Up 0 → +1 (cap 1); repetido não faz nada; reduzido a −2, repõe até +1.
+  const a = f("sources", { current: 0, delta: 1, kind: "status", cap: null });
+  assert.deepEqual(a, { delta: 1, cap: 1 });
+  assert.equal(f("sources", { current: 1, delta: 1, kind: "status", cap: 1 }).delta, 0);
+  assert.equal(f("sources", { current: -2, delta: 1, kind: "status", cap: 1 }).delta, 1);
+  assert.equal(f("sources", { current: 0, delta: 1, kind: "status", cap: 1 }).delta, 1);
+  // Moves de dano e Passivas acumulam.
+  assert.equal(f("sources", { current: 3, delta: 1, kind: "damage", cap: 1 }).delta, 1);
+  // Margem de Crítico não fica negativa.
+  assert.equal(S.addStage("crit", 1, -3), 0);
+});
+
+test("etapa 11: Lendários, Míticos e Ações Lendárias", async () => {
+  const B = await import("../src/rules/bosses.mjs");
+  const P = await import("../src/rules/pokemon.mjs");
+  assert.deepEqual(B.bossMods({ rank: "legendary" }), { ability: 10, hpMult: 5, pp: "unlimited", stacks: 5, frightImmune: true, ohkoImmune: true });
+  assert.equal(B.bossMods({ rank: "legendary", trainers: 4 }).hpMult, 4);
+  assert.equal(B.bossMods({ rank: "mythical" }).hpMult, 2);
+  assert.equal(B.bossMods({ rank: "legendary" }, { captured: true }).ability, 0);
+  assert.deepEqual(B.statusStack(3, 5), { applies: false, stacks: 4 });
+  assert.deepEqual(B.statusStack(4, 5), { applies: true, stacks: 0 });
+  assert.equal(B.usesLeft({ actions: { determination: 3 }, used: { determination: 1 } }, "determination"), 2);
+  assert.equal(B.usesLeft({ actions: { reflexes: true } }, "reflexes"), Infinity);
+  assert.equal(B.usesLeft({ actions: {} }, "armor"), 0);
+  assert.equal(B.bossPPMax(10, { pp: "double" }), 20);
+  assert.equal(B.bossPPMax(10, { energy: 2 }), 20);
+  assert.equal(B.armorTurnsMiss({ total: 16, ac: 15, bonus: 2 }), true);
+  assert.equal(B.armorTurnsMiss({ total: 17, ac: 15, bonus: 2 }), false);
+  assert.equal(B.doubleDice({ count: 2, faces: 6, bestOfRest: 0 }).count, 4);
+  const avg = P.pokemonMaxHP({ baseHP: 10, hitDie: 8, level: 3, con: 10 });
+  const max = P.pokemonMaxHP({ baseHP: 10, hitDie: 8, level: 3, con: 10, maxDice: true });
+  assert.ok(max > avg);
+});
+
+test("etapa 12: Transformer", async () => {
+  const F = await import("../src/rules/forms.mjs");
+  assert.equal(F.transformerMods("attack").attackBonus, 5);
+  assert.equal(F.transformerMods("defense").ac, 3);
+  assert.equal(F.transformerMods("speed").extraAttack, 1);
+  assert.equal(F.transformerMods(null).ac, 0);
+});

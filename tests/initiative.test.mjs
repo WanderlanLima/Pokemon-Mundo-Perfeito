@@ -179,3 +179,17 @@ test("agarrão, empurrão e arremesso", () => {
   assert.equal(Gr.throwDice("large", "small"), 3);
   assert.equal(Gr.throwDice("small", "large"), 1);
 });
+
+import { nonMoveImmunity, isInstantDeath } from "../src/rules/damage.mjs";
+import { saveConditionMods } from "../src/rules/condition-effects.mjs";
+test("dano fora de Moves, morte instantânea e alvos ocultos", () => {
+  assert.equal(nonMoveImmunity({ types: ["ghost"], nonMove: "trainer" }), "ghost");
+  assert.equal(nonMoveImmunity({ types: ["fire"], nonMove: "environment", envType: "fire" }), "ownType");
+  assert.equal(nonMoveImmunity({ types: ["fire"], nonMove: "object", envType: "fire" }), null);
+  assert.equal(nonMoveImmunity({ types: ["ghost"], nonMove: null }), null);
+  assert.ok(isInstantDeath(6, 12, 18));
+  assert.ok(!isInstantDeath(6, 12, 17));
+  assert.ok(saveConditionMods({ statuses: ["hidden"], ability: "dex", sourceStatuses: [] }).adv.includes("hidden"));
+  assert.ok(saveConditionMods({ statuses: [], ability: "dex", sourceStatuses: ["blinded"] }).adv.includes("blinded"));
+  assert.equal(saveConditionMods({ statuses: [], ability: "dex", sourceStatuses: [] }).adv.length, 0);
+});

@@ -130,3 +130,27 @@ export function paralyzedInitiative(init) {
 export function hitDieFormula(die, { burned = false } = {}) {
   return burned ? `2${die}kl` : `1${die}`;
 }
+
+/* -------------------------------------------- */
+/*  Etapa 8: humanos e ajustes (p. 70–72)       */
+/* -------------------------------------------- */
+
+/** Número do turno sob Sonolento (1-based) a partir dos turnos já completados. */
+export const drowsyTurn = completed => Math.max(0, Number(completed) || 0) + 1;
+
+/** Confuso (humano), 1d6 no início do turno: 1–2 anda numa direção, 3–4 não age, 5–6 acaba. */
+export const humanConfusion = d6 => (d6 <= 2 ? "wander" : d6 <= 4 ? "idle" : "end");
+
+/** Direção do 1d8 (1 = norte, sentido horário). */
+export const COMPASS = Object.freeze(["N", "NE", "L", "SE", "S", "SO", "O", "NO"]);
+export const compass = d8 => COMPASS[(Math.max(1, Math.min(8, Number(d8) || 1)) - 1)];
+
+/** Em Chamas (humano): 1d6 de fogo no fim do turno. Envenenado (humano): 1d6 no fim do turno. */
+export const ON_FIRE_DAMAGE = "1d6";
+export const HUMAN_POISON_DAMAGE = "1d6";
+
+/** Perícias sociais (Enfeitiçado: quem enfeitiçou tem vantagem com a criatura). */
+export const SOCIAL_SKILLS = Object.freeze(["per", "dec", "itm", "prf", "ins"]);
+
+/** Petrificado: resistência a todo dano. */
+export const petrifiedDamage = amount => Math.floor(Math.max(0, Number(amount) || 0) / 2);

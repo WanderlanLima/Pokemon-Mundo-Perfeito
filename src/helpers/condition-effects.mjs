@@ -103,7 +103,8 @@ export function saveConditions(actor, ability, source = null) {
   const grapplers = source ? grapplersOf(source) : new Set();
   const m = saveConditionMods({
     statuses: actor.statuses ?? [], ability, human: isHuman(actor), unconscious: unconscious(actor),
-    exhaustion: exhaustionLevel(actor), vsGrappled: grapplers.size > 0 && !grapplers.has(actor.uuid)
+    exhaustion: exhaustionLevel(actor), vsGrappled: grapplers.size > 0 && !grapplers.has(actor.uuid),
+    sourceStatuses: source && source !== actor ? (source.statuses ?? []) : null
   });
   // Ingrain: desvantagem nos testes de DES.
   const ingrain = ingrainDexDis(actor, ability);

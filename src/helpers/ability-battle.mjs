@@ -35,11 +35,11 @@ export function stagesText(stages) {
 }
 
 /** Aplica estágios a quem for (dono direto, senão pelo Mestre). `by`: quem causou (para Clear Body, Contrary, Defiant…). */
-export async function stagesTo(who, stages, by = null) {
+export async function stagesTo(who, stages, by = null, stack = null) {
   if (who?.type !== "pokemon") return;
   for (const [stat, v] of Object.entries(stages)) {
-    if (who.isOwner) await who.changeStage(stat, v, { by: by?.uuid ?? null });
-    else await ownerCall(who, "changeStage", stat, v, { by: by?.uuid ?? null });
+    if (who.isOwner) await who.changeStage(stat, v, { by: by?.uuid ?? null, stack });
+    else await ownerCall(who, "changeStage", stat, v, { by: by?.uuid ?? null, stack });
   }
 }
 

@@ -80,3 +80,36 @@ export function applyStageChanges(stages = {}, changes = []) {
   }
   return out;
 }
+
+/** Modos das regras opcionais de acúmulo (p. 73). */
+export const STAGE_STACKING = Object.freeze(["normal", "sources", "none"]);
+/** Estágios fora de combate duram 1 minuto (60 s de tempo de jogo). */
+export const OUT_OF_COMBAT_STAGE_SECONDS = 60;
+
+/**
+ * Acúmulo de estágios pelas regras opcionais.
+ *  - normal: acumula sempre.
+ *  - sources (fontes diferentes): Move de status repetido só repõe até o máximo que ele já levou (`cap`);
+ *    Moves de dano e Passivas acumulam normalmente.
+ *  - none (sem acúmulo): cada fonte só leva o estágio até o próprio valor (Swords Dance: até +2).
+ * @param {string} mode
+ * @param {object} o  { current, delta, kind: "status"|"damage"|"ability"|"manual", cap: número já alcançado por esta fonte (ou null) }
+ * @returns {{ delta: number, cap: number|null }}
+ */
+export function stackedDelta(mode, { current = 0, delta = 0, kind = "manual", cap = null } = {}) {
+  current = Number(current) || 0; delta = Number(delta) || 0;
+  if (!delta || kind === "manual" || mode === "normal" || !STAGE_STACKING.includes(mode)) return { delta, cap };
+  const up = delta > 0;
+  const bound = (limit) => {
+    const target = up ? Math.min(current + delta, Math.max(current, limit)) : Math.max(current + delta, Math.min(current, limit));
+    return target - current;
+  };
+  if (mode === "none") return { delta: bound(delta), cap };
+  if (kind !== "status") return { delta, cap };
+  if (cap === null || cap === undefined || Math.sign(cap) !== Math.sign(delta) && cap !== 0) {
+    const target = clamp(current + delta, STAGE_MIN, STAGE_MAX);
+    return { delta, cap: target };
+  }
+  const d = bound(cap);
+  return { delta: d, cap };
+}
