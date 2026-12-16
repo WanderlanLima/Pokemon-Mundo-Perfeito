@@ -11,6 +11,7 @@ import { clearBattleFlags, releaseCharms } from "./abilities.mjs";
 import { canBeSwitched, batonPassApply, releaseTrapsBy } from "./trapping.mjs";
 import { RECALL_RANGE_M, RELEASE_RANGE_M, toMeters, recallWarnings, switchPlan, freeCellNear, tokenCells } from "../rules/switching.mjs";
 import { carryMoveState } from "./combat-actions.mjs";
+import { breakConcentration } from "./concentration.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -230,6 +231,8 @@ async function announce(trainer, { out = null, into = null, plan }) {
  * Dynamax encerrado ("termina se for substituído"). A Mega Evolução dura a batalha e continua.
  */
 export async function onRecalled(actor) {
+  // Voltar à Pokébola encerra a concentração (p. 51).
+  await breakConcentration(actor, "recalled");
   if (!auto()) return;
   await actor.resetStages();
   if (actor.system.battle.dynamax.active) await endDynamax(actor);

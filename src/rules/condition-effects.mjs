@@ -46,6 +46,7 @@ export function attackConditionMods({
   if (has(target, "prone")) (adjacent ? adv : dis).push("prone");
   if (has(target, "invisible")) dis.push("invisible");
   if (has(target, "hidden")) dis.push("hidden");
+  if (has(target, "burrowed")) dis.push("burrowed");
   let autoCrit = null;
   if (targetHuman && adjacent) {
     if (targetUnconscious) autoCrit = "fainted";

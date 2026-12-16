@@ -16,6 +16,9 @@
       "move": "Move",
       "pokemonAbility": "Habilidade Passiva",
       "species": "Espécie"
+    },
+    "RegionBehavior": {
+      "pokemon-mundo-perfeito.terrain": "Terreno (Pokémon Mundo Perfeito)"
     }
   },
   "PMP": {
@@ -621,6 +624,14 @@
       "cardScale": {
         "name": "Escala do card de combate",
         "hint": "Tamanho do card de combate (estilo TCG) neste dispositivo. Também ajustável no botão de ajustes do card."
+      },
+      "autoConcentration": {
+        "name": "Automação: concentração",
+        "hint": "Regra do livro (p. 60): Moves com Concentração e o Preparar ficam marcados com o ícone Concentrando. Cada dano pede teste de CON (CD 10 ou metade do dano, um por fonte; Sufocado com desvantagem). Incapacitado, 0 PV, voltar à Pokébola, outro Move de concentração ou a confusão (5–6) quebram: o Move em preparo ou preparado se perde com o PP, e Telekinesis, Spotlight, Uproar e Laser Focus acabam. Tirar o ícone encerra à vontade."
+      },
+      "autoTerrain": {
+        "name": "Automação: movimento e terreno",
+        "hint": "Regras do livro (p. 50–53, 62). Regiões com o comportamento “Terreno” marcam difícil, perigoso, macio, sólido, escorregadio, oculto, molhado, lamacento, movediço, água e escalada. O custo do caminho soma o terreno difícil, o rastejar, o nadar e escalar sem deslocamento próprio e o espaço de outras criaturas. Cobre também o dano do terreno perigoso, o movediço, o Elétrico e o Gelo no molhado, o Elétrico no lamacento, o Dig no sólido, o empurrão no escorregadio, a queda (com dano e Caído), o voo que fica sem sustentação, o Escavado, a montaria e o salto."
       }
     },
     "Effect": {
@@ -804,7 +815,9 @@
       "coverThreeQuarters": "Cobertura de ¾",
       "coverTotal": "Cobertura total",
       "hidden": "Escondido",
-      "surprised": "Surpreso"
+      "surprised": "Surpreso",
+      "concentrating": "Concentrando",
+      "burrowed": "Escavado"
     },
     "Pokemon": {
       "species": "Espécie",
@@ -1441,7 +1454,53 @@
       "snow": "Neve",
       "volcano": "Vulcão",
       "ruins": "Ruínas",
-      "city": "Cidades"
+      "city": "Cidades",
+      "kinds": "Tipos de terreno",
+      "kindsHint": "Pode marcar mais de um (molhado e difícil, por exemplo).",
+      "damageType": "Tipo do dano (perigoso)",
+      "kind": {
+        "difficult": "Difícil",
+        "hazardous": "Perigoso",
+        "soft": "Macio",
+        "solid": "Sólido",
+        "slippery": "Escorregadio",
+        "concealing": "Oculto",
+        "wet": "Molhado",
+        "muddy": "Lamacento",
+        "quicksand": "Movediço",
+        "water": "Água (nadar)",
+        "climb": "Escalada"
+      },
+      "hostilePass": "{name} atravessou o espaço de uma criatura hostil (só com 2 categorias de tamanho de diferença). O Mestre decide se vale.",
+      "endOccupied": "{name} terminou o movimento no espaço de outra criatura (só montado ou escalando). O Mestre decide se vale.",
+      "slipLine": "{name} mudou de direção sobre terreno escorregadio (só linha reta). O Mestre decide se vale.",
+      "hazard": "{name} atravessa terreno perigoso: {amount} de dano ({type}).",
+      "quicksand": "{name} ficou parado no terreno movediço e está <strong>Impedido</strong>. Para sair: ação + FOR CD 10.",
+      "escape": "Libertar-se (FOR CD 10)",
+      "free": {
+        "quicksand": "{name} se liberta do terreno movediço.",
+        "ice": "{name} se solta do gelo."
+      },
+      "slipFall": "{name} escorrega no fim da Disparada (Acrobacia {total} contra CD 15) e fica Caído.",
+      "wetSpread": "Descarga no terreno molhado em volta de {name}: {list} (DES CD 10; metade de {amount} no sucesso).",
+      "wetSpreadButton": "Espalhar a descarga",
+      "gmOnly": "Só o Mestre aplica.",
+      "iceStuck": "{name} fica preso no gelo (FOR {total} contra CD 10): Impedido até o fim do próximo turno, ou até um Move de Fogo.",
+      "slipPush": "Terreno escorregadio: {a} e {b} deslizam 1,5 m para trás.",
+      "solidDig": "{name}: o terreno é sólido e não dá para cavar (Dig).",
+      "burrowedMove": "{name} está Escavado: Moves com linha de visão exigem emergir. O Mestre decide se vale.",
+      "fall": "{name} cai {h} m: {dice}d6 = {amount} de dano e fica Caído.",
+      "softHalf": "(terreno macio: metade)",
+      "fallNone": "{name} desce {h} m sem dano.",
+      "floatDown": "{name} desce flutuando, sem dano.",
+      "mount": "Montaria",
+      "mounted": "{name} monta em {mount}: acompanha o movimento dele sem gastar o próprio deslocamento.",
+      "dismount": "{name} desmonta.",
+      "noMount": "Nenhum Pokémon seu a 1,5 m para montar.",
+      "jump": "Salto de {name}",
+      "jumpLong": "Distância: {run} m com 3 m de corrida, {stand} m parado.",
+      "jumpHigh": "Altura: {run} m com corrida e impulso, {stand} m parado.",
+      "jumpHint": "Cada metro saltado consome um metro do deslocamento. Obstáculo baixo: Atletismo CD 10; aterrissar em terreno difícil: Acrobacia CD 10."
     },
     "Situ": {
       "floor10": "natural 2–9 = 10",
@@ -2205,7 +2264,10 @@
       "mistName": "Mist",
       "luckyChantName": "Lucky Chant",
       "tailwindName": "Tailwind",
-      "delayedHint": "O dano chega depois: o sistema rola e aplica sozinho no turno certo do alvo."
+      "delayedHint": "O dano chega depois: o sistema rola e aplica sozinho no turno certo do alvo.",
+      "uproar": "{name} usa <strong>{move}</strong>: repete nos próximos 2 turnos sem PP; ninguém a até 9 m dorme.",
+      "uproarName": "Uproar",
+      "spotlightName": "Spotlight"
     },
     "XItem": {
       "used": "{item}: {stat} de {name} +{value}.",
@@ -2234,7 +2296,9 @@
         "dodge": "{name} usa <strong>Esquivar</strong> até o início do próximo turno.",
         "helpCheck": "{name} <strong>ajuda</strong> {ally}: vantagem no próximo teste de habilidade.",
         "helpAttack": "{name} <strong>ajuda</strong> {ally} contra {foe}: o 1º ataque tem vantagem (ou {foe} resiste com desvantagem) até o próximo turno de {name}.",
-        "ready": "{name} <strong>prepara</strong> {move} (PP já gasto). Gatilho: {trigger}. Vale até o início do próximo turno; usar gasta a reação."
+        "ready": "{name} <strong>prepara</strong> {move} (PP já gasto). Gatilho: {trigger}. Vale até o início do próximo turno; usar gasta a reação.",
+        "dashSlip": "{name} usa <strong>Disparada</strong> em terreno escorregadio: deslocamento {budget} m; Acrobacia CD 15 ao fim do turno, ou fica Caído.",
+        "hideTerrain": "{name} está em terreno oculto: pode se esconder como em área fortemente obscurecida."
       },
       "helpAlly": "Aliado ajudado",
       "helpMode": "Tipo de ajuda",
@@ -2263,7 +2327,36 @@
       "commandRange": "{name} está a {d} m de {trainer}: além de 30 m, não ouve os comandos e age por conta própria.",
       "launchTitle": "Ordem de lançamento",
       "launchNeed": "Precisa de ao menos dois Treinadores na cena.",
-      "launchHint": "Opcional (p. 48): quem tirou menos lança o Pokémon primeiro; o outro vê a escolha antes de lançar."
+      "launchHint": "Opcional (p. 48): quem tirou menos lança o Pokémon primeiro; o outro vê a escolha antes de lançar.",
+      "readyConc": "Preparar: {move}",
+      "extra": {
+        "jump": "Saltar (calcular)",
+        "mount": "Montar/Desmontar"
+      },
+      "stand": "{name} se levanta: {cost} m do deslocamento.",
+      "standShort": "{name} precisa de {cost} m para se levantar e só tem {left} m. O Mestre decide se vale."
+    },
+    "Conc": {
+      "start": "{name} se concentra em <strong>{move}</strong>.",
+      "broken": "{name} perde a concentração em <strong>{move}</strong> ({reason}).",
+      "lostPP": "O Move se perde, com o PP.",
+      "kept": "{name} mantém a concentração em {move} (CON {total} contra CD {dc}).",
+      "failed": "{name} perde a concentração em <strong>{move}</strong> (CON {total} contra CD {dc}).",
+      "reason": {
+        "damage": "dano",
+        "incapacitated": "incapacitado",
+        "recalled": "voltou à Pokébola",
+        "replaced": "outro Move de concentração",
+        "confused": "confusão",
+        "manual": "encerrada à vontade",
+        "combatEnd": "fim do combate",
+        "expired": "fim da duração"
+      },
+      "spotlight": "{name} está sob o <strong>Spotlight</strong> de {user}: ataques contra têm vantagem e ele resiste com desvantagem.",
+      "spotlightName": "Spotlight",
+      "uproarAgain": "{name} continua o Uproar (sem PP):",
+      "uproarWake": "{name} acorda com o Uproar de {user}.",
+      "uproarBlocks": "{name} não dorme: Uproar de {user} por perto."
     }
   }
 }

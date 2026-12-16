@@ -3,6 +3,8 @@
  */
 import { registerContinuousMoves } from "./helpers/continuous-moves.mjs";
 import { registerCombatActions } from "./helpers/combat-actions.mjs";
+import { registerConcentration } from "./helpers/concentration.mjs";
+import { registerTerrain, registerTerrainBehavior } from "./helpers/terrain.mjs";
 import { registerNarrative } from "./helpers/trainer-narrative.mjs";
 import { PMP, SYSTEM_ID } from "./config.mjs";
 import { registerSettings } from "./settings.mjs";
@@ -64,6 +66,8 @@ Hooks.once("init", () => {
   // Modelos de dados
   Object.assign(CONFIG.Actor.dataModels, { trainer: TrainerData, npc: TrainerData, pokemon: PokemonData });
   Object.assign(CONFIG.Item.dataModels, itemDataModels, pokemonItemModels);
+  // Comportamento de Região "Terreno" (difícil, perigoso, molhado…).
+  registerTerrainBehavior();
 
   // Iniciativa: d20 + DES (+ bônus). Desempate pelo valor de DES e depois por sorteio (documents/combat.mjs).
   CONFIG.Combat.initiative = { formula: "1d20 + @attributes.init.value", decimals: 0 };
@@ -110,6 +114,8 @@ Hooks.once("init", () => {
   registerActions();
   registerContinuousMoves();
   registerCombatActions();
+  registerConcentration();
+  registerTerrain();
   registerSwitching();
   registerNarrative();
   registerExtras();

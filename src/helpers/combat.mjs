@@ -12,7 +12,9 @@ import { clearTeamBuff } from "./trainer-classes.mjs";
 import { windowTurnStart, windowTurnEnd, windowCombatStart, combatTrainers, markExpired } from "./trainer-window.mjs";
 import { switchingNewRound, markEnteredDone } from "./switching.mjs";
 import { renewActions, renewReaction } from "./actions.mjs";
-import { economyStartOfTurn, economyEndOfTurn, surpriseAtStart } from "./combat-actions.mjs";
+import { economyStartOfTurn, economyEndOfTurn, surpriseAtStart, moveState } from "./combat-actions.mjs";
+import { terrainEndOfTurn, checkAirborne } from "./terrain.mjs";
+import { concentrationStartOfTurn } from "./concentration.mjs";
 import { bleedingStart, endDodge } from "./condition-effects.mjs";
 import { adjustFieldInitiative, enterAllOnStart, speedStageInitiative } from "./ability-battle.mjs";
 import { clearCombatMarks } from "./class-combat.mjs";
@@ -262,6 +264,8 @@ async function endOfCombatantTurn(combat, c) {
   if (actor.type === "pokemon") await endOfTurn(actor);
   // Surpreso: acaba no fim do 1º turno.
   await economyEndOfTurn(combat, actor);
+  // Terreno: movediço prende quem ficou parado; gelo solta; Disparada escorregadia.
+  await terrainEndOfTurn(combat, actor, moveState(actor, combat).moved ?? 0);
   await windowTurnEnd(combat, c);
 }
 
@@ -279,6 +283,10 @@ async function startOfCombatantTurn(combat, c) {
   await endDodge(actor);
   // Ajudar e Preparar vencem; aviso do alcance de comando (30 m).
   await economyStartOfTurn(combat, actor);
+  // Concentração: venceu a duração? Uproar oferece a repetição.
+  await concentrationStartOfTurn(combat, actor);
+  // Em voo sem sustentação: cai.
+  await checkAirborne(actor);
   // Encrenca em Dobro: "atacado com vantagem" acaba no início do próximo turno do exposto.
   const exposed = actor.getFlag(SYSTEM_ID, "exposed");
   if (exposed && !(exposed.round === combat.round && exposed.turn === combat.turn)) await actor.unsetFlag(SYSTEM_ID, "exposed");

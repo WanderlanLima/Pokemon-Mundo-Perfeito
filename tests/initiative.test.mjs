@@ -116,3 +116,44 @@ test("Escondido e Alerta", () => {
   assert.ok(!attackConditionMods({ attacker: ["hidden"], targetAlert: true }).adv.includes("hidden"));
   assert.ok(attackConditionMods({ target: ["hidden"] }).dis.includes("hidden"));
 });
+
+import * as Conc from "../src/rules/concentration.mjs";
+test("concentração: CD, quebras e duração", () => {
+  assert.equal(Conc.concentrationDC(7), 10);
+  assert.equal(Conc.concentrationDC(25), 12);
+  assert.equal(Conc.concentrationDC(40), 20);
+  assert.equal(Conc.breaksConcentration(["asleep"]), "asleep");
+  assert.equal(Conc.breaksConcentration(["paralyzed"]), null);
+  assert.equal(Conc.breaksConcentration(["paralyzed"], { human: true }), "paralyzed");
+  assert.equal(Conc.concentrationRounds("1 rodada, Concentração"), 1);
+  assert.equal(Conc.concentrationRounds("3 rodadas, Concentração"), 3);
+  assert.equal(Conc.concentrationRounds("Concentração"), null);
+  assert.ok(Conc.concentrationExpired({ startRound: 2, rounds: 1, round: 3 }));
+  assert.ok(!Conc.concentrationExpired({ startRound: 2, rounds: 3, round: 4 }));
+  assert.ok(!Conc.concentrationExpired({ startRound: 2, rounds: null, round: 9 }));
+});
+
+import * as Ter from "../src/rules/terrain.mjs";
+test("terreno, queda, salto e voo", () => {
+  assert.equal(Ter.segmentExtra(1.5, { difficult: true }), 1.5);
+  assert.equal(Ter.segmentExtra(1.5, { difficult: true, prone: true }), 3);
+  assert.equal(Ter.segmentExtra(1.5, { difficult: true, flying: true }), 0);
+  assert.equal(Ter.segmentExtra(1.5, { climbNoSpeed: true, difficult: true }), 3);
+  assert.ok(Ter.sizeGapFree("tiny", "medium"));
+  assert.ok(!Ter.sizeGapFree("small", "medium"));
+  assert.equal(Ter.flightDistance(9, 3), 10.5);
+  assert.equal(Ter.flightDistance(0, 6), 6);
+  assert.equal(Ter.standCost(9), 4.5);
+  assert.equal(Ter.standCost(9, true), 1.5);
+  assert.ok(Ter.quicksandStuck(0));
+  assert.ok(!Ter.quicksandStuck(1.5));
+  assert.deepEqual(Ter.jumpDistances(3), { long: 5, high: 2.5 });
+  assert.deepEqual(Ter.jumpDistances(2, { running: false }), { long: 2, high: 1 });
+  assert.equal(Ter.fallDice(2), 0);
+  assert.equal(Ter.fallDice(3), 1);
+  assert.equal(Ter.fallDice(5.9), 1);
+  assert.equal(Ter.fallDice(6), 2);
+  assert.equal(Ter.fallDice(150), 20);
+  assert.equal(Ter.fallDice(3, 6), 0);
+  assert.equal(Ter.mudFactor("electric", new Set(["muddy"])), 0.5);
+});

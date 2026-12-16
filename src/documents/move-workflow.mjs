@@ -65,6 +65,8 @@ import { berriesOnHit, leppaOnEmpty } from "../helpers/berries.mjs";
 import { ownerCall } from "../helpers/socket.mjs";
 import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
 import { helpFor, consumeHelp, revealHidden } from "../helpers/combat-actions.mjs";
+import { startConcentration, finishConcentration, breakConcentration } from "../helpers/concentration.mjs";
+import { solidBlocksDig, terrainEnabled, emergedNow, terrainDamageFactor, terrainAfterHit } from "../helpers/terrain.mjs";
 import {
   trainerOptionEffects, typeMasterDieAvailable, markTypeMasterDie, guidanceOnAttack, guidanceOnSave, grapplerAdvantage
 } from "../helpers/trainer-options.mjs";
@@ -275,6 +277,8 @@ async function preMoveChecks(actor, item) {
       const r = await quickRoll(pokemonEffects(actor).confusionBestOf2 ? "2d6kl" : "1d6");
       if (confusionFails(r.total)) {
         const dmg = confusionDamage(actor.system.details.level, actor.system.abilities.str.mod);
+        // Confuso (p. 70): perde a concentração antes do dano.
+        await breakConcentration(actor, "confused");
         await actor.applyDamage(dmg, { typeless: true });
         await chat(actor, `<p class="pmp-fail">${T("PMP.Move.confusedHit", { name: actor.name, roll: r.total, damage: dmg })}</p>`, [r]);
         return "consume";
@@ -359,6 +363,15 @@ export async function useMove(item, { event, kinds: forceKinds = null, skipPP = 
     if (!override) return null;
   }
   if (!(await heldMoveChecks(actor, item))) return null;
+  // Terreno sólido: Dig não funciona (p. 51).
+  if (solidBlocksDig(actor, sys.identifier)) {
+    ui.notifications.warn(T("PMP.Terrain.solidDig", { name: actor.name }));
+    return null;
+  }
+  // Escavado: Moves com linha de visão só emergindo (o Mestre decide).
+  if (actor.statuses?.has("burrowed") && !sys.range?.self && terrainEnabled()) {
+    ui.notifications.warn(T("PMP.Terrain.burrowedMove", { name: actor.name }));
+  }
   // Ação compartilhada que o Move gasta (padrão, bônus ou reação; Quick Attack 10+ pergunta).
   // Ataque de oportunidade e Move preparado: usados como reação.
   const kinds = actor.type === "pokemon" && actionsEnabled() && game.combat?.started ? (forceKinds ?? await moveActionKind(actor, item)) : [];
@@ -372,6 +385,11 @@ export async function useMove(item, { event, kinds: forceKinds = null, skipPP = 
   for (const k of kinds) await spendAction(actor, k);
   // Moves de dois turnos (Solar Beam, Fly…): o primeiro uso prepara e termina aqui.
   const charge = await chargeBeforeMove(actor, item);
+  // Concentração: o Move em preparo executado encerra; um Move de concentração começa (e quebra o anterior).
+  if (charge.release) await finishConcentration(actor, sys.identifier);
+  else if (sys.concentration && !charge.instant && game.combat?.started) {
+    await startConcentration(actor, { id: sys.identifier, name: item.name, itemId: item.id, duration: sys.duration });
+  }
   if (!charge.go) {
     if (charge.prepared && PREP_STAGES.has(sys.identifier) && moveEffectsEnabled()) {
       const eff = await moveEffects(item);
@@ -700,7 +718,9 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   const condBy = new Map(targets.map(t => {
     const c = attackConditions(actor, t), p = attackPosition(actor, t, posOpts);
     const h = helped?.target === t.uuid ? 1 : 0;
-    return [t.uuid, { adv: c.adv + p.adv + h, dis: c.dis + p.dis, autoCrit: c.autoCrit, ac: p.ac, blocked: p.blocked, notes: [...c.notes, ...p.notes, ...(h ? [T("PMP.Economy.helpNote")] : [])] }];
+    // Emergiu e atacou no mesmo turno: desvantagem contra quem não toca o solo.
+    const em = emergedNow(actor) && !grounded(t) ? 1 : 0;
+    return [t.uuid, { adv: c.adv + p.adv + h, dis: c.dis + p.dis + em, autoCrit: c.autoCrit, ac: p.ac, blocked: p.blocked, notes: [...c.notes, ...p.notes, ...(h ? [T("PMP.Economy.helpNote")] : [])] }];
   }));
   if (helped) await consumeHelp(actor);
   // Atacar revela quem estava escondido.
@@ -870,6 +890,8 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
     // Posição: cobertura (+DES), Esquivando (DES), submerso e voo além da metade do alcance (vantagem).
     const pos = savePosition(t, ability, actor, { melee: !!ctx.melee, range: item.system.range?.meters ?? 0 });
     if (pos.adv) cls.advantage = true;
+    // Escavado (exceto Moves de Terra) e alvo fora do solo contra quem acabou de emergir: vantagem.
+    if (terrainEnabled() && ((t.statuses?.has("burrowed") && ctx.moveType !== "ground") || (emergedNow(actor) && !grounded(t)))) cls.advantage = true;
     cls.bonus = (cls.bonus ?? 0) + pos.bonus;
     const mode = cls.advantage && !disadvantage ? 1 : disadvantage && !cls.advantage ? -1 : (cls.advantage ? 0 : undefined);
     // Wonder Skin: +5 contra Moves de Status.
@@ -1217,7 +1239,9 @@ export async function applyDamageRows(rows, {
       continue;
     }
     // Ataques Disciplinados (Colecionador 15): pode deixar o Pokémon com 1 PV.
-    const amount = healing ? Math.floor(r.damage * factor) : await disciplinedAmount(attacker, a, Math.floor(r.damage * factor));
+    // Terreno lamacento: Elétrico pela metade.
+    const tf = healing ? 1 : terrainDamageFactor(a, moveType);
+    const amount = healing ? Math.floor(r.damage * factor) : await disciplinedAmount(attacker, a, Math.floor(r.damage * factor * tf));
     const hpBefore = a.system.attributes?.hp?.value ?? 0;
     const tempBefore = a.system.attributes?.hp?.temp ?? 0;
     await a.applyDamage(healing ? -amount : amount, { critical: crit, moveType, fromMove: !healing, attackerKeys, melee, moveName: moveItem?.name ?? "", ignoresSub: !!moveItem?.system.ignoresSubstitute });
@@ -1239,6 +1263,8 @@ export async function applyDamageRows(rows, {
       await stageReactionsAfterHit(a, attacker, { moveType, crit, hpBefore, fainted });
       // Rage: +1 Ataque ao sofrer dano de um ataque de alvo único.
       await contOnDamaged(a, attacker, { single: rows.length === 1, fromAttack });
+      // Terreno: Elétrico em molhado espalha, Gelo prende, Fogo solta, escorregadio empurra.
+      await terrainAfterHit(a, attacker, { moveType, single: rows.length === 1, amount: lost, melee: fromAttack && melee });
       // Spicy Spray, Emergency Exit/Wimp Out, Eject Button, Magician/Thief/Covet.
       await afterMoveDamage(a, attacker, { hpBefore, melee, moveId, fromAttack });
     }

@@ -19,6 +19,8 @@ import { ownerCall } from "./socket.mjs";
 import { tokenOf } from "./abilities.mjs";
 import { actionsEnabled, spendAction } from "./actions.mjs";
 import { inWindow, trainerOfCombatant, combatTrainers, windowEnabled } from "./trainer-window.mjs";
+import { startConcentration, finishConcentration } from "./concentration.mjs";
+import { pathCost, afterMove, terrainEnabled, actorTerrain, dashOnSlippery, standUpCost, jumpInfo, toggleMount } from "./terrain.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML?.(String(s ?? "")) ?? String(s ?? "");
@@ -45,7 +47,7 @@ export function speedOf(actor) {
 /** Estado do deslocamento nesta rodada (zerado ao virar a rodada). */
 export function moveState(actor, combat = activeCombat()) {
   const f = actor?.getFlag?.(SYSTEM_ID, "turnMove");
-  if (!combat || !f || f.combat !== combat.id || f.round !== combat.round) return { combat: combat?.id ?? null, round: combat?.round ?? 0, used: 0, dashes: 0, disengaged: false, warned: false };
+  if (!combat || !f || f.combat !== combat.id || f.round !== combat.round) return { combat: combat?.id ?? null, round: combat?.round ?? 0, used: 0, moved: 0, dashes: 0, disengaged: false, warned: false, hazard: false };
   return f;
 }
 async function setMoveState(actor, patch) {
@@ -85,9 +87,11 @@ async function onMoveToken(doc, movement, operation, user) {
   // Ataque de oportunidade: o Mestre ativo verifica.
   if (voluntary && game.users.activeGM?.isSelf) await checkOpportunity(doc, movement);
   if (!voluntary || user?.id !== game.user.id) return;
-  const units = doc.parent?.grid?.units ?? canvas.scene?.grid?.units ?? "m";
-  const dist = toMeters(movement.passed?.cost ?? movement.passed?.distance ?? 0, units);
+  // Custo pelo caminho: distância + terreno difícil, rastejar, nadar/escalar sem deslocamento, espaço de criaturas.
+  const cost = pathCost(doc, movement);
+  const dist = cost.meters + (terrainEnabled() ? cost.extra : 0);
   if (!(dist > 0)) return;
+  await afterMove(doc, cost, moveState(actor), patch => setMoveState(actor, patch));
   if (!actingNow(actor)) {
     if (!game.user.isGM) await warnGM(actor, T("PMP.Economy.notTurn", { name: esc(actor.name) }));
     return;
@@ -96,7 +100,7 @@ async function onMoveToken(doc, movement, operation, user) {
   const used = Math.round((st.used + dist) * 100) / 100;
   const budget = moveBudget(actor);
   const over = overBudget(used, budget);
-  await setMoveState(actor, { used, warned: st.warned || over });
+  await setMoveState(actor, { used, moved: Math.round(((st.moved ?? 0) + cost.meters) * 100) / 100, warned: st.warned || over });
   if (over && !st.warned) await warnGM(actor, T("PMP.Economy.over", { name: esc(actor.name), used, budget }));
 }
 
@@ -194,6 +198,8 @@ async function runOpportunity(foeUuid, targetUuid) {
 /* -------------------------------------------- */
 
 const LABELS = ["dash", "disengage", "dodge", "help", "hide", "search", "ready"];
+/** Extras fora das Ações de Combate (não gastam ação): salto; montar (Treinador). */
+const EXTRAS = actor => ["jump", ...(actor.type === "trainer" ? ["mount"] : [])];
 
 /** Janela das Ações de Combate do ator. */
 export async function openCombatActions(actor) {
@@ -202,9 +208,12 @@ export async function openCombatActions(actor) {
   const pick = await Dialog().wait({
     window: { title: T("PMP.Economy.title", { name: actor.name }) }, rejectClose: false,
     content: `<p class="hint">${T("PMP.Economy.moveLine", { used: st.used, budget: moveBudget(actor) })}</p>`,
-    buttons: LABELS.map(k => ({ action: k, label: T(`PMP.Economy.action.${k}`) }))
+    buttons: [...LABELS.map(k => ({ action: k, label: T(`PMP.Economy.action.${k}`) })),
+      ...EXTRAS(actor).map(k => ({ action: k, label: T(`PMP.Economy.extra.${k}`) }))]
   });
   if (!pick) return null;
+  if (pick === "jump") return jumpInfo(actor);
+  if (pick === "mount") return toggleMount(actor);
   return combatAction(actor, pick);
 }
 
@@ -219,10 +228,16 @@ export async function combatAction(actor, key) {
   if (key === "ready") return readyAction(actor);
   if (activeCombat()) await spendAction(actor, COMBAT_ACTIONS[key]);
   switch (key) {
-    case "dash": await setMoveState(actor, { dashes: moveState(actor).dashes + 1, warned: false }); return say("dash", { budget: moveBudget(actor) });
+    case "dash": {
+      await setMoveState(actor, { dashes: moveState(actor).dashes + 1, warned: false });
+      // Escorregadio: Acrobacia CD 15 ao final do turno, ou Caído.
+      const slip = await dashOnSlippery(actor);
+      return say(slip ? "dashSlip" : "dash", { budget: moveBudget(actor) });
+    }
     case "disengage": await setMoveState(actor, { disengaged: true }); return say("disengage");
     case "dodge": if (!actor.statuses.has("dodging")) await actor.toggleStatusEffect("dodging", { active: true }); return say("dodge");
     case "hide": {
+      if (terrainEnabled() && actorTerrain(actor).kinds.has("concealing")) await say("hideTerrain");
       const r = await actor.rollSkill("ste");
       if (r) {
         await actor.setFlag(SYSTEM_ID, "hiddenDC", r.total);
@@ -311,6 +326,8 @@ async function readyAction(actor) {
   if (activeCombat()) await spendAction(actor, "std");
   if (item.system.pp?.max > 0 && game.settings.get(SYSTEM_ID, "autoPP")) await item.update({ "system.pp.value": Math.max(0, item.system.pp.value - 1) });
   await actor.setFlag(SYSTEM_ID, "readied", { itemId: item.id, trigger: res.trigger, combat: game.combat?.id ?? null, round: game.combat?.round ?? 0 });
+  // Preparar exige concentração (p. 50): se quebrar, o Move e o PP se perdem.
+  await startConcentration(actor, { id: `ready:${item.id}`, name: T("PMP.Economy.readyConc", { move: item.name }), itemId: item.id, kind: "readied" });
   return ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }),
     content: `<div class="pmp-chat-card"><p><i class="fa-solid fa-hourglass-start"></i> ${T("PMP.Economy.done.ready", { name: esc(actor.name), move: esc(item.name), trigger: esc(res.trigger || "—") })}</p>
@@ -325,6 +342,7 @@ async function useReadied(actorUuid) {
   const item = r && actor.items.get(r.itemId);
   if (!item) return ui.notifications.warn(T("PMP.Economy.readyGone"));
   await actor.unsetFlag(SYSTEM_ID, "readied");
+  await finishConcentration(actor, `ready:${item.id}`);
   const { useMove } = await import("../documents/move-workflow.mjs");
   return useMove(item, { kinds: ["reaction"], skipPP: true });
 }
@@ -408,6 +426,7 @@ export async function economyStartOfTurn(combat, actor) {
   const r = actor.getFlag(SYSTEM_ID, "readied");
   if (r && (r.combat !== combat.id || combat.round > r.round)) {
     await actor.unsetFlag(SYSTEM_ID, "readied");
+    await finishConcentration(actor, `ready:${r.itemId}`);
   }
   // Um Treinador só comanda um Pokémon a até 30 m (p. 47).
   const trainer = actor.type === "pokemon" ? actor.system.trainerActor : null;
@@ -499,12 +518,34 @@ function onRenderChat(message, html) {
   }));
 }
 
+/** Levantar-se (tirar Caído) na própria vez custa metade do deslocamento (Atleta: 1,5 m). */
+async function onDeleteEffect(effect, options, userId) {
+  const actor = effect.parent;
+  if (!economyEnabled() || userId !== game.user.id || !(actor instanceof Actor) || !effect.statuses?.has("prone")) return;
+  if (!activeCombat() || !actingNow(actor) || options?.pmpForced) return;
+  const st = moveState(actor);
+  const c = standUpCost(actor, speedOf(actor));
+  const budget = moveBudget(actor);
+  if (st.used + c > budget + 0.01) await warnGM(actor, T("PMP.Economy.standShort", { name: esc(actor.name), cost: c, left: Math.max(0, budget - st.used) }));
+  await setMoveState(actor, { used: Math.round((st.used + c) * 100) / 100 });
+  await ChatMessage.implementation.create({
+    speaker: ChatMessage.implementation.getSpeaker({ actor }),
+    content: `<p class="hint"><i class="fa-solid fa-person-arrow-up-from-line"></i> ${T("PMP.Economy.stand", { name: esc(actor.name), cost: c })}</p>`
+  });
+}
+
 export function registerCombatActions() {
   Hooks.on("moveToken", onMoveToken);
+  Hooks.on("deleteActiveEffect", onDeleteEffect);
   Hooks.on("renderCombatTracker", onRenderTracker);
   Hooks.on("renderChatMessageHTML", onRenderChat);
   // Treinador: a surpresa acaba no fim da 1ª janela.
-  Hooks.on("pmp.trainerWindowEnd", trainer => { if (game.users.activeGM?.isSelf) endSurprise(trainer); });
+  Hooks.on("pmp.trainerWindowEnd", async (trainer, combatant, combat) => {
+    if (!game.users.activeGM?.isSelf) return;
+    await endSurprise(trainer);
+    const { terrainEndOfTurn } = await import("./terrain.mjs");
+    if (combat) await terrainEndOfTurn(combat, trainer, moveState(trainer, combat).moved ?? 0);
+  });
   Hooks.on("pmp.trainerWindow", async (trainer, combatant, combat) => {
     if (game.users.activeGM?.isSelf && combat) await economyStartOfTurn(combat, trainer);
   });

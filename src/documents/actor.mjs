@@ -29,6 +29,7 @@ import { corrosionTypes, onConditionGained, afterStageChange, mirrorHerb, onFain
 import { releaseTrapsBy } from "../helpers/trapping.mjs";
 import { healingBlocked, substituteTakes, substituteShields } from "../helpers/field-effects.mjs";
 import { helpFor, consumeHelp } from "../helpers/combat-actions.mjs";
+import { uproarBlocks, breakConcentration } from "../helpers/concentration.mjs";
 
 /** Ajudar (Ação de Combate): vantagem no próximo teste; consome a ajuda. */
 async function takeHelp(actor) {
@@ -591,6 +592,12 @@ export default class PMPActor extends Actor {
       if (field) {
         const label = ["sun"].includes(field) ? T(`PMP.Field.weather.${battleWeather()}`) : T(`PMP.Field.terrain.${field}`);
         ui.notifications.info(T("PMP.Field.blockedStatus", { name: this.name, field: label, condition: T(CONFIG.PMP.conditions[status].label) }));
+        return false;
+      }
+      // Uproar a até 9 m: ninguém fica Dormindo nem Sonolento.
+      const uproar = uproarBlocks(this, check.becomes ?? status);
+      if (uproar) {
+        ui.notifications.info(T("PMP.Conc.uproarBlocks", { name: this.name, user: uproar.name }));
         return false;
       }
       // Safeguard: o lado protegido não recebe novas Condições de Status.

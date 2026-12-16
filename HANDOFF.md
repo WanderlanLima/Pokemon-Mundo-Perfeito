@@ -710,30 +710,45 @@ Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Trein
 - ✅ **Ataque de oportunidade**: o Mestre ativo verifica cada movimento voluntário. Quem sai do alcance (`reachOf`: 1,5 m; 3 m para Enorme/Imenso) de um inimigo hostil que não está cego, confuso nem incapacitado (e o que se move não está invisível nem escondido) dispara um card sussurrado ao dono do inimigo. O botão escolhe um Move corpo a corpo danoso de "1 ação" com PP (ou Struggle), mira e usa como reação. Não dispara com Desengajar nem com teleporte/forçado/recolher (não são voluntários).
 - ✅ Confuso não reage (`spendAction`). ✅ Alcance de comando de 30 m: aviso no início do turno do Pokémon.
 
-### Etapa 3 — Concentração (p. 60) (v0.3.31)
-- ⬜ Flag `concentration {move}` ao usar Move com Concentração. Outro Move de concentração encerra o anterior.
-- ⬜ Cada dano pede teste de CON com CD igual ao maior entre 10 e metade do dano, um teste por fonte. Sufocado testa com desvantagem.
-- ⬜ Incapacitado, 0 PV ou recolhido encerram. Encerrar à vontade (botão).
-- ⬜ Ligar em Laser Focus, Telekinesis, Spotlight, Uproar, Preparar e em todo Move com `concentration` no moves.json.
+### Etapa 3 — Concentração (p. 60) (v0.3.31) ✅
+- ✅ `rules/concentration.mjs` (testado): `concentrationDC` (10 ou metade do dano), `breaksConcentration` (incapacitantes; humano paralisado), `concentrationRounds` (pela duração do Move), `concentrationExpired`, raio do Uproar.
+- ✅ `helpers/concentration.mjs`, configuração `autoConcentration`.
+  - Flag `concentration` {id, name, itemId, kind, combat, round, rounds} e a condição visível **Concentrando**: tirar o ícone encerra à vontade.
+  - Começa em `useMove` para todo Move com `system.concentration` (os 16 do livro). Nos Moves de carga, começa na preparação e não quando o sol ou a Power Herb fazem o Move sair na hora. Executar a carga encerra (`finishConcentration`).
+  - Outro Move de concentração quebra o anterior; repetir o mesmo (Uproar) mantém.
+- ✅ **Dano**: `preUpdateActor`/`updateActor` no cliente que aplicou o dano. Um teste de CON por aplicação, ou seja, por fonte, e Sufocado testa com desvantagem. Falha quebra. Teste de distração do Mestre (CD 10): `pmp.concentrationCheck(actor)`.
+- ✅ **Quebra**: incapacitante criado, 0 PV, recolher (`onRecalled`), confusão 5–6 (antes do dano), fim do combate. Duração vencida no início do turno de quem concentra.
+- ✅ **Ao quebrar**: o Move em preparo (flag `charging`) e o preparado (Preparar, kind "readied") se perdem com o PP. Laser Focus e Uproar saem do usuário; Telekinesis (sai o Impedido que ele pôs) e Spotlight saem dos alvos (`by`).
+- ✅ **Spotlight** (novo): na falha do teste, o alvo recebe ataques com vantagem e resiste com desvantagem, até o início do próximo turno de quem usou e enquanto ele se concentra.
+- ✅ **Uproar** (novo): card no início dos 2 turnos seguintes para repetir sem PP. Acorda quem está Dormindo ou Sonolento a até 9 m e impede essas condições enquanto dura (`applyCondition`).
+- ✅ Preparar (etapa 2) agora concentra: se quebrar, o Move e o PP se perdem.
+- ⬜ Sky Drop concentra, mas o agarrão no ar entra na etapa 5 (agarrar).
 
-### Etapa 4 — Movimento, terreno e posição (p. 50–53) (v0.3.32)
-- ⬜ **Terrenos**: Regions do v13 com comportamento do sistema (tipo do terreno):
-  - difícil: custa o dobro; voo e levitação ignoram;
-  - perigoso: dano igual ao nível, uma vez por turno, com o tipo do terreno;
-  - macio: queda pela metade;
-  - sólido: sem escavação nem Dig;
-  - escorregadio: linha reta; o corpo a corpo empurra os dois 1,5 m; Disparada pede Acrobacia CD 15 ou cai;
-  - oculto: dá para se esconder;
-  - molhado: Elétrico de alvo único espalha a 1,5 m (DES CD 10, metade); Gelo pede FOR CD 10 ou fica Impedido até o fim do próximo turno, e Fogo solta;
-  - lamacento: Elétrico pela metade;
-  - movediço: parado fica Impedido e escapa com FOR CD 10.
-- ⬜ **Caído**: levantar custa metade do deslocamento (Atleta: 1,5 m); rastejar custa o dobro.
-- ⬜ **Espaço de criaturas**: conta como terreno difícil, exceto com 2 categorias de tamanho de diferença; não se atravessa hostil.
-- ⬜ **Voo**: com deslocamento de voo a 0, cai (dano de queda); flutuação desce sem dano; Agarrado não derruba.
-- ⬜ **Distância em voo** = maior (vertical, horizontal) + metade da menor, arredondada a 1,5 m. Usar nos alcances e em `edgeMeters`.
-- ⬜ **Escavação**: condição "Escavado" (vantagem nos testes contra o que não alcança o subsolo, ataques contra com desvantagem, não ataca sem linha de visão; emergir e atacar dá desvantagem contra quem não toca o solo).
-- ⬜ Escalada/natação sem deslocamento próprio custam o dobro; **montaria** move o Treinador junto; **salto** (calculadora de distância/altura pela FOR).
+### Etapa 4 — Movimento, terreno e posição (p. 50–53) (v0.3.32) ✅
+- ✅ `rules/terrain.mjs` (testado): `segmentExtra` (difícil, rastejar, nadar e escalar sem deslocamento próprio somam +1× cada; voo ignora o difícil), `sizeGapFree`, `flightDistance`, `standCost`, `hazardDamage`, `quicksandStuck`, `jumpDistances`, `fallDice` (p. 62), `mudFactor`, `WET`.
+- ✅ **Terrenos**: comportamento de Região `pokemon-mundo-perfeito.terrain` (declarado em `system.json` → `documentTypes.RegionBehavior`, nome em `TYPES.RegionBehavior`). Campos: `kinds` (difícil, perigoso, macio, sólido, escorregadio, oculto, molhado, lamacento, movediço, água, escalada) e `damageType`. Sem eventos: `terrainAt(scene, ponto)` lê as Regiões (`testPoint`). Configuração `autoTerrain`.
+  - Custo (`pathCost` no `moveToken`): amostra o trajeto a cada meio quadrado e conta o terreno difícil, o rastejar, o nadar e escalar sem deslocamento e o espaço de criaturas (difícil, salvo 2 categorias de diferença). A ação "blink" (teleporte) e "displace" (forçado) não pagam terreno. Usa a distância, não o `cost` do Foundry: o "Terreno difícil" nativo do Foundry não deve ser usado junto.
+  - Perigoso: dano igual ao nível, uma vez por turno (`turnMove.hazard`), com o tipo do terreno.
+  - Macio: queda pela metade.
+  - Sólido: Dig recusado.
+  - Escorregadio: aviso ao mudar de direção; o corpo a corpo afasta os dois 1,5 m se não houver parede; Disparada pede Acrobacia CD 15 no fim do turno, ou Caído.
+  - Oculto: dica no Esconder.
+  - Molhado: o Elétrico de alvo único gera um card para o Mestre espalhar a 1,5 m (DES CD 10, metade); o Gelo pede FOR CD 10 ou deixa Impedido até o fim do próximo turno, e o Fogo solta.
+  - Lamacento: Elétrico pela metade (`applyDamageRows`).
+  - Movediço: quem andou menos de 1,5 m no turno fica Impedido; card com ação + FOR CD 10 para sair.
+- ✅ **Caído**: tirar a condição na própria vez cobra metade do deslocamento (talento Atleta: 1,5 m), com aviso se faltar. Rastejar custa o dobro.
+- ✅ **Espaço de criaturas**: difícil; avisos ao atravessar hostil e ao terminar em espaço ocupado.
+- ✅ **Voo**: no início do turno e ao ganhar uma condição, quem voa (deslocamento de voo base) com elevação > 0 e voo atual 0 cai. Agarrado, Magnet Rise, Telekinesis e Levitate não caem. `fall(actor, altura)`: dano de queda, macio pela metade, Caído (salvo Levitate/Magnet Rise), elevação 0. Também na API `pmp.fall`.
+- ✅ **Distância com altura** em `edgeMeters`: maior (horizontal, vertical) + metade da menor.
+- ✅ **Escavação**: condição Escavado.
+  - Ataques contra ele têm desvantagem; ele resiste com vantagem, exceto contra Moves de Terra.
+  - Usar Move com linha de visão escavado gera aviso.
+  - Emergir (tirar a condição) e atacar no mesmo turno: desvantagem contra quem não toca o solo, e esses alvos resistem com vantagem.
+- ✅ Nadar e escalar sem deslocamento próprio custam o dobro (Regiões água/escalada ou ação swim/climb do v13).
+- ✅ **Montaria**: "Montar/Desmontar" nas Ações do Treinador; o token do Treinador acompanha o Pokémon sem gastar o próprio deslocamento. Capacidade de carga: o Mestre decide.
+- ✅ **Salto**: calculadora nas Ações (distância e altura, com e sem corrida).
 - ✅ Cobertura, engajado, voo além da metade do alcance, submerso, Elevado/No Chão.
+- A queda de altura (p. 62) já fica pronta aqui; na etapa 7 faltam queda livre, frear no ar e arremesso em queda.
 
 ### Etapa 5 — Agarrão, Empurrão e Arremesso (p. 53–54) (v0.3.33)
 - ⬜ **Agarrar**:

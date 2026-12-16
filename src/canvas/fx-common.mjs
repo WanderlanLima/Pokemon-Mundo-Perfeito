@@ -99,7 +99,9 @@ export const CONDITION_HINTS = {
   coverThreeQuarters: "Três-quartos de cobertura: +5 na CA e nos testes de DES.",
   coverTotal: "Cobertura total: não pode ser alvo de ataques diretos, só de Moves de área.",
   hidden: "Escondido: ataques dele têm vantagem e contra ele, desvantagem; atacar revela a posição.",
-  surprised: "Surpreso: não se move nem age no 1º turno e não reage até esse turno acabar."
+  surprised: "Surpreso: não se move nem age no 1º turno e não reage até esse turno acabar.",
+  concentrating: "Concentrando: cada dano pede CON (CD 10 ou metade do dano). Incapacitado, 0 PV ou recolher quebram. Tire o ícone para encerrar.",
+  burrowed: "Escavado: vantagem nas resistências (exceto Moves de Terra), ataques contra com desvantagem; não usa Moves com linha de visão sem emergir."
 };
 
 export function conditionHint(key) {

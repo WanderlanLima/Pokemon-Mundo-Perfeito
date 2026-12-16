@@ -274,6 +274,8 @@ PMP.conditions = {
   coverTotal: { label: "PMP.Condition.coverTotal", img: "icons/svg/castle.svg" },
   hidden: { label: "PMP.Condition.hidden", img: "icons/svg/mystery-man.svg" },
   surprised: { label: "PMP.Condition.surprised", img: "icons/svg/hazard.svg" },
+  concentrating: { label: "PMP.Condition.concentrating", img: "icons/svg/aura.svg" },
+  burrowed: { label: "PMP.Condition.burrowed", img: "icons/svg/mole.svg" },
   fainted: { label: "PMP.Condition.fainted", img: "icons/svg/unconscious.svg" }
 };
 /** Arte colorida de cada condição (menus da camada visual): assets/icons/conditions/<chave>.svg. */

@@ -75,12 +75,12 @@ export async function chargeBeforeMove(actor, item) {
   }
   if (step === "instant") {
     await say(actor, `<p class="hint">${T("PMP.Special.chargeInstant", { name: actor.name, move: item.name })}</p>`);
-    return { go: true };
+    return { go: true, instant: true };
   }
   if (step === "herb") {
     const name = await consumeHeld(actor, "power-herb");
     await say(actor, `<p>${T("PMP.Special.powerHerb", { name: actor.name, move: item.name, item: name ?? heldName(actor, "power-herb") })}</p>`);
-    return { go: true };
+    return { go: true, instant: true };
   }
   // Preparar: gasta o PP agora e guarda o Move.
   if (game.settings.get(SYSTEM_ID, "autoPP") && item.system.pp.max > 0) {

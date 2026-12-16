@@ -7,6 +7,8 @@ import { SYSTEM_ID } from "../config.mjs";
 import { attackConditionMods, saveConditionMods, skillConditionDis, exhaustionOf } from "../rules/condition-effects.mjs";
 import { attackPositionMods, savePositionMods, coverOf } from "../rules/position.mjs";
 import { tokenOf, meters } from "./abilities.mjs";
+import { spotlit } from "./concentration.mjs";
+import { flightDistance } from "../rules/terrain.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -54,7 +56,10 @@ export function edgeMeters(a, b) {
   const cell = canvas?.scene?.grid?.distance ?? 1.5;
   const ft = (canvas?.scene?.grid?.units ?? "m").toLowerCase().startsWith("f");
   const step = ft ? 1.5 : cell;
-  return Math.max(0, d - ((Math.max(ta.width, ta.height) - 1) + (Math.max(tb.width, tb.height) - 1)) / 2 * step);
+  const flat = Math.max(0, d - ((Math.max(ta.width, ta.height) - 1) + (Math.max(tb.width, tb.height) - 1)) / 2 * step);
+  // Com altura (p. 52): maior (horizontal, vertical) + metade da menor.
+  const dz = Math.abs((ta.elevation ?? 0) - (tb.elevation ?? 0)) * (ft ? 0.3 : 1);
+  return dz > 0 ? flightDistance(flat, dz) : flat;
 }
 
 const label = k => T(CONFIG.PMP.conditions[k]?.label ?? k);
@@ -81,7 +86,10 @@ export function attackConditions(attacker, target) {
     ...m.dis.map(k => `${label(k)} (${T("PMP.CondFx.dis")})`)
   ];
   if (m.autoCrit) notes.push(`${label(m.autoCrit)} (${T("PMP.CondFx.autoCrit")})`);
-  return { adv: m.adv.length, dis: m.dis.length, autoCrit: !!m.autoCrit, notes };
+  // Spotlight: ataques contra o alvo têm vantagem.
+  const spot = spotlit(target);
+  if (spot) notes.push(`${T("PMP.Conc.spotlightName")} (${T("PMP.CondFx.adv")})`);
+  return { adv: m.adv.length + (spot ? 1 : 0), dis: m.dis.length, autoCrit: !!m.autoCrit, notes };
 }
 
 /**
@@ -99,10 +107,13 @@ export function saveConditions(actor, ability, source = null) {
   });
   // Ingrain: desvantagem nos testes de DES.
   const ingrain = ingrainDexDis(actor, ability);
+  // Spotlight: desvantagem em todos os testes de resistência.
+  const spot = spotlit(actor);
   return {
-    adv: m.adv.length, dis: m.dis.length + (ingrain ? 1 : 0), autoFail: m.autoFail,
+    adv: m.adv.length, dis: m.dis.length + (ingrain ? 1 : 0) + (spot ? 1 : 0), autoFail: m.autoFail,
     notes: [...m.adv.map(k => `${label(k)} (${T("PMP.CondFx.adv")})`), ...m.dis.map(k => `${label(k)} (${T("PMP.CondFx.dis")})`),
-      ...(ingrain ? [`${T("PMP.Cont.ingrainName")} (${T("PMP.CondFx.dis")})`] : [])]
+      ...(ingrain ? [`${T("PMP.Cont.ingrainName")} (${T("PMP.CondFx.dis")})`] : []),
+      ...(spot ? [`${T("PMP.Conc.spotlightName")} (${T("PMP.CondFx.dis")})`] : [])]
   };
 }
 

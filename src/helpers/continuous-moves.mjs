@@ -225,6 +225,13 @@ export async function contOnUse(actor, item, ctx, targets = []) {
     case "ingrain": await setCont(actor, { ingrain: { mod } }); return say("ingrain");
     case "wish": await setCont(actor, { wish: { round: r, mod } }); return say("wish");
     case "laser-focus": await setCont(actor, { laser: { round: r } }); return say("laser");
+    // Uproar: repete nos 2 turnos seguintes (sem PP); acorda e impede de dormir a até 9 m.
+    case "uproar": {
+      if (!c.uproar) await setCont(actor, { uproar: { until: r + 2 } });
+      const { uproarWake } = await import("./concentration.mjs");
+      await uproarWake(actor);
+      return c.uproar ? null : say("uproar");
+    }
     case "charge": await setCont(actor, { charge: { round: r } }); return say("charge");
     case "defense-curl": await setCont(actor, { defenseCurl: true }); return null;
     case "rage": await setCont(actor, { rage: { round: r } }); return say("rage");
@@ -319,8 +326,13 @@ export async function contOnSaveFail(actor, item, failed = []) {
     if (id === "telekinesis") {
       // Flutua Impedido; o Impedido sai junto quando o efeito acaba (só se foi o Telekinesis que pôs).
       const added = !t.statuses?.has("restrained");
-      await setCont(t, { telekinesis: { until: r + 2, restrained: added } });
+      await setCont(t, { telekinesis: { until: r + 2, restrained: added, by: actor.uuid } });
       if (added) await call(t, "toggleStatusEffect", "restrained", { active: true });
+    }
+    // Spotlight: até o início do próximo turno de quem usou e enquanto ele mantiver a concentração.
+    if (id === "spotlight") {
+      await setCont(t, { spotlight: { until: r + 1, by: actor.uuid } });
+      await chat(t, `<p>${T("PMP.Conc.spotlight", { name: esc(t.name), user: esc(actor.name) })}</p>`);
     }
     if (id === "embargo") {
       await setCont(t, { embargo: { until: r + 4 } });
@@ -379,7 +391,8 @@ export async function contEndOfTurn(actor, { phase = "all" } = {}) {
       }
     }
     const ended = [];
-    for (const k of ["magnetRise", "telekinesis", "embargo", "throatChop"]) if (c[k] && r >= c[k].until) ended.push(k);
+    for (const k of ["magnetRise", "telekinesis", "embargo", "throatChop", "uproar"]) if (c[k] && r >= c[k].until) ended.push(k);
+    if (c.spotlight && r > c.spotlight.until) ended.push("spotlight");
     if (c.charge && r > c.charge.round) ended.push("charge");
     if (ended.length) {
       if (ended.includes("telekinesis") && c.telekinesis?.restrained && actor.statuses?.has("restrained")) {
