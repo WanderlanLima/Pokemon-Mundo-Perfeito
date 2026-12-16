@@ -12,6 +12,7 @@ import { clearTeamBuff } from "./trainer-classes.mjs";
 import { windowTurnStart, windowTurnEnd, windowCombatStart, combatTrainers, markExpired } from "./trainer-window.mjs";
 import { switchingNewRound, markEnteredDone } from "./switching.mjs";
 import { renewActions, renewReaction } from "./actions.mjs";
+import { economyStartOfTurn, economyEndOfTurn, surpriseAtStart } from "./combat-actions.mjs";
 import { bleedingStart, endDodge } from "./condition-effects.mjs";
 import { adjustFieldInitiative, enterAllOnStart, speedStageInitiative } from "./ability-battle.mjs";
 import { clearCombatMarks } from "./class-combat.mjs";
@@ -259,6 +260,8 @@ async function endOfCombatantTurn(combat, c) {
   if (!actor) return;
   await markEnteredDone(combat, actor);
   if (actor.type === "pokemon") await endOfTurn(actor);
+  // Surpreso: acaba no fim do 1º turno.
+  await economyEndOfTurn(combat, actor);
   await windowTurnEnd(combat, c);
 }
 
@@ -274,6 +277,8 @@ async function startOfCombatantTurn(combat, c) {
   // A reação compartilhada deste Pokémon volta no início do turno dele; Esquivar acaba.
   await renewReaction(combat, c);
   await endDodge(actor);
+  // Ajudar e Preparar vencem; aviso do alcance de comando (30 m).
+  await economyStartOfTurn(combat, actor);
   // Encrenca em Dobro: "atacado com vantagem" acaba no início do próximo turno do exposto.
   const exposed = actor.getFlag(SYSTEM_ID, "exposed");
   if (exposed && !(exposed.round === combat.round && exposed.turn === combat.turn)) await actor.unsetFlag(SYSTEM_ID, "exposed");
@@ -305,6 +310,8 @@ async function newRound(combat, { starting = false } = {}) {
   if (starting) {
     await windowCombatStart(combat);
     await enterAllOnStart(combat);
+    // Surpresa: o Mestre marca quem tentou ser furtivo.
+    await surpriseAtStart(combat);
     reordered = true;
   } else {
     await expireBattleField(combat);

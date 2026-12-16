@@ -97,7 +97,9 @@ export const CONDITION_HINTS = {
   submerged: "Submerso: sem natação, desvantagem nos ataques; ataques à distância contra têm desvantagem (testes, vantagem); resistência a Fogo.",
   coverHalf: "Meia-cobertura: +2 na CA e nos testes de DES.",
   coverThreeQuarters: "Três-quartos de cobertura: +5 na CA e nos testes de DES.",
-  coverTotal: "Cobertura total: não pode ser alvo de ataques diretos, só de Moves de área."
+  coverTotal: "Cobertura total: não pode ser alvo de ataques diretos, só de Moves de área.",
+  hidden: "Escondido: ataques dele têm vantagem e contra ele, desvantagem; atacar revela a posição.",
+  surprised: "Surpreso: não se move nem age no 1º turno e não reage até esse turno acabar."
 };
 
 export function conditionHint(key) {

@@ -1,4 +1,5 @@
 import { heldKeys } from "../../helpers/held-items.mjs";
+import { contSpeedMult } from "../../helpers/continuous-moves.mjs";
 import { abilityKeys, battleFlags } from "../../helpers/abilities.mjs";
 import { storedWeather, battleTerrain } from "../../helpers/battlefield.mjs";
 import { statusMovementMult } from "../../rules/conditions.mjs";
@@ -291,7 +292,9 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     const qf = quickFeet(myKeys, actor.statuses ?? []);
     // Agarrado/Impedido/Congelado/Dormindo/Atordoado: 0; Lento e Exaustão 2: metade (Quick Feet não tira estas).
     const statusMoveMult = (auto("autoStatusTurnEffects") && !qf.ignorePenalty ? statusMovementMult(actor.statuses ?? []) : 1)
-      * (auto("autoStatusTurnEffects") ? conditionSpeedMult({ statuses: actor.statuses ?? [], exhaustion }) : 1);
+      * (auto("autoStatusTurnEffects") ? conditionSpeedMult({ statuses: actor.statuses ?? [], exhaustion }) : 1)
+      // Ingrain: deslocamento 0. Tailwind: dobrado para o lado do usuário.
+      * contSpeedMult(actor);
     // Unburden: deslocamento dobrado depois de perder o item.
     const unburden = myKeys.has("unburden") && battleFlags(actor).unburden ? 2 : 1;
     this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init + ben.init;

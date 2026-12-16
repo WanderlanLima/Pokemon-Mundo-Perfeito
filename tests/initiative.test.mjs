@@ -82,3 +82,37 @@ test("Itens-X: estágios, não acumulam, Guard Spec 5 rodadas", () => {
   assert.ok(X.guardSpecActive({ until: 7 }, 7));
   assert.ok(!X.guardSpecActive({ until: 7 }, 8));
 });
+
+import { batonPassCont } from "../src/rules/trapping.mjs";
+
+test("Baton Pass passa só os efeitos contínuos do livro", () => {
+  const cont = { aquaRing: true, ingrain: { mod: 3 }, perish: { until: 4 }, roost: { round: 2 }, stockpile: 2, lockOn: { target: "x", round: 1 } };
+  assert.deepEqual(Object.keys(batonPassCont(cont)).sort(), ["aquaRing", "ingrain", "lockOn", "perish"]);
+  assert.deepEqual(batonPassCont({}), {});
+});
+
+import * as E from "../src/rules/turn-economy.mjs";
+
+test("economia do turno: alcance, deslocamento, Surpresa", () => {
+  assert.equal(E.reachOf("large"), 1.5);
+  assert.equal(E.reachOf("huge"), 3);
+  assert.equal(E.movementBudget({ speed: 9 }), 9);
+  assert.equal(E.movementBudget({ speed: 9, dashes: 1 }), 18);
+  assert.equal(E.movementBudget({ speed: 9, surprised: true }), 0);
+  assert.ok(E.overBudget(10.5, 9));
+  assert.ok(!E.overBudget(9, 9));
+  assert.ok(E.leftReach({ before: 1.5, after: 3, reach: 1.5 }));
+  assert.ok(!E.leftReach({ before: 3, after: 4.5, reach: 1.5 }));
+  assert.ok(!E.leftReach({ before: 1.5, after: 1.5, reach: 1.5 }));
+  assert.ok(E.isSurprised({ passive: 12, stealths: [15, 14] }));
+  assert.ok(!E.isSurprised({ passive: 14, stealths: [15, 14] }));
+  assert.ok(!E.isSurprised({ passive: 5, stealths: [15], alert: true }));
+  assert.ok(!E.isSurprised({ passive: 5, stealths: [] }));
+});
+
+import { attackConditionMods } from "../src/rules/condition-effects.mjs";
+test("Escondido e Alerta", () => {
+  assert.ok(attackConditionMods({ attacker: ["hidden"] }).adv.includes("hidden"));
+  assert.ok(!attackConditionMods({ attacker: ["hidden"], targetAlert: true }).adv.includes("hidden"));
+  assert.ok(attackConditionMods({ target: ["hidden"] }).dis.includes("hidden"));
+});

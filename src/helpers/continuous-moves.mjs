@@ -18,7 +18,7 @@ import { SOUND_MOVES } from "../rules/abilities.mjs";
 import { NON_VOLATILE, VOLATILE } from "../rules/conditions.mjs";
 import { effectiveness } from "../rules/types.mjs";
 import { ownerCall, gmRun, registerGMHandler } from "./socket.mjs";
-import { tokenOf, meters } from "./abilities.mjs";
+import { tokenOf, meters, abilityKeys } from "./abilities.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML?.(String(s ?? "")) ?? String(s ?? "");
@@ -90,6 +90,16 @@ export function groundedOverride(actor) {
   if (c.magnetRise || c.telekinesis) return false;
   return null;
 }
+
+/** Multiplicador de deslocamento dos efeitos contínuos: Ingrain (0) e Tailwind (×2). */
+export function contSpeedMult(actor) {
+  if (!contEnabled() || !game.combat?.started || !actor) return 1;
+  if (contOf(actor).ingrain) return 0;
+  return sideActive(actor, "tailwind") ? 2 : 1;
+}
+
+/** Ingrain: desvantagem nos testes de DES. */
+export const ingrainDexDis = (actor, ability) => contEnabled() && ability === "dex" && !!contOf(actor).ingrain;
 
 /** Roost: perde o tipo Voador até o início do próximo turno. */
 export const roosting = actor => contEnabled() && !!contOf(actor).roost;
@@ -244,7 +254,8 @@ export async function contOnUse(actor, item, ctx, targets = []) {
       for (const t of targets) if (t && t !== actor && alive(t)) await setCont(t, { yawn: { round: r } });
       return targets.length ? say("yawn", { round: r + 1 }) : null;
     case "perish-song": {
-      const list = creaturesWithin(actor, item.system.range?.meters || 18);
+      // Soundproof: não ouve a canção.
+      const list = creaturesWithin(actor, item.system.range?.meters || 18).filter(a => !abilityKeys(a).has("soundproof"));
       const userLevel = actor.system.details?.level ?? 1;
       for (const a of list) await setCont(a, { perish: { until: r + 2, userLevel, name: item.name } });
       return say("perish", { list: list.map(a => esc(a.name)).join(", "), round: r + 2 });
@@ -284,7 +295,12 @@ export async function contOnAttack(actor, item, { targets = [], hitTargets = [],
   if (laserReady(actor)) await unsetCont(actor, "laser");
   if (c.lockOn && targets.some(t => t.uuid === c.lockOn.target) && r > c.lockOn.round) await unsetCont(actor, "lockOn");
   for (const t of hitTargets) {
-    if (id === "smack-down") await setCont(t, { smackDown: true });
+    if (id === "smack-down") {
+      await setCont(t, { smackDown: true });
+      // Derrubado: volta ao chão (elevação 0).
+      const td = tokenOf(t);
+      if (td && (td.elevation ?? 0) > 0) await call(td, "update", { elevation: 0 });
+    }
     if (id === "throat-chop") await setCont(t, { throatChop: { until: r + 2 } });
     if (id === "doom-desire") {
       const entry = { kind: "doom", turns: 0, by: actor.uuid, name: item.name, dice: ctx?.dice ?? "3d10", mod: ctx?.mod ?? 0, type: ctx?.moveType ?? "steel" };
@@ -300,7 +316,12 @@ export async function contOnSaveFail(actor, item, failed = []) {
   const id = moveId(item), r = game.combat.round;
   for (const t of failed) {
     if (!t) continue;
-    if (id === "telekinesis") await setCont(t, { telekinesis: { until: r + 2 } });
+    if (id === "telekinesis") {
+      // Flutua Impedido; o Impedido sai junto quando o efeito acaba (só se foi o Telekinesis que pôs).
+      const added = !t.statuses?.has("restrained");
+      await setCont(t, { telekinesis: { until: r + 2, restrained: added } });
+      if (added) await call(t, "toggleStatusEffect", "restrained", { active: true });
+    }
     if (id === "embargo") {
       await setCont(t, { embargo: { until: r + 4 } });
       await chat(t, `<p>${T("PMP.Cont.embargo", { name: esc(t.name), until: r + 4 })}</p>`);
@@ -361,6 +382,9 @@ export async function contEndOfTurn(actor, { phase = "all" } = {}) {
     for (const k of ["magnetRise", "telekinesis", "embargo", "throatChop"]) if (c[k] && r >= c[k].until) ended.push(k);
     if (c.charge && r > c.charge.round) ended.push("charge");
     if (ended.length) {
+      if (ended.includes("telekinesis") && c.telekinesis?.restrained && actor.statuses?.has("restrained")) {
+        await actor.toggleStatusEffect("restrained", { active: false });
+      }
       await unsetCont(actor, ...ended);
       await chat(actor, `<p class="hint">${T("PMP.Cont.ended", { name: esc(actor.name), list: ended.map(k => T(`PMP.Cont.${k}Name`)).join(", ") })}</p>`);
     }

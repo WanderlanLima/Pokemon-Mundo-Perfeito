@@ -802,7 +802,9 @@
       "submerged": "Submerso",
       "coverHalf": "Meia-cobertura",
       "coverThreeQuarters": "Cobertura de ¾",
-      "coverTotal": "Cobertura total"
+      "coverTotal": "Cobertura total",
+      "hidden": "Escondido",
+      "surprised": "Surpreso"
     },
     "Pokemon": {
       "species": "Espécie",
@@ -2126,7 +2128,9 @@
         "used": "{name}: a <strong>{kind}</strong> desta rodada já foi gasta (compartilhada entre Treinador e Pokémon). O Mestre decide se vale.",
         "waiting": "{name}: entrou durante a rodada e só tem a <strong>{kind}</strong> na rodada seguinte. O Mestre decide se vale.",
         "notTurn": "{name}: <strong>{kind}</strong> fora do próprio turno. O Mestre decide se vale.",
-        "notWindow": "{name}: <strong>{kind}</strong> fora da janela de atuação do Treinador (ela fica no turno de um dos seus Pokémon). O Mestre decide se vale."
+        "notWindow": "{name}: <strong>{kind}</strong> fora da janela de atuação do Treinador (ela fica no turno de um dos seus Pokémon). O Mestre decide se vale.",
+        "confused": "{name} está <strong>confuso</strong> e não pode usar a {kind}. O Mestre decide se vale.",
+        "surprised": "{name} está <strong>surpreso</strong>: não age no 1º turno e não reage até ele acabar ({kind}). O Mestre decide se vale."
       }
     },
     "CondFx": {
@@ -2171,8 +2175,8 @@
       "perish": "Perish Song: {list} desmaiam no fim do turno da rodada {round}, a menos que saiam da batalha.",
       "perishFaint": "A contagem de Perish Song chegou ao fim: {name} desmaiou.",
       "perishLoss": "A contagem de Perish Song chegou ao fim: {name} (nível maior) perde {amount} PV.",
-      "future": "{move}: o ataque atinge {target} no início do turno dele na rodada {round} (não role o dano agora).",
-      "doom": "Doom Desire: {target} sofre o dano no início do terceiro turno dele (não role o dano agora).",
+      "future": "{move}: o ataque atinge {target} no início do turno dele na rodada {round}.",
+      "doom": "Doom Desire: {target} sofre o dano no início do terceiro turno dele.",
       "futureRoll": "Ataque: {total} contra CA {ac}.",
       "futureHit": "Dano: {amount} ({dice} × {mult}).",
       "rampage": "{name} entra em frenesi por mais {n} turno(s); depois fica Confuso.",
@@ -2200,7 +2204,8 @@
       "safeguardName": "Safeguard",
       "mistName": "Mist",
       "luckyChantName": "Lucky Chant",
-      "tailwindName": "Tailwind"
+      "tailwindName": "Tailwind",
+      "delayedHint": "O dano chega depois: o sistema rola e aplica sozinho no turno certo do alvo."
     },
     "XItem": {
       "used": "{item}: {stat} de {name} +{value}.",
@@ -2208,6 +2213,57 @@
       "guardBlocks": "Guard Spec protege os estágios de {name}.",
       "stack": "{item} já está ativo em {name}: Itens-X iguais não acumulam.",
       "range": "O Treinador precisa estar corpo a corpo de {name} para usar Itens-X."
+    },
+    "Economy": {
+      "title": "Ações de Combate: {name}",
+      "moveLine": "Deslocamento neste turno: {used} de {budget} m.",
+      "notTurn": "{name} se moveu fora da própria vez (o Mestre decide se vale).",
+      "over": "{name} se moveu {used} m, além do deslocamento do turno ({budget} m). O Mestre decide se vale.",
+      "action": {
+        "dash": "Disparada",
+        "disengage": "Desengajar",
+        "dodge": "Esquivar",
+        "help": "Ajudar",
+        "hide": "Esconder",
+        "search": "Procurar",
+        "ready": "Preparar"
+      },
+      "done": {
+        "dash": "{name} usa <strong>Disparada</strong>: deslocamento do turno agora é {budget} m (em terreno escorregadio, Acrobacia CD 15).",
+        "disengage": "{name} usa <strong>Desengajar</strong>: o movimento deste turno não provoca ataques de oportunidade.",
+        "dodge": "{name} usa <strong>Esquivar</strong> até o início do próximo turno.",
+        "helpCheck": "{name} <strong>ajuda</strong> {ally}: vantagem no próximo teste de habilidade.",
+        "helpAttack": "{name} <strong>ajuda</strong> {ally} contra {foe}: o 1º ataque tem vantagem (ou {foe} resiste com desvantagem) até o próximo turno de {name}.",
+        "ready": "{name} <strong>prepara</strong> {move} (PP já gasto). Gatilho: {trigger}. Vale até o início do próximo turno; usar gasta a reação."
+      },
+      "helpAlly": "Aliado ajudado",
+      "helpMode": "Tipo de ajuda",
+      "helpCheck": "Próximo teste de habilidade",
+      "helpAttack": "Ataque contra um inimigo a 1,5 m de você",
+      "helpFoe": "Inimigo",
+      "helpNote": "Ajudado (vantagem)",
+      "noAlly": "Nenhum aliado no combate para ajudar.",
+      "readyMove": "Move preparado",
+      "readyTrigger": "Gatilho",
+      "readyExample": "ex.: quando o Geodude se aproximar",
+      "readyUse": "Usar {move} (reação)",
+      "readyGone": "Não há Move preparado.",
+      "oaOffer": "{mover} saiu do alcance de {foe}: <strong>ataque de oportunidade</strong> (reação, Move corpo a corpo de 1 ação ou Struggle).",
+      "oaButton": "Ataque de oportunidade",
+      "oaPick": "Move",
+      "oaNoMove": "{name} não tem Move corpo a corpo de 1 ação com PP.",
+      "surpriseTitle": "Surpresa",
+      "surpriseAsk": "Quem tentou se esconder para surpreender? (Furtividade contra a Percepção passiva de cada inimigo.)",
+      "surpriseNone": "Ninguém",
+      "surpriseRoll": "Rolar Furtividade",
+      "surpriseConfirm": "Confirme quem fica surpreso (marcado pela regra; o Mestre pode mudar):",
+      "surpriseApply": "Aplicar",
+      "passive": "Percepção passiva",
+      "surprised": "Surpresos: {list}. Não se movem nem agem no 1º turno e não reagem até ele acabar.",
+      "commandRange": "{name} está a {d} m de {trainer}: além de 30 m, não ouve os comandos e age por conta própria.",
+      "launchTitle": "Ordem de lançamento",
+      "launchNeed": "Precisa de ao menos dois Treinadores na cena.",
+      "launchHint": "Opcional (p. 48): quem tirou menos lança o Pokémon primeiro; o outro vê a escolha antes de lançar."
     }
   }
 }

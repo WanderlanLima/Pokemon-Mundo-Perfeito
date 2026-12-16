@@ -2,6 +2,7 @@
  * Pokémon Mundo Perfeito — sistema para Foundry VTT v13+ (preparado para v14).
  */
 import { registerContinuousMoves } from "./helpers/continuous-moves.mjs";
+import { registerCombatActions } from "./helpers/combat-actions.mjs";
 import { registerNarrative } from "./helpers/trainer-narrative.mjs";
 import { PMP, SYSTEM_ID } from "./config.mjs";
 import { registerSettings } from "./settings.mjs";
@@ -108,6 +109,7 @@ Hooks.once("init", () => {
   registerTrainerWindow();
   registerActions();
   registerContinuousMoves();
+  registerCombatActions();
   registerSwitching();
   registerNarrative();
   registerExtras();

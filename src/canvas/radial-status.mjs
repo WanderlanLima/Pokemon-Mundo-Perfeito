@@ -116,7 +116,7 @@ export const CONDITION_COLOR = {
   infatuated: "#fb7185", frightened: "#a78bfa", restrained: "#a8a29e", grappled: "#d97706", prone: "#0ea5e9",
   blinded: "#64748b", nauseated: "#84cc16", exhausted: "#a8a29e", fascinated: "#06b6d4", incapacitated: "#dc2626",
   invisible: "#94a3b8", slowed: "#14b8a6", petrified: "#a8a29e", bleeding: "#dc2626", suffocating: "#0891b2",
-  deafened: "#78716c", fainted: "#64748b", dodging: "#22d3ee", submerged: "#2563eb",
+  deafened: "#78716c", fainted: "#64748b", dodging: "#22d3ee", hidden: "#475569", surprised: "#f97316", submerged: "#2563eb",
   coverHalf: "#78716c", coverThreeQuarters: "#57534e", coverTotal: "#44403c"
 };
 

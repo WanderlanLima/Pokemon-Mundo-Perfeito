@@ -28,6 +28,14 @@ import { nextEvolutionLevel } from "../rules/trainer-options.mjs";
 import { corrosionTypes, onConditionGained, afterStageChange, mirrorHerb, onFaintExtras } from "../helpers/extras.mjs";
 import { releaseTrapsBy } from "../helpers/trapping.mjs";
 import { healingBlocked, substituteTakes, substituteShields } from "../helpers/field-effects.mjs";
+import { helpFor, consumeHelp } from "../helpers/combat-actions.mjs";
+
+/** Ajudar (Ação de Combate): vantagem no próximo teste; consome a ajuda. */
+async function takeHelp(actor) {
+  if (!helpFor(actor, { check: true })) return null;
+  await consumeHelp(actor);
+  return { adv: 1, dis: 0, notes: [game.i18n.localize("PMP.Economy.helpNote")] };
+}
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
@@ -67,8 +75,9 @@ export default class PMPActor extends Actor {
   async rollAbilityCheck(key, { event } = {}) {
     const ability = this.system.abilities[key];
     const label = T(CONFIG.PMP.abilities[key].label);
+    const helped = await takeHelp(this);
     return d20Roll({
-      actor: this, event,
+      actor: this, event, sources: helped,
       parts: ["@mod"],
       data: { ...this.getRollData(), mod: ability.mod },
       title: T("PMP.Roll.abilityCheck", { ability: label }),
@@ -129,9 +138,10 @@ export default class PMPActor extends Actor {
     // Mestre do Tipo: Pokémon do tipo escolhido somam 1d4 nas perícias em que são proficientes.
     const typeDie = this.type === "pokemon" && (skill.effective ?? skill.value) >= 1 ? trainerOptionEffects(this).skillDie : null;
     if (typeDie) parts.push(typeDie);
+    const helped = await takeHelp(this);
     return d20Roll({
       actor: this, event, parts,
-      sources: (dis => ({ adv: 0, dis: dis.length, notes: dis.map(k => `${T(CONFIG.PMP.conditions[k]?.label ?? k)} (${T("PMP.CondFx.dis")})`) }))(skillConditions(this, skill.ability)),
+      sources: (dis => ({ adv: helped ? 1 : 0, dis: dis.length, notes: [...(helped?.notes ?? []), ...dis.map(k => `${T(CONFIG.PMP.conditions[k]?.label ?? k)} (${T("PMP.CondFx.dis")})`)] }))(skillConditions(this, skill.ability)),
       reroll: this.system.attributes?.rerollLow ?? 0,
       data: { ...this.getRollData(), mod: ability.mod, skillBonus: skill.bonus, specBonus: this.system.specializationBonus ?? 0, terrainBonus: terrain },
       title: T("PMP.Roll.skillCheck", {

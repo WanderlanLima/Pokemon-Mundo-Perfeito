@@ -10,6 +10,7 @@ import { endDynamax } from "./battle-forms.mjs";
 import { clearBattleFlags, releaseCharms } from "./abilities.mjs";
 import { canBeSwitched, batonPassApply, releaseTrapsBy } from "./trapping.mjs";
 import { RECALL_RANGE_M, RELEASE_RANGE_M, toMeters, recallWarnings, switchPlan, freeCellNear, tokenCells } from "../rules/switching.mjs";
+import { carryMoveState } from "./combat-actions.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -263,6 +264,7 @@ async function gmSwitch({ sceneId, actorId, recallTokenId = null, release = null
   // Sai: guarda a iniciativa, apaga o combatente e o token.
   let initiative = null;
   let actionsLeft = null;
+  let leavingActor = null;
   if (recallTokenId) {
     const td = scene.tokens.get(recallTokenId);
     const leaving = td?.actor;
@@ -274,6 +276,7 @@ async function gmSwitch({ sceneId, actorId, recallTokenId = null, release = null
         wasCombatant = true;
         await c.delete();
       }
+      leavingActor = leaving;
       await td.delete();
       await onRecalled(leaving);
     }
@@ -299,6 +302,8 @@ async function gmSwitch({ sceneId, actorId, recallTokenId = null, release = null
       : {}
   }]);
   await actor.setFlag(SYSTEM_ID, "entered", { combat: combat.id, round: combat.round, done: false });
+  // O deslocamento já percorrido pelo anterior é descontado do substituto (p. 47).
+  if (wasCombatant && leavingActor) await carryMoveState(leavingActor, actor);
   if (c && !keep) await combat.rollInitiative([c.id], { updateTurn: true });
 }
 

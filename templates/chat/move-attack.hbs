@@ -7,5 +7,5 @@
   </ul>
   {{/if}}
   {{#if note}}<p class="pmp-react-note">{{{note}}}</p>{{/if}}
-  {{#if ctx.dice}}<div class="pmp-card-buttons"><button type="button" data-pmp-action="damage"><i class="fa-solid fa-burst"></i> {{localize "PMP.Move.damageRoll"}}</button></div>{{/if}}
+  {{#if (and ctx.dice (not ctx.delayed))}}<div class="pmp-card-buttons"><button type="button" data-pmp-action="damage"><i class="fa-solid fa-burst"></i> {{localize "PMP.Move.damageRoll"}}</button></div>{{/if}}
 </div>

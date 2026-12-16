@@ -29,7 +29,7 @@ const has = (list, k) => (list instanceof Set ? list.has(k) : (list ?? []).inclu
  */
 export function attackConditionMods({
   attacker = [], target = [], targetHuman = false, targetUnconscious = false, adjacent = false,
-  grappledByOther = false, exhaustion = 0
+  grappledByOther = false, exhaustion = 0, targetAlert = false
 } = {}) {
   const adv = [], dis = [];
   // Quem ataca.
@@ -37,12 +37,15 @@ export function attackConditionMods({
   if (grappledByOther) dis.push("grappled");
   if (exhaustion >= 3) dis.push("exhausted");
   if (has(attacker, "invisible")) adv.push("invisible");
+  // Escondido (Ação de Combate Esconder): Alerta anula a vantagem contra quem tem o talento.
+  if (has(attacker, "hidden") && !targetAlert) adv.push("hidden");
   // O alvo.
   for (const k of ["blinded", ...RESTRAINED_LIKE]) if (has(target, k)) adv.push(k);
   if (targetHuman && has(target, "paralyzed")) adv.push("paralyzed");
   if (targetUnconscious) adv.push("fainted");
   if (has(target, "prone")) (adjacent ? adv : dis).push("prone");
   if (has(target, "invisible")) dis.push("invisible");
+  if (has(target, "hidden")) dis.push("hidden");
   let autoCrit = null;
   if (targetHuman && adjacent) {
     if (targetUnconscious) autoCrit = "fainted";

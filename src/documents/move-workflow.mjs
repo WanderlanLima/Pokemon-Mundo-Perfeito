@@ -4,7 +4,7 @@
  * Cada passo automático pode ser desligado nas Configurações.
  */
 import { SIZE_MOVES, sizeMoveDice } from "../rules/size-moves.mjs";
-import { contOnUse, contOnAttack, contOnSaveFail, contOnDamaged, contBlocksMove, contDiceMult, contAfterDamageRoll, laserReady, lockedOn, luckyChantShields } from "../helpers/continuous-moves.mjs";
+import { contEnabled, contOnUse, contOnAttack, contOnSaveFail, contOnDamaged, contBlocksMove, contDiceMult, contAfterDamageRoll, laserReady, lockedOn, luckyChantShields } from "../helpers/continuous-moves.mjs";
 import { attackConditions, attackPosition, savePosition, isFlying } from "../helpers/condition-effects.mjs";
 import { combineModes } from "../rules/condition-effects.mjs";
 import { submergedFireFactor } from "../rules/position.mjs";
@@ -64,6 +64,7 @@ import {
 import { berriesOnHit, leppaOnEmpty } from "../helpers/berries.mjs";
 import { ownerCall } from "../helpers/socket.mjs";
 import { moveCardExtras, featAttackBonus, featDamageFields, terrainDamage, POWER } from "../helpers/pokemon-feats.mjs";
+import { helpFor, consumeHelp, revealHidden } from "../helpers/combat-actions.mjs";
 import {
   trainerOptionEffects, typeMasterDieAvailable, markTypeMasterDie, guidanceOnAttack, guidanceOnSave, grapplerAdvantage
 } from "../helpers/trainer-options.mjs";
@@ -179,6 +180,8 @@ export function moveContext(actor, item, override = null) {
     critMin: Math.min(critRange(stages), sys.effects.crit19 ? 19 : 20) - held.critBonus - abil.critBonus,
     held,
     saveFumbleMax: saveFumbleRange(stages),
+    // Future Sight (ataque e dano depois) e Doom Desire (dano depois): o card do uso não oferece rolar agora.
+    delayed: contEnabled() && ["future-sight", "doom-desire"].includes(sys.identifier) ? sys.identifier : null,
     dice: override?.dice ?? variable?.dice ?? sys.diceAt(level),
     variable: variable ? { source: variable.source, berry: variable.berry ?? null, fail: variable.fail ?? null } : null,
     // Efeitos especiais: identificador, prioridade e dano fixo (Seismic Toss, Counter…).
@@ -333,13 +336,13 @@ async function heldMoveChecks(actor, item) {
 }
 
 /** Usa o Move: verificações, PP e card. */
-export async function useMove(item, { event } = {}) {
+export async function useMove(item, { event, kinds: forceKinds = null, skipPP = false } = {}) {
   const actor = item.actor;
   if (!actor) return item.toChat();
   const sys = item.system;
 
   const releasing = actor.getFlag?.(SYSTEM_ID, "charging")?.id === sys.identifier && !!sys.identifier;
-  if (setting("autoPP") && sys.pp.max > 0 && sys.pp.value <= 0 && !releasing) {
+  if (setting("autoPP") && sys.pp.max > 0 && sys.pp.value <= 0 && !releasing && !skipPP) {
     ui.notifications.warn(T("PMP.Move.noPP", { name: item.name }));
     return null;
   }
@@ -357,7 +360,8 @@ export async function useMove(item, { event } = {}) {
   }
   if (!(await heldMoveChecks(actor, item))) return null;
   // Ação compartilhada que o Move gasta (padrão, bônus ou reação; Quick Attack 10+ pergunta).
-  const kinds = actor.type === "pokemon" && actionsEnabled() && game.combat?.started ? await moveActionKind(actor, item) : [];
+  // Ataque de oportunidade e Move preparado: usados como reação.
+  const kinds = actor.type === "pokemon" && actionsEnabled() && game.combat?.started ? (forceKinds ?? await moveActionKind(actor, item)) : [];
   if (kinds === null) return null;
   const checks = await preMoveChecks(actor, item);
   if (checks !== true) {
@@ -379,7 +383,7 @@ export async function useMove(item, { event } = {}) {
   }
   // Pressure: Move com alvo direto (sem área) num Pokémon com Pressure gasta 2 PP.
   const pressure = !sys.area.shape && currentTargets().some(({ actor: t }) => abilityKeys(t).has("pressure") && !areAllies(actor, t));
-  if (setting("autoPP") && sys.pp.max > 0 && !charge.skipPP) {
+  if (setting("autoPP") && sys.pp.max > 0 && !charge.skipPP && !skipPP) {
     await item.update({ "system.pp.value": Math.max(0, sys.pp.value - (pressure ? 2 : 1)) });
     // Leppa Berry: o Move ficou sem PP.
     if (item.system.pp.value <= 0 && actor.type === "pokemon") await leppaOnEmpty(actor, item);
@@ -691,10 +695,16 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   // Condições por alvo (Caído, Cego, Impedido, Congelado, Dormindo, Invisível…): cada modo rola o seu d20.
   // Posição: cobertura, Esquivando, engajado, voo além da metade do alcance, submerso.
   const posOpts = { melee: !!ctx.melee, area: !!item.system.area?.shape, range: item.system.range?.meters ?? 0 };
+  // Ajudar: o 1º ataque contra o inimigo indicado tem vantagem.
+  const helped = targets.map(t => helpFor(actor, { target: t })).find(Boolean) ?? null;
   const condBy = new Map(targets.map(t => {
     const c = attackConditions(actor, t), p = attackPosition(actor, t, posOpts);
-    return [t.uuid, { adv: c.adv + p.adv, dis: c.dis + p.dis, autoCrit: c.autoCrit, ac: p.ac, blocked: p.blocked, notes: [...c.notes, ...p.notes] }];
+    const h = helped?.target === t.uuid ? 1 : 0;
+    return [t.uuid, { adv: c.adv + p.adv + h, dis: c.dis + p.dis, autoCrit: c.autoCrit, ac: p.ac, blocked: p.blocked, notes: [...c.notes, ...p.notes, ...(h ? [T("PMP.Economy.helpNote")] : [])] }];
   }));
+  if (helped) await consumeHelp(actor);
+  // Atacar revela quem estava escondido.
+  await revealHidden(actor);
   const modeFor = t => { const c = condBy.get(t.uuid); return combineModes(adv + (c?.adv ?? 0), dis + (c?.dis ?? 0)); };
   for (const c of condBy.values()) for (const n of c.notes) if (!optNotes.includes(n)) optNotes.push(n);
   // Mestres de Combate: −5 no ataque para +10 no dano.
@@ -849,7 +859,10 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
       continue;
     }
     // Somos Uma Equipe (Comandante 15): alvos dos Moves danosos resistem com desvantagem.
-    const disadvantage = ctx.classFx.saveDisadvantage && item.system.hasDamage;
+    // Ajudar: o alvo indicado resiste com desvantagem ao 1º Move do ajudado.
+    const helpedSave = !!helpFor(actor, { target: t });
+    if (helpedSave) await consumeHelp(actor);
+    const disadvantage = (ctx.classFx.saveDisadvantage && item.system.hasDamage) || helpedSave;
     // Analista (+2 contra o analisado) e Especialista em Aprendizado (vantagem no próximo teste).
     const cls = saveMods(actor, item, t);
     // Análise Estratégica (orientar): o aliado resiste com vantagem ao Move do alvo analisado.

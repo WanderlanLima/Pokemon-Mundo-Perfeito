@@ -2,6 +2,7 @@
  * Ligação das condições com as rolagens (rules/condition-effects.mjs): ataque por alvo, testes de
  * resistência, perícias e nível de exaustão. Faz parte de autoStatusTurnEffects (condições automáticas).
  */
+import { ingrainDexDis } from "./continuous-moves.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { attackConditionMods, saveConditionMods, skillConditionDis, exhaustionOf } from "../rules/condition-effects.mjs";
 import { attackPositionMods, savePositionMods, coverOf } from "../rules/position.mjs";
@@ -72,7 +73,8 @@ export function attackConditions(attacker, target) {
     targetHuman: isHuman(target), targetUnconscious: unconscious(target),
     adjacent: dist !== null && dist <= 1.5,
     grappledByOther: grapplers.size > 0 && !grapplers.has(target.uuid),
-    exhaustion: exhaustionLevel(attacker)
+    exhaustion: exhaustionLevel(attacker),
+    targetAlert: (target.items ?? []).some(i => i.type === "feat" && i.system.identifier === "alerta")
   });
   const notes = [
     ...m.adv.map(k => `${label(k)} (${T("PMP.CondFx.adv")})`),
@@ -95,9 +97,12 @@ export function saveConditions(actor, ability, source = null) {
     statuses: actor.statuses ?? [], ability, human: isHuman(actor), unconscious: unconscious(actor),
     exhaustion: exhaustionLevel(actor), vsGrappled: grapplers.size > 0 && !grapplers.has(actor.uuid)
   });
+  // Ingrain: desvantagem nos testes de DES.
+  const ingrain = ingrainDexDis(actor, ability);
   return {
-    adv: m.adv.length, dis: m.dis.length, autoFail: m.autoFail,
-    notes: [...m.adv.map(k => `${label(k)} (${T("PMP.CondFx.adv")})`), ...m.dis.map(k => `${label(k)} (${T("PMP.CondFx.dis")})`)]
+    adv: m.adv.length, dis: m.dis.length + (ingrain ? 1 : 0), autoFail: m.autoFail,
+    notes: [...m.adv.map(k => `${label(k)} (${T("PMP.CondFx.adv")})`), ...m.dis.map(k => `${label(k)} (${T("PMP.CondFx.dis")})`),
+      ...(ingrain ? [`${T("PMP.Cont.ingrainName")} (${T("PMP.CondFx.dis")})`] : [])]
   };
 }
 

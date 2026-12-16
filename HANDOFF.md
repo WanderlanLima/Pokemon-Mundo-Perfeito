@@ -548,27 +548,167 @@ Pedido do usuário: **toda regra de combate do livro automatizada**. Esta lista 
 ### Etapa 0 — Teste da v0.3.28 no Foundry real (usuário)
 Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Treinador; bolinhas P/B/R; Future Sight; Itens-X; cobertura/Esquivando no radial. Corrigir o que aparecer antes de seguir.
 
+### Etapa 1 — Correções da v0.3.28 (v0.3.29) ✅ (16/12/2026, não testada no Foundry)
+- ✅ **Baton Pass**: `batonPassStore`/`batonPassApply` (helpers/trapping.mjs) passam:
+  - `cont` (aquaRing, ingrain, magnetRise, perish, embargo, lockOn: `BATON_CONT`/`batonPassCont` em rules/trapping.mjs);
+  - Curse, Leech Seed, Heal Block;
+  - as prisões no usuário;
+  - as prisões que ele impôs, reatribuídas a quem entra.
+  - Risco: corrida com a liberação das prisões no recolher, quando o jogador não é o Mestre.
+- ✅ **Tailwind**: deslocamento ×2 (`contSpeedMult` em data/actor/pokemon.mjs). Simplificado: vale para o lado todo, não só para quem começa o turno a 15 m.
+- ✅ **Ingrain**: deslocamento 0 e desvantagem em DES (`ingrainDexDis` em saveConditions).
+- ✅ **Telekinesis**: aplica Impedido, que sai quando o efeito acaba (só se foi ele que pôs).
+- ✅ **Perish Song**: Soundproof fica de fora.
+- ✅ **Smack Down**: elevação do token vai a 0.
+- ✅ **Future Sight / Doom Desire**: `ctx.delayed`. O card do uso esconde o ataque (Future Sight) e o dano (os dois), com aviso.
+
+### Etapa 2 — Menus flutuantes e radiais de Estágios/Condições
+- `canvas/token-menus.mjs`: menu acima do único token controlado (dono/Mestre), tema escuro, escala pelo zoom (0,6–1,4×), segue o pan/arraste. Treinador: tag, nome (abre a ficha; sem vínculo de ator, campo para renomear o token), HP, Pokébola, configuração, remover token (confirma). Pokémon: tag pulsante, nome + nível (ficha), HP, Pokébola (arco: Recolher/Substituir, só com Treinador), espelhar, estágios, condições, card, configuração.
+- HP rápido (`rules/token-fx.mjs#parseHpInput`, testado): "30" absoluto, "+5" cura, "−10" dano, sempre por `actor.applyDamage` (Substitute, Endure, berries, desmaio continuam valendo).
+- `canvas/radial.mjs` (sobreposição, ESC/clique fora/centro fecham, rosca SVG) e `canvas/radial-status.mjs`: Estágios em 8 fatias → grade +1…+6 / −1…−6 / remover (leva ao valor escolhido por `changeStage`); Condições em 3 grupos (Não-Voláteis, Voláteis, Outras) → lista com ícone e resumo do livro; confirma ao substituir não-volátil e ao remover; aplica por `applyCondition` (imunidades e carência do sistema valem).
+
+### Etapa 3 — Pokébola no canvas e animações
+- `canvas/pokeball.mjs`: roda de 6 fatias com a equipe (`details.trainer` + local "team"); fatias vazias "+ Adicionar Pokémon" abrem a aba Equipe da ficha. Fatia: sprite, nome, nível, lealdade, mini barra de HP, ponto verde + chip "Recolher" quando em campo. Abas Treinador/Outros (selvagens que o usuário vê; `revealed` falso = silhueta e "???"; o Mestre vê o nome). Páginas quando há mais de 6. Engrenagem: cores superior/inferior + 6 presets (flag `pokeball` no Treinador). Centro: Pokébola com botão ciano pulsante (fecha), ESC e clique fora também.
+- Escolher um Pokémon: modo posicionamento (fantasma no grid, clique confirma, botão direito/ESC cancela) → `releasePokemon(actor, {at})` (novo parâmetro de posição; tudo do sistema continua: troca, iniciativa, entrada, armadilhas) → `revealed = true` → animação Summon. Selvagem: o Mestre cria o token (`gmRun("pokeballPlace")`, sem duplicar na cena).
+- Substituir (menu do Pokémon): Recall no antigo, 350 ms, `releasePokemon(novo, {at: posição do antigo, replace: antigo})` (novo parâmetro de troca direta, sem a pergunta) e Summon.
+- Recolher: `recallPokemon` do sistema (avisos e confirmação continuam) e a animação Recall no lugar.
+- `canvas/summon-fx.mjs`: Summon (onda vermelha, pilar de luz, flash, sprite subindo) e Recall (vórtice vermelho colapsando a sprite) em PIXI no `canvas.interface`; sincronizados pelo socket do sistema com a ação "fx" (só visual).
+- Tamanho do token: o do protótipo do Pokémon (não força 2×).
+
+### Etapa 4 — Card de combate TCG e modal de configuração visual
+- `canvas/combat-card.mjs`: card arrastável por Pokémon (botão do menu abre/fecha; X ou clique fora fecha). Cores e brilho pelos tipos; borda foil e reflexo animados; ajustes (Foil, Intensidade, Opacidade) no `localStorage` (`pmp.tcgCard`). Sprite flutuante, tipos, barra de PV, 6 atributos, fita de condições/estágios, abas Moves (detalhes + PP −/+ gravado no Move), Combate (fraquezas/resistências/imunidades de `system.defense`, modificadores e TR) e Estágios (8 estágios + condições com o resumo do livro); rodapé com Passivas e Talentos. Atualiza ao mudar ator/itens/efeitos.
+- `canvas/token-config.mjs`: janela arrastável com prévia ao vivo num mini-grid (imagem, borda/PNG, aura aproximada em CSS). Nome, imagem (+ FilePicker), escala 0,25–5× (no `texture.scaleX/Y` do token, mantendo o sinal), cor do indicador, ajustar ao grid. PV: atual por `applyDamage`, temporário no campo do sistema, máximo só leitura (calculado pela ficha). 5 chaves de visibilidade. Seções de aura e de vínculo (catálogo da etapa 5). Salvar grava os campos do token + `flags.tokenFx`.
+
+### Etapa 5 — Auras animadas e vínculo com o Treinador
+- `rules/aura-catalog.mjs` (testado): 10 categorias × 10 presets = 100 auras, 10 motores (`ki-aura`, `chakra-flow`, `spiritual-pressure`, `living-shadow`, `elemental-fire`, `elemental-ice`, `elemental-lightning`, `elemental-wind`, `arcane-runes`, `divine-light`), limites dos controles; 20 estilos de vínculo; distância no grid.
+- `canvas/auras.mjs`: aura procedural em PIXI no grupo primário, ordenada logo abaixo do mesh do token (mesma elevação/camada, `sort − 1`); sem grupo primário, dentro do token. Escala, intensidade, velocidade, opacidade, partículas (0–120), cores primária e secundária. Some com o token oculto para jogadores.
+- Vínculo: linha animada do Pokémon ao token do Treinador (`trainerActor`) no `canvas.interface`, com etiqueta girada mostrando a distância (unidade da cena). Opções: ligar, estilo, intensidade, espessura, cor.
+- Não testado no Foundry: a ordenação no grupo primário depende de `elevation/sortLayer/sort` do mesh no v13 — se a aura aparecer na frente ou atrás do mapa, ajustar `placeAura`.
+
+### Refinamento pelo vídeo do protótipo (15/12/2026, v0.3.17)
+- Menus refeitos para ficar iguais ao vídeo e caber em qualquer tela (tamanhos por `min()/clamp()` em vw/vh; o círculo usa o menor lado da janela). Conferido com capturas num navegador sem Foundry (stubs) em 320×568, 390×844, 844×390 e 1366×768.
+- Pokébola em tela cheia: cabeçalho (logo girando, "POKÉBOLA DE …", abas Treinador/Outros, engrenagem com cores), 6 fatias (verde = em campo com "Recolher", vermelha ao passar = disponível, índigo = vaga vazia), Pokébola grande no centro, "ESC ou centro para sair".
+- Posicionar: aviso no topo, fantasma vermelho tracejado com o sprite e etiqueta "NOME (NV. X) / Clique para Conjurar (ESC Cancelar)"; começa no centro da tela (toque no celular).
+- Summon: anel vermelho expandindo + sprite branca ganhando cor. Recall: silhueta branca num círculo vermelho que cresce e encolhe. Avisos "invocado com sucesso" / "recolhido de volta" (`fxToast`).
+- Estágios: cartão com título, 8 fatias com emoji (sentido horário a partir de Evasão), centro "ATIVO / NOME / STAGES", nível 2 com "← Voltar", positivos/negativos e "Remover modificador"; entrada com giro 3D.
+- Condições: círculo em duas metades (esquerda Não-voláteis, direita Voláteis) com as ativas em pílulas; "Outras" num botão abaixo; lista com ícone colorido, descrição e ponto verde na ativa.
+- Menus do token em barra (Treinador: tag, nome, HP, Pokébola, engrenagem, lixeira; Pokémon: tag pulsando, nome/nível, HP, Pokébola com 2 botões acima, espelhar, estágios, condições, card, engrenagem). `fitMenu` encolhe/realoca para não sair da tela.
+- Acima do token: etiqueta "Nome Nv.X" e caixa de status (ícones pintados na cor da condição + pílulas ATA +3 / DEF −6) com brilho vermelho; tamanho constante na tela; some enquanto o menu está aberto.
+- Vínculo: de borda a borda, raio com brilho e núcleo branco, etiqueta "● 25,3 ft" perto do Treinador (régua da cena).
+- Modal de configuração no layout do vídeo (coluna única, cartões, sanfonas Visibilidade/Vínculo, escolha de aura por categoria, controle de PV, "Salvar & Concluir").
+
+### Correção: invocar pela Pokébola (15/12/2026, v0.3.18)
+- Ao tocar/clicar no mapa nada acontecia: o clique era ouvido em `canvas.stage` (PIXI) e podia ser consumido pelo Foundry antes. Agora é ouvido direto no elemento do mapa (`#board`), na fase de captura da janela, com `canvas.canvasCoordinatesFromClient`; o fantasma é montado sem poder travar a escolha (`safe`).
+- A animação de Summon/Recall é isolada (erro nela não interrompe a invocação); falha na invocação mostra aviso de erro.
+- Testado na página de stubs: escolher Pokémon → toque no mapa → `releasePokemon` com a casa certa → aviso "invocado com sucesso".
+
+### Arremessar Pokébola pelo menu + todos os tipos de Pokébola (15/12/2026, v0.3.19)
+- Centro da roda da Pokébola: agora arremessa (não fecha mais). Fecha o menu → barra "toque no Pokémon selvagem" (retícula ciano no alvo; fora de um Pokémon o mapa segue normal; Cancelar/ESC) → captura automática.
+- Engrenagem: em vez das cores, o seletor com as 20 Pokébolas do jogo (`BALLS` em rules/capture.mjs, visual próprio de cada uma); só as do inventário ficam habilitadas, com a quantidade; a escolhida fica na flag `ballType` do Treinador. Pokébolas do inventário fora do catálogo também aparecem.
+- helpers/capture.mjs: `performCapture` (usado também pelo botão da ficha, `wizards.throwPokeball`): tira a Pokébola do inventário, calcula o bônus pela situação (`captureContext` + `ballModifier`), vantagem por status, bônus de classe/Razz/Mestre do Tipo, rola contra a CD, anima, posta no chat. Sucesso → GM handler `captureFinalize`: token sem vínculo vira ator novo do Treinador (keepId), equipe ou PC (6+), dono = donos do Treinador, sai do combate e do mapa. Depois: Heal Ball/Especialista curam, Premier +2 CAR, Luxury Lealdade ≥ +1, Comandante, Ataques Disciplinados, Alola. Falha: Ball Fetch / recuperação do Colecionador.
+- Contexto dos efeitos: Net (Inseto/Água), Dive (terreno oceano/rio, elevação < 0 ou pescado), Dusk (escuridão ≥ 0,5 ou caverna), Quick (rodada 1), Timer (+2/rodada), Nest (nível ≤ 5), Heavy (tamanho), Level (Pokémon ativo do Treinador na cena), Love (ativo da mesma espécie e gênero oposto), Repeat (Treinador já tem a espécie), Lure (flag `fishedBy`, gravada pela pesca), Moon (evolução da espécie com Moon Stone), Beast (lista de Ultra Beasts), Master (sucesso automático).
+- Animação "throw" (summon-fx.mjs): voo em arco, abre e puxa o Pokémon, cai, balança 0–3 vezes (`captureShakes`) e prende (estrelas) ou estoura.
+- Configuração nova `autoBallEffects` (desligada: só o "+N" fixo do texto do item). Testes em tests/capture.test.mjs.
+
+### Invocar pela Pokébola, 2ª tentativa (15/12/2026, v0.3.20)
+- Usuário relatou na v0.3.19 que ainda não invoca ao tocar no mapa. Não reproduz fora do Foundry. Mudanças: "no mapa" agora = o ponto está sobre o #board (`document.elementsFromPoint`) e não sobre botão/janela/barra, sem depender do `ev.target` (camadas transparentes por cima do mapa); mesma regra no arremesso. Sem Mestre conectado, releasePokemon avisa e para. Registros `PMP | Pokébola: …` no console (toque, posição, liberando, resultado) para diagnosticar no Foundry real.
+
+### Invocar pela Pokébola, 3ª tentativa (15/12/2026, v0.3.21)
+- Usuário relatou na v0.3.20: invoca só tocando em cima do token do Treinador (onde há etiquetas nossas); em outro ponto do mapa não. Provável: camada transparente de tela cheia do Foundry/módulo com classe da lista de UI (`.app`/`.application`…) recusava o toque pelo `ev.target.closest(UI)`.
+- Agora `mapHit` (pokeball.mjs, usada na invocação e no arremesso): percorre `elementsFromPoint` de cima para baixo, ignora elementos que cobrem ≥ 90% da tela e só recusa se um elemento de UI menor que a tela vier antes do mapa; loga `PMP | Pokébola: toque fora do mapa` com o elemento e a pilha.
+
+### Invocar pela Pokébola, 4ª tentativa (15/12/2026, v0.3.22)
+- v0.3.21 ainda falhava. Usuário testa no **celular/tablet**: tocar longe do Treinador não faz nada; perto dele (sobre as nossas etiquetas DOM) funciona; o fantasma não se move (normal no toque).
+- Diagnóstico: no toque, o Foundry ou um módulo de toque (ex.: Touch VTT) ouve os eventos do canvas na janela em captura e os consome antes de nós; só toques fora do canvas (nossas etiquetas) chegavam.
+- Correção (pokeball.mjs): interceptador global `installPicker` registrado uma vez no carregamento do módulo; ouve pointerdown/touchstart/mousedown e pointerup/touchend/mouseup (+ move e contextmenu), normaliza toque/mouse (`norm`) e repassa ao seletor ativo (`setPicker`); o primeiro evento usado engole os demais do mesmo toque por 450 ms. Usado na invocação e no arremesso. Simulado com bloqueador antes/depois e com todo o início do toque bloqueado: invoca no ponto tocado.
+
+### Ajustes pedidos após o teste no celular (15/12/2026, v0.3.23)
+- Silhueta do selvagem: `applySilhouette` (token-fx.mjs) usava o GlowOverlayFilter com `knockout` padrão (true), que apaga a imagem; agora `knockout: false`.
+- Menus (radial.mjs): fecham com toque em qualquer área que não seja controle (`KEEP_OPEN`); cabeçalho comum `menuHead` (logo, título, abas, engrenagem) + painel de escala (`scalePanelHTML`/`bindHead`), configuração do cliente `menuScale` (0,6–1,6) em `--pmp-menu-scale`; círculo maior (até 700 px) e sempre dentro da tela; no celular as abas vão para uma segunda linha.
+- Pokébola: abas "Treinador" e "Pokébolas" (a aba "Outros" saiu; selvagens agora só arrastando da barra de Atores); a escolha da Pokébola virou a aba (grade `.pmp-ball-grid`); engrenagem = escala.
+- Estágios e Condições reescritos no estilo da Pokébola (radial-status.mjs): Estágios com − / + em cada fatia, "Zerar todos" e o nível 2 de valor exato; Condições com abas Não-voláteis/Voláteis/Outras (contadores), uma fatia por condição com imagem própria (assets/icons/conditions/*.svg, `CONFIG.PMP.conditions[k].art`), toque aplica/remove, retrato no centro, páginas de 9.
+- Card de combate: escala no painel de ajustes (configuração `cardScale`), ajuste automático à tela (85% e menor se não couber), `zoom` CSS; o painel de ajustes ficava sempre aberto (CSS sobrepunha `hidden`), corrigido.
+- Inventário: loja (helpers/item-shop.mjs, `openItemShop`) no "+" do inventário: todos os itens do compêndio com imagem, filtro por categoria e busca, quantidade, "Descontar do dinheiro" (padrão marcado; bloqueia sem dinheiro), soma à pilha existente; "Criar em branco" mantém o fluxo antigo.
+- Imagens dos itens: 387 sprites oficiais PokeAPI em assets/items/*.png (mapa id → sprite em tools/item-sprites.json) + 27 ícones próprios gear-*.svg (equipamentos, roupas, pacotes e 6 sem sprite); build-packs.mjs `itemArt`. Itens já existentes nas fichas mantêm a imagem antiga.
+
+### Imagens dos itens já nas fichas (15/12/2026, v0.3.24)
+- Migração `migrateItemArt` (helpers/item-shop.mjs), em `migrateWorld` para schema < 0.3.24 (roda uma vez, Mestre ativo): itens `gear` de Atores, tokens sem vínculo e da aba Itens com imagem vazia ou ícone do core (`icons/…`) recebem a imagem do compêndio (por identificador, senão pelo nome). Imagens personalizadas não são tocadas. Aviso com a contagem. Teste em tests/item-art.test.mjs.
+
+### Gestos do menu e card de combate (15/12/2026, v0.3.25)
+- Menu do token (token-menus.mjs): abre só em toque/clique simples (< 450 ms e < 10 px); segurar ou arrastar não abre e fecha o aberto; o HUD do Foundry (`renderTokenHUD`) fecha o menu; seleção sem gesto (teclado/lista) abre como antes. Ouvintes de ponteiro/toque registrados no carregamento.
+- Card: escala aplicada só ao soltar o controle; arrastar com dedo ou mouse pelo cabeçalho, arte, tipos, PV e atributos (`setPointerCapture`, `touch-action: none`).
+- Moves no card: toque = janela central com a descrição (fecha ao tocar fora; botão "Atacar"); toque duplo = `pickMapToken` (pokeball.mjs, seletor genérico de token, também usado no arremesso) → alvo marcado → `item.use()` (PP e verificações) → `rollMoveAttack`/`rollMoveSaves` sem diálogo → `rollMoveDamage` só nos atingidos (aplicação conforme "autoApplyDamage").
+
+### Escala do círculo, menu do token, Megas pendentes, 18 artes e detalhes narrativos (16/12/2026, v0.3.26)
+- **Escala**: engrenagem dos menus com dois controles (radial.mjs `SCALES`): "Menus" (`menuScale`, cabeçalho/abas/rodapé/grade) e "Círculo" (`ringScale`, 50–160%, configuração do cliente nova). `--ring` = min(100vw, 100dvh − 96px, min(92vw, 68vh, 690px) × `--pmp-ring-scale`); Estágios/Condições (`.pmp-rcard`) também usam. Antes o círculo batia no teto da tela no celular e nos Estágios/Condições era fixo.
+- **Menu do token** (token-menus.mjs): toque fora do mapa fecha (barra lateral, chat, combate, janelas, painéis de módulos de celular); `overBoard` agora percorre `elementsFromPoint` e qualquer elemento menor que a tela por cima do mapa é interface; `OWN_UI` (menus do sistema) não fecha; ganchos `changeSidebarTab`/`collapseSidebar`/`activateSidebarTab` fecham. Simulado no harness (toque na barra, no painel de um módulo e troca de aba).
+- **Megas com Passiva "[ainda a ser lançada]"** (Heatran, Darkrai, Zeraora, Magearna, Tatsugiri, Zygarde): ao Mega Evoluir, diálogo `pickPendingMegaAbility` (battle-forms.mjs) com "Manter a Passiva atual", "Sugestões dos jogos" (`PENDING_MEGA_ABILITY` em rules/forms.mjs: Filter/Flash Fire/Flame Body/Water Compaction; Dark Aura/Bad Dreams; Volt Absorb; Soul-Heart; Drizzle/Commander; Aura Break/Power Construct — fontes dos jogos divergem) e todas as 321 Passivas; vira item `megaAbility` (automação vale). Última escolha em `flags.megaAbilityPick.<pedra>`. Compêndio: nota no texto da Mega. Decisão do usuário: escolher na hora até o autor lançar.
+- **18 artes** que o livro não tem: arte oficial da PokeAPI (official-artwork), recortada e centrada em 320×320 webp (`assets/pokemon/<id>.webp`). Migração 0.3.26 `migrateNewSpeciesArt` (pmp.mjs) troca a imagem padrão dos Pokémon já criados dessas espécies. Conferido: a arte do Iron Boulder está certa (não é a do Iron Crown).
+- **Treinador** (helpers/trainer-narrative.mjs, regras em rules/narrative.mjs, entram em `HANDLERS` de trainer-options): Místico (concentração 1 min, Fantasma a 15 m) e Domador de Dragões (Dragão a 60 m) dizem só se há presença (sussurro ao jogador e Mestre); Psíquico liga a telepatia a um Pokémon (flag `telepathy`, troca livre após descanso longo); Acrobata (Acrobacia CD 15) e Dedos Rápidos (Prestidigitação) como ação bônus; Mente Afiada (norte, horas até nascer/pôr do sol pelo relógio do mundo, sol às 6 h e 18 h); cartões de Sorrateiro, Esquivo, Musculoso, Atenção Aguçada; aviso de Atenção Aguçada no `combatStart`; Ligação Forte ganhou o botão "Assobio" (lista e marca no mapa os Pokémon do Treinador a até 200 m). Troca Rápida, Melhores Amigos e Espírito já eram automáticos.
+- **Moves**: Teleport (`pickMapPoint` novo em pokeball.mjs, alcance 9 m + 1,5 m × mod. SAB, move sem ativar áreas no caminho, botão "Fugir agora" para selvagem); Ally Switch (`pickMapToken` a 15 m, troca as posições; GM handler `swapTokens`); Court Change (toma barreiras inimigas a 18 m e botões para reposicionar cada área no mapa); Hidden Power (d20 da tabela do livro, 19–20 rolam de novo, `beforeVariableMove`, flag `hiddenPower`); Arceus Plate (Moves do tipo da Placa: +1 Ponto de Amplificação = rolar 2× e ficar com o maior; `plateTypeOf`). Shed Tail já passava o escudo (nota antiga desatualizada).
+- **Barreiras e áreas**: botão "Reposicionar (ação bônus)" (escudo vai para o usuário ou para quem o substituiu); Light Screen ampliado protege o aliado "atrás" do escudo (segmento atacante→alvo cruza o círculo, `segmentCrossesCircle`); botão "Fortalecer (ação)" em Spikes (+3 m, +½ do dano até 2×, `spikesDamage`) e Toxic Spikes (+3 m, Gravemente Envenenado), `field.power`; atravessar uma área sem parar nela conta como entrar. `fieldUpdate` (GM) aceita x/y/distance de templates do sistema.
+
+### Fichas repaginadas no padrão dos menus do token (16/12/2026, v0.3.27)
+- **styles/pmp.css reescrito na parte das fichas** (`.pmp.sheet …`): fundo escuro #070b16, painéis #0f1420 com borda #1f2937, títulos mono em caixa alta com traço vermelho (Treinador) ou índigo (Pokémon), abas em pílula (ativa vermelha/índigo), chips de tipo escuros com borda da cor, barras de PV verdes que ficam vermelhas abaixo de 35% (`.low`). Colunas por *container query* (`pmpsheet`: ≤760 px duas colunas, ≤560 px uma). Chat, diálogos de escolha e loja ficaram como estavam (regras sem `.pmp.sheet` mantidas).
+- Cabeçalhos: etiqueta "Treinador"/"Pokémon" e barra de PV (`.pmp-header-hp`) nova.
+- **Bug da aba Equipe**: `.pmp-team-slot` (estilo de vaga vazia, 110 px e fonte 2,5em) valia também nas cheias → texto gigante. Agora as vagas são cartões (etiqueta Em campo/Na Pokébola/Desmaiado, sprite, nível, tipos, barra de PV, botões); vagas vazias `.empty`. i18n `PMP.Team.fainted/onField/inBall/emptySlot`.
+- **Card do token**: Passivas e Talentos viram chips; um toque abre `openItemInfo` (janela igual à do Move). Antes ficavam num `<details>` que não abria no toque.
+- Prévia sem Foundry: renderizador Handlebars com dados de exemplo + Playwright (scratchpad, não versionado). Não testado no Foundry real.
+
+### Auditoria das automações de batalha (16/12/2026, v0.3.28, não commitado)
+Pedido: revisar tudo que influencia o combate. Decisões do usuário: Treinador **segue o livro** (sem turno próprio; age numa "janela" no turno de um Pokémon dele) e ações compartilhadas **controladas com aviso** (o Mestre decide).
+- **Turnos** (helpers/combat.mjs): uma fila única (`enqueue`) para toda troca de turno; os `updateCombat` de ability-battle e switching foram removidos. A nova rodada roda na ordem: campo, ações, trocas, Moves contínuos, iniciativa. Se a ordem mudou, o turno volta ao primeiro da fila nova sem repetir efeitos (`pmpSkipTurnEffects`). Antes, os efeitos de início de turno caíam no combatente errado. O fim de turno segue o livro: cura → dano → contadores → status não voláteis (só os que existiam no fim do turno).
+- **Iniciativa**: `PMPCombat` (documents/combat.mjs) desempata por DES e depois por um d20 sorteado (flag `tiebreak`); Trick Room inverte a ordem. Os estágios de Velocidade mudam a iniciativa na rodada seguinte (`rollSpe` + `speedStageInitiative`). Fórmula sem decimais.
+- **Janela do Treinador** (helpers/trainer-window.mjs, configuração `autoTrainerWindow`): o Treinador sai da ordem quando um Pokémon dele entra. Cartão sussurrado com botão "Abrir janela"; sem escolha, a janela é o último turno dos Pokémon dele na rodada. Na janela: teste de morte com 0 PV, sangramento, anel de turno no token.
+- **Ações compartilhadas** (helpers/actions.mjs, rules/actions.mjs, configuração `autoSharedActions`): bolinhas P/B/R por Pokémon no rastreador de combate (o dono pode clicar). Gastas por Moves (pelo texto de ativação; escolhe entre padrão e bônus quando dá), itens, captura, recolher/liberar e as reações de Classe (Sabotagem, Evasão Sinistra, Aumente Suas Defesas). Padrão e bônus voltam a cada rodada; a reação volta no turno do Pokémon. Quem entra no meio da rodada só age na próxima; a substituição mantém as ações gastas. Atordoado perde as ações. Uso a mais só avisa.
+- **Condições** (rules/condition-effects.mjs, helpers/condition-effects.mjs): vantagem e desvantagem por alvo no ataque (uma rolagem por modo). Caído, cego, impedido (também dentro de congelado, dormindo e atordoado), invisível, amedrontado, agarrado e petrificado. Para humanos: falha automática em FOR/DES e crítico automático a até 1,5 m. Testes e perícias usam `sources` em d20Roll (o diálogo continua aparecendo). Exaustão em níveis de 0 a 6 (toque no radial; nível 4 corta o PV máximo pela metade, nível 6 mata humano). Deslocamento pelas condições. Sangrando: CON CD 15 no início do turno. Sleep Talk e Snore podem ser usados dormindo. Fascinado, petrificado e incapacitado bloqueiam Moves.
+- **Posição** (rules/position.mjs): condições novas no radial: Esquivando, Submerso, Meia-cobertura, Cobertura de ¾, Cobertura total (artes em assets/icons/conditions). Cobertura dá +2/+5 na CA e nos testes de DES; com cobertura total, só Moves de área atingem. Esquivando acaba no início do próximo turno. Ataque à distância com inimigo a até 1,5 m tem desvantagem. Voo (elevação > 3 m com deslocamento de voo) dá desvantagem além da metade do alcance, e Moves de Terra não afetam o alvo voando. Submerso: desvantagem sem natação, à distância contra ele há desvantagem (e ele tem vantagem no teste), Fogo pela metade.
+- **Moves contínuos** (rules/continuous-moves.mjs, helpers/continuous-moves.mjs, configuração `autoMoveSpecial`; flags `cont` no ator, limpas na troca e no fim, e no combate):
+  - Campo inteiro: Trick Room, Gravity, Magic Room e Wonder Room. Usar de novo desfaz; Wonder Room só avisa.
+  - Por lado: Safeguard, Mist, Lucky Chant e Tailwind (iniciativa ×2 a partir da rodada seguinte).
+  - Cura no fim do turno: Aqua Ring, Ingrain e Wish.
+  - Contagens: Perish Song (desmaio, ou −5×nível) e Yawn (dorme no início da rodada r+2).
+  - Ataques adiados: Future Sight e Doom Desire (rolados automaticamente no início do turno do alvo).
+  - Multiplicadores de dados (`diceMult` em buildDamage): Stockpile com Spit Up/Swallow, Fury Cutter, Echoed Voice, Charge e Defense Curl.
+  - Crítico e acerto: Laser Focus e Lock-On/Mind Reader.
+  - No chão ou no ar: Magnet Rise, Telekinesis, Smack Down e Roost (Roost também tira o tipo Voador).
+  - Outros: Embargo (sem itens), Throat Chop (sem Moves de som), Rage (+1 Atq ao ser atingido) e frenesi (Outrage/Thrash/Petal Dance: confuso no fim).
+- **Itens-X** (rules/x-items.mjs, helpers/x-items.mjs): X Attack/Defense/Sp. Atk/Sp. Def/Speed/Accuracy dão +2, Dire Hit dá +1 de crítico, Guard Spec bloqueia reduções por 5 rodadas. Itens iguais não acumulam; avisa se o Treinador não estiver corpo a corpo.
+- **Passivas**: Aroma Veil (limitadores e encantamento a até 4,5 m); Heavy/Light Metal e os Moves de tamanho (rules/size-moves.mjs: Heavy Slam, Heat Crash, Low Kick, Grass Knot; dados negativos têm mínimo de 1); Mega Sol (os Moves dele agem como sob sol); Embody Aspect (Ogerpon terastalizado, +1 conforme a máscara). Correção: Flower/Pastel/Sweet Veil dos aliados agora valem também para quem não tem Passiva.
+- Ficam manuais: Teraform Zero, Transformer, Propeller Tail/Stalwart (não existe redirecionamento automático), Helping Hand, Destiny Bond, Grudge, Bide, Rollout (a sequência), Quash, After You, Instruct, Minimize (tamanho), surpresa, sufocamento, humano confuso, ações Esquivar/Ajudar (o Esquivando é marcado à mão no radial), e as Passivas "quinto Move" (Air Slash, Hydro Pump…: provável erro de extração).
+- Validação: `npm run check` ok, `npm test` 211 ok. **Nada disso foi testado no Foundry real.** Pontos de risco: a fila de turnos com cliques rápidos, a reordenação da Trick Room nos outros clientes (toca os combatentes com `sortRound`), e a ordem dos imports circulares (battlefield ↔ continuous-moves ↔ abilities).
+
+## Plano para concluir TODA a automação de combate (16/12/2026, depois da v0.3.28)
+Pedido do usuário: **toda regra de combate do livro automatizada**. Esta lista saiu da leitura completa do Livro de Regras: Batalhando (p. 48–54), Dano e Cura (p. 55–59), Moves (p. 59–60), Ambiente (p. 62–63), Clima e Chefes (p. 68–69), Condições, Status e Mudanças de Status (p. 70–73), mais o que falta dos Moves e Passivas.
+- Quando a regra depende de julgamento do Mestre (ação improvisada, "o Mestre determina"), a automação é **assistida**: botão, diálogo ou teste resistido já montado, e o Mestre confirma. Nada fica sem ferramenta.
+- Um bloco por versão: implementar, `npm run check` + `npm test`, marcar aqui ✅, e **perguntar antes de commit/Release**. Tudo desligável nas Configurações.
+- Regras puras em `src/rules/` com teste, Foundry em `src/helpers/`.
+- Legenda: ✅ já automatizado · ⬜ falta · 🔎 existe, mas conferir contra o livro.
+
+### Etapa 0 — Teste da v0.3.28 no Foundry real (usuário)
+Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Treinador; bolinhas P/B/R; Future Sight; Itens-X; cobertura/Esquivando no radial. Corrigir o que aparecer antes de seguir.
+
 ### Etapa 1 — Correções da v0.3.28 (v0.3.29)
 - ⬜ **Baton Pass** passa `cont` (aquaRing, ingrain, magnetRise, perish, embargo, lockOn): `batonPassStore`/`batonPassApply` em helpers/trapping.mjs. Hoje `clearBattleFlags` apaga esses efeitos.
 - ⬜ **Tailwind** dobra o deslocamento; **Ingrain** zera o deslocamento e dá desvantagem em DES; **Telekinesis** aplica Impedido; **Perish Song** respeita Soundproof; **Smack Down** zera a elevação.
 - ⬜ **Future Sight / Doom Desire**: tirar o botão de dano do card do uso.
 
-### Etapa 2 — Turno, ações e iniciativa (p. 48–50) (v0.3.30)
+### Etapa 2 — Turno, ações e iniciativa (p. 48–50) (v0.3.30) ✅
 - ✅ Iniciativa por DES com desempate; ✅ fim de turno cura→dano→contadores; ✅ janela do Treinador; ✅ ações padrão/bônus/reação compartilhadas.
-- ⬜ **Ação de movimento e ação completa**: bolinha "M" nas ações; Disparada troca a padrão por um segundo movimento; ação completa gasta padrão + movimento. Moves com "ação completa" no texto de ativação.
-- ⬜ **Deslocamento usado no turno**: medir o movimento do token (hook `updateToken`) contra o deslocamento (com estágios de Velocidade, condições e Disparada). Aviso ao passar do limite, que o Mestre decide. A janela do Treinador não guarda deslocamento para outro turno. Na troca no mesmo turno, desconta o que o anterior andou.
-- ⬜ **Surpresa** (p. 48): diálogo do Mestre no início do combate (Furtividade × Percepção passiva, já rolados). Surpreso não se move nem age no 1º turno e não reage até o fim dele; no Treinador, até o fim da 1ª janela. Talento Alerta: +5 de iniciativa e não pode ser surpreso.
-- ⬜ **Pokémon inicial**: opção de os Treinadores rolarem iniciativa antes; o menor lança primeiro (ordem sugerida no chat).
-- ⬜ **Ações em Combate** (botões no menu do token/rastreador, gastando a ação certa):
-  - **Ajudar**: o aliado tem vantagem no próximo teste. No ataque a um inimigo a 1,5 m, o 1º ataque do aliado tem vantagem, ou o alvo tem desvantagem no teste, até o próximo turno.
-  - **Desengajar**: o movimento não provoca ataque de oportunidade.
-  - **Disparada**: deslocamento extra; escorregadio pede Acrobacia CD 15.
-  - **Esconder**: Furtividade e condição "Escondido".
-  - **Esquivar**: aplica Esquivando (✅ a condição já existe).
-  - **Preparar**: guarda um Move já pago (PP) com um gatilho. Vira reação com concentração (etapa 3); se a concentração quebrar, o PP é perdido.
-  - **Procurar**: Percepção/Investigação.
-- ⬜ **Ataque de oportunidade** (p. 54): ao sair do alcance de um inimigo que o vê (1,5 m; 3 m para maior que Grande), oferecer ao dono do inimigo usar a reação com um Move corpo a corpo danoso de "1 ação" (ou Struggle). Não dispara com Desengajar, teleporte, movimento forçado ou recolher.
-- 🔎 Reação não volta antes do próximo turno; confuso não pode reagir (bloquear em `spendAction`).
+- ✅ **Ação de movimento**: individual (p. 47), medida em metros. Botão no rastreador (`usado/limite m`) na vez do Pokémon e na janela do Treinador; abre as Ações de Combate. Disparada gasta a padrão e soma o deslocamento outra vez. **Ação completa**: nenhum Move dos dados tem "ação completa" na ativação (verificado em moves.json); `actionOptions` já a trata como padrão.
+- ✅ **Deslocamento usado no turno** (`helpers/combat-actions.mjs`): gancho `moveToken` (v13), só movimentos voluntários (arrastar/teclado/colar), custo do caminho em metros. Flag `turnMove` {combat, round, used, dashes, disengaged, warned}. Aviso sussurrado ao Mestre ao passar do limite e ao mover fora da vez. Na troca no mesmo turno, `carryMoveState` desconta o que o anterior andou.
+- ✅ **Surpresa** (`surpriseAtStart`, ao começar o combate): o Mestre marca os furtivos, rola Furtividade; `isSurprised` contra a Percepção passiva dos inimigos; o Mestre confirma. Condição **Surpreso** (deslocamento 0; `spendAction` avisa e recusa). Acaba no fim do 1º turno (Pokémon) ou da 1ª janela (Treinador). Alerta: +5 de iniciativa (compêndio, `benefits.init`), não pode ser surpreso e anula a vantagem de Escondido contra ele.
+- ✅ **Pokémon inicial**: botão "Ordem de lançamento" no rastreador (Mestre, antes de começar). Cada Treinador rola 1d20+iniciativa e a ordem sai no chat.
+- ✅ **Ações de Combate** (`combatAction`/`openCombatActions`, também em `pmp.combatAction`):
+  - Ajudar: flag `helped` no aliado. Modo teste: vantagem no próximo teste de atributo/perícia. Modo ataque (inimigo a 1,5 m): vantagem no 1º ataque contra ele, ou desvantagem na resistência dele. Vence no início do próximo turno de quem ajudou.
+  - Desengajar: sem ataques de oportunidade nesta rodada.
+  - Disparada.
+  - Esconder: Furtividade e condição **Escondido**. Ataques dele têm vantagem e contra ele desvantagem; atacar revela.
+  - Esquivar.
+  - Preparar: escolhe o Move, paga o PP e anota o gatilho; o botão no chat usa como reação sem PP. Vence no início do próximo turno. ⬜ A concentração (perder o PP se quebrar) fica na etapa 3.
+  - Procurar: Percepção ou Investigação.
+- ✅ **Ataque de oportunidade**: o Mestre ativo verifica cada movimento voluntário. Quem sai do alcance (`reachOf`: 1,5 m; 3 m para Enorme/Imenso) de um inimigo hostil que não está cego, confuso nem incapacitado (e o que se move não está invisível nem escondido) dispara um card sussurrado ao dono do inimigo. O botão escolhe um Move corpo a corpo danoso de "1 ação" com PP (ou Struggle), mira e usa como reação. Não dispara com Desengajar nem com teleporte/forçado/recolher (não são voluntários).
+- ✅ Confuso não reage (`spendAction`). ✅ Alcance de comando de 30 m: aviso no início do turno do Pokémon.
 
 ### Etapa 3 — Concentração (p. 60) (v0.3.31)
 - ⬜ Flag `concentration {move}` ao usar Move com Concentração. Outro Move de concentração encerra o anterior.

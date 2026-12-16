@@ -25,12 +25,13 @@
   {{#if feats.notes.length}}<p class="pmp-react-note">{{#each feats.notes}}{{this}}{{#unless @last}} · {{/unless}}{{/each}}</p>{{/if}}
   <div class="pmp-card-description">{{{system.description}}}</div>
   <div class="pmp-card-buttons">
-    {{#if ctx.attackKind}}<button type="button" data-pmp-action="attack"><i class="fa-solid fa-dice-d20"></i> {{localize "PMP.Move.attackRoll"}}</button>{{/if}}
+    {{#if ctx.delayed}}<p class="pmp-react-note hint"><i class="fa-solid fa-hourglass-half"></i> {{localize "PMP.Cont.delayedHint"}}</p>{{/if}}
+    {{#if (and ctx.attackKind (ne ctx.delayed "future-sight"))}}<button type="button" data-pmp-action="attack"><i class="fa-solid fa-dice-d20"></i> {{localize "PMP.Move.attackRoll"}}</button>{{/if}}
     {{#if darkAdvantage}}<button type="button" data-pmp-action="attackDark" data-tooltip="{{localize 'PMP.React.darkAdvantageHint'}}"><i class="fa-solid fa-mask"></i> {{localize "PMP.React.darkAdvantage"}}</button>{{/if}}
     {{#if (eq feats.power "attack")}}<button type="button" data-pmp-action="attackPower" data-tooltip="{{localize 'PMP.PokeFeat.powerHint'}}"><i class="fa-solid fa-hand-fist"></i> {{localize "PMP.PokeFeat.powerAttack"}} (−{{power.penalty}} / +{{power.damage}})</button>{{/if}}
     {{#if ctx.dc}}<button type="button" data-pmp-action="save"><i class="fa-solid fa-shield-halved"></i> {{localize "PMP.Move.rollSaves"}}</button>{{/if}}
     {{#if (eq feats.power "save")}}<button type="button" data-pmp-action="savePower" data-tooltip="{{localize 'PMP.PokeFeat.powerSaveHint'}}"><i class="fa-solid fa-crosshairs"></i> {{localize "PMP.PokeFeat.powerSave"}} (−{{power.penalty}} / +{{power.damage}})</button>{{/if}}
-    {{#if (or ctx.dice ctx.fixed)}}<button type="button" data-pmp-action="damage"><i class="fa-solid fa-burst"></i> {{#if system.damage.healing}}{{localize "PMP.Move.healing"}}{{else}}{{localize "PMP.Move.damageRoll"}}{{/if}}</button>{{/if}}
+    {{#if (and (or ctx.dice ctx.fixed) (not ctx.delayed))}}<button type="button" data-pmp-action="damage"><i class="fa-solid fa-burst"></i> {{#if system.damage.healing}}{{localize "PMP.Move.healing"}}{{else}}{{localize "PMP.Move.damageRoll"}}{{/if}}</button>{{/if}}
     {{#if hasArea}}<button type="button" data-pmp-action="area"><i class="fa-solid fa-ruler-combined"></i> {{localize "PMP.Move.placeArea"}}</button>{{/if}}
     {{#if (and autoStages stages.length)}}<button type="button" data-pmp-action="stages"><i class="fa-solid fa-arrows-up-down"></i> {{localize "PMP.Move.applyStages"}}: {{#each stages}}{{this.label}} {{this.signed}}{{#unless @last}}, {{/unless}}{{/each}}</button>{{/if}}
     {{#if autoConditions}}{{#each conditions}}

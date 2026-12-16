@@ -7,7 +7,7 @@ import { SYSTEM_ID } from "../config.mjs";
 import { combatTrainers } from "./trainer-window.mjs";
 import {
   TRAP_ABILITIES, abilityTraps, TRAP_MOVES, trapDamage, fleeCheck, switchCheck, forcedSwitchBlocked, fleeWins,
-  groupFleeWins, FORCE_SWITCH, wildFlees, batonPassData
+  groupFleeWins, FORCE_SWITCH, wildFlees, batonPassData, batonPassCont
 } from "../rules/trapping.mjs";
 import { ownerCall } from "./socket.mjs";
 import { abilityKeys, abilityName, abilityChat, pokemonAround, tokenOf } from "./abilities.mjs";
@@ -316,7 +316,24 @@ export async function batonPassStore(user, item) {
   const data = batonPassData(user.system.attributes.stages, [...user.statuses]);
   // Substitute passa com os PV restantes.
   const sub = user.getFlag(SYSTEM_ID, "substitute");
-  await call(trainer, "setFlag", SYSTEM_ID, "batonPass", { ...data, substitute: sub?.hp ?? 0, combat: game.combat.id, from: user.name });
+  // Também passam: Aqua Ring, Ingrain, Magnet Rise, Perish Song, Embargo, Lock-On (flags.cont), Curse, Leech Seed,
+  // Heal Block e as prisões (as que prendem o usuário e as que ele impôs a outros).
+  const healBlock = user.getFlag(SYSTEM_ID, "limits")?.["heal-block"] ?? null;
+  const imposed = [];
+  for (const c of game.combat.combatants) {
+    const a = c.actor;
+    if (!a || a === user) continue;
+    for (const t of a.getFlag(SYSTEM_ID, "traps") ?? []) if (t.by === user.uuid) imposed.push({ target: a.uuid, entry: t });
+  }
+  await call(trainer, "setFlag", SYSTEM_ID, "batonPass", {
+    ...data, substitute: sub?.hp ?? 0, combat: game.combat.id, from: user.name, fromUuid: user.uuid,
+    cont: batonPassCont(user.flags?.[SYSTEM_ID]?.cont ?? {}),
+    cursed: user.getFlag(SYSTEM_ID, "cursed") ?? null,
+    leechSeed: user.getFlag(SYSTEM_ID, "leechSeed") ?? null,
+    healBlock,
+    traps: user.getFlag(SYSTEM_ID, "traps") ?? [],
+    imposed
+  });
 }
 
 /** Quem entra recebe o que foi passado. */
@@ -328,5 +345,17 @@ export async function batonPassApply(trainer, pokemon) {
   if (Object.keys(update).length) await call(pokemon, "update", update);
   if (d.confused) await call(pokemon, "applyCondition", "confused", { force: true });
   if (d.substitute > 0) await call(pokemon, "setFlag", SYSTEM_ID, "substitute", { hp: d.substitute });
+  if (d.cont && Object.keys(d.cont).length) await call(pokemon, "update", { [`flags.${SYSTEM_ID}.cont`]: d.cont });
+  if (d.cursed) await call(pokemon, "setFlag", SYSTEM_ID, "cursed", d.cursed);
+  if (d.leechSeed) await call(pokemon, "setFlag", SYSTEM_ID, "leechSeed", d.leechSeed);
+  if (d.healBlock) await call(pokemon, "setFlag", SYSTEM_ID, "limits", { ...(pokemon.getFlag(SYSTEM_ID, "limits") ?? {}), "heal-block": d.healBlock });
+  if (d.traps?.length) await call(pokemon, "setFlag", SYSTEM_ID, "traps", d.traps);
+  // Prisões impostas pelo que saiu passam a ser do que entrou.
+  for (const { target, entry } of d.imposed ?? []) {
+    const a = await fromUuid(target);
+    if (!a) continue;
+    const list = (a.getFlag(SYSTEM_ID, "traps") ?? []).filter(t => !(t.id === entry.id && (t.by === entry.by || t.by === pokemon.uuid)));
+    await call(a, "setFlag", SYSTEM_ID, "traps", [...list, { ...entry, by: pokemon.uuid }]);
+  }
   await say(pokemon, `<p>${T("PMP.Trap.batonPass", { name: esc(pokemon.name), from: esc(d.from) })}</p>`);
 }

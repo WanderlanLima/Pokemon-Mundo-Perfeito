@@ -75,6 +75,16 @@ function trainerPools(trainer, kind, combat) {
 export async function spendAction(actor, kind) {
   const combat = activeCombat();
   if (!actionsEnabled() || !combat || !actor || !KINDS.includes(kind)) return true;
+  // Confuso não reage (Livro de Regras, p. 70).
+  if (kind === "reaction" && actor.statuses?.has("confused")) {
+    await warn(actor, kind, "confused");
+    return false;
+  }
+  // Surpreso: não age no 1º turno e não reage até ele acabar (Livro de Regras, p. 48).
+  if (actor.statuses?.has("surprised")) {
+    await warn(actor, kind, "surprised");
+    return false;
+  }
   let pools;
   if (actor.type === "pokemon") {
     const c = combatantOfActor(actor, combat);

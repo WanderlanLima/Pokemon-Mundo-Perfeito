@@ -112,6 +112,12 @@ export function wildFlees(id, { userLevel = 1, targetLevel = 1 } = {}) {
   return spec.wildLevel === "lte" ? num(targetLevel) <= num(userLevel) : num(targetLevel) < num(userLevel);
 }
 
+/** Baton Pass: efeitos contínuos que passam (Aqua Ring, Ingrain, Magnet Rise, Perish Song, Embargo, Lock-On/Mind Reader). */
+export const BATON_CONT = Object.freeze(["aquaRing", "ingrain", "magnetRise", "perish", "embargo", "lockOn"]);
+export function batonPassCont(cont = {}) {
+  return Object.fromEntries(BATON_CONT.filter(k => cont[k]).map(k => [k, cont[k]]));
+}
+
 /** Baton Pass: o que passa para quem entra. */
 export function batonPassData(stages = {}, statuses = []) {
   const s = Object.fromEntries(Object.entries(stages).filter(([, v]) => num(v) !== 0));
