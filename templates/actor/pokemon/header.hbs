@@ -5,12 +5,18 @@
   </div>
   <div class="pmp-header-main">
     <div class="pmp-header-row">
+      <span class="pmp-kind pokemon"><i class="dot"></i>{{localize "TYPES.Actor.pokemon"}}</span>
       <input class="pmp-name" type="text" name="name" value="{{actor.name}}" {{disabled (not editable)}}>
       <div class="pmp-types">
         {{#each types}}<span class="pmp-type-chip{{#if ../typesChanged}} changed{{/if}}" style="--type-color: {{this.color}}" {{#if ../typesChanged}}data-tooltip="PMP.Forms.ability.typesChanged"{{/if}}>{{this.label}}</span>{{/each}}
         {{#if battleForm}}<a class="pmp-type-chip form" data-action="resetForm" data-tooltip="PMP.Forms.ability.reset"><i class="fa-solid fa-masks-theater"></i> {{battleForm}}</a>{{else}}{{#if typesChanged}}<a class="pmp-type-chip form" data-action="resetForm" data-tooltip="PMP.Forms.ability.reset"><i class="fa-solid fa-rotate-left"></i></a>{{/if}}{{/if}}
         {{#if system.battle.terastal}}{{#if tera}}<span class="pmp-type-chip tera" style="--type-color: {{tera.color}}" data-tooltip="PMP.Pokemon.teraType"><i class="fa-solid fa-gem"></i> {{tera.label}}</span>{{/if}}{{/if}}
       </div>
+    </div>
+    <div class="pmp-header-hp {{#if (lt system.attributes.hp.pct 35)}}low{{/if}}">
+      <span class="k">{{localize "PMP.Trainer.hp"}}</span>
+      <div class="pmp-bar"><div class="pmp-bar-fill" style="width: {{system.attributes.hp.pct}}%"></div></div>
+      <b>{{system.attributes.hp.value}} / {{system.attributes.hp.max}}{{#if system.attributes.hp.temp}} <em>+{{system.attributes.hp.temp}}</em>{{/if}}</b>
     </div>
     <div class="pmp-header-stats">
       <label class="pmp-stat">

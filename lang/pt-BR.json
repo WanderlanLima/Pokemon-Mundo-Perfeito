@@ -973,7 +973,11 @@
       "release": "Soltar na natureza",
       "releaseConfirm": "Soltar {name}? Ele deixa de pertencer a este Treinador.",
       "dropHint": "Arraste um ator Pokémon para esta ficha para adicioná-lo (vai para o PC se a equipe estiver cheia).",
-      "overSR": "Acima do SR máximo que o Treinador controla"
+      "overSR": "Acima do SR máximo que o Treinador controla",
+      "fainted": "Desmaiado",
+      "onField": "Em campo",
+      "inBall": "Na Pokébola",
+      "emptySlot": "Vaga livre"
     },
     "Forms": {
       "mega": "Mega Evoluir",

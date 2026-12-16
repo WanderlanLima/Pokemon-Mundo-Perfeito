@@ -127,7 +127,7 @@ function cardHTML(actor, tab, p) {
     ${ribbon ? `<div class="ribbon">${ribbon}</div>` : ""}
     <nav>${["moves", "combat", "stages"].map(t => `<button type="button" data-tab="${t}" class="${tab === t ? "on" : ""}">${esc(T(`PMP.TokenFx.tab.${t}`))}</button>`).join("")}</nav>
     <section class="body">${body}</section>
-    ${talents.length ? `<details class="talents"><summary>${esc(T("PMP.TokenFx.talents"))} (${talents.length})</summary>${talents.map(i => `<div><b>${esc(i.name)}</b></div>`).join("")}</details>` : ""}
+    ${talents.length ? `<div class="talents"><b class="ttl">${esc(T("PMP.TokenFx.talents"))}</b><div class="chips">${talents.map(i => `<button type="button" class="chip ${i.type === "feat" ? "feat" : "ability"}" data-talent="${i.id}"><i class="fa-solid ${i.type === "feat" ? "fa-star" : "fa-bolt"}"></i> ${esc(i.name)}</button>`).join("")}</div></div>` : ""}
     <div class="shine"></div>
   </div>`;
 }
@@ -158,6 +158,12 @@ function bind(actor, c) {
   sc?.addEventListener("input", () => { sc.nextElementSibling.textContent = `${Math.round(Number(sc.value) * 100)}%`; });
   sc?.addEventListener("change", async () => { await game.settings.set(SYSTEM_ID, "cardScale", Number(sc.value)); fitCard(c); });
   el.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { c.tab = b.dataset.tab; render(actor); }));
+  // Passivas e Talentos: um toque abre a descrição.
+  el.querySelectorAll("[data-talent]").forEach(b => b.addEventListener("click", ev => {
+    ev.stopPropagation();
+    const item = actor.items.get(b.dataset.talent);
+    if (item) openItemInfo(item);
+  }));
   el.querySelectorAll("[data-ppd]").forEach(b => b.addEventListener("click", async ev => {
     ev.preventDefault(); ev.stopPropagation();
     const item = actor.items.get(b.closest("[data-pp]").dataset.pp);
@@ -220,6 +226,24 @@ function startDrag(ev, c) {
 /* -------------------------------------------- */
 
 let targeting = false;
+
+/** Janela no centro da tela com a descrição de uma Passiva ou Talento; toque fora fecha. */
+async function openItemInfo(item) {
+  document.querySelector(".pmp-move-modal")?.remove();
+  const enrich = foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
+  const raw = item.system.description?.value ?? item.system.description ?? "";
+  const desc = raw ? await enrich.enrichHTML(raw, { relativeTo: item }) : `<p class="hint">${esc(T("PMP.Pick.noDescription"))}</p>`;
+  const color = item.type === "feat" ? "#f59e0b" : "#6366f1";
+  const wrap = document.createElement("div");
+  wrap.className = "pmp-move-modal";
+  wrap.innerHTML = `<div class="box" style="--c:${color}">
+    <header><b>${esc(item.name)}</b><span class="pp">${esc(T(`TYPES.Item.${item.type}`))}</span></header>
+    <div class="desc">${desc}</div>
+  </div>`;
+  wrap.addEventListener("pointerdown", ev => { if (!ev.target.closest(".box")) wrap.remove(); });
+  document.addEventListener("keydown", function esc_(ev) { if (ev.key === "Escape") { wrap.remove(); document.removeEventListener("keydown", esc_, true); } }, true);
+  document.body.appendChild(wrap);
+}
 
 /** Janela no centro da tela com a descrição do Move; toque fora da caixa fecha. */
 async function openMoveInfo(actor, item) {

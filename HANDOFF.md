@@ -508,6 +508,13 @@ Pedido vindo de um prompt de outro projeto (Funcionalidade.txt). Regras: só vis
 - **Moves**: Teleport (`pickMapPoint` novo em pokeball.mjs, alcance 9 m + 1,5 m × mod. SAB, move sem ativar áreas no caminho, botão "Fugir agora" para selvagem); Ally Switch (`pickMapToken` a 15 m, troca as posições; GM handler `swapTokens`); Court Change (toma barreiras inimigas a 18 m e botões para reposicionar cada área no mapa); Hidden Power (d20 da tabela do livro, 19–20 rolam de novo, `beforeVariableMove`, flag `hiddenPower`); Arceus Plate (Moves do tipo da Placa: +1 Ponto de Amplificação = rolar 2× e ficar com o maior; `plateTypeOf`). Shed Tail já passava o escudo (nota antiga desatualizada).
 - **Barreiras e áreas**: botão "Reposicionar (ação bônus)" (escudo vai para o usuário ou para quem o substituiu); Light Screen ampliado protege o aliado "atrás" do escudo (segmento atacante→alvo cruza o círculo, `segmentCrossesCircle`); botão "Fortalecer (ação)" em Spikes (+3 m, +½ do dano até 2×, `spikesDamage`) e Toxic Spikes (+3 m, Gravemente Envenenado), `field.power`; atravessar uma área sem parar nela conta como entrar. `fieldUpdate` (GM) aceita x/y/distance de templates do sistema.
 
+### Fichas repaginadas no padrão dos menus do token (16/12/2026, v0.3.27)
+- **styles/pmp.css reescrito na parte das fichas** (`.pmp.sheet …`): fundo escuro #070b16, painéis #0f1420 com borda #1f2937, títulos mono em caixa alta com traço vermelho (Treinador) ou índigo (Pokémon), abas em pílula (ativa vermelha/índigo), chips de tipo escuros com borda da cor, barras de PV verdes que ficam vermelhas abaixo de 35% (`.low`). Colunas por *container query* (`pmpsheet`: ≤760 px duas colunas, ≤560 px uma). Chat, diálogos de escolha e loja ficaram como estavam (regras sem `.pmp.sheet` mantidas).
+- Cabeçalhos: etiqueta "Treinador"/"Pokémon" e barra de PV (`.pmp-header-hp`) nova.
+- **Bug da aba Equipe**: `.pmp-team-slot` (estilo de vaga vazia, 110 px e fonte 2,5em) valia também nas cheias → texto gigante. Agora as vagas são cartões (etiqueta Em campo/Na Pokébola/Desmaiado, sprite, nível, tipos, barra de PV, botões); vagas vazias `.empty`. i18n `PMP.Team.fainted/onField/inBall/emptySlot`.
+- **Card do token**: Passivas e Talentos viram chips; um toque abre `openItemInfo` (janela igual à do Move). Antes ficavam num `<details>` que não abria no toque.
+- Prévia sem Foundry: renderizador Handlebars com dados de exemplo + Playwright (scratchpad, não versionado). Não testado no Foundry real.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.

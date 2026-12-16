@@ -62,7 +62,7 @@
 
       <div class="pmp-hp">
         <h3 class="pmp-section-title">{{localize "PMP.Trainer.hp"}}</h3>
-        <div class="pmp-bar"><div class="pmp-bar-fill" style="width: {{system.attributes.hp.pct}}%"></div></div>
+        <div class="pmp-bar {{#if (lt system.attributes.hp.pct 35)}}low{{/if}}"><div class="pmp-bar-fill" style="width: {{system.attributes.hp.pct}}%"></div></div>
         <div class="pmp-hp-fields">
           <label><span>{{localize "PMP.Trainer.hpCurrent"}}</span><input type="number" name="system.attributes.hp.value" value="{{system.attributes.hp.value}}" min="0" {{disabled (not editable)}}></label>
           <label><span>{{localize "PMP.Trainer.hpMax"}}</span>

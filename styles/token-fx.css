@@ -370,7 +370,12 @@ body.pmp-placing #board { cursor: crosshair; }
 .pmp-tcg-conds img { width: 22px; height: 22px; border: none; }
 .pmp-tcg-conds small { display: block; opacity: .75; }
 .pmp-tcg .talents { margin-top: 6px; padding: 4px 6px; border-radius: 8px; background: rgba(0,0,0,.35); }
-.pmp-tcg .talents summary { cursor: pointer; font-weight: 800; }
+.pmp-tcg .talents .ttl { display: block; margin-bottom: 4px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8; }
+.pmp-tcg .talents .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.pmp-tcg .talents .chip { width: auto; height: auto; min-height: 28px; padding: 4px 10px; border-radius: 999px; background: #111827; border: 1px solid #334155; color: #e2e8f0; font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.pmp-tcg .talents .chip.ability i { color: #818cf8; }
+.pmp-tcg .talents .chip.feat i { color: #f59e0b; }
+.pmp-tcg .talents .chip:hover { border-color: #6366f1; }
 
 /* ---------- Modal de configuração visual ---------- */
 .pmp-tc {
@@ -578,7 +583,7 @@ body.pmp-placing #board { cursor: crosshair; }
 .pmp-tcg-move:active { transform: scale(.985); }
 .pmp-tcg-move .facts { padding-bottom: 5px; }
 .pmp-move-modal { position: fixed; inset: 0; z-index: 9800; display: grid; place-items: center; padding: 16px; background: rgba(2, 6, 23, .55); animation: pmp-fade-in .15s ease-out; }
-.pmp-move-modal .box { width: min(520px, 94vw); max-height: min(80vh, 640px); overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; border-radius: 16px; background: #0f1422; color: #e2e8f0; border: 1px solid color-mix(in srgb, var(--c) 70%, #1f2937); border-top: 5px solid var(--c); box-shadow: 0 24px 60px rgba(0, 0, 0, .7); font-size: 14px; line-height: 1.45; animation: pmp-arc-in .2s ease-out; }
+.pmp-move-modal .box { box-sizing: border-box; width: min(520px, 94vw); max-height: min(80vh, 640px); overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; border-radius: 16px; background: #0f1422; color: #e2e8f0; border: 1px solid color-mix(in srgb, var(--c) 70%, #1f2937); border-top: 5px solid var(--c); box-shadow: 0 24px 60px rgba(0, 0, 0, .7); font-size: 14px; line-height: 1.45; animation: pmp-arc-in .2s ease-out; }
 .pmp-move-modal header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .pmp-move-modal header b { flex: 1; font-size: 18px; color: #fff; }
 .pmp-move-modal header .pp { font: 800 12px var(--pmp-mono, monospace); color: #22d3ee; }

@@ -20,21 +20,24 @@
   <div class="pmp-team-slots">
     {{#each team.team as |p|}}
     <div class="pmp-team-slot filled {{#if p.fainted}}fainted{{/if}} {{#if p.onField}}on-field{{/if}}" data-pokemon-id="{{p.id}}">
-      <img src="{{p.img}}" alt="" data-action="openPokemon">
+      <span class="slot-tag">{{#if p.fainted}}{{localize "PMP.Team.fainted"}}{{else if p.onField}}{{localize "PMP.Team.onField"}}{{else}}{{localize "PMP.Team.inBall"}}{{/if}}</span>
       {{#if p.shiny}}<i class="fa-solid fa-star pmp-shiny-star"></i>{{/if}}
+      <img src="{{p.img}}" alt="" data-action="openPokemon">
       <a class="name" data-action="openPokemon">{{p.name}}</a>
-      <small>{{localize "PMP.Pokemon.level"}} {{p.level}}{{#if p.overSR}} · <span class="warning" data-tooltip="PMP.Team.overSR">SR {{p.sr}}</span>{{/if}}</small>
-      <div>{{#each p.types}}<span class="pmp-type-chip small" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}</div>
-      <div class="pmp-bar thin"><div class="pmp-bar-fill" style="width: {{p.hp.pct}}%"></div></div>
-      <small>{{p.hp.value}} / {{p.hp.max}}</small>
+      <small class="lv">{{localize "PMP.Pokemon.level"}} {{p.level}}{{#if p.overSR}} · <span class="warning" data-tooltip="PMP.Team.overSR">SR {{p.sr}}</span>{{/if}}</small>
+      <div class="types">{{#each p.types}}<span class="pmp-type-chip small" style="--type-color: {{this.color}}">{{this.label}}</span>{{/each}}</div>
+      <div class="slot-hp {{#if (lt p.hp.pct 35)}}low{{/if}}">
+        <div class="pmp-bar thin"><div class="pmp-bar-fill" style="width: {{p.hp.pct}}%"></div></div>
+        <b>{{p.hp.value}} / {{p.hp.max}}</b>
+      </div>
       <div class="pmp-slot-controls">
-        {{#if @root.editable}}<a data-action="fieldPokemon" data-tooltip="{{#if p.onField}}PMP.Switch.recall{{else}}PMP.Switch.release{{/if}}">{{#if p.onField}}<i class="fa-solid fa-arrow-rotate-left"></i>{{else}}<i class="fa-solid fa-circle-dot"></i>{{/if}}</a>{{/if}}
+        {{#if @root.editable}}<a class="{{#if p.onField}}gold{{else}}red{{/if}}" data-action="fieldPokemon" data-tooltip="{{#if p.onField}}PMP.Switch.recall{{else}}PMP.Switch.release{{/if}}">{{#if p.onField}}<i class="fa-solid fa-arrow-rotate-left"></i>{{else}}<i class="fa-solid fa-circle-dot"></i>{{/if}}</a>{{/if}}
         <a data-action="togglePokemonLocation" data-tooltip="PMP.Team.toBox"><i class="fa-solid fa-box-archive"></i></a>
-        <a data-action="releasePokemon" data-tooltip="PMP.Team.release"><i class="fa-solid fa-dove"></i></a>
+        <a class="danger" data-action="releasePokemon" data-tooltip="PMP.Team.release"><i class="fa-solid fa-dove"></i></a>
       </div>
     </div>
     {{/each}}
-    {{#each (pmpRange team.empty)}}<div class="pmp-team-slot"><i class="fa-solid fa-circle-dot"></i></div>{{/each}}
+    {{#each (pmpRange team.empty)}}<div class="pmp-team-slot empty"><span class="plus">+</span><small>{{localize "PMP.Team.emptySlot"}}</small></div>{{/each}}
   </div>
   <p class="pmp-hint">{{localize "PMP.Team.dropHint"}}</p>
   <h3 class="pmp-section-title">{{localize "PMP.Team.box"}} <small>{{team.box.length}}</small></h3>
