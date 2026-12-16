@@ -260,3 +260,27 @@ test("etapas 10 e 13: Moves de utilidade", async () => {
   assert.equal(A.abilityEffectiveness("normal", ["ghost"], { identified: { ghost: true } }).mult, 1);
   assert.equal(A.abilityEffectiveness("psychic", ["dark"], { identified: { dark: true } }).mult, 1);
 });
+
+test("criação: compra de pontos (27, máx. 15, 14 e 15 custam 2)", async () => {
+  const { pointsSpent, canRaise, canLower } = await import("../src/rules/creator.mjs");
+  const base = { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 };
+  assert.equal(pointsSpent(base), 0);
+  assert.equal(pointsSpent({ ...base, str: 15, dex: 15, con: 15 }), 27);
+  assert.equal(pointsSpent({ ...base, str: 16 }), Infinity);
+  assert.equal(canRaise({ ...base, str: 15, dex: 15, con: 15 }, "int"), false);
+  assert.equal(canRaise({ ...base, str: 15 }, "str"), false);
+  assert.equal(canRaise({ ...base, str: 13, dex: 15, con: 15 }, "str"), true); // 23 + 2 = 25
+  assert.equal(canRaise({ ...base, str: 13, dex: 15, con: 15, int: 10, wis: 9 }, "str"), false); // 26 + 2 = 28
+  assert.equal(canLower(base, "str"), false);
+});
+
+test("criação: perícias repetidas viram escolhas extras e Pokémon inicial", async () => {
+  const { skillPicks, starterEligible, startingMoney } = await import("../src/rules/creator.mjs");
+  assert.deepEqual(skillPicks([["nat"], ["sur", "nat"], []]), { granted: ["nat", "sur"], count: 3, repeated: 1 });
+  assert.equal(skillPicks([["inv"], ["his"]]).count, 2);
+  assert.equal(starterEligible({ sr: 0.5, stage: 1 }), true);
+  assert.equal(starterEligible({ sr: 1, stage: 1 }), false);
+  assert.equal(starterEligible({ sr: 0.25, stage: 2 }), false);
+  assert.equal(startingMoney(10), 2000);
+  assert.equal(startingMoney(10, 2600), 2600);
+});

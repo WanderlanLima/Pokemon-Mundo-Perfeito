@@ -663,6 +663,10 @@
       "trainerFolders": {
         "name": "Pastas dos Treinadores",
         "hint": "Cada ficha de Treinador ganha uma pasta \"Jogador (Personagem)\" na aba Atores, e os Pokémon dele (captura, troca, doação ou à mão) vão para ela sozinhos. Se o Pokémon deixar de ser do Treinador, sai da pasta."
+      },
+      "creationWizard": {
+        "name": "Assistente de criação de Treinador",
+        "hint": "Ao criar uma ficha de Treinador vazia, abre o assistente passo a passo para quem a criou. Ele também fica no cabeçalho da ficha e no botão \"Criar Treinador\" da aba Atores."
       }
     },
     "Effect": {
@@ -2685,6 +2689,173 @@
     },
     "Folders": {
       "noPlayer": "Sem jogador"
+    },
+    "Creator": {
+      "title": "Assistente de criação de Treinador",
+      "brand": "Criação de Treinador",
+      "brandSub": "Pokémon Mundo Perfeito",
+      "stepOf": "Passo {n} de {total}",
+      "back": "Voltar",
+      "next": "Avançar",
+      "create": "Criar Treinador",
+      "apply": "Aplicar à ficha",
+      "pointsLeft": "Restam {n} pontos",
+      "skillsChosen": "{n} de {total} perícias escolhidas",
+      "nothingPicked": "Nada escolhido ainda",
+      "step": {
+        "intro": {
+          "title": "Boas-vindas",
+          "intro": "Vamos criar seu Treinador Pokémon juntos! Cada passo explica a regra do livro e mostra a descrição completa de cada opção. Você pode <b>voltar a qualquer passo</b> pela lista à esquerda; nada é gravado até o último passo."
+        },
+        "region": {
+          "title": "Região de Origem",
+          "short": "Onde você nasceu: bônus de atributo, uma perícia e uma habilidade especial.",
+          "intro": "A <b>Região de Origem</b> é o lugar onde seu Treinador cresceu. Ela <b>modifica seus atributos</b>, dá uma <b>perícia</b> e uma <b>habilidade especial</b> da cultura local. Algumas Regiões pedem uma escolha (por exemplo, qual atributo aumentar). Clique numa Região para ler tudo sobre ela.",
+          "pickHint": "Escolha uma Região na lista para ver a descrição completa, os bônus e as escolhas que ela pede."
+        },
+        "origin": {
+          "title": "Origem de Jornada",
+          "short": "O que você fazia antes de ser Treinador: perícias, equipamento e um talento.",
+          "intro": "A <b>Origem de Jornada</b> conta o que seu personagem fazia <b>antes</b> de ser Treinador. Ela dá <b>duas perícias</b>, um <b>equipamento</b> próprio e uma <b>habilidade</b> que você pode usar durante a aventura.",
+          "pickHint": "Escolha uma Origem para ver o passado, as perícias, o equipamento e a habilidade que ela concede."
+        },
+        "spec": {
+          "title": "Especialização",
+          "short": "O tipo de Pokémon com que você tem mais experiência.",
+          "intro": "A <b>Especialização</b> é o <b>tipo de Pokémon</b> com que você tem mais experiência. Seus Pokémon desse tipo recebem <b>+1 em testes de perícia</b>, e você ganha um bônus próprio. Novas Especializações chegam nos níveis 7 e 18 (a mesma pode ser escolhida até 3 vezes).",
+          "pickHint": "Escolha uma Especialização para ver o tipo, o bônus e a habilidade que ela concede."
+        },
+        "abilities": {
+          "title": "Atributos",
+          "short": "Distribua 27 pontos entre os seis atributos.",
+          "intro": "Você começa com <b>8 em cada atributo</b> e tem <b>27 pontos</b> para distribuir. Antes dos bônus da Região, nenhum atributo passa de <b>15</b>. Até 13 cada ponto custa 1; de 13 para 14 e de 14 para 15 custa 2. Os bônus que você já escolheu aparecem na coluna <b>Bônus</b>."
+        },
+        "skills": {
+          "title": "Perícias",
+          "short": "Escolha duas perícias em que seu Treinador é proficiente.",
+          "intro": "Escolha <b>duas perícias</b> da lista. As que já vêm da Região, Origem ou Especialização aparecem marcadas. Se duas fontes derem a <b>mesma perícia</b>, você ganha uma escolha extra no lugar dela. Ser proficiente soma seu <b>bônus de proficiência (+2)</b> aos testes."
+        },
+        "starter": {
+          "title": "Pokémon inicial",
+          "short": "Seu primeiro parceiro: não evoluído e de SR 1/2 ou menor.",
+          "intro": "Todo Treinador começa com <b>um Pokémon não evoluído de SR 1/2 ou menor</b>. Você escolhe a <b>Natureza</b> (ou rola um d20) e uma <b>Passiva</b> não oculta. Ele começa no nível 1, com lealdade inicial e os Moves da espécie. Use a busca para filtrar por nome ou tipo.",
+          "pickHint": "Escolha seu Pokémon inicial na lista para ver a Pokédex, as Passivas e escolher a Natureza."
+        },
+        "gear": {
+          "title": "Equipamento",
+          "short": "Pokébolas, Poção, Pokédex, um pacote e o dinheiro inicial.",
+          "intro": "Todo Treinador começa com <b>5 Pokébolas, 1 Poção, uma Pokédex, a Licença de Treinador</b> e <b>um pacote</b> de equipamento à sua escolha, além do que a Origem concede. O dinheiro inicial é <b>₽1000 + ₽100 × 4d4</b>."
+        },
+        "details": {
+          "title": "Toques finais",
+          "short": "Aparência, personalidade, história e objetivo.",
+          "intro": "Agora dê vida ao personagem: <b>aparência, idade, cidade natal, objetivo</b> e <b>história</b>. Tudo isso pode ser mudado depois na aba Biografia da ficha."
+        },
+        "summary": {
+          "title": "Resumo",
+          "intro": "Confira tudo antes de criar. Para mudar algo, clique no passo à esquerda. Ao confirmar, a ficha é montada com os itens, o equipamento e o Pokémon inicial."
+        }
+      },
+      "player": "Jogador",
+      "playerNone": "— Nenhum (personagem do Mestre) —",
+      "playerHint": "O jogador escolhido vira dono da ficha e do Pokémon inicial, e a pasta \"Jogador (Personagem)\" leva o nome dele.",
+      "replacing": "Esta ficha já tem Região, Origem ou Especialização. O que você escolher aqui substitui as atuais (uma Especialização igual sobe de rank).",
+      "identity": "Quem é seu Treinador?",
+      "pickImg": "Escolher o retrato",
+      "name": "Nome do personagem",
+      "namePlaceholder": "Ex.: Ash, Misty, Brock…",
+      "levelHint": "Todo Treinador começa no nível 1. Se o Mestre começar a campanha em outro nível, use \"Subir de nível\" na ficha depois de criar.",
+      "roadmap": "O caminho até a aventura",
+      "quote": "Esse é o seu jeito de viver, ninguém nunca foi igual!",
+      "packMissing": "O compêndio deste passo não foi encontrado.",
+      "hasChoice": "tem escolha",
+      "originGear": "Equipamento da Origem",
+      "fixedMoney": "Dinheiro inicial fixo",
+      "grantedFeatures": "Habilidades concedidas",
+      "choicesTitle": "Suas escolhas",
+      "postChoice": "Esta opção também concede um Talento ou outra escolha que é feita na ficha logo depois de criar.",
+      "specRule": "Seus Pokémon do tipo desta Especialização ganham +1 em testes de perícia. Os bônus de 1d4 melhoram ao escolher a mesma Especialização de novo (níveis 7 e 18).",
+      "ability": {
+        "str": "Força física e atlética: Atletismo, carregar peso, empurrar e agarrar.",
+        "dex": "Agilidade e reflexos: Acrobacia, Furtividade e Prestidigitação. Define sua CA (10 + mod. DES).",
+        "con": "Vigor e resistência: aumenta seus Pontos de Vida (10 + mod. CON no 1º nível) e o fôlego.",
+        "int": "Raciocínio e memória: Investigação, História, Natureza e Arcanismo.",
+        "wis": "Percepção e intuição: Percepção, Intuição, Medicina, Sobrevivência e Adestrar Animais. Várias classes usam SAB.",
+        "cha": "Presença e confiança: Persuasão, Enganação, Intimidação e Atuação."
+      },
+      "cost": "custo {n}",
+      "pointsUsed": "{n} / {total} pontos",
+      "preset": "Sugestão",
+      "presetHint": "Distribui 15, 14, 13, 12, 10 e 8, começando pelos atributos que sua Região e Especialização favorecem.",
+      "reset": "Zerar",
+      "colAbility": "Atributo",
+      "colBuy": "Valor (compra)",
+      "colBonus": "Bônus",
+      "colTotal": "Total / mod.",
+      "costTable": "Tabela de custo (valor → pontos)",
+      "abilitiesRule": "O modificador é (valor − 10) ÷ 2, arredondado para baixo: 8–9 = −1, 10–11 = +0, 12–13 = +1, 14–15 = +2, 16–17 = +3.",
+      "skill": {
+        "acr": "Equilíbrio, saltos e manobras ágeis; evitar quedas e escapar de agarrões.",
+        "ani": "Acalmar, guiar e entender animais e Pokémon; montar e conduzir.",
+        "ath": "Escalar, nadar, saltar longe e vencer disputas de força.",
+        "ste": "Mover-se sem ser notado e se esconder de pessoas e Pokémon.",
+        "itm": "Influenciar pela ameaça, pela postura ou pela força.",
+        "inv": "Procurar pistas, deduzir e analisar mecanismos e cenas.",
+        "med": "Primeiros socorros, estabilizar aliados e reconhecer doenças e venenos.",
+        "nat": "Conhecimento de Pokémon, plantas, terrenos e clima.",
+        "prc": "Notar o que está escondido: ver, ouvir e farejar perigos.",
+        "per": "Convencer com diplomacia, charme e boa conversa.",
+        "slt": "Truques com as mãos, furtar e mexer em fechaduras ou aparelhos.",
+        "sur": "Rastrear, se orientar, achar abrigo e comida na natureza."
+      },
+      "grantedBy": "Concedida por {by}",
+      "skillRepeated": "Duas fontes dão a mesma perícia: você escolhe {n} perícia(s) a mais no lugar da repetida.",
+      "skillOthers": "Você também já recebe: {list}.",
+      "skillsNeed": "Escolha exatamente {n} perícias.",
+      "skillsFull": "Você já escolheu {n} perícias. Desmarque uma para trocar.",
+      "search": "Buscar por nome ou tipo…",
+      "monStats": "PV {hp} · CA {ac} · {speed}",
+      "nickname": "Apelido (opcional)",
+      "natureHint": "A Natureza dá +1 em um atributo e −1 em outro. \"Aleatória\" rola um d20 na criação.",
+      "passive": "Passiva (habilidade)",
+      "license": "Licença de Treinador",
+      "licenseText": "Identifica um Treinador autorizado a capturar Pokémon. Dá acesso a serviços especiais nos Centros Pokémon e às compras no Poké Mart. Pode ser perdida por atacar Treinadores ou Pokémon de maneira injusta, ou por não cuidar dos próprios Pokémon.",
+      "gearFixed": "Todo Treinador recebe",
+      "gearOrigin": "{origin} também concede: {gear}. Peça ao Mestre ou compre na loja da ficha.",
+      "money": "Dinheiro inicial",
+      "moneyFixed": "A Origem {origin} começa com ₽{money} (sem rolar).",
+      "moneyRoll": "Rolar o dinheiro ao criar (₽1000 + ₽100 × 4d4)",
+      "moneyHint": "A rolagem vai para o chat. Desmarque para preencher à mão depois.",
+      "packTitle": "Escolha um pacote",
+      "detail": {
+        "gender": "Gênero",
+        "age": "Idade",
+        "height": "Altura",
+        "weight": "Peso",
+        "hometown": "Cidade natal",
+        "goal": "Objetivo",
+        "goalHint": "Ex.: vencer a Liga, completar a Pokédex…",
+        "appearance": "Aparência",
+        "appearanceHint": "Cabelo, roupas, aquele boné inconfundível…",
+        "biography": "História e personalidade",
+        "biographyHint": "Como era a vida antes da jornada? Quem são as pessoas importantes? O que o motiva?"
+      },
+      "detailsNote": "Os campos são opcionais. Separe parágrafos com uma linha em branco.",
+      "hp": "PV máximos",
+      "ac": "Classe de Armadura",
+      "speed": "Deslocamento",
+      "prof": "Proficiência",
+      "slots": "Pokéslots",
+      "maxSR": "SR máximo",
+      "missing": "Sem {what}",
+      "summaryNote": "Depois de criar: o Talento de algumas Regiões é escolhido na ficha; a Classe de Treinador chega no nível 2 pelo \"Subir de nível\".",
+      "needName": "Dê um nome ao seu Treinador.",
+      "skipConfirm": "Seguir sem {what}? Dá para adicionar depois pela ficha.",
+      "pointsConfirm": "Ainda restam {n} pontos para distribuir. Seguir assim mesmo?",
+      "error": "Não foi possível criar o Treinador. Veja o console (F12).",
+      "moneyFixedLine": "₽ inicial: {money}",
+      "starterLine": "Pokémon inicial: {name} ({nature})",
+      "chat": "<b>{name}</b> começa sua jornada Pokémon!"
     }
   }
 }

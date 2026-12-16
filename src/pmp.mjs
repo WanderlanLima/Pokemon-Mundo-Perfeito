@@ -11,6 +11,7 @@ import { registerTransformer } from "./helpers/transformer.mjs";
 import { registerEnvironment } from "./helpers/environment.mjs";
 import { registerUtilityMoves } from "./helpers/move-utility.mjs";
 import { registerTrainerFolders } from "./helpers/trainer-folders.mjs";
+import { registerTrainerCreator } from "./applications/trainer-creator.mjs";
 import { registerNarrative } from "./helpers/trainer-narrative.mjs";
 import { PMP, SYSTEM_ID } from "./config.mjs";
 import { registerSettings } from "./settings.mjs";
@@ -128,6 +129,7 @@ Hooks.once("init", () => {
   registerEnvironment();
   registerUtilityMoves();
   registerTrainerFolders();
+  registerTrainerCreator();
   registerSwitching();
   registerNarrative();
   registerExtras();
@@ -143,8 +145,19 @@ Hooks.once("init", () => {
   registerForms();
   // Botões do Mestre no diretório de Atores.
   Hooks.on("renderActorDirectory", (app, html) => {
-    if (!game.user.isGM) return;
     const root = html instanceof HTMLElement ? html : html?.[0];
+    // Jogadores que podem criar atores: só o assistente de criação de Treinador.
+    if (!game.user.isGM) {
+      const head = root?.querySelector(".directory-header .header-actions") ?? root?.querySelector(".directory-header");
+      if (!head || head.querySelector(".pmp-creator-btn") || !game.user.can("ACTOR_CREATE")) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pmp-creator-btn";
+      b.innerHTML = `<i class="fa-solid fa-user-plus"></i> ${game.i18n.localize("PMP.Wizard.trainerTitle")}`;
+      b.addEventListener("click", () => wizards.createTrainer());
+      head.after(b);
+      return;
+    }
     const header = root?.querySelector(".directory-header .header-actions") ?? root?.querySelector(".directory-header");
     if (!header || header.querySelector(".pmp-gm-tools")) return;
     const bar = document.createElement("div");

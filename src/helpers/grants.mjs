@@ -21,7 +21,7 @@ function specTypes(actor) {
 }
 
 /** Passos que abrem o seletor de compêndio depois de criar o item. */
-const POST_TYPES = new Set(["feat", "specialization"]);
+export const POST_TYPES = new Set(["feat", "specialization"]);
 
 export function grantsOf(data) {
   return data?.flags?.[SYSTEM_ID]?.grants ?? null;
@@ -31,7 +31,7 @@ export function grantsOf(data) {
 /*  Formulário                                  */
 /* -------------------------------------------- */
 
-function stepHTML(step, i, actor) {
+export function stepHTML(step, i, actor) {
   const name = `s${i}`;
   const scores = Object.fromEntries(ABILITIES.map(k => [k, actor.system.abilities?.[k]?.total ?? 10]));
   const abilityOpts = (list, blank = false) => (blank ? `<option value="">—</option>` : "")
@@ -76,7 +76,7 @@ function stepHTML(step, i, actor) {
 }
 
 /** Lê e valida um passo. Devolve { result } ou { error }. */
-function readStep(step, i, form, actor) {
+export function readStep(step, i, form, actor) {
   const name = `s${i}`;
   const el = n => form.elements[n];
   const radio = n => form.querySelector(`input[name="${n}"]:checked`)?.value;
@@ -188,7 +188,9 @@ export async function resolveGrants(actor, data) {
     }
   }
 
-  if (labels.length) foundry.utils.setProperty(data, "system.benefits.choices", labels.join(" · "));
+  // Mantém as escolhas já gravadas (feitas no assistente de criação).
+  const prev = data.system?.benefits?.choices;
+  if (labels.length) foundry.utils.setProperty(data, "system.benefits.choices", [prev, ...labels].filter(Boolean).join(" · "));
   return { data, post };
 }
 

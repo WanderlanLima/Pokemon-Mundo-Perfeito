@@ -47,10 +47,10 @@ export async function findCompendiumItem(packName, name) {
  * Gera um Pokémon a partir de uma espécie: nível, natureza (d20), gênero (%), shiny (1d100),
  * habilidade (oculta opcional), Moves até o nível (os 4 mais recentes aprendidos), PV cheios.
  */
-export async function generatePokemon({ species, level, trainer = null, wild = false, silent = false } = {}) {
+export async function generatePokemon({ species, level, trainer = null, wild = false, silent = false, nature: natureKey = "random", passive = null, name = null } = {}) {
   if (!species) return ui.notifications.warn(T("PMP.Wizard.noSpecies"));
   const s = species.system;
-  let opts = { level: Math.max(level ?? s.minLevel, s.minLevel), nature: "random", hidden: false, wild, shinyRoll: true, name: species.name };
+  let opts = { level: Math.max(level ?? s.minLevel, s.minLevel), nature: natureKey || "random", hidden: false, wild, shinyRoll: true, name: name || species.name };
   if (!silent) {
     const natureOpts = [`<option value="random">${T("PMP.Wizard.random")}</option>`, ...NATURES.map(n => `<option value="${n.key}">${n.roll}. ${n.name}</option>`)].join("");
     const content = `
@@ -110,7 +110,8 @@ export async function generatePokemon({ species, level, trainer = null, wild = f
   // Habilidade passiva: escolhe a primeira normal (ou sorteia entre as normais) / a oculta.
   const pool = opts.hidden && s.hiddenPassives.length ? s.hiddenPassives : s.passives;
   if (pool.length) {
-    const pick = pool.length > 1 ? pool[(await roll(`1d${pool.length}`)).total - 1] : pool[0];
+    // Passiva escolhida (Pokémon inicial); senão, sorteada.
+    const pick = passive && pool.includes(passive) ? passive : pool.length > 1 ? pool[(await roll(`1d${pool.length}`)).total - 1] : pool[0];
     // "A + B" (Deoxys): o Pokémon tem as duas.
     const datas = [];
     for (const name of pick.split(" + ")) {
@@ -335,59 +336,8 @@ async function packOptions(packName) {
   return [...idx].sort((a, b) => a.name.localeCompare(b.name)).map(e => `<option value="${e.uuid ?? `Compendium.${SYSTEM_ID}.${packName}.Item.${e._id}`}">${esc(e.name)}</option>`).join("");
 }
 
-/**
- * Criação de Treinador: Região, Origem e Especialização (dos compêndios), ₽ inicial
- * (1000 + 100 × 4d4) e Pokémon inicial (não evoluído, SR ≤ 1/2).
- */
+/** Criação de Treinador: o assistente passo a passo (applications/trainer-creator.mjs). */
 export async function createTrainer(actor = null) {
-  const [regions, origins, specs] = await Promise.all([packOptions("regions"), packOptions("origins"), packOptions("specializations")]);
-  const speciesPack = game.packs.get(`${SYSTEM_ID}.species`);
-  const idx = speciesPack ? await speciesPack.getIndex({ fields: ["system.sr", "system.stage"] }) : [];
-  const starters = [...idx].filter(e => (e.system?.sr ?? 9) <= 0.5 && (e.system?.stage ?? 1) <= 1)
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map(e => `<option value="${e._id}">${esc(e.name)}</option>`).join("");
-  const content = `<div class="pmp-wizard">
-    ${actor ? "" : `<div class="form-group"><label>${T("PMP.Wizard.name")}</label><input type="text" name="name" value=""></div>`}
-    <div class="form-group"><label>${T("TYPES.Item.region")}</label><select name="region"><option value="">—</option>${regions}</select></div>
-    <div class="form-group"><label>${T("TYPES.Item.origin")}</label><select name="origin"><option value="">—</option>${origins}</select></div>
-    <div class="form-group"><label>${T("TYPES.Item.specialization")}</label><select name="spec"><option value="">—</option>${specs}</select></div>
-    <div class="form-group"><label>${T("PMP.Wizard.starter")}</label><select name="starter"><option value="">—</option>${starters}</select></div>
-    <div class="form-group"><label>${T("PMP.Wizard.rollMoney")}</label><input type="checkbox" name="money" checked></div>
-    <p class="hint">${T("PMP.Wizard.trainerHint")}</p></div>`;
-  const res = await DialogV2.prompt({
-    window: { title: T("PMP.Wizard.trainerTitle") }, content, rejectClose: false, position: { width: 480 },
-    ok: {
-      label: T("PMP.Wizard.create"), icon: "fa-solid fa-user-plus",
-      callback: (ev, b) => {
-        const f = b.form.elements;
-        return { name: f.name?.value, region: f.region.value, origin: f.origin.value, spec: f.spec.value, starter: f.starter.value, money: f.money.checked };
-      }
-    }
-  });
-  if (!res) return null;
-  actor ??= await Actor.implementation.create({ name: res.name || T("TYPES.Actor.trainer"), type: "trainer" });
-  const docs = [];
-  for (const uuid of [res.region, res.origin, res.spec]) {
-    if (!uuid) continue;
-    const doc = await fromUuid(uuid);
-    if (doc) docs.push(doc);
-  }
-  if (docs.length) await addTrainerItems(actor, docs, { confirm: false });
-  // Origem Nobre: começa com o valor máximo (₽2.600) em vez de rolar.
-  const fixedMoney = docs.map(d => d.flags?.[SYSTEM_ID]?.grants?.startingMoney).find(Boolean);
-  if (res.money && fixedMoney) {
-    await actor.update({ "system.currency.pokedollars": fixedMoney });
-  } else if (res.money) {
-    const r = await roll("4d4");
-    const money = 1000 + 100 * r.total;
-    await actor.update({ "system.currency.pokedollars": money });
-    await r.toMessage({ speaker: ChatMessage.implementation.getSpeaker({ actor }), flavor: T("PMP.Wizard.moneyRolled", { money }) });
-  }
-  if (res.starter && speciesPack) {
-    const species = await speciesPack.getDocument(res.starter);
-    const starter = await generatePokemon({ species, level: 1, trainer: actor });
-    if (starter) await starter.update({ ownership: actor.ownership, "system.details.loyalty": 1, [`flags.${SYSTEM_ID}.starter`]: true });
-  }
-  actor.sheet.render(true);
-  return actor;
+  const { openTrainerCreator } = await import("./trainer-creator.mjs");
+  return openTrainerCreator(actor);
 }

@@ -957,3 +957,19 @@ Também: Especializações com "+1 em FOR, DES ou CON" (escolha) ainda são manu
 
 ## Próximo passo anterior (13/12)
 Usuário já testou a v0.2.0 no Foundry e quer ajustes ("tem coisas que não me agradaram"). Ordem combinada: (1) erros dos dados — FEITO 13/12 (commit 6dcefb1); (2) automação de itens segurados — FEITA 13/12, falta testar no Foundry; (3) ajustes pedidos pelo usuário; depois habilidades passivas e talentos. Commit/push só quando ele pedir. 14/12: commit 10d9e8e + tag v0.3.0 criados; o push falhou porque esta máquina não tem credencial do GitHub nem `gh`. Credencial salva em 14/12: token do GitHub exclusivo deste ambiente em `~/.git-credentials` (chmod 600, `credential.helper store` no repo). `git push` funciona direto. Para a API de Releases, ler o token desse arquivo. NUNCA colocar o token neste HANDOFF: ele é versionado e vai para o GitHub.
+
+## Pastas dos Treinadores, resistências no card e assistente de criação (16/12/2026)
+- **v0.3.37 (publicada)**:
+  - `helpers/trainer-folders.mjs` (configuração `trainerFolders`): pasta "Jogador (Personagem)" por Treinador, com flag `trainer` na pasta. O Pokémon segue `system.details.trainer`; sem Treinador, fica solto. Apagar o Treinador solta os Pokémon e apaga a pasta. Só o Mestre ativo mexe.
+  - Card de combate: `[data-save]` rola `rollSavingThrow`.
+- **v0.3.38 (local)**: assistente de criação `applications/trainer-creator.mjs` (ApplicationV2, classes `pmp sheet pmp-creator`, CSS `.pmp-creator` em `pmp.css`).
+  - Passos: Boas-vindas → Região → Origem → Especialização → Atributos → Perícias → Pokémon inicial → Equipamento → Toques finais → Resumo.
+  - **Escolhas dos itens**: feitas dentro do passo, com `stepHTML`/`readStep` exportados de `helpers/grants.mjs`. Na criação, o resultado entra no item por `mergeIntoItem`, e `grants.choose` fica só com os passos `POST_TYPES` (Talento, Especialização), que a ficha pergunta depois. `resolveGrants` agora preserva o `benefits.choices` já gravado.
+  - **Atributos**: compra de pontos em `rules/creator.mjs` (27 pontos, de 8 a 15, 14 e 15 custam 2). Botão "Sugestão" (15, 14, 13, 12, 10, 8).
+  - **Perícias**: 2 entre 12 (`STARTING_SKILL_OPTIONS`), mais 1 por perícia repetida entre as fontes (`skillPicks`).
+  - **Pokémon inicial**: `starterEligible` (SR ≤ 1/2, estágio 1). `generatePokemon` aceita `nature`, `passive` e `name`.
+  - **Equipamento**: 5 Pokébolas, 1 Poção, Pokédex, um pacote e a Licença de Treinador (item criado na hora). Dinheiro: 4d4 ou o valor fixo do Nobre.
+  - **Onde abre**:
+    - `wizards.createTrainer()`, pelo botão da aba Atores (também para jogadores com `ACTOR_CREATE`);
+    - o cabeçalho da ficha do Treinador;
+    - sozinho, ao criar uma ficha de Treinador vazia (configuração `creationWizard`, flag `creatorDone`).

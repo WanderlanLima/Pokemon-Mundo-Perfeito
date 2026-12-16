@@ -36,6 +36,7 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       editItem: TrainerSheet.#onEditItem,
       toggleSummary: TrainerSheet.#onToggleSummary,
       levelUp: TrainerSheet.#onLevelUp,
+      openCreator: TrainerSheet.#onOpenCreator,
       clearBuff: TrainerSheet.#onClearBuff,
       unregisterSpecies: TrainerSheet.#onUnregisterSpecies,
       deleteItem: TrainerSheet.#onDeleteItem,
@@ -56,6 +57,17 @@ export default class TrainerSheet extends HandlebarsApplicationMixin(ActorSheetV
       deleteBadge: TrainerSheet.#onDeleteBadge
     }
   };
+  _getHeaderControls() {
+    const controls = super._getHeaderControls();
+    if (this.document.isOwner && this.document.type === "trainer") controls.push({ icon: "fa-solid fa-wand-magic-sparkles", label: "PMP.Creator.title", action: "openCreator" });
+    return controls;
+  }
+
+  static async #onOpenCreator() {
+    const { openTrainerCreator } = await import("../trainer-creator.mjs");
+    return openTrainerCreator(this.document);
+  }
+
 
   static PARTS = {
     header: { template: tpl("actor/trainer/header.hbs") },
