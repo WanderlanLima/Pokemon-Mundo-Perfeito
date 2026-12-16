@@ -103,9 +103,9 @@
   padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
   background: radial-gradient(ellipse at 50% 45%, rgba(18, 22, 38, .93), rgba(4, 6, 12, .97));
   backdrop-filter: blur(3px); color: #e2e8f0; animation: pmp-fade-in .2s ease-out; overflow: hidden;
-  --pmp-menu-scale: 1;
-  /* Círculo: maior que antes, multiplicado pela escala do jogador, sem nunca sair da tela. */
-  --ring: min(96vw, calc(100dvh - 150px), calc(min(94vw, 70vh, 700px) * var(--pmp-menu-scale)));
+  --pmp-menu-scale: 1; --pmp-ring-scale: 1;
+  /* Círculo: tamanho-base × controle "Círculo" do jogador, no máximo a tela inteira (menos o cabeçalho). */
+  --ring: min(100vw, calc(100dvh - 96px), calc(min(92vw, 68vh, 690px) * var(--pmp-ring-scale)));
 }
 .pmp-radial-overlay.closing { animation: pmp-fade-out .26s ease-in forwards; pointer-events: none; }
 .pmp-radial-overlay.to-map { animation-duration: .45s; }
@@ -156,10 +156,10 @@
 
 /* Cartão dos menus de Estágios e Condições */
 .pmp-rcard {
-  width: min(94vw, 520px); max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain;
+  width: min(96vw, max(min(94vw, 520px), calc(var(--ring) + 40px))); max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain;
   padding: clamp(14px, 3.6vw, 20px) clamp(12px, 3.4vw, 18px); border-radius: 22px;
   background: var(--pmp-panel); border: 1px solid #1f2937; box-shadow: 0 30px 80px rgba(0, 0, 0, .7);
-  --ring: min(84vw, 54vh, 440px);
+  --ring: min(90vw, calc(100dvh - 220px), calc(min(84vw, 54vh, 440px) * var(--pmp-ring-scale, 1)));
 }
 .pmp-rcard .pmp-ring { margin: 0 auto; }
 .pmp-rcard-head h2 { margin: 0; border: none; text-align: center; color: #f8fafc; font-size: clamp(14px, 4.4vw, 20px); font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
@@ -494,11 +494,13 @@ body.pmp-placing #board { cursor: crosshair; }
 
 /* ---------- Menus no estilo da Pokébola (escala, engrenagem, abas) ---------- */
 .pmp-radial-overlay .pmp-ball-head { zoom: clamp(.85, var(--pmp-menu-scale), 1.35); }
+.pmp-radial-overlay .pmp-ring-foot, .pmp-radial-overlay .pager, .pmp-radial-overlay .pmp-ball-grid, .pmp-radial-overlay .pmp-radial-exit { zoom: clamp(.75, var(--pmp-menu-scale), 1.4); }
 .pmp-ball-head .logo .logo-emoji { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #0d1220; border: 1px solid #1c2333; font-size: clamp(20px, 5.5vw, 26px); }
 .pmp-ball-head .logo .logo-img { width: 100%; height: 100%; border: none; display: block; }
 .pmp-ball-head .tabs .badge { margin-left: 4px; padding: 0 6px; border-radius: 999px; background: #0b1020; color: #fff; font-size: .9em; }
 .pmp-ball-head .tabs button.on .badge { background: rgba(0, 0, 0, .35); }
 .pmp-scale-panel { position: absolute; top: calc(100% + 6px); right: clamp(4px, 1.5vw, 10px); z-index: 3; width: min(340px, 92vw); box-sizing: border-box; padding: 12px; border-radius: 14px; background: #0d1117; border: 1px solid #ef4444; box-shadow: 0 16px 40px rgba(0, 0, 0, .6); display: flex; flex-direction: column; gap: 10px; animation: pmp-arc-in .2s ease-out; }
+.pmp-scale-panel .sc { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid #1f2937; }
 .pmp-scale-panel .hd { display: flex; flex-direction: column; gap: 2px; }
 .pmp-scale-panel .hd b { font-size: 12px; letter-spacing: .12em; color: #fff; }
 .pmp-scale-panel .hd small { font-size: 11px; color: #94a3b8; }

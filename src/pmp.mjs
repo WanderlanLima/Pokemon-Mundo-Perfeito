@@ -1,6 +1,7 @@
 /**
  * Pokémon Mundo Perfeito — sistema para Foundry VTT v13+ (preparado para v14).
  */
+import { registerNarrative } from "./helpers/trainer-narrative.mjs";
 import { PMP, SYSTEM_ID } from "./config.mjs";
 import { registerSettings } from "./settings.mjs";
 import { registerSheet, unregisterSheet, loadTemplates } from "./helpers/compat.mjs";
@@ -100,6 +101,7 @@ Hooks.once("init", () => {
 
   registerCombatHooks();
   registerSwitching();
+  registerNarrative();
   registerExtras();
   registerFieldEffects();
   registerTokenFx();
@@ -179,6 +181,25 @@ Hooks.once("ready", async () => {
   warmMoveEffects();
 });
 
+/** Espécies que ganharam arte na 0.3.26: Pokémon já criados com a imagem padrão recebem a arte. */
+const NEW_ART_0326 = ["castform-forma-sol", "castform-forma-chuva", "castform-forma-neve", "darmanitan-modo-zen", "walking-wake",
+  "iron-leaves", "dipplin", "poltchageist", "sinistcha", "okidogi", "munkidori", "fezandipiti", "archaludon", "raging-bolt",
+  "iron-crown", "terapagos", "terapagos-forma-terastal", "pecharunt"];
+async function migrateNewSpeciesArt() {
+  const plain = img => !img || img === CONST.DEFAULT_TOKEN || img.startsWith("icons/");
+  let n = 0;
+  for (const a of game.actors ?? []) {
+    const id = a.type === "pokemon" ? a.system.species?.identifier : null;
+    if (!id || !NEW_ART_0326.includes(id)) continue;
+    const art = `systems/${SYSTEM_ID}/assets/pokemon/${id}.webp`;
+    const upd = {};
+    if (plain(a.img)) upd.img = art;
+    if (plain(a.prototypeToken?.texture?.src)) upd["prototypeToken.texture.src"] = art;
+    if (Object.keys(upd).length) { await a.update(upd); n++; }
+  }
+  if (n) ui.notifications.info(game.i18n.format("PMP.Migration.speciesArt", { n }));
+}
+
 /** Migrações do mundo (só o Mestre ativo), guiadas pela configuração schemaVersion. */
 async function migrateWorld() {
   if (!game.user.isActiveGM) return;
@@ -189,6 +210,7 @@ async function migrateWorld() {
     if (isNewer("0.3.2", current)) await migrateFeatTargets();
     if (isNewer("0.3.4", current)) await migrateTrainerOptions();
     if (isNewer("0.3.24", current)) await migrateItemArt();
+    if (isNewer("0.3.26", current)) await migrateNewSpeciesArt();
     await game.settings.set(SYSTEM_ID, "schemaVersion", game.system.version);
   } catch (err) {
     console.error(`${SYSTEM_ID} | Falha na migração`, err);

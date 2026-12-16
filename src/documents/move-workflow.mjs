@@ -44,7 +44,8 @@ import {
 } from "../rules/move-special.mjs";
 import { majestyBlocks, afterMoveUsed, afterMoveDamage } from "../helpers/extras.mjs";
 import { applyTrapMove, forcedSwitch, batonPassStore } from "../helpers/trapping.mjs";
-import { variableFor, variableDiceAt, variableFails, afterVariableMove, terrainBlocks } from "../helpers/variable-moves.mjs";
+import { plateTypeOf } from "../helpers/variable-moves.mjs";
+import { variableFor, variableDiceAt, variableFails, afterVariableMove, beforeVariableMove, terrainBlocks } from "../helpers/variable-moves.mjs";
 import { sunAccuracyPenalty } from "../rules/variable-moves.mjs";
 import {
   limitsBlock, recordLastMove, fieldEffectsOnUse, fieldEffectsOnSaveFail, fieldEffectsOnHit, barrierDamageFactor,
@@ -117,7 +118,7 @@ export function moveContext(actor, item, override = null) {
   const classFx = actor.type === "pokemon" ? pokemonEffects(actor) : pokemonEffects(null);
   const held = attackerModifiers(heldKeys(actor), {
     moveType, melee, ranged: !melee, moveName: item.name, species: asys.species?.identifier ?? "",
-    prof, damaging: damaging && !sys.damage.healing
+    prof, damaging: damaging && !sys.damage.healing, plateType: plateTypeOf(actor)
   });
   if (dc !== null) dc += held.dcBonus;
   // Clima para as Passivas: o de batalha (Rain Dance, Drizzle…), senão o natural. Terreno de batalha.
@@ -375,6 +376,7 @@ export async function useMove(item, { event } = {}) {
 
   // Stance Change, Protean/Libero: mudam a forma/tipo antes do Move (o STAB já conta).
   await formsBeforeMove(actor, item, override);
+  await beforeVariableMove(actor, item);
   const ctx = moveContext(actor, item, override);
   // Efeitos secundários: com a automação, os botões ficam só para os efeitos "manuais".
   const effects = await moveEffects(item);

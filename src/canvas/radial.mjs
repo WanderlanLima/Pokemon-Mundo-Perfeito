@@ -11,10 +11,15 @@ import { esc, T } from "./fx-common.mjs";
 /** Toques nestes elementos não fecham o menu. */
 const KEEP_OPEN = ".pmp-slice:not(.none):not(.disabled), .pmp-ball-core, .pmp-radial-core, button, input, select, label, a, .pmp-ball-grid, .pmp-rcard, .pmp-scale-panel, .pmp-ball-head .tabs, .pager";
 
-export const SCALE = { min: 0.6, max: 1.6, step: 0.05 };
-export function menuScale() {
-  try { return Number(game.settings.get(SYSTEM_ID, "menuScale")) || 1; } catch { return 1; }
-}
+/** Dois controles: "menuScale" (cabeçalho, abas, textos) e "ringScale" (tamanho do círculo). */
+export const SCALES = {
+  menuScale: { min: 0.6, max: 1.6, step: 0.05, css: "--pmp-menu-scale", label: "scaleMenus" },
+  ringScale: { min: 0.5, max: 1.6, step: 0.05, css: "--pmp-ring-scale", label: "scaleRing" }
+};
+export const SCALE = SCALES.menuScale;
+const scaleOf = key => { try { return Number(game.settings.get(SYSTEM_ID, key)) || 1; } catch { return 1; } };
+export const menuScale = () => scaleOf("menuScale");
+export const ringScale = () => scaleOf("ringScale");
 
 let current = null;
 
@@ -40,6 +45,7 @@ export function openOverlay(html, { className = "", onClose = null, footer = tru
   el.className = `pmp-radial-overlay ${className}`;
   el.innerHTML = `<div class="pmp-radial-panel">${html}</div>${footer ? exitHint(typeof footer === "string" ? footer : undefined) : ""}`;
   el.style.setProperty("--pmp-menu-scale", menuScale());
+  el.style.setProperty("--pmp-ring-scale", ringScale());
   el.addEventListener("pointerdown", ev => { if (!ev.target.closest(KEEP_OPEN)) closeOverlay(); });
   for (const ev of ["wheel", "contextmenu"]) el.addEventListener(ev, e => e.stopPropagation());
   const onKey = ev => { if (ev.key === "Escape") { ev.stopPropagation(); ev.preventDefault(); closeOverlay(); } };
@@ -146,33 +152,42 @@ export function menuHead({ logo = "", title = "", sub = "", tabs = [], gear = tr
   </header>`;
 }
 
-/** Painel da engrenagem: escala dos menus. */
+/** Painel da engrenagem: escala dos menus e tamanho do círculo. */
 export function scalePanelHTML() {
-  const v = menuScale();
+  const row = key => {
+    const o = SCALES[key], v = scaleOf(key);
+    return `<div class="sc" data-scale-key="${key}">
+      <div class="hd"><b>${esc(T(`PMP.TokenFx.${o.label}`).toUpperCase())}</b><small>${esc(T(`PMP.TokenFx.${o.label}Hint`))}</small></div>
+      <div class="row"><button type="button" data-scale-step="-1">−</button>
+        <input type="range" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}" data-scale>
+        <button type="button" data-scale-step="1">+</button><output>${Math.round(v * 100)}%</output></div>
+    </div>`;
+  };
   return `<div class="pmp-scale-panel">
     <div class="hd"><b>${esc(T("PMP.TokenFx.menuScale").toUpperCase())}</b><small>${esc(T("PMP.TokenFx.menuScaleHint"))}</small></div>
-    <div class="row"><button type="button" data-scale-step="-1">−</button>
-      <input type="range" min="${SCALE.min}" max="${SCALE.max}" step="${SCALE.step}" value="${v}" data-scale>
-      <button type="button" data-scale-step="1">+</button><output>${Math.round(v * 100)}%</output></div>
+    ${row("menuScale")}${row("ringScale")}
     <button type="button" class="reset" data-scale-reset>${esc(T("PMP.TokenFx.menuScaleReset"))}</button>
   </div>`;
 }
 
-/** Liga a engrenagem (abre/fecha o painel via `toggle`) e o controle de escala (aplica ao vivo e grava). */
+/** Liga a engrenagem (abre/fecha o painel via `toggle`) e os controles de escala (aplicam ao vivo e gravam ao soltar). */
 export function bindHead(panel, { toggle } = {}) {
   panel.querySelector("[data-gear]")?.addEventListener("click", ev => { ev.stopPropagation(); toggle?.(); });
-  const range = panel.querySelector("[data-scale]");
-  if (!range) return;
-  const out = panel.querySelector(".pmp-scale-panel output");
-  const apply = (v, save) => {
-    v = Math.round(Math.min(SCALE.max, Math.max(SCALE.min, Math.round(Number(v) / SCALE.step) * SCALE.step)) * 100) / 100;
-    range.value = v;
-    if (out) out.textContent = `${Math.round(v * 100)}%`;
-    current?.el.style.setProperty("--pmp-menu-scale", v);
-    if (save) game.settings.set(SYSTEM_ID, "menuScale", v);
-  };
-  range.addEventListener("input", () => apply(range.value, false));
-  range.addEventListener("change", () => apply(range.value, true));
-  panel.querySelectorAll("[data-scale-step]").forEach(b => b.addEventListener("click", () => apply(Number(range.value) + Number(b.dataset.scaleStep) * SCALE.step, true)));
-  panel.querySelector("[data-scale-reset]")?.addEventListener("click", () => apply(1, true));
+  const rows = [...panel.querySelectorAll(".pmp-scale-panel [data-scale-key]")];
+  const appliers = rows.map(rowEl => {
+    const key = rowEl.dataset.scaleKey, o = SCALES[key];
+    const range = rowEl.querySelector("[data-scale]"), out = rowEl.querySelector("output");
+    const apply = (v, save) => {
+      v = Math.round(Math.min(o.max, Math.max(o.min, Math.round(Number(v) / o.step) * o.step)) * 100) / 100;
+      range.value = v;
+      if (out) out.textContent = `${Math.round(v * 100)}%`;
+      current?.el.style.setProperty(o.css, v);
+      if (save) game.settings.set(SYSTEM_ID, key, v);
+    };
+    range.addEventListener("input", () => apply(range.value, false));
+    range.addEventListener("change", () => apply(range.value, true));
+    rowEl.querySelectorAll("[data-scale-step]").forEach(b => b.addEventListener("click", () => apply(Number(range.value) + Number(b.dataset.scaleStep) * o.step, true)));
+    return apply;
+  });
+  panel.querySelector("[data-scale-reset]")?.addEventListener("click", () => appliers.forEach(a => a(1, true)));
 }

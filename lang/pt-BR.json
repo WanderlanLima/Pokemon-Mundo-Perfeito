@@ -605,6 +605,10 @@
         "name": "Escala dos menus da Pokébola",
         "hint": "Tamanho dos menus em tela cheia (Pokébola, Estágios, Condições) neste dispositivo. Também ajustável pela engrenagem dos menus."
       },
+      "ringScale": {
+        "name": "Tamanho do círculo dos menus",
+        "hint": "Tamanho do círculo da Pokébola, dos Estágios e das Condições neste dispositivo (no máximo, o tamanho da tela). Também ajustável pela engrenagem dos menus."
+      },
       "cardScale": {
         "name": "Escala do card de combate",
         "hint": "Tamanho do card de combate (estilo TCG) neste dispositivo. Também ajustável no botão de ajustes do card."
@@ -988,6 +992,11 @@
       "teraDone": "{name} Terastalizou: Tera Tipo {type}!",
       "teraEnd": "{name} deixou de estar Terastalizado.",
       "chooseAbility": "Escolha o atributo que recebe +{value}",
+      "pendingAbility": "Passiva da Mega",
+      "pendingAbilityHint": "O livro ainda não lançou a Passiva de {mega}. Escolha uma Passiva do compêndio para esta Mega Evolução (a automação vale para ela). As sugestões são as dos jogos.",
+      "pendingKeep": "Manter a Passiva atual",
+      "pendingSuggested": "Sugestões dos jogos",
+      "pendingAll": "Todas as Passivas",
       "ability": {
         "enter": {
           "zen": "{name} entrou no Modo Zen (+4 CA, FOR e SAB trocadas, tipo muda).",
@@ -1779,11 +1788,35 @@
       "curseFails": "Curse falha: {name} é de nível maior.",
       "cursed": "{name} perde {n} PV e amaldiçoa {target}.",
       "curseDamage": "{name} sofre {n} de dano da maldição.",
-      "expired": "Termina: {list}."
+      "expired": "Termina: {list}.",
+      "reposition": "Reposicionar (ação bônus)",
+      "repositioned": "{move} some e reaparece centrado em {name} (a duração não muda).",
+      "noUserToken": "Nem o usuário nem um Pokémon que o substituiu está na cena.",
+      "strengthen": "Fortalecer (ação)",
+      "noHazard": "Essa área não existe mais.",
+      "maxStrength": "{move} já está no máximo.",
+      "strengthened": {
+        "spikes": "{move} fortalecido ({n}×): o raio cresce {m} m e o dano aumenta em metade do valor original.",
+        "toxic-spikes": "{move} fortalecido: o raio cresce {m} m e quem entrar fica Gravemente Envenenado."
+      },
+      "pickArea": "Toque no novo centro de {move}",
+      "outOfRange": "Fora do alcance ({n} m).",
+      "courtTaken": "{name} toma para si: {list}.",
+      "courtAreas": "Áreas no alcance (18 m). Toque para escolher o novo lugar de cada uma:",
+      "courtNothing": "{move}: nenhuma barreira inimiga nem área em campo no alcance.",
+      "teleportPick": "Toque no ponto para onde {name} se teleporta (até {n} m)",
+      "teleported": "{name} desaparece e reaparece em outro ponto.",
+      "teleportStay": "{name} não se teleportou (escolha cancelada).",
+      "teleportFlee": "Teleport conta como sucesso automático num teste de DES em grupo para fugir e funciona mesmo preso. Fora de combate, leva junto até SAB criaturas em alcance corpo a corpo.",
+      "fleeNow": "Fugir agora",
+      "allySwitchPick": "Toque na criatura voluntária que troca de lugar (até {n} m)",
+      "allySwitched": "{name} troca de lugar com {other}.",
+      "allySwitchReaction": "Como reação (contra um ataque ou agarrão em si ou num aliado), quem troca de lugar vira o alvo, e o usuário perde a ação no próximo turno."
     },
     "Variable": {
       "noBerry": "Natural Gift precisa de uma berry segurada",
-      "berryUsed": "{name} consome {item} para o Natural Gift (tipo {type})."
+      "berryUsed": "{name} consome {item} para o Natural Gift (tipo {type}).",
+      "hiddenPower": "{move}: d20 do tipo ({rolls}) → dano do tipo {type}."
     },
     "TokenFx": {
       "notOwner": "Você não controla esta criatura.",
@@ -1947,8 +1980,12 @@
       "placeFailed": "Não foi possível ler a posição no mapa. Veja o console (F12) para detalhes.",
       "ballsTab": "Pokébolas",
       "menuScale": "Escala dos menus",
-      "menuScaleHint": "Aumenta ou diminui a Pokébola, os Estágios e as Condições (só nesta tela).",
+      "menuScaleHint": "Vale só para este dispositivo.",
       "menuScaleReset": "Voltar ao padrão (100%)",
+      "scaleMenus": "Menus",
+      "scaleMenusHint": "Cabeçalho, abas, botões e textos.",
+      "scaleRing": "Círculo",
+      "scaleRingHint": "Pokébola, Estágios e Condições (até o tamanho da tela).",
       "cardScale": "Escala",
       "stagesFoot": "Toque num atributo para escolher o valor; − e + ajustam 1 estágio.",
       "stagesReset": "Zerar todos",
@@ -2002,6 +2039,42 @@
       "bought": "Comprado: {n}× {name} por {total}.",
       "added": "Adicionado: {n}× {name}.",
       "artMigrated": "Imagens atualizadas em {n} itens já existentes nas fichas."
+    },
+    "Narrative": {
+      "concentrate": "{name} se concentra durante 1 minuto para sentir presenças sobrenaturais. Continuar?",
+      "senseSub": "raio de {range} m, sem direção",
+      "senseFound": "{name} sente a presença de Pokémon do tipo {type} a até {range} m, mas não sabe de que direção.",
+      "senseNone": "{name} não sente nenhum Pokémon do tipo {type} a até {range} m.",
+      "senseSupernatural": "Atividades sobrenaturais que não são Pokémon ficam a cargo do Mestre.",
+      "telepathyHint": "Pokémon ligado por telepatia, sem limite de distância. A troca só é possível depois de um descanso longo.",
+      "telepathyLocked": "A telepatia já está ligada a {name}. Pelo livro, a troca só pode ser feita depois de um descanso longo. Trocar mesmo assim?",
+      "telepathyOn": "{name} cria uma ligação telepática com {pokemon}: compartilham palavras, imagens, sons e sensações, e {pokemon} recebe ordens além do alcance da voz.",
+      "bonusAction": "ação bônus",
+      "acrobata": {
+        "ok": "{name} passou ({total} contra CD 15): terreno difícil não custa movimento extra até o fim do turno.",
+        "fail": "{name} falhou ({total} contra CD 15): o terreno difícil custa movimento normalmente."
+      },
+      "dedos-rapidos": {
+        "done": "{name} tenta um truque de mãos ({total}): plantar ou esconder um objeto, ou pegar uma bolsa ou algo de um bolso. Quem estiver observando compara com a Sabedoria (Percepção)."
+      },
+      "north": "Sabe exatamente onde fica o norte.",
+      "sunDay": "Faltam {sunset} h para o pôr do sol (e {sunrise} h para o próximo nascer do sol).",
+      "sunNight": "Faltam {sunrise} h para o nascer do sol (e {sunset} h para o próximo pôr do sol).",
+      "sunUnknown": "Sabe quantas horas faltam para o próximo nascer ou pôr do sol (o mundo não tem relógio; pergunte ao Mestre).",
+      "memory": "Lembra com precisão de tudo o que viu ou ouviu no último mês.",
+      "note": {
+        "sorrateiro": "{name} está escondido: pode se mover até 3 m ao ar livre sem se revelar, se terminar o movimento num lugar onde não esteja claramente visível.",
+        "esquivo": "{name} pode se esconder mesmo levemente obscurecido; errar um ataque à distância escondido não revela a posição; a penumbra não dá desvantagem na Percepção pela visão.",
+        "musculoso": "{name} conta como um tamanho maior para a capacidade de carga.",
+        "atencao-agucada": "{name} não pode ser surpreendido enquanto estiver consciente, e inimigos escondidos não ganham vantagem nos ataques contra ele."
+      },
+      "alertCombat": "Atenção Aguçada: {names} não pode(m) ser surpreendido(s), e inimigos escondidos não ganham vantagem nos ataques contra ele(s).",
+      "whistle": "Assobio",
+      "whistleCall": "{name} solta o assobio característico: os Pokémon fora da Pokébola a até {range} m vêm até ele ou ao menos sabem onde ele está.",
+      "whistleNone": "Nenhum Pokémon do Treinador fora da Pokébola está na cena a até 200 m."
+    },
+    "Migration": {
+      "speciesArt": "Pokémon Mundo Perfeito: {n} Pokémon receberam a arte nova da espécie."
     }
   }
 }

@@ -164,3 +164,24 @@ export function highestAbility(abilities = {}) {
   }
   return best;
 }
+
+/**
+ * Megas cuja Passiva o livro ainda não lançou ("[ainda a ser lançada]"): o Mestre escolhe uma Passiva do
+ * compêndio ao Mega Evoluir. Sugestões = as que aparecem para essas Megas nos jogos (fontes divergem).
+ */
+export const PENDING_MEGA_ABILITY = Object.freeze({
+  heatranite: ["filter", "flash-fire", "flame-body", "water-compaction"],
+  darkranite: ["dark-aura", "bad-dreams"],
+  zeraorite: ["volt-absorb"],
+  magearnite: ["soul-heart"],
+  tatsugirinite: ["drizzle", "commander"],
+  zygardite: ["aura-break", "power-construct"]
+});
+
+/** A Mega tem Passiva "ainda a ser lançada"? Devolve as sugestões (lista vazia se não for o caso). */
+export function pendingMegaAbility(id = "", delta = {}) {
+  if (delta?.ability) return null;
+  const pending = (delta?.choices ?? []).some(c => /ainda a ser lan[çc]ada/i.test(String(c)));
+  if (!pending && !(id in PENDING_MEGA_ABILITY)) return null;
+  return [...(PENDING_MEGA_ABILITY[id] ?? [])];
+}

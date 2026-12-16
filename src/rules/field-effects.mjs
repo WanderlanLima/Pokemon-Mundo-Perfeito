@@ -67,20 +67,54 @@ export const HAZARD_MAX = 2;
  * O que acontece com quem entra na área.
  * @returns {null|{damage?:number, type?:string, status?:string, stage?:object}}
  */
-export function hazardEffect(kind, { level = 1, types = [], grounded = true, boots = false, magicGuard = false } = {}) {
+export function hazardEffect(kind, { level = 1, types = [], grounded = true, boots = false, magicGuard = false, power = 0 } = {}) {
   if (boots) return null;
   switch (kind) {
-    case "spikes": return grounded && !magicGuard ? { damage: halfLevel(level) } : null;
+    case "spikes": return grounded && !magicGuard ? { damage: spikesDamage(level, power) } : null;
     case "stealth-rock": return magicGuard ? null : { damage: halfLevel(level), type: "rock" };
     case "toxic-spikes":
       if (!grounded) return null;
       // Venenoso no chão absorve a área.
       if (types.includes("poison")) return { absorb: true };
-      return { status: "poisoned" };
+      return { status: power > 0 ? "badlyPoisoned" : "poisoned" };
     case "sticky-web": return grounded && !types.includes("flying") ? { stage: { spe: -1 } } : null;
     default: return null;
   }
 }
+
+/**
+ * Fortalecer a área (ação): Spikes +3 m de raio e +½ do dano original por vez, no máximo 2 vezes
+ * (dano = nível do alvo, mín. 2); Toxic Spikes +3 m uma vez, e passa a Gravemente Envenenado.
+ */
+export const HAZARD_STRENGTHEN = Object.freeze({ spikes: { max: 2, radius: 3 }, "toxic-spikes": { max: 1, radius: 3 } });
+export function canStrengthen(kind, power = 0) {
+  const s = HAZARD_STRENGTHEN[kind];
+  return !!s && num(power) < s.max;
+}
+export function spikesDamage(level = 1, power = 0) {
+  const base = halfLevel(level);
+  const p = Math.max(0, Math.min(2, num(power)));
+  return Math.min(Math.max(2, num(level, 1)), Math.ceil(base * (1 + p / 2)));
+}
+
+/**
+ * Atravessou o círculo sem parar dentro (o segmento do movimento passa a menos de `r` do centro).
+ * Pontos e raio na mesma unidade.
+ */
+export function segmentCrossesCircle(a, b, c, r) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 ? ((c.x - a.x) * dx + (c.y - a.y) * dy) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  const px = a.x + t * dx - c.x, py = a.y + t * dy - c.y;
+  return px * px + py * py <= r * r;
+}
+
+/** Teleport: 9 m + 1,5 m por ponto de modificador de SAB. */
+export const teleportRange = wisMod => 9 + 1.5 * Math.max(0, Math.floor(num(wisMod)));
+/** Ally Switch: 15 m. Court Change: 18 m. */
+export const ALLY_SWITCH_RANGE = 15;
+export const COURT_CHANGE_RANGE = 18;
 
 /** Moves que limpam áreas: raio em metros ao redor do usuário (0 = a área em que ele está). */
 export const HAZARD_CLEARERS = Object.freeze({

@@ -5,6 +5,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import { page } from "../rules/token-fx.mjs";
+import { toMeters } from "../rules/switching.mjs";
 import { openOverlay, replacePanel, donutSVG, onSlices, closeOverlay, fadeOverlay, menuHead, bindHead } from "./radial.mjs";
 import { T, esc, hpOf, levelOf, teamOf, toScreen, fxToast } from "./fx-common.mjs";
 import { broadcastFx } from "./summon-fx.mjs";
@@ -547,6 +548,71 @@ export function pickMapToken({ icon = "", text = "", accept = () => true, blocke
       setPicker(null);
       document.removeEventListener("keydown", key, true);
       safe(() => reticle.destroy());
+      bar.remove();
+      document.body.classList.remove("pmp-placing");
+      resolve(val);
+    };
+    setPicker({ move, down });
+    document.addEventListener("keydown", key, true);
+    document.body.classList.add("pmp-placing");
+  });
+}
+
+/**
+ * Escolhe um ponto do mapa (Teleport, reposicionar áreas). Mostra o alcance ao redor de `origin`
+ * (coordenadas do canvas) e recusa pontos fora dele. Devolve {x, y} ou null (Cancelar/ESC).
+ * @param {object} o {icon, text, origin: {x,y}, rangeM: alcance em metros (0 = sem limite), metersOf(a, b)}
+ */
+export function pickMapPoint({ icon = "", text = "", origin = null, rangeM = 0, metersOf = null } = {}) {
+  return new Promise(resolve => {
+    const view = canvas.app.view;
+    const toWorld = ev => {
+      if (typeof canvas.canvasCoordinatesFromClient === "function") return canvas.canvasCoordinatesFromClient({ x: ev.clientX, y: ev.clientY });
+      const rect = view.getBoundingClientRect();
+      return canvas.stage.worldTransform.applyInverse(new PIXI.Point(ev.clientX - rect.left, ev.clientY - rect.top));
+    };
+    const inRange = p => !origin || !rangeM || !metersOf || metersOf(origin, p) <= rangeM + 0.01;
+    const gfx = new PIXI.Graphics();
+    gfx.eventMode = "none";
+    safe(() => canvas.interface.addChild(gfx));
+    const unitPx = (() => { try { return canvas.dimensions.distancePixels ?? (canvas.grid.size / canvas.grid.distance); } catch { return 1; } })();
+    const perMeter = (() => { try { return 1 / (toMeters(1, canvas.scene.grid.units) || 1); } catch { return 1; } })();
+    const draw = p => safe(() => {
+      gfx.clear();
+      if (origin && rangeM) gfx.lineStyle(3, 0x22d3ee, 0.7).beginFill(0x22d3ee, 0.06).drawCircle(origin.x, origin.y, rangeM * perMeter * unitPx).endFill();
+      if (p) {
+        const ok = inRange(p);
+        const r = canvas.grid.size * 0.45;
+        gfx.lineStyle(3, ok ? 0x22d3ee : 0x64748b, 0.95).drawCircle(p.x, p.y, r);
+        gfx.moveTo(p.x - r * 1.3, p.y).lineTo(p.x + r * 1.3, p.y).moveTo(p.x, p.y - r * 1.3).lineTo(p.x, p.y + r * 1.3);
+      }
+    });
+    draw(null);
+    const bar = document.createElement("div");
+    bar.className = "pmp-throw-bar";
+    bar.innerHTML = `${icon}<span>${esc(text)}</span><button type="button">${esc(T("PMP.Capture.cancel"))}</button>`;
+    document.body.appendChild(bar);
+    bar.querySelector("button").addEventListener("click", () => done(null));
+    const move = ev => { if (mapHit(ev, view)) { let p = null; safe(() => { p = toWorld(ev); }); draw(p); } };
+    const down = ev => {
+      if (!mapHit(ev, view) || ev.button > 0) return;
+      let p = null;
+      safe(() => { p = toWorld(ev); });
+      if (!p) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.stopImmediatePropagation();
+      if (!inRange(p)) { draw(p); return ui.notifications.warn(T("PMP.FieldFx.outOfRange", { n: rangeM })); }
+      done({ x: p.x, y: p.y });
+    };
+    const key = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); done(null); } };
+    let finished = false;
+    const done = val => {
+      if (finished) return;
+      finished = true;
+      setPicker(null);
+      document.removeEventListener("keydown", key, true);
+      safe(() => gfx.destroy());
       bar.remove();
       document.body.classList.remove("pmp-placing");
       resolve(val);

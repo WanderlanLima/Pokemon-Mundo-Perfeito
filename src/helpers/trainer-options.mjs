@@ -14,6 +14,7 @@ import { effectiveness, TYPES } from "../rules/types.mjs";
 import { learnableMoves } from "../rules/pokemon.mjs";
 import { feature, pokemonOf, spend, choosePokemon, compendiumByName } from "./class-actions.mjs";
 import { ownerCall } from "./socket.mjs";
+import { NARRATIVE_HANDLERS, narrativeRest } from "./trainer-narrative.mjs";
 import { messageOptions } from "./compat.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -326,6 +327,7 @@ export function grapplerAdvantage(attacker, targets) {
 /* -------------------------------------------- */
 
 const HANDLERS = {
+  ...NARRATIVE_HANDLERS,
   curandeiro: healer,
   "kit-de-primeiros-socorros": firstAid,
   "analise-estrategica-orientar": guideAlly,
@@ -615,6 +617,7 @@ export async function onTrainerRest(actor, { long = false } = {}) {
   for (const a of mine) {
     if (a.getFlag(SYSTEM_ID, "metalProtection")?.by === actor.uuid) await ownerCall(a, "unsetFlag", SYSTEM_ID, "metalProtection");
   }
+  await narrativeRest(actor, { long });
   if (!long) return remindRest(actor, false);
   for (const i of actor.items.filter(i => i.getFlag(SYSTEM_ID, "advUsed"))) await i.unsetFlag(SYSTEM_ID, "advUsed");
   for (const p of pokemonOf(actor)) {

@@ -86,3 +86,11 @@ test("lembretes, Hunger Switch e Shields Down", async () => {
 test("Protosynthesis: atributo mais alto", () => {
   assert.equal(F.highestAbility(abil({ str: 15, dex: 18, con: 18, int: 6, wis: 10, cha: 10 })), "dex");
 });
+
+test("Megas com Passiva ainda não lançada: sugestões e detecção", async () => {
+  const { pendingMegaAbility } = await import("../src/rules/forms.mjs");
+  assert.deepEqual(pendingMegaAbility("heatranite", { ability: null, choices: ["Sua habilidade passiva muda para [ainda a ser lançada]"] }).slice(0, 1), ["filter"]);
+  assert.ok(pendingMegaAbility("zygardite", { choices: ["Ganha a habilidade [ainda a ser lançada]"] }).includes("aura-break"));
+  assert.equal(pendingMegaAbility("venusaurite", { ability: "Thick Fat", choices: [] }), null);
+  assert.deepEqual(pendingMegaAbility("nova-pedra", { choices: ["muda para [ainda a ser lançada]"] }), []);
+});

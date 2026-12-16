@@ -7,6 +7,7 @@
 import { SYSTEM_ID } from "../config.mjs";
 import { dynamaxMultiplier } from "../data/actor/pokemon.mjs";
 import { findCompendiumItem } from "../applications/wizards.mjs";
+import { pendingMegaAbility } from "../rules/forms.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 const MODES = () => CONST.ACTIVE_EFFECT_MODES;
@@ -73,13 +74,21 @@ export async function megaEvolve(actor) {
   }
   for (const c of megaMovementChanges(actor.system.attributes.movement, d)) changes.push({ ...c, mode: MODES().OVERRIDE });
   if (d.size) changes.push({ key: "system.attributes.size", mode: MODES().OVERRIDE, value: d.size });
+  // Passiva "ainda a ser lançada" no livro: o Mestre escolhe uma do compêndio (ou mantém a atual).
+  const stoneKey = String(stone).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const suggest = pendingMegaAbility(stoneKey, d);
+  let pickedAbility = null;
+  if (suggest) {
+    pickedAbility = await pickPendingMegaAbility(actor, mega, stoneKey, suggest);
+    if (pickedAbility === undefined) return;
+  }
   await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: mega.name, img: mega.img, changes, origin: mega.uuid,
     flags: { [SYSTEM_ID]: { form: "mega", previousImg: actor.img, previousToken: actor.prototypeToken.texture.src } }
   }]);
   // Habilidade passiva da Mega (desativa as outras enquanto durar).
-  if (d.ability) {
-    const ability = await findCompendiumItem("abilities", d.ability);
+  if (d.ability || pickedAbility) {
+    const ability = pickedAbility ?? await findCompendiumItem("abilities", d.ability);
     if (ability) {
       const data = ability.toObject();
       foundry.utils.setProperty(data, `flags.${SYSTEM_ID}.megaAbility`, true);
@@ -90,6 +99,37 @@ export async function megaEvolve(actor) {
   await actor.update({ "system.battle.mega": true, ...(art ? { img: art } : {}) });
   if (art) for (const t of actor.getActiveTokens()) await t.document.update({ "texture.src": art });
   await announce(actor, "PMP.Forms.megaDone", { mega: mega.name });
+}
+
+/**
+ * Escolha da Passiva de uma Mega que o livro ainda não lançou. Sugestões dos jogos no topo, "manter a
+ * atual" e todas as Passivas do compêndio. Lembra a última escolha por Mega Pedra (flag megaAbilityPick).
+ * @returns {Promise<Item|null|undefined>} a Passiva, null = manter a atual, undefined = cancelado
+ */
+async function pickPendingMegaAbility(actor, mega, stoneKey, suggest) {
+  const pack = game.packs.get(`${SYSTEM_ID}.abilities`);
+  if (!pack) return null;
+  const index = await pack.getIndex({ fields: ["system.identifier"] });
+  const keyOf = e => e.system?.identifier || e.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const all = [...index].sort((a, b) => a.name.localeCompare(b.name));
+  const last = actor.getFlag(SYSTEM_ID, `megaAbilityPick.${stoneKey}`) ?? suggest[0] ?? "";
+  const opt = e => `<option value="${e._id}" ${keyOf(e) === last ? "selected" : ""}>${foundry.utils.escapeHTML(e.name)}</option>`;
+  const sugg = suggest.map(k => all.find(e => keyOf(e) === k)).filter(Boolean);
+  const html = `<p class="hint">${T("PMP.Forms.pendingAbilityHint", { mega: mega.name })}</p>
+    <div class="form-group"><label>${T("PMP.Forms.pendingAbility")}</label><select name="ability">
+      <option value="" ${last === "" ? "selected" : ""}>${T("PMP.Forms.pendingKeep")}</option>
+      ${sugg.length ? `<optgroup label="${T("PMP.Forms.pendingSuggested")}">${sugg.map(opt).join("")}</optgroup>` : ""}
+      <optgroup label="${T("PMP.Forms.pendingAll")}">${all.filter(e => !sugg.includes(e)).map(opt).join("")}</optgroup>
+    </select></div>`;
+  const id = await foundry.applications.api.DialogV2.prompt({
+    window: { title: mega.name }, rejectClose: false, content: html,
+    ok: { label: T("PMP.Forms.mega"), callback: (ev, b) => b.form.elements.ability.value || "keep" }
+  });
+  if (!id) return undefined;
+  if (id === "keep") { await actor.setFlag(SYSTEM_ID, `megaAbilityPick.${stoneKey}`, ""); return null; }
+  const entry = all.find(e => e._id === id);
+  await actor.setFlag(SYSTEM_ID, `megaAbilityPick.${stoneKey}`, keyOf(entry));
+  return pack.getDocument(id);
 }
 
 /**

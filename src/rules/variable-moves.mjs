@@ -71,7 +71,17 @@ export function naturalGiftDice(berry, level = 1) {
   return e ? tierDice(NG_TIERS[e[1]], level) : null;
 }
 
-export const VARIABLE_MOVES = new Set(["judgment", "techno-blast", "multi-attack", "weather-ball", "terrain-pulse", "natural-gift",
+/**
+ * Hidden Power: d20 de tipo (tabela do livro em duas colunas: 1–10 e 11–20); 19 e 20 = role de novo.
+ */
+export const HIDDEN_POWER_TABLE = Object.freeze([
+  "normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison", "ground", "flying",
+  "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy", null, null
+]);
+/** Tipo do Hidden Power pelo d20 (null = rolar de novo). */
+export const hiddenPowerType = d20 => HIDDEN_POWER_TABLE[(Number(d20) || 1) - 1] ?? null;
+
+export const VARIABLE_MOVES = new Set(["hidden-power", "judgment", "techno-blast", "multi-attack", "weather-ball", "terrain-pulse", "natural-gift",
   "revelation-dance", "tera-blast", "ivy-cudgel", "raging-bull"]);
 
 /**
@@ -81,10 +91,13 @@ export const VARIABLE_MOVES = new Set(["judgment", "techno-blast", "multi-attack
  * @returns {null|{type:string, doubleDice?:boolean, dice?:string, berry?:string, source:string, fail?:string}}
  */
 export function variableMoveType(id, {
-  heldKeys = new Set(), heldNames = {}, weather = "", terrain = "", grounded = true, userTypes = [], tera = null, species = "", level = 1
+  heldKeys = new Set(), heldNames = {}, weather = "", terrain = "", grounded = true, userTypes = [], tera = null, species = "", level = 1,
+  hiddenPower = null
 } = {}) {
   const primary = userTypes[0] ?? "normal";
   switch (id) {
+    case "hidden-power":
+      return hiddenPower ? { type: hiddenPower, source: "d20" } : null;
     case "judgment": {
       if (!heldKeys.has("arceus-plate")) return null;
       return { type: typeFromName(heldNames["arceus-plate"]) ?? primary, source: "arceus-plate" };

@@ -11,7 +11,8 @@ import {
   BARRIERS, barrierRounds, BARRIER_BREAKERS, barrierFactor, barrierAllowed, HAZARDS, HAZARD_RADIUS, HAZARD_MAX,
   hazardEffect, HAZARD_CLEARERS, VORTEX_MOVES, VORTEX_ROUNDS, VORTEX_RADIUS, insideCircle, entered,
   LIMIT_MOVES, limitBlocks, healBlocked, substituteCost, substituteAbsorb, bypassesSubstitute,
-  leechSeedDamage, levelDamage, curseCost
+  leechSeedDamage, levelDamage, curseCost, HAZARD_STRENGTHEN, canStrengthen, segmentCrossesCircle,
+  teleportRange, ALLY_SWITCH_RANGE, COURT_CHANGE_RANGE
 } from "../rules/field-effects.mjs";
 import { trapDamage } from "../rules/trapping.mjs";
 import { isFixedDamage } from "../rules/move-special.mjs";
@@ -87,6 +88,15 @@ async function deleteTemplates(docs) {
   return gmRun("fieldDelete", { sceneId: canvas.scene.id, ids });
 }
 
+/** Atualiza um template de campo (pede ao Mestre quando não é dono). */
+async function updateTemplate(tpl, upd) {
+  if (tpl.isOwner) return tpl.update(upd);
+  return gmRun("fieldUpdate", { sceneId: canvas.scene.id, id: tpl.id, upd });
+}
+
+/** Raio do template em pixels do canvas. */
+const templateRadiusPx = tpl => (Number(tpl.distance) || 0) * (canvas.dimensions?.distancePixels ?? canvas.grid.size / (canvas.scene.grid.distance || 1));
+
 const typeColor = item => CONFIG.PMP.types[item?.system?.moveType]?.color ?? game.user.color;
 
 /* -------------------------------------------- */
@@ -115,21 +125,26 @@ async function createBarrier(user, item) {
   const msg = await ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor: user }),
     content: `<p><i class="fa-solid fa-shield"></i> ${T("PMP.FieldFx.barrierUp", { move: esc(item.name), n: barrierRounds(clay) })}${clay ? ` (${esc(heldName(user, "light-clay"))})` : ""}</p>
-      <div class="pmp-card-buttons"><button type="button" data-pmp-fieldfx="expand" data-by="${user.uuid}" data-id="${id}"><i class="fa-solid fa-expand"></i> ${T("PMP.FieldFx.expand")}</button></div>`
+      <div class="pmp-card-buttons"><button type="button" data-pmp-fieldfx="expand" data-by="${user.uuid}" data-id="${id}"><i class="fa-solid fa-expand"></i> ${T("PMP.FieldFx.expand")}</button>
+      <button type="button" data-pmp-fieldfx="reposition" data-by="${user.uuid}" data-id="${id}"><i class="fa-solid fa-arrows-to-dot"></i> ${T("PMP.FieldFx.reposition")}</button></div>`
   });
   return msg;
 }
 
 /** Barreiras que protegem o alvo agora. */
-export function barriersOn(target) {
+export function barriersOn(target, attacker = null) {
   const td = tokenOf(target);
   if (!td) return [];
   const round = game.combat?.started ? game.combat.round : 0;
   const c = tokenCenter(td);
+  const from = attacker ? tokenOf(attacker) : null;
   return fieldTemplates("barrier").map(t => ({ t, f: t.getFlag(SYSTEM_ID, "field") })).filter(({ t, f }) => {
     if (f.until && round > f.until && game.combat?.started) return false;
     if (!f.expanded) return f.by === target.uuid;
-    return td.disposition === f.disposition && insideTemplate(t, c);
+    if (td.disposition !== f.disposition) return false;
+    if (insideTemplate(t, c)) return true;
+    // Light Screen ampliado: protege também o aliado "atrás" do escudo, se o ataque atravessa o escudo.
+    return f.id === "light-screen" && !!from && segmentCrossesCircle(tokenCenter(from), c, { x: t.x, y: t.y }, templateRadiusPx(t));
   });
 }
 
@@ -139,7 +154,7 @@ export function barriersOn(target) {
  */
 export function barrierDamageFactor(attacker, item, target, { melee, crit }) {
   if (!fieldEffectsEnabled()) return { factor: 1, names: [] };
-  const list = barriersOn(target);
+  const list = barriersOn(target, attacker);
   if (!list.length) return { factor: 1, names: [] };
   const factor = barrierFactor(list.map(x => x.f), {
     melee, crit, infiltrator: abilityKeys(attacker).has("infiltrator"), breaker: BARRIER_BREAKERS.has(moveId(item))
@@ -169,6 +184,112 @@ async function toggleExpand(byUuid, id) {
   ui.notifications.info(T(!f.expanded ? "PMP.FieldFx.expanded" : "PMP.FieldFx.contracted", { move: f.name }));
 }
 
+/**
+ * Botão "Reposicionar" (ação bônus): o escudo some e reaparece centrado no usuário, sem mudar a
+ * duração. Fora de campo, quem o substituiu (Pokémon do mesmo Treinador, na cena) pode fazer isso.
+ */
+async function repositionBarrier(byUuid, id) {
+  const tpl = fieldTemplates("barrier").find(t => t.getFlag(SYSTEM_ID, "field").by === byUuid && t.getFlag(SYSTEM_ID, "field").id === id);
+  if (!tpl) return ui.notifications.warn(T("PMP.FieldFx.noBarrier"));
+  const owner = fromUuidSync(byUuid);
+  let at = owner ? tokenOf(owner) : null;
+  if (!at && owner?.system?.trainerActor) {
+    const trainer = owner.system.trainerActor;
+    at = canvas.scene.tokens.find(t => t.actor?.type === "pokemon" && t.actor.system.trainerActor?.uuid === trainer.uuid && alive(t.actor)) ?? null;
+  }
+  if (!at) return ui.notifications.warn(T("PMP.FieldFx.noUserToken"));
+  const c = tokenCenter(at);
+  await updateTemplate(tpl, { x: c.x, y: c.y });
+  const f = tpl.getFlag(SYSTEM_ID, "field");
+  await say(at.actor, `<p><i class="fa-solid fa-arrows-to-dot"></i> ${T("PMP.FieldFx.repositioned", { move: esc(f.name), name: esc(at.name) })}</p>`);
+}
+
+/** Botão "Fortalecer" (ação): Spikes e Toxic Spikes crescem 3 m; Spikes +½ do dano (máx. 2×), Toxic Spikes vira Gravemente Envenenado. */
+async function strengthenHazard(tplId) {
+  const tpl = canvas.scene?.templates.get(tplId);
+  const f = tpl?.getFlag(SYSTEM_ID, "field");
+  if (!f || f.kind !== "hazard") return ui.notifications.warn(T("PMP.FieldFx.noHazard"));
+  const power = Number(f.power) || 0;
+  if (!canStrengthen(f.id, power)) return ui.notifications.warn(T("PMP.FieldFx.maxStrength", { move: f.name }));
+  const grow = HAZARD_STRENGTHEN[f.id].radius;
+  await updateTemplate(tpl, { distance: tpl.distance + sceneUnits(grow), [`flags.${SYSTEM_ID}.field.power`]: power + 1 });
+  const by = fromUuidSync(f.by);
+  await say(by, `<p><i class="fa-solid fa-angles-up"></i> ${T(`PMP.FieldFx.strengthened.${f.id}`, { move: esc(f.name), n: power + 1, m: grow })}</p>`);
+}
+
+/** Reposiciona uma área escolhendo o ponto no mapa (Court Change). */
+async function repositionArea(tplId, userUuid) {
+  const tpl = canvas.scene?.templates.get(tplId);
+  const user = fromUuidSync(userUuid);
+  const td = user ? tokenOf(user) : null;
+  if (!tpl || !td) return;
+  const { pickMapPoint } = await import("../canvas/pokeball.mjs");
+  const p = await pickMapPoint({ text: T("PMP.FieldFx.pickArea", { move: tpl.getFlag(SYSTEM_ID, "field").name }), origin: tokenCenter(td), rangeM: COURT_CHANGE_RANGE, metersOf: metersBetween });
+  if (p) await updateTemplate(tpl, { x: p.x, y: p.y });
+}
+
+/** Court Change: toma as barreiras inimigas no alcance e permite reposicionar as áreas. */
+async function courtChange(user, item) {
+  const td = tokenOf(user);
+  if (!td) return;
+  const c = tokenCenter(td);
+  const near = t => metersBetween({ x: t.x, y: t.y }, c) - templateRadiusM(t) <= COURT_CHANGE_RANGE;
+  const taken = fieldTemplates("barrier").filter(t => t.getFlag(SYSTEM_ID, "field").disposition !== td.disposition && near(t));
+  for (const t of taken) {
+    await updateTemplate(t, { x: c.x, y: c.y, [`flags.${SYSTEM_ID}.field.by`]: user.uuid, [`flags.${SYSTEM_ID}.field.disposition`]: td.disposition });
+  }
+  const areas = fieldTemplates().filter(t => t.getFlag(SYSTEM_ID, "field").kind !== "barrier" && near(t));
+  const lines = [];
+  if (taken.length) lines.push(`<p>${T("PMP.FieldFx.courtTaken", { name: esc(user.name), list: esc(taken.map(t => t.getFlag(SYSTEM_ID, "field").name).join(", ")) })}</p>`);
+  if (areas.length) {
+    lines.push(`<p>${T("PMP.FieldFx.courtAreas")}</p><div class="pmp-card-buttons">${areas.map(t => `<button type="button" data-pmp-fieldfx="move-area" data-tpl="${t.id}" data-by="${user.uuid}"><i class="fa-solid fa-up-down-left-right"></i> ${esc(t.getFlag(SYSTEM_ID, "field").name ?? t.getFlag(SYSTEM_ID, "field").id)}</button>`).join("")}</div>`);
+  }
+  if (!lines.length) lines.push(`<p class="hint">${T("PMP.FieldFx.courtNothing", { move: esc(item.name) })}</p>`);
+  await say(user, lines.join(""));
+}
+
+/** Teleport: escolhe um ponto livre no alcance (9 m + 1,5 m por mod. de SAB); não ativa áreas no caminho. */
+async function teleport(user, item) {
+  const td = tokenOf(user);
+  if (!td || !td.isOwner) return;
+  const range = teleportRange(user.system.abilities?.wis?.mod ?? 0);
+  const { pickMapPoint } = await import("../canvas/pokeball.mjs");
+  const p = await pickMapPoint({ text: T("PMP.FieldFx.teleportPick", { name: user.name, n: range }), origin: tokenCenter(td), rangeM: range, metersOf: metersBetween });
+  if (p) {
+    const size = canvas.grid.size;
+    const snapped = canvas.grid.getSnappedPoint?.({ x: p.x - (td.width * size) / 2, y: p.y - (td.height * size) / 2 }, { mode: CONST.GRID_SNAPPING_MODES?.TOP_LEFT_CORNER ?? 0 })
+      ?? { x: p.x - (td.width * size) / 2, y: p.y - (td.height * size) / 2 };
+    await td.update({ x: snapped.x, y: snapped.y }, { animate: false, pmpTeleport: true });
+  }
+  const wild = user.system.details?.wild && game.combat?.started;
+  await say(user, `<p><i class="fa-solid fa-person-rays"></i> ${T(p ? "PMP.FieldFx.teleported" : "PMP.FieldFx.teleportStay", { name: esc(user.name) })}</p>
+    <p class="hint">${T("PMP.FieldFx.teleportFlee")}</p>
+    ${wild ? `<div class="pmp-card-buttons"><button type="button" data-pmp-fieldfx="flee" data-by="${user.uuid}"><i class="fa-solid fa-person-running"></i> ${T("PMP.FieldFx.fleeNow")}</button></div>` : ""}`);
+}
+
+/** Ally Switch: troca de lugar com uma criatura voluntária a até 15 m. */
+async function allySwitch(user, item) {
+  const td = tokenOf(user);
+  if (!td) return;
+  const c = tokenCenter(td);
+  const { pickMapToken } = await import("../canvas/pokeball.mjs");
+  const other = await pickMapToken({
+    text: T("PMP.FieldFx.allySwitchPick", { n: ALLY_SWITCH_RANGE }),
+    accept: t => t.document !== td,
+    blocked: t => (metersBetween(tokenCenter(t.document), c) > ALLY_SWITCH_RANGE ? T("PMP.FieldFx.outOfRange", { n: ALLY_SWITCH_RANGE }) : null)
+  });
+  if (!other) return;
+  const a = { x: td.x, y: td.y }, b = { x: other.x, y: other.y };
+  const opts = { animate: false, pmpTeleport: true };
+  if (game.user.isGM || (td.isOwner && other.isOwner)) {
+    await canvas.scene.updateEmbeddedDocuments("Token", [{ _id: td.id, ...b }, { _id: other.id, ...a }], opts);
+  } else {
+    await gmRun("swapTokens", { sceneId: canvas.scene.id, a: td.id, b: other.id });
+  }
+  await say(user, `<p><i class="fa-solid fa-right-left"></i> ${T("PMP.FieldFx.allySwitched", { name: esc(user.name), other: esc(other.name) })}</p>
+    <p class="hint">${T("PMP.FieldFx.allySwitchReaction")}</p>`);
+}
+
 /* -------------------------------------------- */
 /*  Armadilhas de área e redemoinhos            */
 /* -------------------------------------------- */
@@ -188,7 +309,10 @@ async function registerHazard(doc, actor, item, kind) {
     .sort((a, b) => a.getFlag(SYSTEM_ID, "field").created - b.getFlag(SYSTEM_ID, "field").created);
   const excess = mine.length + 1 - HAZARD_MAX;
   if (excess > 0) await deleteTemplates(mine.slice(0, excess));
-  await say(actor, `<p><i class="fa-solid fa-triangle-exclamation"></i> ${T("PMP.FieldFx.hazardUp", { move: esc(item.name) })}</p>`);
+  const btn = HAZARD_STRENGTHEN[kind]
+    ? `<div class="pmp-card-buttons"><button type="button" data-pmp-fieldfx="strengthen" data-tpl="${doc.id}"><i class="fa-solid fa-angles-up"></i> ${T("PMP.FieldFx.strengthen")}</button></div>`
+    : "";
+  await say(actor, `<p><i class="fa-solid fa-triangle-exclamation"></i> ${T("PMP.FieldFx.hazardUp", { move: esc(item.name) })}</p>${btn}`);
 }
 
 /** Ceaseless Edge (no alvo) e Stone Axe (no usuário) criam a área ao acertar; redemoinhos (Fire Spin…) também. */
@@ -228,7 +352,7 @@ async function enterHazard(actor, tpl) {
   const keys = abilityKeys(actor);
   const fx = hazardEffect(f.id, {
     level: actor.system.details.level, types: actor.system.typeList ?? [], grounded: grounded(actor),
-    boots: heldKeys(actor).has("heavy-duty-boots"), magicGuard: keys.has("magic-guard")
+    boots: heldKeys(actor).has("heavy-duty-boots"), magicGuard: keys.has("magic-guard"), power: Number(f.power) || 0
   });
   if (!fx) return;
   if (fx.absorb) {
@@ -258,7 +382,9 @@ async function onTokenMoved(td, from) {
     const f = tpl.getFlag(SYSTEM_ID, "field");
     if (f.kind === "barrier") continue;
     const a = insideTemplate(tpl, before), b = insideTemplate(tpl, after);
-    if (entered(a, b) || (f.kind === "vortex" && a && !b)) await enterHazard(actor, tpl);
+    // Atravessar a área sem parar nela também conta como entrar.
+    const crossed = !a && !b && f.kind === "hazard" && segmentCrossesCircle(before, after, { x: tpl.x, y: tpl.y }, templateRadiusPx(tpl));
+    if (entered(a, b) || crossed || (f.kind === "vortex" && a && !b)) await enterHazard(actor, tpl);
   }
 }
 
@@ -549,8 +675,13 @@ export async function fieldEffectsCombatEnd() {
 
 /** Ao usar: barreiras, Substitute/Shed Tail, limpeza de campo. */
 export async function fieldEffectsOnUse(user, item) {
-  if (!fieldEffectsEnabled() || !game.combat?.started) return;
+  if (!fieldEffectsEnabled()) return;
   const id = moveId(item);
+  // Funcionam também fora de combate.
+  if (id === "teleport") return teleport(user, item);
+  if (id === "ally-switch") return allySwitch(user, item);
+  if (!game.combat?.started) return;
+  if (id === "court-change") await courtChange(user, item);
   if (BARRIERS[id]) await createBarrier(user, item);
   if (id === "substitute" || id === "shed-tail") await makeSubstitute(user, item);
   if (HAZARD_CLEARERS[id]) await clearFieldMove(user, item);
@@ -584,7 +715,15 @@ export function onRenderFieldFxMessage(message, html) {
   const root = html instanceof HTMLElement ? html : html?.[0];
   root?.querySelectorAll("[data-pmp-fieldfx]").forEach(btn => btn.addEventListener("click", async ev => {
     ev.preventDefault();
-    if (btn.dataset.pmpFieldfx === "expand") await toggleExpand(btn.dataset.by, btn.dataset.id);
+    const act = btn.dataset.pmpFieldfx;
+    if (act === "expand") await toggleExpand(btn.dataset.by, btn.dataset.id);
+    else if (act === "reposition") await repositionBarrier(btn.dataset.by, btn.dataset.id);
+    else if (act === "strengthen") await strengthenHazard(btn.dataset.tpl);
+    else if (act === "move-area") await repositionArea(btn.dataset.tpl, btn.dataset.by);
+    else if (act === "flee") {
+      const a = fromUuidSync(btn.dataset.by);
+      if (a?.isOwner) await gmRun("fleeNow", { uuid: a.uuid });
+    }
   }));
 }
 
@@ -596,12 +735,24 @@ export function registerFieldEffects() {
   registerGMHandler("fieldUpdate", async ({ sceneId, id, upd }, userId) => {
     const tpl = game.scenes.get(sceneId)?.templates.get(id);
     if (!tpl) return;
-    // Só as marcas do sistema.
-    const safe = Object.fromEntries(Object.entries(upd).filter(([k]) => k.startsWith(`flags.${SYSTEM_ID}.field`)));
+    // Só as marcas do sistema e a posição/raio de templates do sistema.
+    if (!tpl.getFlag(SYSTEM_ID, "field") && !Object.keys(upd).every(k => k.startsWith(`flags.${SYSTEM_ID}.field`))) return;
+    const safe = Object.fromEntries(Object.entries(upd).filter(([k]) => k.startsWith(`flags.${SYSTEM_ID}.field`) || ["x", "y", "distance"].includes(k)));
     if (Object.keys(safe).length) await tpl.update(safe);
   });
+  registerGMHandler("swapTokens", async ({ sceneId, a, b }) => {
+    const scene = game.scenes.get(sceneId);
+    const ta = scene?.tokens.get(a), tb = scene?.tokens.get(b);
+    if (!ta || !tb) return;
+    await scene.updateEmbeddedDocuments("Token", [{ _id: a, x: tb.x, y: tb.y }, { _id: b, x: ta.x, y: ta.y }], { animate: false, pmpTeleport: true });
+  });
+  registerGMHandler("fleeNow", async ({ uuid }) => {
+    const a = fromUuidSync(uuid);
+    if (a) { const { fled } = await import("./trapping.mjs"); await fled(a); }
+  });
   Hooks.on("preUpdateToken", (td, changes, options) => {
-    if ("x" in changes || "y" in changes) options.pmpFrom = { x: td.x, y: td.y };
+    // Teleport e Ally Switch não passam pelo caminho (não ativam áreas no meio).
+    if (("x" in changes || "y" in changes) && !options.pmpTeleport) options.pmpFrom = { x: td.x, y: td.y };
   });
   Hooks.on("updateToken", async (td, changes, options) => {
     if (!game.users.activeGM?.isSelf || !options?.pmpFrom || !fieldEffectsEnabled()) return;

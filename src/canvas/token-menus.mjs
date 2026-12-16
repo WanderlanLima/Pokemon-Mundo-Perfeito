@@ -170,14 +170,32 @@ const gesture = { down: false, id: null, x: 0, y: 0, moved: false, long: false, 
 const overBoard = ev => {
   const view = canvas?.app?.view;
   if (!view || ev.target?.closest?.(".pmp-token-menu, .pmp-radial-overlay, .pmp-tcg-wrap, .pmp-move-modal, .app, .application, #sidebar, #hotbar, #scene-controls, #controls, #navigation, #scene-navigation, #players")) return false;
-  return ev.target === view || document.elementsFromPoint(ev.clientX, ev.clientY).includes(view);
+  if (ev.target === view) return true;
+  // Do elemento mais alto para o mais baixo: camadas transparentes de tela cheia não contam; qualquer
+  // outro elemento por cima do mapa (painéis de módulos de celular, barras, janelas) é interface.
+  const vw = window.innerWidth, vh = window.innerHeight;
+  for (const el of document.elementsFromPoint(ev.clientX, ev.clientY)) {
+    if (el === view || el.id === "board") return true;
+    if (el === document.body || el === document.documentElement) continue;
+    const b = el.getBoundingClientRect();
+    if (b.width >= vw * 0.9 && b.height >= vh * 0.9) continue;
+    return false;
+  }
+  return false;
 };
 const pointOf = ev => { const t = ev.changedTouches?.[0] ?? ev.touches?.[0] ?? ev; return { x: t.clientX, y: t.clientY }; };
+
+/** Elementos do próprio sistema abertos a partir do menu: tocar neles não fecha o menu do token. */
+const OWN_UI = ".pmp-token-menu, .pmp-radial-overlay, .pmp-tcg-wrap, .pmp-move-modal, .pmp-throw-bar, .pmp-ghost, .pmp-tc";
 
 function gestureDown(ev) {
   if (gesture.down || ev.button > 0) return;
   const p = pointOf(ev);
-  if (!overBoard({ target: ev.target, clientX: p.x, clientY: p.y })) return;
+  if (!overBoard({ target: ev.target, clientX: p.x, clientY: p.y })) {
+    // Toque fora do mapa (barra lateral, chat, combate, janelas, módulos de celular): o menu sai da frente.
+    if (menu && !ev.target?.closest?.(OWN_UI)) closeTokenMenu();
+    return;
+  }
   Object.assign(gesture, { down: true, id: ev.pointerId ?? "touch", x: p.x, y: p.y, moved: false, long: false });
   clearTimeout(gesture.timer);
   gesture.timer = setTimeout(() => { if (gesture.down) { gesture.long = true; closeTokenMenu(); } }, TAP_MS);
@@ -226,6 +244,8 @@ export function registerTokenMenus() {
   Hooks.on("controlToken", onControl);
   // HUD do Foundry (segurar no celular / botão direito): o menu do sistema sai da frente.
   Hooks.on("renderTokenHUD", closeTokenMenu);
+  // Abas e recolher da barra lateral (também quando acionadas por atalho ou por outro módulo).
+  for (const h of ["changeSidebarTab", "collapseSidebar", "activateSidebarTab"]) Hooks.on(h, closeTokenMenu);
 
   Hooks.on("canvasPan", position);
   Hooks.on("refreshToken", token => { if (menu?.token === token) position(); });

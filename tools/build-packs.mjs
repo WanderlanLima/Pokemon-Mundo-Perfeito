@@ -224,7 +224,9 @@ for (const mg of read("megas.json")) {
   if (d.size) sys.size = d.size;
   sys.identifier = `mega-${mg.id}`;
   sys.formChange = [mg.stone, d.abilityChoice ? `+${d.abilityChoice.value} à escolha: ${d.abilityChoice.options.map(k => k.toUpperCase()).join(" ou ")}` : ""].filter(Boolean).join(" · ");
-  sys.description = `${mg.description}${sys.description}`;
+  // Passiva ainda não lançada pelo autor: o Mestre escolhe ao Mega Evoluir (helpers/battle-forms.mjs).
+  const pendingNote = " <em>(até o lançamento, o Mestre escolhe uma Passiva do compêndio ao Mega Evoluir)</em>";
+  sys.description = `${mg.description.replace(/\[ainda a ser lançada\]/g, m => `${m}${pendingNote}`)}${sys.description}`;
   add("megas", itemDoc("megas", mg.id, {
     name: mg.name, type: "species", img: artPath(`mega-${base.id}`) ?? artPath(base.id) ?? "icons/svg/mystery-man.svg", system: sys,
     flags: { mega: { stone: mg.stone, base: mg.base, delta: d } }

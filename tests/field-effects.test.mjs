@@ -64,3 +64,21 @@ test("Identificadores existem no compêndio", { skip: !existsSync("packs-src/mov
     "reflect", "light-screen", "aurora-veil", "brick-break", "psychic-fangs", "raging-bull", "substitute", "shed-tail", "leech-seed", "nightmare", "curse"];
   assert.deepEqual(all.filter(k => !ids.has(k)), []);
 });
+
+test("áreas: fortalecer Spikes/Toxic Spikes, atravessar e alcances", async () => {
+  const F = await import("../src/rules/field-effects.mjs");
+  assert.equal(F.spikesDamage(7, 0), 4);
+  assert.equal(F.spikesDamage(7, 1), 6);
+  assert.equal(F.spikesDamage(7, 2), 7);
+  assert.equal(F.spikesDamage(1, 2), 2);
+  assert.deepEqual(F.hazardEffect("spikes", { level: 10, power: 1 }), { damage: 8 });
+  assert.deepEqual(F.hazardEffect("toxic-spikes", { power: 1 }), { status: "badlyPoisoned" });
+  assert.equal(F.canStrengthen("spikes", 1), true);
+  assert.equal(F.canStrengthen("spikes", 2), false);
+  assert.equal(F.canStrengthen("toxic-spikes", 1), false);
+  assert.equal(F.canStrengthen("stealth-rock", 0), false);
+  assert.equal(F.segmentCrossesCircle({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 5, y: 1 }, 2), true);
+  assert.equal(F.segmentCrossesCircle({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 5, y: 3 }, 2), false);
+  assert.equal(F.teleportRange(3), 13.5);
+  assert.equal(F.teleportRange(-1), 9);
+});

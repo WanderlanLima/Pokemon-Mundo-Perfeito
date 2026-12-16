@@ -86,7 +86,7 @@ export const AUTOMATED = new Set([
  *            dcBonus:number, critBonus:number, stunOnNatural:number|null, gem:string|null, choice:boolean,
  *            damagingOnly:boolean, sources:string[]}}
  */
-export function attackerModifiers(keys, { moveType, melee = false, ranged = false, moveName = "", species = "", prof = 2, damaging = true } = {}) {
+export function attackerModifiers(keys, { moveType, melee = false, ranged = false, moveName = "", species = "", prof = 2, damaging = true, plateType = null } = {}) {
   const has = k => keys.has(k);
   const out = { ampPoints: 0, lifeOrb: false, flat: 0, doubleDice: false, attackBonus: 0, dcBonus: 0, critBonus: 0,
     stunOnNatural: null, gem: null, choice: false, damagingOnly: false, sources: [] };
@@ -95,6 +95,8 @@ export function attackerModifiers(keys, { moveType, melee = false, ranged = fals
   for (const [k, s] of Object.entries(SPECIES_BOOSTERS)) {
     if (damaging && speciesIs(species, s.species) && (!s.types || s.types.includes(moveType))) add(k, () => { out.ampPoints += 1; });
   }
+  // Arceus Plate: Moves do tipo da Placa rolam o dano 2× e ficam com o maior (1 Ponto de Amplificação).
+  if (damaging && plateType && plateType === moveType) add("arceus-plate", () => { out.ampPoints += 1; });
   for (const [k, type] of Object.entries(GEMS)) if (damaging && type === moveType && has(k)) out.gem = k;
   if (damaging && melee) add("choice-band", () => { out.ampPoints += 2; });
   if (damaging && ranged) add("choice-specs", () => { out.ampPoints += 2; });

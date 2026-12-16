@@ -262,7 +262,7 @@ async function trainerGroupFlee(actor) {
 }
 
 /** Saiu da batalha: o Mestre tira o combatente. */
-async function fled(actor) {
+export async function fled(actor) {
   if (!game.user.isGM) return;
   const c = game.combat?.combatants.find(x => x.actor?.uuid === actor.uuid);
   if (c) await c.delete();

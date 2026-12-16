@@ -3,7 +3,7 @@
  * Configuração: autoMoveSpecial (tipos) e o campo de batalha (Psychic Terrain).
  */
 import { SYSTEM_ID } from "../config.mjs";
-import { variableMoveType, naturalGiftDice, psychicTerrainBlocks } from "../rules/variable-moves.mjs";
+import { variableMoveType, naturalGiftDice, psychicTerrainBlocks, typeFromName, hiddenPowerType } from "../rules/variable-moves.mjs";
 import { heldKeys, heldName, consumeHeld, heldChat } from "./held-items.mjs";
 import { battleWeather, battleTerrain, grounded, fieldEnabled } from "./battlefield.mjs";
 
@@ -24,8 +24,17 @@ export function variableFor(actor, item) {
   if (ng?.berry && !keys.has(ng.berry)) keys.add(ng.berry);
   return variableMoveType(moveId(item), {
     heldKeys: keys, heldNames: names, weather, terrain, grounded: grounded(actor), userTypes: sys.typeList ?? [],
-    tera: sys.battle?.terastal ? sys.types?.tera : null, species: sys.species?.identifier ?? "", level: sys.details?.level ?? 1
+    tera: sys.battle?.terastal ? sys.types?.tera : null, species: sys.species?.identifier ?? "", level: sys.details?.level ?? 1,
+    hiddenPower: actor.getFlag(SYSTEM_ID, "hiddenPower")?.type ?? null
   });
+}
+
+/** Tipo da Arceus Plate segurada (pelo nome do item; sem tipo no nome, o 1º tipo do Pokémon). */
+export function plateTypeOf(actor) {
+  if (actor?.type !== "pokemon") return null;
+  const keys = heldKeys(actor);
+  if (!keys.has("arceus-plate")) return null;
+  return typeFromName(heldName(actor, "arceus-plate")) ?? actor.system.typeList?.[0] ?? null;
 }
 
 /** Dados do Natural Gift num nível (para Passivas que olham os dados do nível 17). */
@@ -40,6 +49,25 @@ export function variableDiceAt(item, level) {
 export function variableFails(actor, item) {
   if (!enabled() || moveId(item) !== "natural-gift" || actor?.type !== "pokemon") return null;
   return [...heldKeys(actor)].some(k => naturalGiftDice(k, 1)) ? null : T("PMP.Variable.noBerry");
+}
+
+/** Antes do ataque: Hidden Power rola o d20 do tipo (19–20 rolam de novo) e guarda na flag hiddenPower. */
+export async function beforeVariableMove(actor, item) {
+  if (!enabled() || moveId(item) !== "hidden-power" || actor?.type !== "pokemon" || !actor.isOwner) return;
+  const rolls = [];
+  let type = null;
+  for (let i = 0; i < 20 && !type; i++) {
+    const r = await new Roll("1d20").evaluate();
+    rolls.push(r);
+    type = hiddenPowerType(r.total);
+  }
+  type ??= "normal";
+  await actor.setFlag(SYSTEM_ID, "hiddenPower", { type });
+  const label = T(CONFIG.PMP.types[type]?.label ?? type);
+  await ChatMessage.implementation.create({
+    speaker: ChatMessage.implementation.getSpeaker({ actor }), rolls,
+    content: `<p>${T("PMP.Variable.hiddenPower", { move: foundry.utils.escapeHTML(item.name), rolls: rolls.map(r => r.total).join(" → "), type: label })}</p>`
+  });
 }
 
 /** Depois de usar: Natural Gift consome a berry. */

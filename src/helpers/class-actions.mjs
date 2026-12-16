@@ -311,10 +311,12 @@ async function strongBond(item) {
     content: `<p>${T("PMP.ClassFx.bondHint")}</p>`,
     buttons: [
       { action: "calm", label: T("PMP.ClassFx.bondCalm"), icon: "fa-solid fa-hand-holding-heart", default: true },
-      { action: "bond", label: T("PMP.ClassFx.bondCreate"), icon: "fa-solid fa-link" }
+      { action: "bond", label: T("PMP.ClassFx.bondCreate"), icon: "fa-solid fa-link" },
+      { action: "whistle", label: T("PMP.Narrative.whistle"), icon: "fa-solid fa-bullhorn" }
     ]
   });
   if (!choice) return { cancelled: true };
+  if (choice === "whistle") return whistle(item);
   if (choice === "calm") {
     const skill = trainer.system.skills.ani;
     const mod = trainer.system.abilities[skill.ability].mod;
@@ -331,6 +333,25 @@ async function strongBond(item) {
   if (!mon) return { cancelled: true };
   if (item.system.uses?.hasUses) await consumeOne(item);
   await say(trainer, `<p>${T("PMP.ClassFx.bonded", { name: esc(mon.name) })}</p>`);
+  return { handled: true };
+}
+
+/**
+ * Assobio da Ligação Forte: chama os Pokémon do Treinador fora da Pokébola a até 200 m. Os que estão
+ * na cena e no raio são listados (com a distância) e marcados no mapa; o Mestre narra a chegada.
+ */
+const WHISTLE_RANGE = 200;
+async function whistle(item) {
+  const trainer = item.actor;
+  const { pokemonAround } = await import("./abilities.mjs");
+  const mine = pokemonAround(trainer).filter(p => p.actor.system.details.trainer === trainer.id && p.distance <= WHISTLE_RANGE);
+  const list = mine.length
+    ? `<ul>${mine.map(p => `<li>${esc(p.actor.name)} (${Math.round(p.distance * 10) / 10} m)</li>`).join("")}</ul>`
+    : `<p class="hint">${T("PMP.Narrative.whistleNone")}</p>`;
+  await say(trainer, `<p>${T("PMP.Narrative.whistleCall", { name: esc(trainer.name), range: WHISTLE_RANGE })}</p>${list}`);
+  for (const p of mine) {
+    for (const tok of p.actor.getActiveTokens()) canvas.ping?.(tok.center, { style: "pulse" });
+  }
   return { handled: true };
 }
 
