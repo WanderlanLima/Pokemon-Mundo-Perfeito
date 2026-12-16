@@ -538,6 +538,167 @@ Pedido: revisar tudo que influencia o combate. Decisões do usuário: Treinador 
 - Ficam manuais: Teraform Zero, Transformer, Propeller Tail/Stalwart (não existe redirecionamento automático), Helping Hand, Destiny Bond, Grudge, Bide, Rollout (a sequência), Quash, After You, Instruct, Minimize (tamanho), surpresa, sufocamento, humano confuso, ações Esquivar/Ajudar (o Esquivando é marcado à mão no radial), e as Passivas "quinto Move" (Air Slash, Hydro Pump…: provável erro de extração).
 - Validação: `npm run check` ok, `npm test` 211 ok. **Nada disso foi testado no Foundry real.** Pontos de risco: a fila de turnos com cliques rápidos, a reordenação da Trick Room nos outros clientes (toca os combatentes com `sortRound`), e a ordem dos imports circulares (battlefield ↔ continuous-moves ↔ abilities).
 
+## Plano para concluir TODA a automação de combate (16/12/2026, depois da v0.3.28)
+Pedido do usuário: **toda regra de combate do livro automatizada**. Esta lista saiu da leitura completa do Livro de Regras: Batalhando (p. 48–54), Dano e Cura (p. 55–59), Moves (p. 59–60), Ambiente (p. 62–63), Clima e Chefes (p. 68–69), Condições, Status e Mudanças de Status (p. 70–73), mais o que falta dos Moves e Passivas.
+- Quando a regra depende de julgamento do Mestre (ação improvisada, "o Mestre determina"), a automação é **assistida**: botão, diálogo ou teste resistido já montado, e o Mestre confirma. Nada fica sem ferramenta.
+- Um bloco por versão: implementar, `npm run check` + `npm test`, marcar aqui ✅, e **perguntar antes de commit/Release**. Tudo desligável nas Configurações.
+- Regras puras em `src/rules/` com teste, Foundry em `src/helpers/`.
+- Legenda: ✅ já automatizado · ⬜ falta · 🔎 existe, mas conferir contra o livro.
+
+### Etapa 0 — Teste da v0.3.28 no Foundry real (usuário)
+Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Treinador; bolinhas P/B/R; Future Sight; Itens-X; cobertura/Esquivando no radial. Corrigir o que aparecer antes de seguir.
+
+### Etapa 1 — Correções da v0.3.28 (v0.3.29)
+- ⬜ **Baton Pass** passa `cont` (aquaRing, ingrain, magnetRise, perish, embargo, lockOn): `batonPassStore`/`batonPassApply` em helpers/trapping.mjs. Hoje `clearBattleFlags` apaga esses efeitos.
+- ⬜ **Tailwind** dobra o deslocamento; **Ingrain** zera o deslocamento e dá desvantagem em DES; **Telekinesis** aplica Impedido; **Perish Song** respeita Soundproof; **Smack Down** zera a elevação.
+- ⬜ **Future Sight / Doom Desire**: tirar o botão de dano do card do uso.
+
+### Etapa 2 — Turno, ações e iniciativa (p. 48–50) (v0.3.30)
+- ✅ Iniciativa por DES com desempate; ✅ fim de turno cura→dano→contadores; ✅ janela do Treinador; ✅ ações padrão/bônus/reação compartilhadas.
+- ⬜ **Ação de movimento e ação completa**: bolinha "M" nas ações; Disparada troca a padrão por um segundo movimento; ação completa gasta padrão + movimento. Moves com "ação completa" no texto de ativação.
+- ⬜ **Deslocamento usado no turno**: medir o movimento do token (hook `updateToken`) contra o deslocamento (com estágios de Velocidade, condições e Disparada). Aviso ao passar do limite, que o Mestre decide. A janela do Treinador não guarda deslocamento para outro turno. Na troca no mesmo turno, desconta o que o anterior andou.
+- ⬜ **Surpresa** (p. 48): diálogo do Mestre no início do combate (Furtividade × Percepção passiva, já rolados). Surpreso não se move nem age no 1º turno e não reage até o fim dele; no Treinador, até o fim da 1ª janela. Talento Alerta: +5 de iniciativa e não pode ser surpreso.
+- ⬜ **Pokémon inicial**: opção de os Treinadores rolarem iniciativa antes; o menor lança primeiro (ordem sugerida no chat).
+- ⬜ **Ações em Combate** (botões no menu do token/rastreador, gastando a ação certa):
+  - **Ajudar**: o aliado tem vantagem no próximo teste. No ataque a um inimigo a 1,5 m, o 1º ataque do aliado tem vantagem, ou o alvo tem desvantagem no teste, até o próximo turno.
+  - **Desengajar**: o movimento não provoca ataque de oportunidade.
+  - **Disparada**: deslocamento extra; escorregadio pede Acrobacia CD 15.
+  - **Esconder**: Furtividade e condição "Escondido".
+  - **Esquivar**: aplica Esquivando (✅ a condição já existe).
+  - **Preparar**: guarda um Move já pago (PP) com um gatilho. Vira reação com concentração (etapa 3); se a concentração quebrar, o PP é perdido.
+  - **Procurar**: Percepção/Investigação.
+- ⬜ **Ataque de oportunidade** (p. 54): ao sair do alcance de um inimigo que o vê (1,5 m; 3 m para maior que Grande), oferecer ao dono do inimigo usar a reação com um Move corpo a corpo danoso de "1 ação" (ou Struggle). Não dispara com Desengajar, teleporte, movimento forçado ou recolher.
+- 🔎 Reação não volta antes do próximo turno; confuso não pode reagir (bloquear em `spendAction`).
+
+### Etapa 3 — Concentração (p. 60) (v0.3.31)
+- ⬜ Flag `concentration {move}` ao usar Move com Concentração. Outro Move de concentração encerra o anterior.
+- ⬜ Cada dano pede teste de CON com CD igual ao maior entre 10 e metade do dano, um teste por fonte. Sufocado testa com desvantagem.
+- ⬜ Incapacitado, 0 PV ou recolhido encerram. Encerrar à vontade (botão).
+- ⬜ Ligar em Laser Focus, Telekinesis, Spotlight, Uproar, Preparar e em todo Move com `concentration` no moves.json.
+
+### Etapa 4 — Movimento, terreno e posição (p. 50–53) (v0.3.32)
+- ⬜ **Terrenos**: Regions do v13 com comportamento do sistema (tipo do terreno):
+  - difícil: custa o dobro; voo e levitação ignoram;
+  - perigoso: dano igual ao nível, uma vez por turno, com o tipo do terreno;
+  - macio: queda pela metade;
+  - sólido: sem escavação nem Dig;
+  - escorregadio: linha reta; o corpo a corpo empurra os dois 1,5 m; Disparada pede Acrobacia CD 15 ou cai;
+  - oculto: dá para se esconder;
+  - molhado: Elétrico de alvo único espalha a 1,5 m (DES CD 10, metade); Gelo pede FOR CD 10 ou fica Impedido até o fim do próximo turno, e Fogo solta;
+  - lamacento: Elétrico pela metade;
+  - movediço: parado fica Impedido e escapa com FOR CD 10.
+- ⬜ **Caído**: levantar custa metade do deslocamento (Atleta: 1,5 m); rastejar custa o dobro.
+- ⬜ **Espaço de criaturas**: conta como terreno difícil, exceto com 2 categorias de tamanho de diferença; não se atravessa hostil.
+- ⬜ **Voo**: com deslocamento de voo a 0, cai (dano de queda); flutuação desce sem dano; Agarrado não derruba.
+- ⬜ **Distância em voo** = maior (vertical, horizontal) + metade da menor, arredondada a 1,5 m. Usar nos alcances e em `edgeMeters`.
+- ⬜ **Escavação**: condição "Escavado" (vantagem nos testes contra o que não alcança o subsolo, ataques contra com desvantagem, não ataca sem linha de visão; emergir e atacar dá desvantagem contra quem não toca o solo).
+- ⬜ Escalada/natação sem deslocamento próprio custam o dobro; **montaria** move o Treinador junto; **salto** (calculadora de distância/altura pela FOR).
+- ✅ Cobertura, engajado, voo além da metade do alcance, submerso, Elevado/No Chão.
+
+### Etapa 5 — Agarrão, Empurrão e Arremesso (p. 53–54) (v0.3.33)
+- ⬜ **Agarrar**:
+  - ação padrão; tamanho até +1; teste resistido de Atletismo contra Atletismo/Acrobacia; empate não muda nada;
+  - Fantasma é imune, salvo Fantasma ou Sombrio;
+  - **escapar** com ação padrão (vários agarrões de fora de Moves: um teste só);
+  - **soltar** com ação livre, ou reação fora do turno;
+  - termina se o agarrador ficar incapacitado ou sair do alcance;
+  - **mover** com limite por tamanho, sem Disparada;
+  - **Perigo**: novo teste para erguer, jogar em queda ou dentro d'água;
+  - até 2 criaturas 2 tamanhos menores.
+  - Hoje o Agarrado existe só pelos Moves (trapping); falta a ação geral.
+- ⬜ **Empurrão**: tamanho até +1, teste resistido, derruba ou empurra 1,5 m (move o token); Fantasma imune.
+- ⬜ **Arremessar** objeto ou criatura (agarrada, com teste novo): distância de salto; ataque 1d20+FOR, 1d6+FOR sem tipo, +1d6 por tamanho acima; Fantasma imune.
+- ⬜ **Treinador desarmado**: 1d4 + FOR (ataque pronto na ficha). Treinador não ataca Treinador nem Pokémon de Treinador: aviso.
+
+### Etapa 6 — Ataque, dano e cura: conferência (p. 53–59) (v0.3.34)
+- ✅ 20 acerta/crita, 1 erra; 20 no teste anula o dano, 1 vira crítico; crítico dobra os dados e ignora estágios negativos do atacante, positivos do alvo e barreiras; Pontos de Amplificação e de Redução; resistência/vulnerabilidade ×2/×4 depois dos modificadores; morte instantânea, testes contra a morte e estabilizado.
+- 🔎 Ordem de entrada de dano em 9 passos (p. 55) contra `rollMoveDamage`; golpes múltiplos (MOVE, STAB, itens, estágios e pontos só no 1º golpe; crítico e efetividade em todos); PV temporários (fica o maior, cura não repõe, não acorda); dano em 0 PV (1 falha, 2 no crítico); 20 no teste de morte = 1 PV.
+- ⬜ **Alvos ocultos**: atacar quem não se vê dá desvantagem (ou vantagem no teste do alvo); quem não vê o atacante dá vantagem a ele; atacar revela o escondido (tira "Escondido").
+- ⬜ **Dano sem tipo fora de Moves**: Fantasma imune a dano que não seja de Move; imunidade ao próprio tipo em dano ambiental.
+- ⬜ **Estabilizar**: botão "Primeiros socorros" (Medicina CD 10, ação; talento Curandeiro dá 1 PV).
+- ⬜ Pokémon com 0 PV não recebe cura até descanso longo, Centro ou Revive (bloquear cura comum).
+
+### Etapa 7 — Ambiente: queda, asfixia, luz e clima (p. 62–63, 68) (v0.3.35)
+- ⬜ **Queda**:
+  - ao baixar a elevação do token sem voo (ou com voo a 0), dano de 1d6 por 3 m acima do maior entre 3 m e o salto em altura, até 20d6;
+  - fica Caído;
+  - Levitate, Eelevate e Magnet Rise anulam;
+  - terreno macio dá metade; líquido triplica a altura segura;
+  - reação **Amortecer Queda** (Acrobacia CD 15, −1d6 a cada 5 acima);
+  - queda livre durante voo; arremesso para baixo soma à queda.
+- ⬜ **Asfixia**: prende o fôlego por 1 + mod. CON minutos (mínimo 30 s); sem ar, aguenta rodadas iguais ao mod. CON (mínimo 1) e vai a 0 PV; sem cura nem estabilizar.
+- ⬜ **Sufocado** (condição nova): CON contra a CD do Mestre no início do turno, e a falha perde a ação padrão; desvantagem em Percepção pelo olfato e na concentração; exaustão por intervalo.
+- ⬜ **Luz e visão**:
+  - penumbra: desvantagem em Percepção pela visão;
+  - escuridão total: Cego, a não ser com visão no escuro, percepção às cegas, sentido sísmico ou visão verdadeira;
+  - sentidos dos Pokémon ligados aos modos de visão do Foundry (parse de `senses`);
+  - percepção às cegas e visão verdadeira veem o Invisível.
+- 🔎 **Clima natural** (✅ desvantagem à distância): granizo/areia naturais sem dano no fim do turno; vantagem nos testes de Gelo (granizo) e de Terra/Pedra/Aço (areia); visibilidade de 9/6/3 m; "vantagem nas rolagens de dano" dos tipos da tabela d100.
+
+### Etapa 8 — Condições e Status: o que falta (p. 70–72) (v0.3.36)
+- ⬜ Condições novas:
+  - **Desanimado/Frustrado**: desvantagem em INT, SAB, CAR e perícias deles;
+  - **Fraco/Debilitado**: desvantagem em FOR, DES, CON e perícias deles;
+  - **Em Chamas** (humano): 1d6 de fogo no fim do turno; ação padrão apaga; água apaga;
+  - **Enfeitiçado** (humano; o Encantado de Pokémon vira isto no humano): não ataca nem mira quem o enfeitiçou;
+  - **Envenenado humano**: 1d6 no fim do turno, ou outra condição à escolha do Mestre;
+  - **Escondido** e **Escavado** (etapas 4 e 6).
+- ⬜ **Confuso humano**: 1d6 no início do turno; 1–2 anda numa direção de 1d8; 3–4 não age; 5–6 a condição acaba.
+- ⬜ Petrificado com resistência a todo dano e imune a veneno; Fascinado acaba com ação hostil contra ele e com o botão "Sacudir" (gasta uma ação); Lento sem Disparada; Surdo e Cego falham nas perícias de audição/visão; Enjoado só faz padrão ou movimento.
+- 🔎 Status de Pokémon contra o livro:
+  - sono e confusão pausam na Pokébola;
+  - Gravemente Envenenado reinicia na troca e vira Envenenado no fim do combate;
+  - Sonolento: 1º turno normal, depois alterna (começa sem Moves); Sonolento de novo vira Dormindo; crítico remove; Fly é interrompido; recarga do Hyper Beam conta;
+  - Dormindo: as rolagens passam para o início do turno se não agiu por sonolência;
+  - a troca de tipo não cura;
+  - ordem paralisia → confusão → encanto;
+  - Encantado não pode trocar de alvo e não passa no Baton Pass.
+
+### Etapa 9 — Mudanças de Status (p. 73) (v0.3.37)
+- ✅ Tabela dos estágios, ±6, crítico +3 por estágio (também nos testes), Velocidade na iniciativa na rodada seguinte.
+- ⬜ **Regras opcionais de acúmulo**: configuração nova `stageStacking` = normal / fontes diferentes / sem acúmulo.
+  - Fontes diferentes: Move de status repetido só repõe até o máximo que ele deu; Moves danosos e Passivas acumulam.
+  - Sem acúmulo: cada Move/Passiva só leva até o próprio valor.
+  - Guardar por estágio o máximo de cada fonte (`flags.stageSources`).
+- 🔎 Margem de Crítico não pode ser reduzida; estágios fora de combate duram 1 minuto (e continuam se o combate começar).
+
+### Etapa 10 — Moves: reações, ordem e repetição (v0.3.38)
+- ⬜ **Reações de Move** (botões no card do inimigo/alvo, gastando a reação): Helping Hand, Follow Me, Rage Powder, Destiny Bond, Grudge, Electrify, Powder.
+- ⬜ **Redirecionamento**: Lightning Rod e Storm Drain puxam os Moves do tipo; Propeller Tail e Stalwart ignoram.
+- ⬜ **Ordem**: Quash, After You, Instruct.
+- ⬜ **Repetição**: Bide, Rollout/Ice Ball (sequência), Uproar (repete e impede dormir).
+- ⬜ **Outros**: Imprison, Spotlight, Minimize, Wonder Room (troca CA e SAB: confirmar a leitura).
+- ⬜ **Estágios condicionais**: aplicar sozinhos quando o gatilho já é conhecido (falha no teste, natural ≥ X, acerto); botão só nos ambíguos. Configuração `autoMoveStages`.
+
+### Etapa 11 — Lendários e Chefes (p. 69) (v0.3.39)
+- ⬜ **Habilidade Lendário/Mítico** (marcador no ator, enquanto não capturado):
+  - atributos +10/+5, PV ×5 (ou × nº de Treinadores) ou ×2;
+  - PP ilimitado ou em dobro;
+  - imune a Amedrontado e a Moves de derrota instantânea;
+  - **acúmulos de status** (5 ou 2 aplicações para o status pegar, contados por condição).
+- ⬜ **Ações lendárias**, escolhidas na ficha, com usos por dia:
+  - Determinação (passar num teste que falhou);
+  - Resiliência (gastar a ação para tirar um efeito);
+  - Resistência (metade do dano de um ataque);
+  - Ataque Lendário 1/2/3;
+  - Energia 1/2;
+  - Destreza (move sem ataque de oportunidade);
+  - Velocidade (dobra o deslocamento);
+  - PV pelo máximo dos dados;
+  - Reflexos (2 reações por rodada);
+  - Armadura (+1/2/3 de CA como reação para fazer errar).
+  - Botões no card, como as reações de Classe.
+- ⬜ **Regra opcional** "dados de dano e de cura dobrados" (configuração).
+
+### Etapa 12 — Passivas restantes e varredura final (v0.3.40)
+- ⬜ Teraform Zero (anula clima e terreno a 24 m e impede novos); Transformer (formas como ação bônus).
+- ⬜ Passivas "quinto Move" (Air Slash, Hydro Pump, Leaf Storm, Overheat): corrigir a extração. **Perguntar antes** se mexer em muitos arquivos de dados.
+- ⬜ **Varredura**: script em tools/ (fora do pacote) que lista todo Move, Passiva, item segurado e Talento de efeito em combate sem tratamento no código. Cada item vira automação ou ferramenta assistida.
+- 🔎 Fuga (p. 52): teste de DES em grupo contra a DES do oponente, com a maioria precisando passar; empate favorece quem foge; sem nova tentativa até o próximo turno. Recolher (18 m) e liberar (4,5 m) já existem; desmaiado troca como ação livre e só entra na próxima rodada.
+
+### Critério de "concluído"
+Todo item acima está ✅. A varredura da etapa 12 não acusa nada sem tratamento. O usuário jogou uma sessão sem precisar fazer à mão nenhuma regra de combate.
+
 ## Bugs/pendências conhecidos
 - Fases 0–1 nunca testadas no Foundry (pontos de risco: `formInput` com prose-mirror, arrastar e soltar nativo do ActorSheetV2).
 - Estágios dos Moves são aplicados por botão no card, sem condição (falha no teste, natural ≥ X): o Mestre decide quando clicar.
