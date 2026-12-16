@@ -750,20 +750,18 @@ Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Trein
 - ✅ Cobertura, engajado, voo além da metade do alcance, submerso, Elevado/No Chão.
 - A queda de altura (p. 62) já fica pronta aqui; na etapa 7 faltam queda livre, frear no ar e arremesso em queda.
 
-### Etapa 5 — Agarrão, Empurrão e Arremesso (p. 53–54) (v0.3.33)
-- ⬜ **Agarrar**:
-  - ação padrão; tamanho até +1; teste resistido de Atletismo contra Atletismo/Acrobacia; empate não muda nada;
-  - Fantasma é imune, salvo Fantasma ou Sombrio;
-  - **escapar** com ação padrão (vários agarrões de fora de Moves: um teste só);
-  - **soltar** com ação livre, ou reação fora do turno;
-  - termina se o agarrador ficar incapacitado ou sair do alcance;
-  - **mover** com limite por tamanho, sem Disparada;
-  - **Perigo**: novo teste para erguer, jogar em queda ou dentro d'água;
-  - até 2 criaturas 2 tamanhos menores.
-  - Hoje o Agarrado existe só pelos Moves (trapping); falta a ação geral.
-- ⬜ **Empurrão**: tamanho até +1, teste resistido, derruba ou empurra 1,5 m (move o token); Fantasma imune.
-- ⬜ **Arremessar** objeto ou criatura (agarrada, com teste novo): distância de salto; ataque 1d20+FOR, 1d6+FOR sem tipo, +1d6 por tamanho acima; Fantasma imune.
-- ⬜ **Treinador desarmado**: 1d4 + FOR (ataque pronto na ficha). Treinador não ataca Treinador nem Pokémon de Treinador: aviso.
+### Etapa 5 — Agarrão, Empurrão e Arremesso (p. 53–54) (v0.3.33) ✅
+- ✅ `rules/grapple.mjs` (testado): `sizeAllows`, `ghostImmune`, `contestWon` (empate não muda nada), `dragLimit`, `grappleSlots`, `throwDistance`, `throwDice`, `UNARMED_DIE`.
+- ✅ `helpers/grapple.mjs`. Nas Ações de Combate entram Agarrar, Empurrão e Arremessar. Escapar aparece só para quem está agarrado; Soltar e Perigo, só para quem agarra; Ataque desarmado, só no Treinador. Também por `pmp.combatAction(ator, "grapple")` etc.
+  - **Agarrar**: marca `{id: "grapple"}` em `flags.traps` do alvo (reaproveita `addTrap`/`removeTraps`, agora exportados). Recolher, desmaiar e o fim do combate soltam, e `releaseTrapsBy` passou a incluir Treinadores. Alvo a alcance, até 1 categoria maior; Fantasma imune salvo Fantasma/Sombrio. Atletismo contra o melhor entre Atletismo e Acrobacia do alvo. Aviso acima de 1 agarrado (2 só se ambos forem 2 categorias menores). O Disputador (`grappledBy`) reconhece a marca nova.
+  - **Escapar**: um teste contra o agarrador de maior Atletismo; vencer solta todos os agarrões gerais. Os de Moves usam a fuga do Move.
+  - **Soltar**: livre na própria vez; fora dela, gasta a reação.
+  - **Perigo**: ação padrão e novo teste; o chat diz se pode erguer, derrubar do voo ou levar a queda/água/dano.
+  - **Mover**: no `moveToken`, quem agarra arrasta os agarrados (mesmo deslocamento; teleporte não arrasta). `moveBudget` usa o `dragLimit`; Disparada arrastando avisa. Sair do alcance ou o agarrador ficar incapacitado solta.
+  - **Empurrão**: mesmas checagens; vencer dá a escolha entre derrubar (Caído) e empurrar 1,5 m (move o token se não houver parede; forçado não provoca ataque de oportunidade).
+  - **Arremessar**: um agarrado (novo teste, metade da distância), uma criatura voluntária ou inconsciente na mão, ou um objeto de qualquer tamanho. Distância de salto em distância. Contra um alvo: 1d20+FOR contra a CA; (1+categorias acima)d6+FOR sem tipo; Fantasma imune salvo arremessado Fantasma/Sombrio. O agarrão termina e o arremessado para ao lado do alvo.
+  - **Treinador desarmado**: FOR + proficiência; 1d4+FOR (crítico 2d4); aviso ao atacar Treinador ou Pokémon de Treinador.
+- ⬜ Capacidade de carga (Erguendo e Carregando): fica para a etapa 7.
 
 ### Etapa 6 — Ataque, dano e cura: conferência (p. 53–59) (v0.3.34)
 - ✅ 20 acerta/crita, 1 erra; 20 no teste anula o dano, 1 vira crítico; crítico dobra os dados e ignora estágios negativos do atacante, positivos do alvo e barreiras; Pontos de Amplificação e de Redução; resistência/vulnerabilidade ×2/×4 depois dos modificadores; morte instantânea, testes contra a morte e estabilizado.

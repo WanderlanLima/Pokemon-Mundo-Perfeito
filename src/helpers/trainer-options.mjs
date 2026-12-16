@@ -312,7 +312,10 @@ export async function guidanceOnSave(saver, attacker) {
 
 /** O alvo está agarrado por este ator (agarrão marcado pelo Disputador, não por Move)? */
 export function grappledBy(target, actor) {
-  return !!target?.statuses?.has?.("grappled") && target.getFlag?.(SYSTEM_ID, "grappledBy") === actor?.uuid;
+  if (!target?.statuses?.has?.("grappled") || !actor) return false;
+  // Marca do Disputador ou o Agarrar geral (Ações de Combate).
+  return target.getFlag?.(SYSTEM_ID, "grappledBy") === actor.uuid
+    || [].concat(target.getFlag?.(SYSTEM_ID, "traps") ?? []).some(t => t?.id === "grapple" && t.by === actor.uuid);
 }
 
 /** Disputador: vantagem nos ataques contra quem você agarra (exceto se você estiver Impedido). */

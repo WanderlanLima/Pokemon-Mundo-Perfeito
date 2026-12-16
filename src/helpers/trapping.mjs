@@ -75,7 +75,7 @@ export function canBeSwitched(actor) {
 /*  Moves que prendem                           */
 /* -------------------------------------------- */
 
-async function addTrap(target, entry) {
+export async function addTrap(target, entry) {
   const list = (target.getFlag(SYSTEM_ID, "traps") ?? []).filter(t => !(t.id === entry.id && t.by === entry.by));
   list.push(entry);
   await call(target, "setFlag", SYSTEM_ID, "traps", list);
@@ -83,7 +83,7 @@ async function addTrap(target, entry) {
 }
 
 /** Tira marcas (e a condição de agarrão, se nenhuma outra a mantém). */
-async function removeTraps(target, pred) {
+export async function removeTraps(target, pred) {
   const list = target.getFlag(SYSTEM_ID, "traps") ?? [];
   const keep = list.filter(t => !pred(t));
   if (keep.length === list.length) return;
@@ -134,7 +134,8 @@ export async function releaseTrapsBy(actor) {
   if (!actor) return;
   for (const t of canvas?.scene?.tokens ?? []) {
     const a = t.actor;
-    if (!a || a.type !== "pokemon" || a.uuid === actor.uuid) continue;
+    // Treinadores também podem estar agarrados (Agarrar fora de Moves).
+    if (!a || a.uuid === actor.uuid) continue;
     if ((a.getFlag(SYSTEM_ID, "traps") ?? []).some(x => x.by === actor.uuid)) await removeTraps(a, x => x.by === actor.uuid);
   }
   if ((actor.getFlag?.(SYSTEM_ID, "traps") ?? []).length) await removeTraps(actor, () => true);

@@ -5,6 +5,7 @@ import { registerContinuousMoves } from "./helpers/continuous-moves.mjs";
 import { registerCombatActions } from "./helpers/combat-actions.mjs";
 import { registerConcentration } from "./helpers/concentration.mjs";
 import { registerTerrain, registerTerrainBehavior } from "./helpers/terrain.mjs";
+import { registerGrapple } from "./helpers/grapple.mjs";
 import { registerNarrative } from "./helpers/trainer-narrative.mjs";
 import { PMP, SYSTEM_ID } from "./config.mjs";
 import { registerSettings } from "./settings.mjs";
@@ -116,6 +117,7 @@ Hooks.once("init", () => {
   registerCombatActions();
   registerConcentration();
   registerTerrain();
+  registerGrapple();
   registerSwitching();
   registerNarrative();
   registerExtras();

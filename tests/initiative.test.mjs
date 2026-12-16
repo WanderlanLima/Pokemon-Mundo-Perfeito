@@ -157,3 +157,25 @@ test("terreno, queda, salto e voo", () => {
   assert.equal(Ter.fallDice(3, 6), 0);
   assert.equal(Ter.mudFactor("electric", new Set(["muddy"])), 0.5);
 });
+
+import * as Gr from "../src/rules/grapple.mjs";
+test("agarrão, empurrão e arremesso", () => {
+  assert.ok(Gr.sizeAllows("medium", "large"));
+  assert.ok(!Gr.sizeAllows("medium", "huge"));
+  assert.ok(Gr.ghostImmune(["ghost"], ["normal"]));
+  assert.ok(!Gr.ghostImmune(["ghost"], ["dark"]));
+  assert.ok(!Gr.ghostImmune(["fire"], ["normal"]));
+  assert.ok(!Gr.contestWon(12, 12));
+  assert.ok(Gr.contestWon(13, 12));
+  assert.equal(Gr.dragLimit(9, "medium", ["medium"]), 4.5);
+  assert.equal(Gr.dragLimit(9, "large", ["medium"]), 7.5);
+  assert.equal(Gr.dragLimit(9, "medium", ["large"]), 1.5);
+  assert.equal(Gr.dragLimit(9, "huge", ["tiny"]), 9);
+  assert.equal(Gr.dragLimit(9, "medium", []), 9);
+  assert.equal(Gr.grappleSlots("large", ["tiny"]), 2);
+  assert.equal(Gr.grappleSlots("large", ["medium"]), 1);
+  assert.equal(Gr.throwDistance(3), 5);
+  assert.equal(Gr.throwDistance(3, { unwilling: true }), 2.5);
+  assert.equal(Gr.throwDice("large", "small"), 3);
+  assert.equal(Gr.throwDice("small", "large"), 1);
+});

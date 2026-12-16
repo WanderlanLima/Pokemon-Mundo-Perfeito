@@ -19,3 +19,4 @@ export * from "./size-moves.mjs";
 export * from "./turn-economy.mjs";
 export * from "./concentration.mjs";
 export * from "./terrain.mjs";
+export * from "./grapple.mjs";

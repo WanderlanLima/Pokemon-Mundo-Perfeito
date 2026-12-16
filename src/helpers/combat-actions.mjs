@@ -20,6 +20,7 @@ import { tokenOf } from "./abilities.mjs";
 import { actionsEnabled, spendAction } from "./actions.mjs";
 import { inWindow, trainerOfCombatant, combatTrainers, windowEnabled } from "./trainer-window.mjs";
 import { startConcentration, finishConcentration } from "./concentration.mjs";
+import { grappleAction, escapeAction, releaseAction, dangerAction, shoveAction, throwAction, unarmedAction, grappleEntries, heldBy, dragBudget } from "./grapple.mjs";
 import { pathCost, afterMove, terrainEnabled, actorTerrain, dashOnSlippery, standUpCost, jumpInfo, toggleMount } from "./terrain.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -66,7 +67,10 @@ export function actingNow(actor, combat = activeCombat()) {
 /** Deslocamento total do turno (com Disparadas; surpreso = 0). */
 export function moveBudget(actor) {
   const st = moveState(actor);
-  return movementBudget({ speed: speedOf(actor), dashes: st.dashes, surprised: actor?.statuses?.has("surprised") });
+  const total = movementBudget({ speed: speedOf(actor), dashes: st.dashes, surprised: actor?.statuses?.has("surprised") });
+  // Arrastando um agarrado: limite pelo tamanho (sem Disparada).
+  const drag = dragBudget(actor, speedOf(actor));
+  return drag === null ? total : Math.min(total, drag);
 }
 
 async function warnGM(actor, html) {
@@ -198,6 +202,17 @@ async function runOpportunity(foeUuid, targetUuid) {
 /* -------------------------------------------- */
 
 const LABELS = ["dash", "disengage", "dodge", "help", "hide", "search", "ready"];
+/** Agarrão e afins: escapar só se agarrado; soltar e Perigo só se agarra alguém; desarmado no Treinador. */
+const GRAPPLE_LABELS = actor => [
+  "grapple", "shove", "throw",
+  ...(grappleEntries(actor).length ? ["escape"] : []),
+  ...(heldBy(actor).length ? ["release", "danger"] : []),
+  ...(actor.type === "trainer" ? ["unarmed"] : [])
+];
+const GRAPPLE_HANDLERS = {
+  grapple: grappleAction, escape: escapeAction, release: releaseAction, danger: dangerAction,
+  shove: shoveAction, throw: throwAction, unarmed: unarmedAction
+};
 /** Extras fora das Ações de Combate (não gastam ação): salto; montar (Treinador). */
 const EXTRAS = actor => ["jump", ...(actor.type === "trainer" ? ["mount"] : [])];
 
@@ -208,7 +223,7 @@ export async function openCombatActions(actor) {
   const pick = await Dialog().wait({
     window: { title: T("PMP.Economy.title", { name: actor.name }) }, rejectClose: false,
     content: `<p class="hint">${T("PMP.Economy.moveLine", { used: st.used, budget: moveBudget(actor) })}</p>`,
-    buttons: [...LABELS.map(k => ({ action: k, label: T(`PMP.Economy.action.${k}`) })),
+    buttons: [...[...LABELS, ...GRAPPLE_LABELS(actor)].map(k => ({ action: k, label: T(`PMP.Economy.action.${k}`) })),
       ...EXTRAS(actor).map(k => ({ action: k, label: T(`PMP.Economy.extra.${k}`) }))]
   });
   if (!pick) return null;
@@ -224,11 +239,14 @@ export async function combatAction(actor, key) {
     speaker: ChatMessage.implementation.getSpeaker({ actor }),
     content: `<p><i class="fa-solid fa-hand"></i> ${T(`PMP.Economy.done.${k}`, { name: esc(actor.name), ...data })}</p>`
   });
+  if (GRAPPLE_HANDLERS[key]) return GRAPPLE_HANDLERS[key](actor);
   if (key === "help") return helpAction(actor);
   if (key === "ready") return readyAction(actor);
   if (activeCombat()) await spendAction(actor, COMBAT_ACTIONS[key]);
   switch (key) {
     case "dash": {
+      // Arrastando um agarrado não dá para usar Disparada (p. 54).
+      if (heldBy(actor).length) await warnGM(actor, T("PMP.Grapple.noDash", { name: esc(actor.name) }));
       await setMoveState(actor, { dashes: moveState(actor).dashes + 1, warned: false });
       // Escorregadio: Acrobacia CD 15 ao final do turno, ou Caído.
       const slip = await dashOnSlippery(actor);
