@@ -13,12 +13,14 @@
  *  - Montaria: o Treinador acompanha o Pokémon; calculadora de salto.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { fallDiceIn, sinkDepth } from "../rules/environment.mjs";
+import { fallReaction } from "./environment.mjs";
 import {
   TERRAIN_KINDS, segmentExtra, sizeGapFree, standCost, hazardDamage, quicksandStuck, jumpDistances, fallDice, WET, mudFactor
 } from "../rules/terrain.mjs";
 import { toMeters } from "../rules/switching.mjs";
 import { ownerCall } from "./socket.mjs";
-import { tokenOf } from "./abilities.mjs";
+import { tokenOf, abilityKeys } from "./abilities.mjs";
 import { groundedOverride } from "./continuous-moves.mjs";
 
 const T = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
@@ -115,8 +117,9 @@ function ignoresGroundTerrain(actor, action) {
   if (action === "fly") return true;
   const forced = groundedOverride(actor);
   if (forced === false) return true;
-  const keys = new Set((actor?.items ?? []).filter(i => i.type === "ability").map(i => i.system.identifier));
-  return keys.has("levitate");
+  if (actor?.type !== "pokemon") return false;
+  const keys = abilityKeys(actor);
+  return keys.has("levitate") || keys.has("eelevate");
 }
 function tokenRect(td) {
   const size = td.parent?.grid?.size ?? canvas.grid.size;
@@ -136,6 +139,8 @@ export function pathCost(doc, movement) {
   const pts = [movement.origin ?? { x: doc.x, y: doc.y, elevation: doc.elevation }, ...(movement.passed?.waypoints ?? [])];
   const others = (scene?.tokens ?? []).filter(t => t.id !== doc.id && t.actor && !t.hidden);
   const prone = actor?.statuses?.has("prone");
+  // Mobilidade (Talento): com a Disparada, terreno difícil não custa a mais neste turno.
+  const mobileDash = hasFeat(actor, "mobilidade") && (actor?.getFlag?.(SYSTEM_ID, "turnMove")?.dashes ?? 0) > 0;
   const out = { meters: 0, extra: 0, kinds: new Set(), damageType: "", hostilePass: false, slipTurns: 0, endOccupied: false };
   let lastDir = null;
   for (let i = 1; i < pts.length; i++) {
@@ -158,12 +163,12 @@ export function pathCost(doc, movement) {
       for (const k of t.kinds) out.kinds.add(k);
       if (t.kinds.has("hazardous") && !flying) out.damageType = t.damageType || out.damageType || "hazard";
       if (t.kinds.has("slippery") && !flying) slipHere = true;
-      let difficult = t.kinds.has("difficult");
+      let difficult = t.kinds.has("difficult") && !mobileDash;
       // Espaço de outra criatura: terreno difícil (salvo 2 categorias de diferença); hostil não se atravessa.
       for (const o of others) {
         if (!inRect(p, tokenRect(o))) continue;
         if (sizeGapFree(sizeOf(actor), sizeOf(o.actor))) continue;
-        difficult = true;
+        if (!mobileDash) difficult = true;
         if (hostile(doc, o)) out.hostilePass = true;
       }
       out.extra += segmentExtra(piece, {
@@ -364,18 +369,32 @@ export async function fall(actor, height = null, { gentle = false } = {}) {
   const h = height ?? toMeters(td?.elevation ?? 0, units);
   if (td && (td.elevation ?? 0) !== 0) await call(td, "update", { elevation: 0 });
   if (gentle) return chat(actor, `<p class="hint">${T("PMP.Terrain.floatDown", { name: esc(actor.name) })}</p>`);
-  const dice = fallDice(h, actor.system?.abilities?.str?.mod ?? 0);
-  if (!dice) return chat(actor, `<p class="hint">${T("PMP.Terrain.fallNone", { name: esc(actor.name), h })}</p>`);
-  const roll = await new Roll(`${dice}d6`).evaluate();
+  const keys = abilityKeys(actor);
+  // Levitate, Eelevate (Eelektross) e Magnet Rise anulam a queda.
+  if (keys.has("levitate") || keys.has("eelevate") || groundedOverride(actor) === false) {
+    return chat(actor, `<p class="hint">${T("PMP.Terrain.floatDown", { name: esc(actor.name) })}</p>`);
+  }
+  // Líquido profundo: altura segura triplicada.
+  const liquid = td ? tokenTerrain(td).kinds.has("water") : false;
+  const dice = fallDiceIn(h, actor.system?.abilities?.str?.mod ?? 0, { liquid });
+  if (!dice) {
+    if (liquid) await chat(actor, `<p class="hint">${T("PMP.Env.sink", { name: esc(actor.name), m: sinkDepth(h, false) })}</p>`);
+    return chat(actor, `<p class="hint">${T("PMP.Terrain.fallNone", { name: esc(actor.name), h })}</p>`);
+  }
+  // Reação: Amortecer Queda (CD 15) ou entrar bem no líquido (CD 10): −1d6 (+1d6 a cada 5).
+  const cushion = Math.min(dice, await fallReaction(actor, { liquid }));
+  const left = dice - cushion;
+  if (!left) return chat(actor, `<p>${T("PMP.Env.landed", { name: esc(actor.name) })}</p>`);
+  const roll = await new Roll(`${left}d6`).evaluate();
   const soft = td ? tokenTerrain(td).kinds.has("soft") : false;
   const dmg = soft ? Math.floor(roll.total / 2) : roll.total;
   await call(actor, "applyDamage", dmg, { typeless: true, nonMove: "environment" });
-  const keys = new Set((actor.items ?? []).filter(i => i.type === "ability").map(i => i.system.identifier));
-  const negate = keys.has("levitate") || groundedOverride(actor) === false;
+  if (liquid) await chat(actor, `<p class="hint">${T("PMP.Env.sink", { name: esc(actor.name), m: sinkDepth(h, true) })}</p>`);
+  const negate = liquid;
   if (!negate && !actor.statuses.has("prone")) await call(actor, "toggleStatusEffect", "prone", { active: true });
   return ChatMessage.implementation.create({
     speaker: ChatMessage.implementation.getSpeaker({ actor }),
-    content: `<div class="pmp-chat-card pmp-terrain"><p class="pmp-fail">${T("PMP.Terrain.fall", { name: esc(actor.name), h: Math.round(h * 10) / 10, dice, amount: dmg })}${soft ? ` ${T("PMP.Terrain.softHalf")}` : ""}</p></div>`,
+    content: `<div class="pmp-chat-card pmp-terrain"><p class="pmp-fail">${T("PMP.Terrain.fall", { name: esc(actor.name), h: Math.round(h * 10) / 10, dice: left, amount: dmg })}${cushion ? ` ${T("PMP.Env.cushioned", { n: cushion })}` : ""}${soft ? ` ${T("PMP.Terrain.softHalf")}` : ""}</p></div>`,
     rolls: [roll]
   });
 }
@@ -386,8 +405,8 @@ export async function checkAirborne(actor) {
   const td = tokenOf(actor);
   if (!td || !((td.elevation ?? 0) > 0)) return;
   if (groundedOverride(actor) === false) return; // Magnet Rise, Telekinesis
-  const keys = new Set((actor.items ?? []).filter(i => i.type === "ability").map(i => i.system.identifier));
-  if (keys.has("levitate")) return;
+  const keys = abilityKeys(actor);
+  if (keys.has("levitate") || keys.has("eelevate")) return;
   const base = actor.system?.attributes?.movement?.fly ?? 0;
   if (!(base > 0)) return; // não voa: a elevação é do cenário (o Mestre decide)
   if (speedOf(actor, "fly") > 0) return;

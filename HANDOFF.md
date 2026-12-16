@@ -775,22 +775,36 @@ Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Trein
 - ✅ **Estabilizar**: ação "Primeiros socorros" nas Ações de Combate (Treinador a 0 PV a 1,5 m; Medicina CD 10; Curandeiro: 1 PV). O Kit de Primeiros Socorros (sem teste) já existia.
 - ✅ Pokémon a 0 PV não recebe cura comum (já bloqueado em `_applyPokemonDamage`; Revive e Centro passam direto).
 
-### Etapa 7 — Ambiente: queda, asfixia, luz e clima (p. 62–63, 68) (v0.3.35)
-- ⬜ **Queda**:
-  - ao baixar a elevação do token sem voo (ou com voo a 0), dano de 1d6 por 3 m acima do maior entre 3 m e o salto em altura, até 20d6;
-  - fica Caído;
-  - Levitate, Eelevate e Magnet Rise anulam;
-  - terreno macio dá metade; líquido triplica a altura segura;
-  - reação **Amortecer Queda** (Acrobacia CD 15, −1d6 a cada 5 acima);
-  - queda livre durante voo; arremesso para baixo soma à queda.
-- ⬜ **Asfixia**: prende o fôlego por 1 + mod. CON minutos (mínimo 30 s); sem ar, aguenta rodadas iguais ao mod. CON (mínimo 1) e vai a 0 PV; sem cura nem estabilizar.
-- ⬜ **Sufocado** (condição nova): CON contra a CD do Mestre no início do turno, e a falha perde a ação padrão; desvantagem em Percepção pelo olfato e na concentração; exaustão por intervalo.
-- ⬜ **Luz e visão**:
-  - penumbra: desvantagem em Percepção pela visão;
-  - escuridão total: Cego, a não ser com visão no escuro, percepção às cegas, sentido sísmico ou visão verdadeira;
-  - sentidos dos Pokémon ligados aos modos de visão do Foundry (parse de `senses`);
-  - percepção às cegas e visão verdadeira veem o Invisível.
-- 🔎 **Clima natural** (✅ desvantagem à distância): granizo/areia naturais sem dano no fim do turno; vantagem nos testes de Gelo (granizo) e de Terra/Pedra/Aço (areia); visibilidade de 9/6/3 m; "vantagem nas rolagens de dano" dos tipos da tabela d100.
+### Etapa 7 — Ambiente: queda, asfixia, luz e clima (p. 62–63, 68) (v0.3.36) ✅
+- Configuração `autoEnvironment`. A regra pura está em `rules/environment.mjs` e a integração em `helpers/environment.mjs`.
+- ✅ **Queda** (`terrain.fall`):
+  - Levitate, Eelevate e Magnet Rise anulam a queda.
+  - Líquido profundo (terreno água): a altura segura triplica (`fallDiceIn`) e o chat mostra a profundidade (`sinkDepth`).
+  - Reações: Amortecer Queda (proficiente em Acrobacia, CD 15) e entrada no líquido (Atletismo/Acrobacia CD 10). Tiram −1d6, mais 1d6 a cada 5 acima da CD (`cushionDice`). Com dano zerado, a criatura aterrissa de pé.
+  - Terreno macio: metade. Caído só fora do líquido.
+  - **Correção**: Levitate não funcionava na queda nem no terreno difícil (o código procurava itens do tipo "ability"; o certo é `pokemonAbility`, via `abilityKeys`).
+  - A queda livre voluntária e o arremesso para baixo ficam com o Mestre: ele baixa a elevação e informa a altura.
+- ✅ **Asfixia**: "Prender o fôlego" nas Ações de Combate, em `flags.breath`.
+  - Tempo de jogo de 1 + mod. CON minutos (mínimo 30 s), conferido no `updateWorldTime`.
+  - Sem ar: rodadas = mod. CON (mínimo 1), contadas no início do turno; depois, 0 PV.
+  - Sem ar ou Sufocado, não recupera PV (`applyDamage` negativo bloqueado).
+- ✅ **Sufocado**: ao ganhar a condição, o Mestre informa a CD.
+  - CON no início do turno; a falha gasta a ação padrão.
+  - Nota de olfato na Percepção.
+  - Exaustão a cada 1 + mod. CON minutos de exposição.
+  - A concentração já tinha (etapa 3).
+- ✅ **Luz e visão**:
+  - `lightAt`: escuridão da cena + fontes de luz do Foundry (claro/penumbra/escuro).
+  - Os sentidos são lidos do texto `senses` (`parseSenses`): Visão no Escuro (escuro → penumbra), Visão Verdadeira e Percepção às Cegas (claro no alcance, veem o Invisível; às cegas o Cego não atrapalha), Sentido Sísmico.
+  - Ataques: desvantagem se o atacante não enxerga o alvo; vantagem se o alvo não enxerga o atacante.
+  - Percepção: penumbra dá desvantagem; escuridão, nota de falha.
+  - Token novo de Pokémon: os sentidos viram visão e detecção do Foundry (darkvision, seeAll, senseAll, feelTremor), se o token ainda não tiver visão.
+- ✅ **Clima natural** (conferido):
+  - sem dano no fim do turno (`weatherStartOfTurn` só lê o clima de batalha);
+  - desvantagem à distância;
+  - vantagem nos dados de dano dos tipos da tabela.
+  - Ficam com o Mestre: a visibilidade de 9/6/3 m e o dano 1d4 por 30 min de exposição extrema.
+  - `naturalWeatherSaveAdv` está pronto para quando houver teste contra o clima.
 
 ### Etapa 8 — Condições e Status: o que falta (p. 70–72) (v0.3.35) ✅
 - ✅ Condições novas:
@@ -824,13 +838,25 @@ Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Trein
 - ✅ A Margem de Crítico não fica negativa (`addStage`).
 - ✅ Fora de combate, os estágios duram 1 minuto: `flags.stagesUntil` = tempo de jogo + 60 s, conferido no hook `updateWorldTime`. Num combate a flag sai, e os estágios ficam até o fim dele.
 
-### Etapa 10 — Moves: reações, ordem e repetição (v0.3.38)
-- ⬜ **Reações de Move** (botões no card do inimigo/alvo, gastando a reação): Helping Hand, Follow Me, Rage Powder, Destiny Bond, Grudge, Electrify, Powder.
-- ⬜ **Redirecionamento**: Lightning Rod e Storm Drain puxam os Moves do tipo; Propeller Tail e Stalwart ignoram.
-- ⬜ **Ordem**: Quash, After You, Instruct.
-- ⬜ **Repetição**: Bide, Rollout/Ice Ball (sequência), Uproar (repete e impede dormir).
-- ⬜ **Outros**: Imprison, Spotlight, Minimize, Wonder Room (troca CA e SAB: confirmar a leitura).
-- ⬜ **Estágios condicionais**: aplicar sozinhos quando o gatilho já é conhecido (falha no teste, natural ≥ X, acerto); botão só nos ambíguos. Configuração `autoMoveStages`.
+### Etapa 10 — Moves: reações, ordem e repetição (v0.3.36) ✅
+Feita junto com a etapa 13, no mesmo módulo: `rules/move-utility.mjs` + `helpers/move-utility.mjs`, configuração `autoUtilityMoves`. Os detalhes estão na etapa 13.
+- ✅ **Reações**: Helping Hand, Follow Me, Rage Powder, Destiny Bond, Grudge, Electrify, Powder (ver etapa 13).
+- ✅ **Redirecionamento**: Lightning Rod e Storm Drain puxam o Move Elétrico/de Água à distância e de alvo único que mira um aliado a 9 m (o alvo do usuário é trocado). Propeller Tail e Stalwart ignoram esses redirecionamentos e também Follow Me/Rage Powder. A anulação do Elétrico corpo a corpo fica com o Mestre.
+- ✅ **Ordem**: Quash, After You, Instruct.
+- ✅ **Repetição**:
+  - Bide;
+  - Rollout/Ice Ball dobram a cada rodada seguida com acerto, até 16× (`rolloutNow`, `cont.rollout`), e um erro zera;
+  - o Uproar já existia (etapa 3).
+- ✅ **Outros**:
+  - Imprison.
+  - Spotlight (etapa 3).
+  - Minimize: o estágio já vinha dos dados; o tamanho do token, o Mestre ajusta.
+  - **Wonder Room corrigido**: estava registrado mas não fazia nada. Agora a CA e o valor de SAB se trocam no `prepareDerivedData`, com o mod. e a resistência de SAB recalculados.
+- ✅ **Estágios condicionais**: dos 272 nos dados, 266 já disparam sozinhos (auto, hit, attackNatural, saveFail, saveNatural). Os 6 "manual" têm tratamento próprio:
+  - King's Shield, Silk Trap e Obstruct: no contato com a proteção;
+  - Rage: ao ser atingido;
+  - Sticky Web: ao entrar;
+  - Flower Shield: agora automático, +1 de Defesa em todo Pokémon Grama a 12 m.
 
 ### Etapa 11 — Lendários e Chefes (p. 69) (v0.3.35) ✅
 - ✅ **Configuração do chefe**: botão da coroa no cabeçalho da ficha do Pokémon, só para o Mestre (`helpers/bosses.mjs` `configureBoss`).
@@ -868,8 +894,46 @@ Cliques rápidos no rastreador; Trick Room visto por um jogador; janela do Trein
     - Talentos: Mobilidade, Perceptivo, Sentinela (conferir: podem estar cobertos por outro nome).
     - Moves: After You, Beat Up, Bide, Camouflage, Comeuppance, Copycat, Corrosive Gas, Destiny Bond, Doodle, Electrify, Entrainment, Fling, Follow Me, Foresight, Forest's Curse, Gastro Acid, Grudge, Guard Split, Guard Swap, Healing Wish, Heart Swap, Helping Hand, Hold Hands, Imprison, Instruct, Ion Deluge, Magic Coat, Magic Powder, Mimic, Miracle Eye, Mirror Move, Moonlight, Morning Sun, Mud Sport, Odor Sleuth, Pain Split, Poison Gas, Power Shift, Power Split, Power Swap, Power Trick, Present, Psych Up, Psycho Shift, Quash, Rage Powder, Refresh, Role Play, Simple Beam, Sketch, Skill Swap, Snatch, Soak, Speed Swap, Spite, Switcheroo, Synthesis, Teatime, Topsy-Turvy, Transform, Trick, Trick-or-Treat, Trump Card, Water Sport.
 
-### Etapa 13 — Moves e Talentos da varredura (a fazer)
-- ⬜ Cada nome da lista da etapa 12 vira automação ou botão assistido. Ao terminar, `tools/sweep-combat.mjs` deve dar 0.
+### Etapa 13 — Moves e Talentos da varredura (v0.3.36) ✅
+`node tools/sweep-combat.mjs` agora mostra **0** em todas as categorias.
+
+**Ganchos no fluxo do Move (move-workflow):**
+- `utilityBeforeUse`: Powder, Imprison, Follow Me/Rage Powder, Lightning Rod/Storm Drain, Magic Coat, aviso de Snatch.
+- `utilityOnUse` (sem teste) e `utilitySaveFail` (com teste, por quem falhou).
+- `utilityOnHit`: Present, Fling, Comeuppance, Beat Up.
+- `utilityMoveType`: Electrify, Ion Deluge.
+
+**Estado em flags de batalha** (ficam em `BATTLE_FLAGS` e somem ao sair de campo): `abilityOverride`, `abilitySuppressed`, `identified`, `statSwap`, `helpingHand`, `holdHands`, `destinyBond`, `redirect`, `electrify`, `powder`, `magicCoat`, `imprison`, `bide`, `heldDisabled`.
+
+**Efeitos por grupo:**
+- **Passivas** (no `abilityKeys`): Entrainment, Role Play, Simple Beam, Skill Swap e Doodle substituem a Passiva. Doodle pergunta ao aliado se quer resistir (CAR). Gastro Acid suprime. Ability Shield protege.
+- **Tipos** (no `typeOverride`): Soak, Magic Powder, Forest's Curse, Trick-or-Treat, Camouflage. O Camouflage usa o terreno de batalha; sem ele, o Mestre escolhe.
+- **Identificar**: Foresight, Odor Sleuth e Miracle Eye tiram a imunidade de tipo (`abilityEffectiveness` `identified`) e o bônus de Evasão.
+- **Atributos** (no `statSwap` do `prepareDerivedData`): Guard Split/Swap, Power Split/Swap, Power Shift/Trick, Speed Swap (troca também a iniciativa) e Transform.
+  - Transform copia tipo, atributos, Passiva, estágios e Moves (5 PP), e desfaz no fim do combate.
+- **Estágios**: Heart Swap, Psych Up, Topsy-Turvy (o crítico fica).
+- **PV**: Pain Split (máx. de 5 × nível perdido); Moonlight, Morning Sun e Synthesis pela tabela de clima. A metade "de dia/de noite" usa a escuridão da cena.
+- **Condições**: Refresh, Psycho Shift, Poison Gas.
+- **Itens**: Trick e Switcheroo trocam pelo Mestre (`utilitySwapHeld`). Corrosive Gas: item inutilizável até o fim do combate. Fling: tabela de dados por item e efeitos; o item some. Teatime.
+- **Ataques**: Present (tabela d20), Beat Up (um ataque por Pokémon da equipe apto, dano = mod. FOR), Comeuppance (1,5× o último dano recebido, máx. 5 × nível), Bide (guarda o dano e devolve 2× no 3º turno).
+- **Reações**:
+  - Helping Hand: +1d6 no próximo teste/ataque, +1 dado a cada 2 no dano, acumula de usuários diferentes. Hold Hands: +1 ataque ou +1 CA.
+  - Destiny Bond: ao desmaiar pelo atacante, ele desmaia ou leva a vida restante, se de nível maior. Falha se usado na rodada anterior.
+  - Grudge (PP a 0), Spite (−1d4 PP).
+  - Follow Me, Rage Powder (Grama e Overcoat imunes), Magic Coat.
+  - Electrify, Ion Deluge, Powder.
+  - Snatch: só aviso, o Mestre aplica.
+  - As que fazem abrir mão da ação entram no `markLockout` (`UTILITY_FORFEIT`; Electrify e Ion Deluge só como reação).
+- **Ordem**: After You e Quash (iniciativa trocada e restaurada em `combat.flags.initRestore`); Instruct (card com botão "Repetir" para o dono).
+- **Cópia**: Mimic (3 PP até o fim do combate), Sketch (permanente, apaga o Sketch), Copycat/Mirror Move (cópia temporária usada na hora).
+- **Campo**: Mud Sport e Water Sport (Elétrico/Fogo pela metade por 5 rodadas; `sportsFactor` no multiplicador).
+- **Healing Wish / Lunar Dance**: o usuário desmaia; o próximo liberado volta cheio (`healingWishApply` no `releasePokemon`). A distância de 1,5 m do local não é conferida.
+- **Assistidos**: Trump Card (a tabela de PP não veio na extração; o card mostra os PP e o Mestre aplica), Minimize (tamanho), Snatch.
+
+**Talentos:**
+- Mobilidade: com a Disparada, ignora terreno difícil; depois de um Move corpo a corpo danoso, os alvos não fazem ataque de oportunidade no turno. A parte do Treinador com itens fica com o Mestre.
+- Perceptivo: a penumbra não dá desvantagem na Percepção.
+- Sentinela: o ataque de oportunidade que acerta zera o deslocamento; Desengajar não protege; aviso de reação quando alguém a 1,5 m ataca outro alvo.
 
 ### Critério de "concluído"
 Todo item acima está ✅. A varredura da etapa 12 não acusa nada sem tratamento. O usuário jogou uma sessão sem precisar fazer à mão nenhuma regra de combate.

@@ -11,7 +11,7 @@
  */
 import { SYSTEM_ID } from "../config.mjs";
 import {
-  GLOBAL_MOVES, SIDE_MOVES, roundWindow, activeIn, RAMPAGE, STOCKPILE_MAX, furyCutterNow, echoedVoiceMult,
+  GLOBAL_MOVES, SIDE_MOVES, roundWindow, activeIn, RAMPAGE, STOCKPILE_MAX, furyCutterNow, rolloutNow, echoedVoiceMult,
   perishOutcome, continuousDiceMult
 } from "../rules/continuous-moves.mjs";
 import { SOUND_MOVES } from "../rules/abilities.mjs";
@@ -151,7 +151,8 @@ export function contDiceMult(actor, item, { damaging = true, moveType = "" } = {
     id: moveId(item), moveType, damaging, stockpile: c.stockpile ?? 0,
     charge: !!c.charge, defenseCurl: !!c.defenseCurl,
     fury: c.fury && r !== null && c.fury.round === r ? c.fury.mult : 1,
-    echoed: ev && r !== null && ev.round === r ? ev.mult : 1
+    echoed: ev && r !== null && ev.round === r ? ev.mult : 1,
+    rollout: c.rollout && r !== null && c.rollout.round === r ? c.rollout.mult : 1
   });
 }
 
@@ -298,6 +299,11 @@ export async function contOnAttack(actor, item, { targets = [], hitTargets = [],
   if (id === "fury-cutter") {
     if (hitTargets.length) await setCont(actor, { fury: { round: r, mult: furyCutterNow(c.fury, r) } });
     else await unsetCont(actor, "fury");
+  }
+  // Rollout / Ice Ball: rodadas seguidas dobram (até 16×); um erro zera.
+  if (id === "rollout" || id === "ice-ball") {
+    if (hitTargets.length && hitTargets.length === targets.length) await setCont(actor, { rollout: { round: r, mult: rolloutNow(c.rollout, r) } });
+    else await unsetCont(actor, "rollout");
   }
   if (laserReady(actor)) await unsetCont(actor, "laser");
   if (c.lockOn && targets.some(t => t.uuid === c.lockOn.target) && r > c.lockOn.round) await unsetCont(actor, "lockOn");

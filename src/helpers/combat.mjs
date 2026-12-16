@@ -8,6 +8,7 @@
  * Só o Mestre ativo executa, para não duplicar.
  */
 import { contEndOfTurn, contStartOfTurn, contNewRound } from "./continuous-moves.mjs";
+import { environmentStartOfTurn } from "./environment.mjs";
 import { clearTeamBuff } from "./trainer-classes.mjs";
 import { windowTurnStart, windowTurnEnd, windowCombatStart, combatTrainers, markExpired, windowEnabled } from "./trainer-window.mjs";
 import { humanStartOfTurn, humanEndOfTurn } from "./human-conditions.mjs";
@@ -328,6 +329,8 @@ async function startOfCombatantTurn(combat, c) {
   }
   // Treinador com turno próprio (sem a regra da janela): Confuso.
   if (actor.type !== "pokemon" && !windowEnabled()) await humanStartOfTurn(actor);
+  // Sem ar (asfixia) e Sufocado.
+  if (actor.type === "pokemon" || !windowEnabled()) await environmentStartOfTurn(actor);
   // Depois dos efeitos de início do turno: a janela do Treinador.
   await windowTurnStart(combat, c);
 }

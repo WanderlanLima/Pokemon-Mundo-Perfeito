@@ -4,6 +4,7 @@
  * Criar/apagar tokens e combatentes é feito pelo Mestre ativo (gmRun), porque jogadores não podem.
  */
 import { spendAction } from "./actions.mjs";
+import { healingWishApply } from "./move-utility.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { gmRun, registerGMHandler } from "./socket.mjs";
 import { endDynamax } from "./battle-forms.mjs";
@@ -131,6 +132,8 @@ export async function releasePokemon(pokemon, { at = null, replace: direct = und
   });
   // Baton Pass: quem entra recebe estágios e confusão.
   await batonPassApply(trainer, pokemon);
+  // Healing Wish / Lunar Dance: quem entra volta cheio.
+  await healingWishApply(trainer, pokemon);
   if (plan.action === "bonus" && quickItem) {
     await quickItem.update({ "system.uses.value": Math.max(0, quickItem.system.uses.value - 1) });
   }

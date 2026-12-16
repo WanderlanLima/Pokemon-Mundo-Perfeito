@@ -10,6 +10,7 @@
  *  - Alcance de comando (30 m) e ordem de lançamento dos Treinadores.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { environmentStartOfTurn, toggleHoldBreath } from "./environment.mjs";
 import { hasTransformer, transformerAction } from "./transformer.mjs";
 import { bossSpeedBonus, bossNoOpportunity, bossButtons, bossButton } from "./bosses.mjs";
 import {
@@ -19,6 +20,7 @@ import { toMeters } from "../rules/switching.mjs";
 import { actionOptions } from "../rules/actions.mjs";
 import { ownerCall } from "./socket.mjs";
 import { tokenOf } from "./abilities.mjs";
+import { edgeMeters } from "./condition-effects.mjs";
 import { actionsEnabled, spendAction } from "./actions.mjs";
 import { inWindow, trainerOfCombatant, combatTrainers, windowEnabled } from "./trainer-window.mjs";
 import { startConcentration, finishConcentration } from "./concentration.mjs";
@@ -146,9 +148,15 @@ const hostile = (a, b) => {
   return (a.disposition === D.FRIENDLY && b.disposition === D.HOSTILE) || (a.disposition === D.HOSTILE && b.disposition === D.FRIENDLY);
 };
 
+const hasFeat = (actor, id) => (actor?.items ?? []).some(i => i.type === "feat" && i.system.identifier === id);
+
 async function checkOpportunity(doc, movement) {
   const actor = doc.actor;
-  if (moveState(actor).disengaged) return;
+  const disengaged = moveState(actor).disengaged;
+  // Mobilidade: depois de um Move corpo a corpo danoso, as criaturas atacadas não fazem ataque de oportunidade.
+  const mobile = actor.getFlag(SYSTEM_ID, "mobileVs");
+  const combatNow = activeCombat();
+  const spared = mobile && mobile.combat === combatNow?.id && mobile.round === combatNow?.round ? new Set(mobile.targets ?? []) : new Set();
   // Destreza Lendária: move sem provocar ataque de oportunidade.
   if (bossNoOpportunity(actor)) return;
   const origin = movement.origin ?? { x: doc.x, y: doc.y };
@@ -157,6 +165,9 @@ async function checkOpportunity(doc, movement) {
     const td = c.token;
     const foe = c.actor;
     if (!td || !foe || td.id === doc.id || td.parent?.id !== doc.parent?.id || !hostile(td, doc)) continue;
+    // Desengajar não protege de quem tem Sentinela.
+    if (disengaged && !hasFeat(foe, "sentinela")) continue;
+    if (spared.has(foe.uuid)) continue;
     if (incapacitated(foe) || foe.statuses?.has("blinded") || foe.statuses?.has("confused")) continue;
     if (doc.actor?.statuses?.has("invisible") || doc.actor?.statuses?.has("hidden")) continue;
     const reach = reachOf(foe.system?.attributes?.size ?? "medium");
@@ -199,6 +210,8 @@ async function runOpportunity(foeUuid, targetUuid) {
     if (!id) return;
     item = foe.items.get(id);
   }
+  // Sentinela: se o ataque acertar, o deslocamento do alvo vai a 0 (ver sentinelOnHit).
+  if (hasFeat(foe, "sentinela")) await foe.setFlag(SYSTEM_ID, "oaPending", { target: td.actor?.uuid ?? null, round: activeCombat()?.round ?? 0 });
   // Mira em quem saiu do alcance e usa como reação.
   const tok = td.object;
   if (tok) tok.setTarget(true, { releaseOthers: true, groupSelection: false });
@@ -268,7 +281,7 @@ const GRAPPLE_HANDLERS = {
   shove: shoveAction, throw: throwAction, unarmed: unarmedAction
 };
 /** Extras fora das Ações de Combate (não gastam ação): salto; montar (Treinador). */
-const EXTRAS = actor => ["jump", ...(actor.type === "trainer" ? ["mount"] : [])];
+const EXTRAS = actor => ["jump", "breath", ...(actor.type === "trainer" ? ["mount"] : [])];
 
 /** Janela das Ações de Combate do ator. */
 export async function openCombatActions(actor) {
@@ -285,6 +298,7 @@ export async function openCombatActions(actor) {
   if (!pick) return null;
   if (pick === "jump") return jumpInfo(actor);
   if (pick === "mount") return toggleMount(actor);
+  if (pick === "breath") return toggleHoldBreath(actor);
   if (pick === "transformer") return transformerAction(actor, { spendAction });
   if (pick.startsWith("leg")) return bossButton(actor, pick, { spendAction, speedOf });
   return combatAction(actor, pick);
@@ -629,9 +643,49 @@ export function registerCombatActions() {
   Hooks.on("pmp.trainerWindow", async (trainer, combatant, combat) => {
     if (game.users.activeGM?.isSelf && combat) {
       await economyStartOfTurn(combat, trainer);
-      // Início da janela: Confuso (humano).
+      // Início da janela: Confuso (humano), asfixia e Sufocado.
       await humanStartOfTurn(trainer);
+      await environmentStartOfTurn(trainer);
     }
   });
   if (globalThis.pmp) Object.assign(globalThis.pmp, { combatAction, openCombatActions, launchOrder });
+}
+
+/**
+ * Depois do ataque (move-workflow):
+ *  - Sentinela: o ataque de oportunidade que acertou zera o deslocamento do alvo neste turno.
+ *  - Mobilidade: Move corpo a corpo danoso → sem ataque de oportunidade dos alvos pelo resto do turno.
+ *  - Sentinela (reação): criatura a 1,5 m ataca outro alvo → quem tem Sentinela pode reagir (aviso).
+ */
+export async function featsAfterAttack(attacker, item, { targets = [], hitTargets = [] } = {}) {
+  const combat = activeCombat();
+  if (!economyEnabled() || !combat || !attacker) return;
+  const oa = attacker.getFlag(SYSTEM_ID, "oaPending");
+  if (oa) {
+    await attacker.unsetFlag(SYSTEM_ID, "oaPending");
+    const hit = hitTargets.find(t => t.uuid === oa.target);
+    if (hit) {
+      await setMoveState(hit, { used: 9999 });
+      await ChatMessage.implementation.create({
+        speaker: ChatMessage.implementation.getSpeaker({ actor: hit }),
+        content: `<p class="pmp-fail">${T("PMP.Economy.sentinelStop", { name: esc(hit.name), by: esc(attacker.name) })}</p>`
+      });
+    }
+  }
+  if (hasFeat(attacker, "mobilidade") && item.system.hasDamage && (item.system.attack === "melee" || item.system.range?.melee)) {
+    await attacker.setFlag(SYSTEM_ID, "mobileVs", { combat: combat.id, round: combat.round, targets: targets.map(t => t.uuid) });
+  }
+  const me = tokenOf(attacker);
+  for (const t of me?.parent?.tokens ?? []) {
+    const s = t.actor;
+    if (!s || s === attacker || targets.includes(s) || !hasFeat(s, "sentinela") || hasFeat(attacker, "sentinela")) continue;
+    if (!hostile(t, me) || (edgeMeters(s, attacker) ?? 99) > 1.5 || incapacitated(s)) continue;
+    const owners = game.users.filter(u => !u.isGM && s.testUserPermission(u, "OWNER")).map(u => u.id);
+    await ChatMessage.implementation.create({
+      speaker: ChatMessage.implementation.getSpeaker({ actor: s }),
+      content: `<div class="pmp-chat-card pmp-oa-card"><p><i class="fa-solid fa-shield-halved"></i> ${T("PMP.Economy.sentinelOffer", { name: esc(s.name), foe: esc(attacker.name) })}</p>
+        <button type="button" data-pmp-oa="${s.uuid}" data-pmp-oa-target="${me.uuid}"><i class="fa-solid fa-bolt"></i> ${T("PMP.Economy.oaButton")}</button></div>`,
+      whisper: [...new Set([...gmIds(), ...owners])]
+    });
+  }
 }

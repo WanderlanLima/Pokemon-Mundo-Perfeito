@@ -4,6 +4,7 @@
  * Configuração: autoMoveSpecial.
  */
 import { SYSTEM_ID } from "../config.mjs";
+import { UTILITY_FORFEIT, UTILITY_FORFEIT_REACTION } from "../rules/move-utility.mjs";
 import { bossOhkoImmune } from "./bosses.mjs";
 import {
   chargeStep, CHARGE, RECHARGE, FORFEIT_ACTION, PROTECT, PROTECT_CHAIN, protectChainDice, protectChainPasses,
@@ -109,7 +110,9 @@ export function isInvulnerable(actor) {
 export async function markLockout(actor, item) {
   const id = moveId(item);
   if (!specialEnabled() || !inCombat() || actor.type !== "pokemon") return;
-  const kind = RECHARGE.has(id) ? "recharge" : FORFEIT_ACTION.has(id) ? "forfeit" : null;
+  const ownTurn = game.combat?.combatant?.actor?.id === actor.id;
+  const utilForfeit = UTILITY_FORFEIT.includes(id) || (!ownTurn && UTILITY_FORFEIT_REACTION.includes(id));
+  const kind = RECHARGE.has(id) ? "recharge" : (FORFEIT_ACTION.has(id) || utilForfeit) ? "forfeit" : null;
   if (!kind) return;
   const prev = actor.getFlag(SYSTEM_ID, "lockout");
   if (prev?.kind === "recharge" && kind === "forfeit") return;

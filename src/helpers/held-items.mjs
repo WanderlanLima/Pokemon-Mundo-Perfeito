@@ -30,6 +30,9 @@ export function heldKeys(actor, { force = false } = {}) {
   if (!force && abilityKeys(actor, { ignoreGas: true }).has("klutz")) return keys;
   // Magic Room e Embargo suprimem os itens segurados.
   if (!force && heldSuppressed(actor)) return keys;
+  // Corrosive Gas: o item fica inutilizável até o fim do combate.
+  const dis = actor.flags?.[SYSTEM_ID]?.heldDisabled;
+  if (!force && dis && (!dis.combat || dis.combat === globalThis.game?.combat?.id)) return keys;
   for (const i of heldDocs(actor)) keys.add(i.system.identifier || itemKey(i.name));
   const text = actor.system.details?.heldItem;
   if (text) keys.add(itemKey(text));

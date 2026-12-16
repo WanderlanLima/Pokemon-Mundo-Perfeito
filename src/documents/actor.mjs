@@ -1,4 +1,5 @@
 import { saveConditions, skillConditions } from "../helpers/condition-effects.mjs";
+import { perceptionLight, cannotBreathe, environmentEnabled } from "../helpers/environment.mjs";
 import { guardSpecBlocks } from "../helpers/x-items.mjs";
 import { safeguardBlocks, mistBlocks } from "../helpers/continuous-moves.mjs";
 import { loseActions } from "../helpers/actions.mjs";
@@ -150,9 +151,15 @@ export default class PMPActor extends Actor {
     const bewitcher = SOCIAL_SKILLS.includes(key) && [...(game.user?.targets ?? [])].some(t => t.actor?.statuses?.has("bewitched") && t.actor.getFlag(SYSTEM_ID, "bewitchedBy") === this.uuid);
     // Cego/Surdo: falha automática no que depender da visão/audição (o Mestre decide).
     const senseNotes = ["prc", "inv"].includes(key) ? ["blinded", "deafened"].filter(k => this.statuses?.has(k)).map(k => T(`PMP.Human.senseFail.${k}`)) : [];
+    // Luz (p. 63): penumbra dá desvantagem em Percepção; escuridão, falha no que depender da visão.
+    const light = key === "prc" ? perceptionLight(this) : null;
+    if (light === "dark") senseNotes.push(T("PMP.Env.darkPerception"));
+    if (key === "prc" && this.statuses?.has("suffocating")) senseNotes.push(T("PMP.Env.smellDis"));
+    const lightDis = light === "dim" ? 1 : 0;
+    if (lightDis) senseNotes.push(`${T("PMP.Env.dim")} (${T("PMP.CondFx.dis")})`);
     return d20Roll({
       actor: this, event, parts,
-      sources: (dis => ({ adv: (helped ? 1 : 0) + (bewitcher ? 1 : 0), dis: dis.length, notes: [...(helped?.notes ?? []), ...(bewitcher ? [T("PMP.Human.bewitchedAdv")] : []), ...senseNotes, ...dis.map(k => `${T(CONFIG.PMP.conditions[k]?.label ?? k)} (${T("PMP.CondFx.dis")})`)] }))(skillConditions(this, skill.ability)),
+      sources: (dis => ({ adv: (helped ? 1 : 0) + (bewitcher ? 1 : 0), dis: dis.length + lightDis, notes: [...(helped?.notes ?? []), ...(bewitcher ? [T("PMP.Human.bewitchedAdv")] : []), ...senseNotes, ...dis.map(k => `${T(CONFIG.PMP.conditions[k]?.label ?? k)} (${T("PMP.CondFx.dis")})`)] }))(skillConditions(this, skill.ability)),
       reroll: this.system.attributes?.rerollLow ?? 0,
       data: { ...this.getRollData(), mod: ability.mod, skillBonus: skill.bonus, specBonus: this.system.specializationBonus ?? 0, terrainBonus: terrain },
       title: T("PMP.Roll.skillCheck", {
@@ -343,6 +350,11 @@ export default class PMPActor extends Actor {
   async applyDamage(amount, { critical = false, moveType = null, typeless = false, fromMove = false, attackerKeys = [], melee = false, moveName = "", ignoresSub = false, nonMove = null, envType = null } = {}) {
     amount = Math.trunc(Number(amount) || 0);
     if (!amount) return this;
+    // Sem ar ou Sufocado: não recupera PV (p. 63).
+    if (amount < 0 && (cannotBreathe(this) || (environmentEnabled() && this.statuses.has("suffocating")))) {
+      ui.notifications.warn(T("PMP.Env.noHeal", { name: this.name }));
+      return this;
+    }
     if (amount > 0 && game.settings.get(SYSTEM_ID, "autoStatusTurnEffects")) {
       // Petrificado: resistência a todo dano. Fascinado: uma ação hostil encerra.
       if (this.statuses.has("petrified")) amount = petrifiedDamage(amount);

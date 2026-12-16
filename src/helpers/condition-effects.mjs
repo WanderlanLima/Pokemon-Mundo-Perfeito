@@ -3,6 +3,8 @@
  * resistência, perícias e nível de exaustão. Faz parte de autoStatusTurnEffects (condições automáticas).
  */
 import { ingrainDexDis } from "./continuous-moves.mjs";
+import { sightOf, perceivesInvisible, blindProof } from "./environment.mjs";
+import { lightAttackMods } from "../rules/environment.mjs";
 import { SYSTEM_ID } from "../config.mjs";
 import { attackConditionMods, saveConditionMods, skillConditionDis, exhaustionOf } from "../rules/condition-effects.mjs";
 import { attackPositionMods, savePositionMods, coverOf } from "../rules/position.mjs";
@@ -73,8 +75,12 @@ export function attackConditions(attacker, target) {
   if (!conditionsEnabled() || !attacker || !target) return none;
   const dist = edgeMeters(attacker, target);
   const grapplers = grapplersOf(attacker);
+  // Sentidos (p. 63): Percepção às Cegas/Visão Verdadeira veem o Invisível; às cegas, o Cego não atrapalha.
+  const d0 = dist ?? 0;
+  const attSt = [...(attacker.statuses ?? [])].filter(k => !(k === "invisible" && perceivesInvisible(target, d0)) && !(k === "blinded" && blindProof(attacker, d0)));
+  const tgtSt = [...(target.statuses ?? [])].filter(k => !(k === "invisible" && perceivesInvisible(attacker, d0)) && !(k === "blinded" && blindProof(target, d0)));
   const m = attackConditionMods({
-    attacker: attacker.statuses ?? [], target: target.statuses ?? [],
+    attacker: attSt, target: tgtSt,
     targetHuman: isHuman(target), targetUnconscious: unconscious(target),
     adjacent: dist !== null && dist <= 1.5,
     grappledByOther: grapplers.size > 0 && !grapplers.has(target.uuid),
@@ -89,7 +95,11 @@ export function attackConditions(attacker, target) {
   // Spotlight: ataques contra o alvo têm vantagem.
   const spot = spotlit(target);
   if (spot) notes.push(`${T("PMP.Conc.spotlightName")} (${T("PMP.CondFx.adv")})`);
-  return { adv: m.adv.length + (spot ? 1 : 0), dis: m.dis.length, autoCrit: !!m.autoCrit, notes };
+  // Luz (p. 63): quem não enxerga o outro por escuridão efetiva.
+  const lm = lightAttackMods({ attackerSees: sightOf(attacker, target, d0), targetSees: sightOf(target, attacker, d0) });
+  if (lm.dis) notes.push(`${T("PMP.Env.darkness")} (${T("PMP.CondFx.dis")})`);
+  if (lm.adv) notes.push(`${T("PMP.Env.unseen")} (${T("PMP.CondFx.adv")})`);
+  return { adv: m.adv.length + (spot ? 1 : 0) + lm.adv, dis: m.dis.length + lm.dis, autoCrit: !!m.autoCrit, notes };
 }
 
 /**

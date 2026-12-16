@@ -210,3 +210,53 @@ test("etapa 12: Transformer", async () => {
   assert.equal(F.transformerMods("speed").extraAttack, 1);
   assert.equal(F.transformerMods(null).ac, 0);
 });
+
+test("etapa 7: queda, asfixia, sentidos e luz", async () => {
+  const E = await import("../src/rules/environment.mjs");
+  assert.equal(E.fallDiceIn(3, 0), 1);
+  assert.equal(E.fallDiceIn(6, 0), 2);
+  assert.equal(E.fallDiceIn(8, 0, { liquid: true }), 0);
+  assert.equal(E.fallDiceIn(9, 0, { liquid: true }), 1);
+  assert.equal(E.fallDiceIn(200, 0), 20);
+  assert.equal(E.cushionDice(14, 15), 0);
+  assert.equal(E.cushionDice(15, 15), 1);
+  assert.equal(E.cushionDice(25, 15), 3);
+  assert.equal(E.sinkDepth(25, false), 4.5);
+  assert.equal(E.breathSeconds(2), 180);
+  assert.equal(E.breathSeconds(-3), 30);
+  assert.equal(E.chokeRounds(0), 1);
+  assert.deepEqual(E.parseSenses("Visão no Escuro 18m, Visão Verdadeira 30m"), { darkvision: 18, truesight: 30 });
+  assert.deepEqual(E.parseSenses("Sentido Sísmico 24 m"), { tremorsense: 24 });
+  assert.equal(E.effectiveLight("dark", { darkvision: 18 }, 10), "dim");
+  assert.equal(E.effectiveLight("dark", { darkvision: 18 }, 20), "dark");
+  assert.equal(E.effectiveLight("dark", { truesight: 9 }, 5), "bright");
+  assert.equal(E.seesInvisible({ blindsight: 3 }, 2), true);
+  assert.deepEqual(E.lightAttackMods({ attackerSees: "dark", targetSees: "dark" }), { dis: 1, adv: 1 });
+  assert.equal(E.naturalWeatherSaveAdv("sandstorm", ["steel"]), true);
+});
+
+test("etapas 10 e 13: Moves de utilidade", async () => {
+  const U = await import("../src/rules/move-utility.mjs");
+  const A = await import("../src/rules/abilities.mjs");
+  assert.equal(U.weatherHeal(1, "").formula, "2d6");
+  assert.equal(U.weatherHeal(10, "harsh-sunlight").formula, "5d8");
+  assert.equal(U.weatherHeal(17, "rain").formula, "2d12");
+  assert.deepEqual(U.presentResult(20, 5), { formula: "1d10", heal: true });
+  assert.deepEqual(U.presentResult(3, 1), { formula: "2d4", heal: false });
+  assert.equal(U.flingDice("hard-stone", 17), "5d10");
+  assert.equal(U.flingDice("berry-desconhecida", 1), "1d4");
+  assert.equal(U.flingDice("flame-plate", 10), "3d12");
+  assert.deepEqual(U.addCurseType(["water"], "grass"), ["water", "grass"]);
+  assert.deepEqual(U.addCurseType(["water", "ghost"], "grass", { replace: "ghost" }), ["water", "grass"]);
+  assert.deepEqual(U.invertStages({ atk: 2, eva: -1, crit: 1 }), { atk: -2, eva: 1, crit: 1 });
+  assert.deepEqual(U.painSplit({ a: 10, aMax: 50, aLevel: 5, b: 40, bMax: 40, bLevel: 5 }), { a: 25, b: 25 });
+  assert.deepEqual(U.painSplit({ a: 2, aMax: 50, aLevel: 1, b: 40, bMax: 40, bLevel: 1 }), { a: 21, b: 35 });
+  assert.equal(U.comeuppanceDamage(30, 5), 25);
+  assert.equal(U.bideDamage(12), 24);
+  assert.equal(U.powderDamage(1), 2);
+  assert.deepEqual(U.helpingHandDice({ count: 3, faces: 8, flat: 0 }), { count: 4, faces: 8, flat: 2 });
+  // Foresight: Normal atinge Fantasma; Miracle Eye: Psíquico atinge Sombrio.
+  assert.equal(A.abilityEffectiveness("normal", ["ghost"]).mult, 0);
+  assert.equal(A.abilityEffectiveness("normal", ["ghost"], { identified: { ghost: true } }).mult, 1);
+  assert.equal(A.abilityEffectiveness("psychic", ["dark"], { identified: { dark: true } }).mult, 1);
+});

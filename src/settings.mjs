@@ -47,6 +47,8 @@ export function registerSettings() {
   world("autoStab", Boolean, true);
   world("autoStages", Boolean, true);
   world("autoBosses", Boolean, true);
+  world("autoEnvironment", Boolean, true);
+  world("autoUtilityMoves", Boolean, true);
   world("doubleDice", Boolean, false);
   world("stageStacking", String, "normal", { choices: { normal: "PMP.Settings.stageStacking.normal", sources: "PMP.Settings.stageStacking.sources", none: "PMP.Settings.stageStacking.none" } });
   world("autoHeldItems", Boolean, true);

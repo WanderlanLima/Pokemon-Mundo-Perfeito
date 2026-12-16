@@ -1,6 +1,6 @@
 import { heldKeys } from "../../helpers/held-items.mjs";
 import { transformerOf } from "../../helpers/transformer.mjs";
-import { contSpeedMult } from "../../helpers/continuous-moves.mjs";
+import { contSpeedMult, globalActive } from "../../helpers/continuous-moves.mjs";
 import { abilityKeys, battleFlags } from "../../helpers/abilities.mjs";
 import { storedWeather, battleTerrain } from "../../helpers/battlefield.mjs";
 import { statusMovementMult } from "../../rules/conditions.mjs";
@@ -218,6 +218,10 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
         if (best) { this.abilities[best].total += 2; this.paradoxBoost = best; }
       }
     } catch (err) { /* configurações ainda não registradas */ }
+    // Guard/Power/Speed Split e Swap, Power Shift/Trick, Transform: valores trocados enquanto em campo.
+    const swap = actor.flags?.[SYSTEM_ID]?.statSwap ?? null;
+    for (const [k, v] of Object.entries(swap?.abilities ?? {})) if (this.abilities[k] && Number.isFinite(v)) this.abilities[k].total = v;
+    this.statSwap = swap;
     for (const [key, ability] of Object.entries(this.abilities)) {
       ability.mod = abilityMod(ability.total);
       ability.saveGranted = skillsOn && ben.saves.has(key);
@@ -292,7 +296,19 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     // Aumento de CA no Pokémon: +1 (mantido ao evoluir, por ser calculado).
     ac.value = ac.base + ac.bonus + nature.ac + evasionBonus(stages) + held.ac + fx.ac + ben.ac + (ben.acClassAbility ? 1 : 0)
       + this.trainerOptions.ac + fieldMods.ac + formMods.ac + (berry.ac ?? 0)
-      + transformerOf(actor).ac; // Transformer: forma de Defesa +3
+      + transformerOf(actor).ac // Transformer: forma de Defesa +3
+      - (actor.flags?.[SYSTEM_ID]?.identified?.eva ? Math.max(0, evasionBonus(stages)) : 0); // Foresight/Odor Sleuth/Miracle Eye
+    if (Number.isFinite(swap?.ac)) ac.value = swap.ac;
+    // Wonder Room: CA e valor de SAB trocados por 5 rodadas.
+    let wonder = false;
+    try { wonder = globalActive("wonderRoom"); } catch { /* sem combate */ }
+    if (wonder) {
+      const wis = this.abilities.wis;
+      [ac.value, wis.total] = [wis.total, ac.value];
+      wis.mod = abilityMod(wis.total);
+      wis.save = wis.mod + (wis.proficient || wis.saveGranted ? prof : 0) + loyaltySaveBonus(this.details.effectiveLoyalty);
+      this.wonderRoom = true;
+    }
 
     const spe = speedModifiers(stages, prof);
     // Paralisado e Sonolento: deslocamento pela metade.
@@ -307,7 +323,9 @@ export default class PokemonData extends foundry.abstract.TypeDataModel {
     // Unburden: deslocamento dobrado depois de perder o item.
     const unburden = myKeys.has("unburden") && battleFlags(actor).unburden ? 2 : 1;
     this.attributes.init.value = this.abilities.dex.mod + this.attributes.init.bonus + spe.initiative + held.init + ben.init;
-    this.attributes.speed = Object.fromEntries(Object.entries(this.attributes.movement)
+    // Speed Swap / Transform: os deslocamentos base trocados.
+    const baseMove = swap?.speed ? { ...this.attributes.movement, ...swap.speed } : this.attributes.movement;
+    this.attributes.speed = Object.fromEntries(Object.entries(baseMove)
       .map(([k, v]) => {
         if (!v) return [k, 0];
         const m = Math.max(0, v + spe.meters + held.speedMeters + (k === "walk" ? fx.speed : 0) + (ben.movement[k] ?? 0)

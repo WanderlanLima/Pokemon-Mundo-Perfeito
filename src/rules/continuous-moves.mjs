@@ -39,6 +39,8 @@ export function furyCutterMult(prev, { consecutive, hit }) {
   return consecutive ? Math.min(4, Math.max(1, prev) * 2) : 1;
 }
 /** O multiplicador desta jogada (o acerto anterior já dobrou). */
+/** Rollout / Ice Ball: dobra a cada rodada seguida com acerto, até 16×. */
+export const rolloutNow = (state, round) => (state && state.round === round - 1 ? Math.min(16, (state.mult ?? 1) * 2) : 1);
 export const furyCutterNow = (state, round) => (state && state.round === round - 1 ? Math.min(4, (state.mult ?? 1) * 2) : 1);
 
 /** Echoed Voice: cresce 1× por rodada seguida em que alguém o usa, até 5×; só uma vez por rodada. */
@@ -55,12 +57,13 @@ export function perishOutcome({ userLevel = 1, targetLevel = 1 } = {}) {
 }
 
 /** Dados extras por efeito contínuo neste Move (multiplicador sobre os dados). */
-export function continuousDiceMult({ id = "", moveType = "", damaging = false, stockpile = 0, charge = false, defenseCurl = false, fury = 1, echoed = 1 } = {}) {
+export function continuousDiceMult({ id = "", moveType = "", damaging = false, stockpile = 0, charge = false, defenseCurl = false, fury = 1, echoed = 1, rollout = 1 } = {}) {
   let m = 1;
   if (id === "spit-up" || id === "swallow") m *= stockpileMult(stockpile);
   if (charge && damaging && moveType === "electric") m *= 2;
   if (defenseCurl && (id === "rollout" || id === "ice-ball")) m *= 2;
   if (id === "fury-cutter") m *= Math.max(1, fury);
+  if (id === "rollout" || id === "ice-ball") m *= Math.max(1, rollout);
   if (id === "echoed-voice") m *= Math.max(1, echoed);
   return m;
 }

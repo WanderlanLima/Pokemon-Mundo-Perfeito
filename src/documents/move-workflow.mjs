@@ -4,6 +4,9 @@
  * Cada passo automático pode ser desligado nas Configurações.
  */
 import { SIZE_MOVES, sizeMoveDice } from "../rules/size-moves.mjs";
+import { featsAfterAttack } from "../helpers/combat-actions.mjs";
+import { utilityBeforeUse, utilityOnUse, utilitySaveFail, utilityOnHit, utilityMoveType, attackHelpOf, holdHandsAC, helpingDamageOf, consumeAttackHelp, consumeDamageHelp, identifiedOf, sportsFactor } from "../helpers/move-utility.mjs";
+import { helpingHandDice } from "../rules/move-utility.mjs";
 import { transformerOf } from "../helpers/transformer.mjs";
 import { contEnabled, contOnUse, contOnAttack, contOnSaveFail, contOnDamaged, contBlocksMove, contDiceMult, contAfterDamageRoll, laserReady, lockedOn, luckyChantShields } from "../helpers/continuous-moves.mjs";
 import { attackConditions, attackPosition, savePosition, isFlying } from "../helpers/condition-effects.mjs";
@@ -116,7 +119,7 @@ export function moveContext(actor, item, override = null) {
   // Tipo variável: Judgment (Placa), Techno Blast (Drive), Weather Ball, Terrain Pulse, Natural Gift (berry)…
   const variable = !override && specialEnabled() ? variableFor(actor, item) : null;
   const typed = effectiveMoveType(abilKeys, { moveType: variable?.type ?? sys.moveType, moveName: item.name, damaging: damaging && !sys.damage.healing, hangry: !!actor.getFlag?.(SYSTEM_ID, "hangry") });
-  const moveType = typed.type;
+  const moveType = utilityMoveType(actor, typed.type);
   let stab = setting("autoStab") && damaging && !sys.damage.healing && hasStab(moveType, userTypes, tera);
   // Tera Tipo igual a um tipo original: +1 dado a cada 2 dados (2 Pontos de Amplificação extras).
   let teraBoost = !!tera && tera === moveType && userTypes.includes(moveType) && damaging;
@@ -373,6 +376,8 @@ export async function useMove(item, { event, kinds: forceKinds = null, skipPP = 
     ui.notifications.warn(T("PMP.Human.bewitchedBlocks", { name: actor.name, target: bew.name }));
     return null;
   }
+  // Powder, Imprison, Follow Me/Rage Powder, Magic Coat, Snatch.
+  if (!(await utilityBeforeUse(actor, item, currentTargets().map(t => t.actor)))) return null;
   // Terreno sólido: Dig não funciona (p. 51).
   if (solidBlocksDig(actor, sys.identifier)) {
     ui.notifications.warn(T("PMP.Terrain.solidDig", { name: actor.name }));
@@ -479,6 +484,8 @@ export async function useMove(item, { event, kinds: forceKinds = null, skipPP = 
   await fieldEffectsOnUse(actor, item);
   // Efeitos contínuos (Trick Room, Aqua Ring, Wish, Perish Song, Yawn, Future Sight, Stockpile, frenesi…).
   await contOnUse(actor, item, ctx, currentTargets().map(({ actor: a }) => a));
+  // Moves de utilidade sem teste (Camouflage, Refresh, Helping Hand, Destiny Bond, Bide, After You…).
+  await utilityOnUse(actor, item, ctx, currentTargets().map(({ actor: a }) => a));
   await selfSwitchPrompt(actor, item, "use");
   // Dancer (lembrete) e Throat Spray.
   await afterMoveUsed(actor, item);
@@ -740,7 +747,10 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   const modeFor = t => { const c = condBy.get(t.uuid); return combineModes(adv + (c?.adv ?? 0), dis + (c?.dis ?? 0)); };
   for (const c of condBy.values()) for (const n of c.notes) if (!optNotes.includes(n)) optNotes.push(n);
   // Mestres de Combate: −5 no ataque para +10 no dano.
-  const attackBonus = ctx.attackBonus - (power ? POWER.penalty : 0) + transformerOf(actor).attackBonus;
+  // Helping Hand (+1d6) e Hold Hands (+1) no próximo ataque.
+  const aHelp = attackHelpOf(actor);
+  for (const n of aHelp.notes) optNotes.push(n);
+  const attackBonus = `${ctx.attackBonus - (power ? POWER.penalty : 0) + transformerOf(actor).attackBonus + aHelp.flat}${aHelp.formula}`;
   const rollsByMode = new Map();
   const rollFor = async m => {
     if (!rollsByMode.has(m)) rollsByMode.set(m, await quickRoll(`${d20Term(m)} + ${attackBonus}`));
@@ -774,7 +784,7 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
       targetEvasion: t.system.attributes?.stages ? evasionBonus(t.system.attributes.stages) : 0, statusMove: !item.system.hasDamage
     });
     for (const k of ap.sources) abilNotes.add(abilityName(attKeys.has(k) ? actor : t, k));
-    const ac = (t.system.attributes?.ac?.value ?? 10) + m.ac + ap.ac + (cond?.ac ?? 0); // já inclui Evasão no Pokémon
+    const ac = (t.system.attributes?.ac?.value ?? 10) + m.ac + ap.ac + (cond?.ac ?? 0) + holdHandsAC(t); // já inclui Evasão no Pokémon
     const total = tRoll.total + m.bonus + ap.bonus;
     const rowCrit = !tFumble && tNatural >= ctx.critMin - m.crit;
     // Cobertura total: só Moves de área o atingem.
@@ -840,6 +850,9 @@ export async function rollMoveAttack(message, { event, darkAdvantage = false, po
   const hitTargets = targets.filter(t => rows.find(r => r.uuid === t.uuid)?.hit);
   // Fury Cutter, Laser Focus e Lock-On gastos, Smack Down, Throat Chop, Doom Desire.
   await contOnAttack(actor, item, { targets, hitTargets, ctx });
+  await utilityOnHit(actor, item, hitTargets, ctx);
+  await featsAfterAttack(actor, item, { targets, hitTargets });
+  await consumeAttackHelp(actor, targets);
   if (specialEnabled() && OHKO.has(ctx.id) && hitTargets.length) await ohkoOnHit(actor, hitTargets);
   if (hitTargets.length) {
     await selfSwitchPrompt(actor, item, "hit");
@@ -954,6 +967,7 @@ export async function rollMoveSaves(message, { event, power = false } = {}) {
     // Taunt, Encore, Disable, Leech Seed, Nightmare, Curse…
     await fieldEffectsOnSaveFail(actor, item, failed);
     await contOnSaveFail(actor, item, failed);
+    await utilitySaveFail(actor, item, failed);
   }
   const list = rows.map(r => `<li class="${r.success ? "hit" : "miss"}"><span>${r.name}</span> <small>${r.total} (d20 = ${r.natural})</small> <strong>${T(r.success ? "PMP.Move.saved" : (r.critFail ? "PMP.Move.critFailed" : "PMP.Move.failed"))}</strong></li>`).join("");
   return ChatMessage.implementation.create({
@@ -1029,7 +1043,10 @@ export async function rollMoveDamage(message, { event } = {}) {
     lifeOrb: !healing && !!held.lifeOrb, doubleDice: !healing && (!!held.doubleDice || paid.double || !!abil.doubleDice),
     extraDice: (useTypeDie ? 1 : 0) + (abil.extraDice ?? 0) + size, diceMult: contMult
   });
-  const built = buildWith();
+  // Helping Hand no dano: +1 dado a cada 2 (uma vez por ajuda, de usuários diferentes).
+  let built = buildWith();
+  if (!healing) for (let i = 0; i < helpingDamageOf(actor); i++) built = helpingHandDice(built);
+  if (!healing && helpingDamageOf(actor)) await consumeDamageHelp(actor);
   await contAfterDamageRoll(actor, item, { moveType: ctx.moveType, damaging: !healing });
   if (useTypeDie) await markTypeMasterDie(actor);
   // Bônus fixos (somados depois dos dados): itens, Classes, opções do Treinador, Passivas, talentos.
@@ -1108,8 +1125,8 @@ export async function rollMoveDamage(message, { event } = {}) {
     });
     let mult = 1, multSources = [];
     if (setting("autoEffectiveness") && defTypes.length) {
-      const e = abilityEffectiveness(ctx.moveType, defTypes, { attackerKeys: attKeys, defenderKeys: tk, defenderFullHP: hp.value >= hp.max });
-      mult = e.mult;
+      const e = abilityEffectiveness(ctx.moveType, defTypes, { attackerKeys: attKeys, defenderKeys: tk, defenderFullHP: hp.value >= hp.max, identified: identifiedOf(t) });
+      mult = e.mult * sportsFactor(ctx.moveType);
       multSources = e.sources;
     }
     if (def.immune || da.immune || field.noEffect) mult = 0;

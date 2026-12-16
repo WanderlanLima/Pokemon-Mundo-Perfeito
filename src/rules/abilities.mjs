@@ -252,13 +252,16 @@ export function attackerAbilityMods(keys, c = {}) {
  * Efetividade com Scrappy/Mind's Eye (Normal e Lutador atingem Fantasma), Tinted Lens (ignora resistências),
  * Filter/Solid Rock/Prism Armor (×2 → ×1,5; ×4 → ×3), Wonder Guard (só super efetivo) e Tera Shell (PV cheios = ×½).
  */
-export function abilityEffectiveness(moveType, defTypes, { attackerKeys = new Set(), defenderKeys = new Set(), defenderFullHP = false, typeless = false } = {}) {
+export function abilityEffectiveness(moveType, defTypes, { attackerKeys = new Set(), defenderKeys = new Set(), defenderFullHP = false, typeless = false, identified = null } = {}) {
   const unique = [...new Set((defTypes ?? []).filter(Boolean))];
-  const ghostOk = (attackerKeys.has("scrappy") || attackerKeys.has("mind-s-eye")) && ["normal", "fighting"].includes(moveType);
+  // Foresight/Odor Sleuth: Fantasma atingível por Normal e Lutador. Miracle Eye: Sombrio por Psíquico.
+  const ghostOk = (attackerKeys.has("scrappy") || attackerKeys.has("mind-s-eye") || !!identified?.ghost) && ["normal", "fighting"].includes(moveType);
+  const darkOk = !!identified?.dark && moveType === "psychic";
   const tinted = attackerKeys.has("tinted-lens");
   let mult = typeless ? 1 : unique.reduce((m, t) => {
     let x = typeMultiplier(moveType, t);
     if (x === 0 && t === "ghost" && ghostOk) x = 1;
+    if (x === 0 && t === "dark" && darkOk) x = 1;
     if (tinted && x > 0 && x < 1) x = 1;
     return m * x;
   }, 1);

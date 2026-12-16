@@ -8,6 +8,8 @@ import { registerTerrain, registerTerrainBehavior } from "./helpers/terrain.mjs"
 import { registerGrapple } from "./helpers/grapple.mjs";
 import { registerBosses } from "./helpers/bosses.mjs";
 import { registerTransformer } from "./helpers/transformer.mjs";
+import { registerEnvironment } from "./helpers/environment.mjs";
+import { registerUtilityMoves } from "./helpers/move-utility.mjs";
 import { registerNarrative } from "./helpers/trainer-narrative.mjs";
 import { PMP, SYSTEM_ID } from "./config.mjs";
 import { registerSettings } from "./settings.mjs";
@@ -122,6 +124,8 @@ Hooks.once("init", () => {
   registerGrapple();
   registerBosses();
   registerTransformer();
+  registerEnvironment();
+  registerUtilityMoves();
   registerSwitching();
   registerNarrative();
   registerExtras();

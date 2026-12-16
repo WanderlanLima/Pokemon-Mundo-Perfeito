@@ -30,6 +30,11 @@ function abilityDocs(actor) {
 export function abilityKeys(actor, { force = false, ignoreGas = false } = {}) {
   const keys = new Set();
   if (actor?.type !== "pokemon" || (!force && !abilitiesEnabled())) return keys;
+  // Entrainment, Role Play, Simple Beam, Skill Swap, Doodle, Transform (substitui) e Gastro Acid (suprime).
+  const fx = actor.flags?.[SYSTEM_ID] ?? {};
+  const shieldedNow = actor.items?.some(i => i.type === "gear" && (i.system.identifier || itemKey(i.name)) === "ability-shield");
+  if (fx.abilitySuppressed && !shieldedNow) return keys;
+  if (fx.abilityOverride?.key && !shieldedNow) { keys.add(itemKey(fx.abilityOverride.key)); return keys; }
   for (const i of abilityDocs(actor)) keys.add(i.system.identifier || itemKey(i.name));
   // Receiver / Power of Alchemy: a Passiva copiada do aliado desmaiado.
   const copied = actor.flags?.[SYSTEM_ID]?.copiedAbility;
@@ -55,6 +60,8 @@ function gasActive(actor) {
 export function abilityName(actor, key) {
   const copied = actor?.flags?.[SYSTEM_ID]?.copiedAbility;
   if (copied?.key === key) return copied.name ?? key;
+  const over = actor?.flags?.[SYSTEM_ID]?.abilityOverride;
+  if (over?.key && itemKey(over.key) === key) return over.name ?? key;
   return abilityDocs(actor).find(i => (i.system.identifier || itemKey(i.name)) === key)?.name ?? key;
 }
 
@@ -151,6 +158,8 @@ export function faintedTeammates(actor) {
 
 // typeOverride/proteanUsed/hangry/truant (formas): valem enquanto o Pokémon está em campo.
 const BATTLE_FLAGS = ["flashFire", "charged", "disguiseBroken", "slowStart", "typeOverride", "proteanUsed", "hangry", "truant", "boosterEnergy",
+  "abilityOverride", "abilitySuppressed", "identified", "statSwap", "helpingHand", "holdHands", "destinyBond", "redirect", "electrify",
+  "powder", "magicCoat", "imprison", "imprisoned", "bide", "heldDisabled", "ionDeluge",
   "charging", "lockout", "protection", "protectChain", "enduring", "lastHit", "recoilPaid", "selfSwitchAsked", "unburden", "copiedAbility", "traps", "limits", "substitute", "leechSeed", "nightmare", "cursed", "lastMove", "naturalGift", "cont", "xItems", "guardSpec"];
 
 export function battleFlags(actor) {
