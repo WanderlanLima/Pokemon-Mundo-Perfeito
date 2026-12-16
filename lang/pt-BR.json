@@ -659,6 +659,10 @@
       "autoUtilityMoves": {
         "name": "Automatizar Moves de utilidade e reação",
         "hint": "Helping Hand, Hold Hands, Follow Me, Rage Powder, Destiny Bond, Grudge, Spite, Electrify, Ion Deluge, Powder, Magic Coat, Imprison, Quash, After You, Instruct, Bide, trocas de tipo, Passiva, atributo, estágio e item (Soak, Skill Swap, Guard Swap, Trick…), curas pelo clima, Present, Fling, Beat Up, Mimic, Sketch, Copycat, Transform e outros."
+      },
+      "trainerFolders": {
+        "name": "Pastas dos Treinadores",
+        "hint": "Cada ficha de Treinador ganha uma pasta \"Jogador (Personagem)\" na aba Atores, e os Pokémon dele (captura, troca, doação ou à mão) vão para ela sozinhos. Se o Pokémon deixar de ser do Treinador, sai da pasta."
       }
     },
     "Effect": {
@@ -2113,7 +2117,8 @@
       },
       "moveHint": "Toque: descrição · Toque duplo: escolher o alvo e atacar",
       "moveAttack": "Atacar (escolher o alvo)",
-      "pickMoveTarget": "Toque no alvo de {move}"
+      "pickMoveTarget": "Toque no alvo de {move}",
+      "rollSave": "Clique para rolar o teste de resistência"
     },
     "Balls": {
       "pokebola": "+0",
@@ -2677,6 +2682,9 @@
       "weatherHeal": "{name} usa {move} e recupera {amount} PV {half}.",
       "rodRedirect": "{name} puxa {move} de {from} para si (reação).",
       "flowerShield": "{name} faz flores brotarem: {n} Pokémon do tipo Grama ganham +1 de Defesa."
+    },
+    "Folders": {
+      "noPlayer": "Sem jogador"
     }
   }
 }

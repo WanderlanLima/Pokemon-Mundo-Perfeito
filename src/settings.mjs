@@ -49,6 +49,7 @@ export function registerSettings() {
   world("autoBosses", Boolean, true);
   world("autoEnvironment", Boolean, true);
   world("autoUtilityMoves", Boolean, true);
+  world("trainerFolders", Boolean, true, { onChange: v => { if (v) import("./helpers/trainer-folders.mjs").then(m => m.syncTrainerFolders()); } });
   world("doubleDice", Boolean, false);
   world("stageStacking", String, "normal", { choices: { normal: "PMP.Settings.stageStacking.normal", sources: "PMP.Settings.stageStacking.sources", none: "PMP.Settings.stageStacking.none" } });
   world("autoHeldItems", Boolean, true);

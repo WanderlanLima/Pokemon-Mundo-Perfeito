@@ -73,7 +73,7 @@ function combatTab(actor) {
   const list = (keys, label, mult) => keys?.length ? `<div class="def"><span class="lbl">${esc(label)} <small>${mult}</small></span>${keys.map(typeBadge).join("")}</div>` : "";
   const saves = Object.keys(CONFIG.PMP.abilities).map(k => {
     const a = actor.system.abilities?.[k] ?? {};
-    return `<div class="sv"><b>${esc(T(CONFIG.PMP.abilities[k].abbr))}</b><span>${signed(a.mod ?? 0)}</span><small>${esc(T("PMP.TokenFx.saveThrow"))} ${signed(a.save ?? a.mod ?? 0)}</small></div>`;
+    return `<div class="sv" data-save="${k}" role="button" tabindex="0" data-tooltip="${esc(T("PMP.TokenFx.rollSave"))}"><b>${esc(T(CONFIG.PMP.abilities[k].abbr))}</b><span>${signed(a.mod ?? 0)}</span><small>${esc(T("PMP.TokenFx.saveThrow"))} ${signed(a.save ?? a.mod ?? 0)}</small></div>`;
   }).join("");
   return `<div class="pmp-tcg-defense">
       ${list(d.x4, T("PMP.TokenFx.weak"), "×4")}${list(d.x2, T("PMP.TokenFx.weak"), "×2")}
@@ -163,6 +163,12 @@ function bind(actor, c) {
     ev.stopPropagation();
     const item = actor.items.get(b.dataset.talent);
     if (item) openItemInfo(item);
+  }));
+  // Testes de resistência: clicar rola (o dono ou o Mestre).
+  el.querySelectorAll("[data-save]").forEach(b => b.addEventListener("click", ev => {
+    ev.stopPropagation();
+    if (!actor.isOwner) return ui.notifications.warn(T("PMP.TokenFx.notOwner"));
+    return actor.rollSavingThrow(b.dataset.save, { event: ev });
   }));
   el.querySelectorAll("[data-ppd]").forEach(b => b.addEventListener("click", async ev => {
     ev.preventDefault(); ev.stopPropagation();

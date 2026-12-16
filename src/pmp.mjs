@@ -10,6 +10,7 @@ import { registerBosses } from "./helpers/bosses.mjs";
 import { registerTransformer } from "./helpers/transformer.mjs";
 import { registerEnvironment } from "./helpers/environment.mjs";
 import { registerUtilityMoves } from "./helpers/move-utility.mjs";
+import { registerTrainerFolders } from "./helpers/trainer-folders.mjs";
 import { registerNarrative } from "./helpers/trainer-narrative.mjs";
 import { PMP, SYSTEM_ID } from "./config.mjs";
 import { registerSettings } from "./settings.mjs";
@@ -126,6 +127,7 @@ Hooks.once("init", () => {
   registerTransformer();
   registerEnvironment();
   registerUtilityMoves();
+  registerTrainerFolders();
   registerSwitching();
   registerNarrative();
   registerExtras();

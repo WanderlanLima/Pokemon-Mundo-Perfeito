@@ -362,6 +362,8 @@ body.pmp-placing #board { cursor: crosshair; }
 .pmp-tcg-defense .def { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin: 3px 0; }
 .pmp-tcg-defense .lbl { min-width: 80px; font-weight: 800; }
 .pmp-tcg-saves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; }
+.pmp-tcg-saves .sv { cursor: pointer; transition: background .15s, transform .15s; }
+.pmp-tcg-saves .sv:hover { background: rgba(255,255,255,.18); transform: translateY(-1px); }
 .pmp-tcg-saves .sv { display: flex; flex-direction: column; align-items: center; padding: 3px; border-radius: 7px; background: rgba(0,0,0,.4); }
 .pmp-tcg-stages { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
 .pmp-tcg-stages .stg { display: flex; justify-content: space-between; padding: 2px 7px; border-radius: 6px; background: rgba(0,0,0,.4); }
