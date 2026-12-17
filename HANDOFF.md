@@ -973,3 +973,5 @@ Usuário já testou a v0.2.0 no Foundry e quer ajustes ("tem coisas que não me 
     - `wizards.createTrainer()`, pelo botão da aba Atores (também para jogadores com `ACTOR_CREATE`);
     - o cabeçalho da ficha do Treinador;
     - sozinho, ao criar uma ficha de Treinador vazia (configuração `creationWizard`, flag `creatorDone`).
+
+- **v0.3.39**: um usuário com Foundry em inglês via só chaves de tradução (`PMP.Creator.title`, `TYPES.Actor.trainer`). Causa: só havia `pt-BR` em `languages`, e o Foundry recorre ao `en` quando o idioma escolhido não existe. Correção: `system.json` registra `lang/pt-BR.json` também como `en`, então os textos saem em português em qualquer idioma do Foundry.
